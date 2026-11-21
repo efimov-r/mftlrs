@@ -545,4 +545,8 @@
     <string name="about_author_github_title">Theo dõi trên GitHub</string>
     <string name="about_author_twitter_title">Theo dõi trên Twitter</string>
     <string name="about_based_on_title">Dựa trên</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="other">%1$,d liên kết</item>
+    </plurals>
+    <string name="file_list_select_description_format">Đã chọn: %1$s</string>
 </resources>

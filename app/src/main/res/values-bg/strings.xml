@@ -306,6 +306,11 @@
     <string name="file_list_action_create_shortcut">Създаване на пряк път</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Отваряне в нов прозорез</string>
     <string name="file_list_select_title_format">%1$,d</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="one">%1$,d връзка</item>
+        <item quantity="other">%1$,d връзки</item>
+    </plurals>
+    <string name="file_list_select_description_format">Избрани: %1$s</string>
     <string name="file_list_create_file_name_hint">Име на файл</string>
     <string name="file_list_open_current_directory_format">Избиране на „%1$s”</string>
     <string name="file_list_paste_move_title_format">Преместване на %1$,d</string>

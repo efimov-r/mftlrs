@@ -71,7 +71,6 @@ internal fun FileListRoot(
         FileListScreen(
             windowInsets = screenInsets,
             isBottomBarVisible = state.bottomBar.isVisible,
-            isSelectionBarVisible = state.selectionBar.isVisible,
             topBar = {
                 FileListTopBar(
                     state = state.topBar,
@@ -88,13 +87,6 @@ internal fun FileListRoot(
                     onNavigate = { viewModel.navigateTo(it) },
                     onCopyPath = onCopyPath,
                     onOpenInNewTask = onOpenInNewTask,
-                )
-            },
-            selectionBar = {
-                FileListSelectionBar(
-                    state = state.selectionBar,
-                    onClose = { viewModel.stopSelectionMode() },
-                    onAction = { viewModel.onSelectionAction(it) },
                 )
             },
             content = { bottomInset ->
@@ -114,6 +106,15 @@ internal fun FileListRoot(
                     onFileNameFocused = onCreateFileNameFocused,
                     onClose = { viewModel.onBottomBarClose() },
                     onAction = { viewModel.onBottomBarAction(it, createFileName.text.toString()) },
+                )
+            },
+            selectionIsland = { bottomPadding, startPadding, endPadding ->
+                FileListSelectionIsland(
+                    state = state.selectionBar,
+                    bottomPadding = bottomPadding,
+                    startPadding = startPadding,
+                    endPadding = endPadding,
+                    onAction = { viewModel.onSelectionAction(it) },
                 )
             },
             fab = { bottomPadding, endPadding ->

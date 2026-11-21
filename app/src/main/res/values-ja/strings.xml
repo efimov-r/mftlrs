@@ -278,6 +278,10 @@
     <string name="file_list_action_create_shortcut">ショートカットを作成</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">新しいウィンドウで開く</string>
     <string name="file_list_select_title_format">%1$,d</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="other">%1$,d 個のリンク</item>
+    </plurals>
+    <string name="file_list_select_description_format">選択済み: %1$s</string>
     <string name="file_list_create_file_name_hint">ファイル名</string>
     <string name="file_list_open_current_directory_format">「%1$s」を選択</string>
     <string name="file_list_paste_move_title_format">%1$,d 件を移動中</string>

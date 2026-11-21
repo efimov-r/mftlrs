@@ -135,7 +135,7 @@ class FileListUiLogicTest {
     fun selectionBar_files() {
         val actions = selectionBarActions(listOf(file("/d/a"), directory("/d/sub")), null, dir)
 
-        assertEquals(listOf(CUT, COPY, DELETE, ARCHIVE, SHARE, SELECT_ALL), actions)
+        assertEquals(listOf(CUT, COPY, DELETE, SHARE, ARCHIVE, SELECT_ALL), actions)
     }
 
     @Test
@@ -143,7 +143,7 @@ class FileListUiLogicTest {
         val zips = listOf(file("/d/a.zip", mimeType = ZIP), file("/d/b.zip", mimeType = ZIP))
         val mixed = listOf(file("/d/a.zip", mimeType = ZIP), file("/d/a"))
 
-        assertEquals(listOf(CUT, COPY, DELETE, EXTRACT, ARCHIVE, SHARE, SELECT_ALL), selectionBarActions(zips, null, dir))
+        assertEquals(listOf(CUT, COPY, DELETE, SHARE, ARCHIVE, EXTRACT, SELECT_ALL), selectionBarActions(zips, null, dir))
         assertFalse(EXTRACT in selectionBarActions(mixed, null, dir))
     }
 
@@ -177,6 +177,39 @@ class FileListUiLogicTest {
             selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE, allowMultiple = true), dir),
         )
         assertEquals(emptyList<Any>(), selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE), dir))
+    }
+
+    // Подпись островка выделения
+
+    @Test
+    fun selectionCounts_directoriesAndFiles() {
+        assertEquals(SelectionCounts(1, 2, 0), selectionCounts(files))
+        assertEquals(SelectionCounts(), selectionCounts(emptyList()))
+    }
+
+    // Пути для операции над выделенными
+
+    @Test
+    fun pathsWithoutNested_dropsPathsInsideSelectedDirectory() {
+        val selected = listOf(
+            directory("/d/sub"),
+            file("/d/sub/a"),
+            file("/d/sub/deep/b"),
+            file("/d/a"),
+            directory("/d/subway"), // не внутри /d/sub: сравниваются части пути, а не строки
+        )
+
+        assertEquals(
+            listOf(linuxPath("/d/sub"), linuxPath("/d/a"), linuxPath("/d/subway")),
+            selected.pathsWithoutNested(),
+        )
+    }
+
+    @Test
+    fun pathsWithoutNested_keepsFilesWithoutSelectedParent() {
+        val selected = listOf(file("/d/a"), file("/d/sub/a"), directory("/e"))
+
+        assertEquals(listOf(linuxPath("/d/a"), linuxPath("/d/sub/a"), linuxPath("/e")), selected.pathsWithoutNested())
     }
 
     // Нижняя панель

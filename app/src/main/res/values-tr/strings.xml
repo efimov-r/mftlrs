@@ -546,4 +546,9 @@
     <string name="about_author_github_title">GitHub\'da takip edin</string>
     <string name="about_author_twitter_title">Twitter\'da takip edin</string>
     <string name="about_based_on_title">Temel alınan</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="one">%1$,d bağlantı</item>
+        <item quantity="other">%1$,d bağlantı</item>
+    </plurals>
+    <string name="file_list_select_description_format">Seçildi: %1$s</string>
 </resources>

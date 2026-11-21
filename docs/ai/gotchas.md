@@ -69,7 +69,7 @@
 
 ## Цвет верхней панели списка файлов не зависит от `colorAppBarSurface`
 - **Что случится:** правка `colorAppBarSurface` в теме не меняет панель главного экрана
-- **Причина:** главный экран на Compose (`FileListScreen`): фон панели и крошек — `colorScheme.surfaceContainer`, панель не прячется при прокрутке, панель выделения — свой фон `surfaceContainer` в `FileListTopBar`
+- **Причина:** главный экран на Compose (`FileListScreen`): фон панели и крошек — `colorScheme.surfaceContainer`, панель не прячется при прокрутке
 - **Как правильно:** цвет панели менять в `filelist/ui/FileListScreen.kt` и `FileListTopBar.kt`
 
 ## `gradlew` без `JAVA_HOME`

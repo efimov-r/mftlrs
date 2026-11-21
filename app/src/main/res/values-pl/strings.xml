@@ -362,6 +362,13 @@
     <string name="file_list_action_create_shortcut">Utwórz skrót</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Otwórz w nowym oknie</string>
     <string name="file_list_select_title_format">%1$,d</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="one">%1$,d dowiązanie</item>
+        <item quantity="few">%1$,d dowiązania</item>
+        <item quantity="many">%1$,d dowiązań</item>
+        <item quantity="other">%1$,d dowiązania</item>
+    </plurals>
+    <string name="file_list_select_description_format">Zaznaczono: %1$s</string>
     <string name="file_list_create_file_name_hint">Nazwa pliku</string>
     <string name="file_list_open_current_directory_format">Wybierz „%1$s”</string>
     <string name="file_list_paste_move_title_format">Przenoszenie %1$,d</string>

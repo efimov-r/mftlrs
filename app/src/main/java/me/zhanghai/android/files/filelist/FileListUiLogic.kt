@@ -78,8 +78,8 @@ internal fun filterAndSortFiles(
     return result
 }
 
-// Пункты панели выделения: были menu/file_list_select.xml и file_list_pick.xml. Режим выбора без
-// выделенных — только «Выбрать все»
+// Действия островка выделения, по важности: что не влезло в ряд, уходит в ⋮ с конца списка. Были
+// menu/file_list_select.xml и file_list_pick.xml. Режим выбора без выделенных — только «Выбрать все»
 internal fun selectionBarActions(
     files: Collection<FileItem>,
     pickOptions: PickOptions?,
@@ -112,15 +112,38 @@ internal fun selectionBarActions(
         if (!isAnyFileReadOnly) {
             add(FileListSelectionAction.DELETE)
         }
-        if (areAllFilesArchiveFiles) {
-            add(FileListSelectionAction.EXTRACT)
-        }
+        add(FileListSelectionAction.SHARE)
         if (!currentPath.fileSystem.isReadOnly) {
             add(FileListSelectionAction.ARCHIVE)
         }
-        add(FileListSelectionAction.SHARE)
+        if (areAllFilesArchiveFiles) {
+            add(FileListSelectionAction.EXTRACT)
+        }
         add(FileListSelectionAction.SELECT_ALL)
     }
+}
+
+// Подпись островка выделения: символическая ссылка считается отдельно, даже на папку и битая
+internal data class SelectionCounts(
+    val directoryCount: Int = 0,
+    val fileCount: Int = 0,
+    val linkCount: Int = 0,
+)
+
+internal fun selectionCounts(files: Collection<FileItem>): SelectionCounts {
+    val linkCount = files.count { it.attributesNoFollowLinks.isSymbolicLink }
+    val directoryCount = files.count {
+        !it.attributesNoFollowLinks.isSymbolicLink && it.attributesNoFollowLinks.isDirectory
+    }
+    return SelectionCounts(directoryCount, files.size - directoryCount - linkCount, linkCount)
+}
+
+// Пути для операции над выделенными: без путей внутри другой выделенной папки — их обработает она (в
+// результатах поиска можно отметить и папку, и найденное в ней). Символическая ссылка на папку не в счёт:
+// операция берёт саму ссылку, а не содержимое
+internal fun Collection<FileItem>.pathsWithoutNested(): List<Path> {
+    val directories = filter { it.attributesNoFollowLinks.isDirectory }.map { it.path }
+    return map { it.path }.filter { path -> directories.none { it != path && path.startsWith(it) } }
 }
 
 // Нижняя панель: были menu/file_list_paste.xml и file_list_pick_bottom.xml; null — панель скрыта

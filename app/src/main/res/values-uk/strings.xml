@@ -364,6 +364,13 @@
     <string name="file_list_action_create_shortcut">Створити скорочення</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Відкрити в новому вікні</string>
     <string name="file_list_select_title_format">%1$,d</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="one">%1$,d посилання</item>
+        <item quantity="few">%1$,d посилання</item>
+        <item quantity="many">%1$,d посилань</item>
+        <item quantity="other">%1$,d посилання</item>
+    </plurals>
+    <string name="file_list_select_description_format">Вибрано: %1$s</string>
     <string name="file_list_create_file_name_hint">Назва файлу</string>
     <string name="file_list_open_current_directory_format">Вибрати “%1$s”</string>
     <string name="file_list_paste_move_title_format">Переміщення %1$,d</string>

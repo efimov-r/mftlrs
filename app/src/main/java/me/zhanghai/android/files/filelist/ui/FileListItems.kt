@@ -102,14 +102,13 @@ internal fun FileListItem(
     file: FileItem,
     isChecked: Boolean,
     isSelectionMode: Boolean,
-    selectedCount: Int,
     pickOptions: PickOptions?,
     nameEllipsize: TextUtils.TruncateAt,
     listener: FileItemListener,
     modifier: Modifier = Modifier,
 ) {
     val ui = rememberFileItemUi(file)
-    val actions = rememberFileItemActions(file, isChecked, isSelectionMode, selectedCount, pickOptions, listener)
+    val actions = rememberFileItemActions(file, isChecked, isSelectionMode, pickOptions, listener)
 
     FileListItemContent(
         ui = ui,
@@ -128,13 +127,12 @@ internal fun FileGridItem(
     file: FileItem,
     isChecked: Boolean,
     isSelectionMode: Boolean,
-    selectedCount: Int,
     pickOptions: PickOptions?,
     listener: FileItemListener,
     modifier: Modifier = Modifier,
 ) {
     val ui = rememberFileItemUi(file)
-    val actions = rememberFileItemActions(file, isChecked, isSelectionMode, selectedCount, pickOptions, listener)
+    val actions = rememberFileItemActions(file, isChecked, isSelectionMode, pickOptions, listener)
 
     FileGridItemContent(
         ui = ui,
@@ -239,10 +237,9 @@ private fun rememberFileItemActions(
     file: FileItem,
     isChecked: Boolean,
     isSelectionMode: Boolean,
-    selectedCount: Int,
     pickOptions: PickOptions?,
     listener: FileItemListener,
-): FileItemActions = remember(file, isChecked, isSelectionMode, selectedCount, pickOptions, listener) {
+): FileItemActions = remember(file, isChecked, isSelectionMode, pickOptions, listener) {
     val select = { selectFile(file, isChecked, pickOptions, listener) }
     val open = { listener.openFile(file) }
     val isSelectable = isFileSelectable(file, pickOptions)
@@ -250,19 +247,10 @@ private fun rememberFileItemActions(
     FileItemActions(
         isEnabled = isSelectable || file.attributes.isDirectory,
         onClick = if (isSelectionMode) select else open,
-        // На одном из нескольких отмеченных — меню для всех; на единственном — обычное, без «Выбрать»
-        menuItems = if (isSelectionMode && isChecked && selectedCount > 1) {
-            selectionMenuItems(selectedCount)
-        } else {
-            fileItemMenuItems(file, isSelectable && !isChecked, pickOptions != null, listener, select)
-        },
+        // Меню всегда — этого элемента, на отмеченном — без «Выбрать». Действия над всеми отмеченными — в островке
+        menuItems = fileItemMenuItems(file, isSelectable && !isChecked, pickOptions != null, listener, select),
     )
 }
-
-// TODO(mftlrs): меню для всех выделенных — долгое нажатие на отмеченный элемент, когда отмечено несколько; пункты
-//  решит владелец, пока только неактивный заголовок «Выбрано: N»
-private fun selectionMenuItems(selectedCount: Int): List<FileItemMenuItem> =
-    listOf(FileItemMenuItem(R.string.file_list_select_title_format, selectedCount, onClick = null))
 
 // Контекстное меню элемента: «Выбрать», затем пункты и условия видимости из удалённых menu/file_item.xml и
 // FileListAdapter

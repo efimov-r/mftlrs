@@ -7,19 +7,13 @@ package me.zhanghai.android.files.filelist.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -31,6 +25,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -47,7 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.painterResource
@@ -73,10 +69,11 @@ import me.zhanghai.android.files.settings.FileViewType
 
 internal val TITLE_START = 72.dp // contentInsetStartWithNavigation тулбара; нужен и нижней панели
 private val SUBTITLE_SIZE = 12.sp // TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small, там 12dp
-// Пункты панели выделения: с иконкой — кнопка на панели, без — пункт меню ⋮
+// Действия островка выделения (FileListSelectionIsland): кнопки в ряд, что не влезло — в ⋮. OPEN и CREATE
+// (выбор файла для другого приложения) — заметная кнопка с текстом
 internal enum class FileListSelectionAction(
     @StringRes val titleRes: Int,
-    @DrawableRes val iconRes: Int?,
+    @DrawableRes val iconRes: Int,
 ) {
     OPEN(R.string.select, R.drawable.check_icon_control_normal_24dp),
     CREATE(R.string.save, R.drawable.save_icon_control_normal_24dp),
@@ -84,10 +81,10 @@ internal enum class FileListSelectionAction(
     COPY(R.string.copy, R.drawable.copy_icon_control_normal_24dp),
     COPY_EXTRACT(R.string.file_list_select_action_extract, R.drawable.extract_icon_control_normal_24dp), // «Копировать» для файлов в архиве
     DELETE(R.string.delete, R.drawable.delete_icon_control_normal_24dp),
-    EXTRACT(R.string.file_list_select_action_extract, null),
-    ARCHIVE(R.string.file_list_select_action_archive, null),
-    SHARE(R.string.share, null),
-    SELECT_ALL(R.string.select_all, null),
+    EXTRACT(R.string.file_list_select_action_extract, R.drawable.extract_icon_control_normal_24dp),
+    ARCHIVE(R.string.file_list_select_action_archive, R.drawable.archive_icon_control_normal_24dp),
+    SHARE(R.string.share, R.drawable.share_icon_control_normal_24dp),
+    SELECT_ALL(R.string.select_all, R.drawable.select_all_icon_control_normal_24dp),
 }
 
 // Пункты меню панели, вместо id из menu/file_list.xml
@@ -160,7 +157,8 @@ private fun subtitleText(subtitle: FileListUiState.Subtitle?): String =
         }
     }
 
-// Основная панель. В режиме выбора её вместе с крошками закрывает FileListSelectionBar
+// Верхняя панель; в режиме выбора не меняется, кроме кнопки выделения — она включённая. Действия над
+// отмеченными — в FileListSelectionIsland внизу
 @Composable
 internal fun FileListTopBar(
     state: FileListUiState.TopBar,
@@ -170,6 +168,20 @@ internal fun FileListTopBar(
     onSearchSubmit: (String) -> Unit,
     onAction: (FileListTopBarAction) -> Unit,
 ) {
+    val focusManager = LocalFocusManager.current
+    val isSelectionToggleVisible = state.canSelectMultiple || state.isSelectionMode
+    val selectionToggle = @Composable {
+        SelectionToggle(
+            isChecked = state.isSelectionMode,
+            onClick = { onAction(FileListTopBarAction.SELECT) },
+        )
+    }
+
+    // Режим выбора в поиске: клавиатура не нужна и закрыла бы островок
+    LaunchedEffect(state.isSelectionMode) {
+        if (state.isSelectionMode) focusManager.clearFocus()
+    }
+
     Row(
         modifier = Modifier
             .fillMaxSize()
@@ -191,6 +203,9 @@ internal fun FileListTopBar(
                 onSubmit = onSearchSubmit,
                 modifier = Modifier.weight(1f),
             )
+            if (isSelectionToggleVisible) {
+                selectionToggle()
+            }
         } else {
             // Без значка слева заголовок — у края экрана с обычным отступом
             Title(
@@ -209,12 +224,8 @@ internal fun FileListTopBar(
                 descriptionRes = R.string.search,
                 onClick = onSearchExpand,
             )
-            if (state.canSelectMultiple) {
-                BarIcon(
-                    iconRes = R.drawable.check_box_icon_control_normal_24dp,
-                    descriptionRes = R.string.select,
-                    onClick = { onAction(FileListTopBarAction.SELECT) },
-                )
+            if (isSelectionToggleVisible) {
+                selectionToggle()
             }
             ViewSortMenu(state, onAction)
         }
@@ -222,104 +233,30 @@ internal fun FileListTopBar(
     }
 }
 
-// Панель выделения поверх верхней панели, с затуханием: крестик, «Выбрано: N», кнопки действий и меню ⋮.
-// При скрытии гаснет со старыми заголовком и пунктами. Непрозрачная, касания под себя не пропускает.
-// Крошки под ней работают: переход по ним снимает выделение (FileListViewModel.onCurrentPathChanged)
+// Кнопка режима выбора: включённая — на «таблетке» secondaryContainer. Видна, если можно выбрать несколько
+// или режим уже включён (выбор одного файла для другого приложения — «Выбрать» в меню файла)
 @Composable
-internal fun FileListSelectionBar(
-    state: FileListUiState.SelectionBar,
-    onClose: () -> Unit,
-    onAction: (FileListSelectionAction) -> Unit,
+private fun SelectionToggle(
+    isChecked: Boolean,
+    onClick: () -> Unit,
 ) {
-    val fadeDuration = integerResource(android.R.integer.config_shortAnimTime)
+    val colorScheme = MaterialTheme.colorScheme
+    val description = stringResource(R.string.select)
 
-    AnimatedVisibility(
-        visible = state.isVisible,
-        enter = fadeIn(tween(fadeDuration)),
-        exit = fadeOut(tween(fadeDuration)),
+    IconToggleButton(
+        checked = isChecked,
+        onCheckedChange = { onClick() },
+        modifier = Modifier.semantics { contentDescription = description },
+        colors = IconButtonDefaults.iconToggleButtonColors(
+            contentColor = colorScheme.onSurface,
+            checkedContainerColor = colorScheme.secondaryContainer,
+            checkedContentColor = colorScheme.onSecondaryContainer,
+        ),
     ) {
-        SelectionBar(
-            title = stringResource(R.string.file_list_select_title_format, state.count),
-            actions = state.actions,
-            onClose = onClose,
-            onAction = onAction,
+        Icon(
+            painter = painterResource(R.drawable.check_box_icon_control_normal_24dp),
+            contentDescription = null,
         )
-    }
-}
-
-@Composable
-private fun SelectionBar(
-    title: String,
-    actions: List<FileListSelectionAction>,
-    onClose: () -> Unit,
-    onAction: (FileListSelectionAction) -> Unit,
-) {
-    val menuActions = actions.filter { it.iconRes == null }
-
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .pointerInput(Unit) {}
-            .padding(
-                start = dimensionResource(R.dimen.file_list_toolbar_padding_start),
-                end = dimensionResource(R.dimen.file_list_toolbar_padding_end_with_overflow),
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BarIcon(
-            iconRes = R.drawable.close_icon_control_normal_24dp,
-            descriptionRes = R.string.close,
-            onClick = onClose,
-        )
-        Spacer(modifier = Modifier.width(TITLE_START - 48.dp - dimensionResource(R.dimen.file_list_toolbar_padding_start)))
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLarge,
-        )
-        actions.forEach { action ->
-            action.iconRes?.let { iconRes ->
-                BarIcon(
-                    iconRes = iconRes,
-                    descriptionRes = action.titleRes,
-                    onClick = { onAction(action) },
-                )
-            }
-        }
-        if (menuActions.isNotEmpty()) {
-            SelectionOverflowMenu(menuActions, onAction)
-        }
-    }
-}
-
-@Composable
-private fun SelectionOverflowMenu(
-    actions: List<FileListSelectionAction>,
-    onAction: (FileListSelectionAction) -> Unit,
-) {
-    var isExpanded by remember { mutableStateOf(false) }
-
-    Box {
-        BarIcon(
-            iconRes = R.drawable.more_vertical_icon_white_24dp,
-            descriptionRes = androidx.appcompat.R.string.abc_action_menu_overflow_description,
-            onClick = { isExpanded = true },
-        )
-        DropdownMenu(
-            expanded = isExpanded,
-            onDismissRequest = { isExpanded = false },
-        ) {
-            actions.forEach { action ->
-                TextItem(action.titleRes) {
-                    isExpanded = false
-                    onAction(action)
-                }
-            }
-        }
     }
 }
 
@@ -530,7 +467,8 @@ private fun OverflowMenu(
             TextItem(R.string.file_list_action_navigate_up) { select(FileListTopBarAction.NAVIGATE_UP) }
             TextItem(R.string.file_list_action_navigate_to) { select(FileListTopBarAction.NAVIGATE_TO) }
             TextItem(R.string.refresh) { select(FileListTopBarAction.REFRESH) }
-            if (state.canSelectMultiple) {
+            // Вход в режим выбора сразу со всеми; в режиме «Выбрать все» — в островке
+            if (state.canSelectMultiple && !state.isSelectionMode) {
                 TextItem(R.string.select_all) { select(FileListTopBarAction.SELECT_ALL) }
             }
             CheckItem(R.string.file_list_action_show_hidden_files, state.showHiddenFiles) {

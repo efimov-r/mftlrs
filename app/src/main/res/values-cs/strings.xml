@@ -362,6 +362,13 @@
     <string name="file_list_action_create_shortcut">Vytvořit zástupce</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Otevřít v novém okně</string>
     <string name="file_list_select_title_format">%1$,d</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="one">%1$,d odkaz</item>
+        <item quantity="few">%1$,d odkazy</item>
+        <item quantity="many">%1$,d odkazu</item>
+        <item quantity="other">%1$,d odkazů</item>
+    </plurals>
+    <string name="file_list_select_description_format">Vybráno: %1$s</string>
     <string name="file_list_create_file_name_hint">Název souboru</string>
     <string name="file_list_open_current_directory_format">Vybrat “%1$s”</string>
     <string name="file_list_paste_move_title_format">Přesouvání %1$,d</string>

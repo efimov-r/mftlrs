@@ -334,6 +334,11 @@
     <string name="file_list_action_create_shortcut">Crear acceso directo</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Abrir en una nueva ventana</string>
     <string name="file_list_select_title_format">%1$,d</string>
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="one">%1$,d enlace</item>
+        <item quantity="other">%1$,d enlaces</item>
+    </plurals>
+    <string name="file_list_select_description_format">Seleccionado: %1$s</string>
     <string name="file_list_create_file_name_hint">Nombre del archivo</string>
     <string name="file_list_open_current_directory_format">Seleccionar “%1$s”</string>
     <string name="file_list_paste_move_title_format">Moviendo %1$,d</string>

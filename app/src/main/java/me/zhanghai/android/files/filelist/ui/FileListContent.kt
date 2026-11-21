@@ -83,7 +83,11 @@ internal fun FileListContent(
                         state = state,
                         gridState = gridState,
                         columnCount = columnCount,
-                        bottomPadding = dimensionResource(R.dimen.list_bottom_padding_with_fab) + bottomInset,
+                        // Последний элемент — над FAB и над островком выделения, он выше
+                        bottomPadding = maxOf(
+                            dimensionResource(R.dimen.list_bottom_padding_with_fab),
+                            dimensionResource(R.dimen.screen_edge_margin) + SELECTION_ISLAND_HEIGHT + 8.dp,
+                        ) + bottomInset,
                         listener = listener,
                     )
                 }
@@ -127,7 +131,6 @@ private fun FileGrid(
                     file = file,
                     isChecked = isChecked,
                     isSelectionMode = state.isSelectionMode,
-                    selectedCount = state.selectedPaths.size,
                     pickOptions = state.pickOptions,
                     nameEllipsize = state.nameEllipsize,
                     listener = listener,
@@ -136,7 +139,6 @@ private fun FileGrid(
                     file = file,
                     isChecked = isChecked,
                     isSelectionMode = state.isSelectionMode,
-                    selectedCount = state.selectedPaths.size,
                     pickOptions = state.pickOptions,
                     listener = listener,
                 )

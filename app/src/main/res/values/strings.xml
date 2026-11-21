@@ -313,6 +313,12 @@
     <string name="file_list_breadcrumb_action_copy_path" translatable="false">@string/file_list_action_copy_path</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Open in new window</string>
     <string name="file_list_select_title_format">%1$,d</string>
+    <!-- Подпись островка выделения: «2 folders, 5 files, 1 link»; link — символическая ссылка -->
+    <plurals name="file_list_select_link_count_format">
+        <item quantity="one">%1$,d link</item>
+        <item quantity="other">%1$,d links</item>
+    </plurals>
+    <string name="file_list_select_description_format">Selected: %1$s</string>
     <string name="file_list_select_action_extract" translatable="false">@string/file_item_action_extract</string>
     <string name="file_list_select_action_archive" translatable="false">@string/file_item_action_archive</string>
     <string name="file_list_create_file_name_hint">File name</string>

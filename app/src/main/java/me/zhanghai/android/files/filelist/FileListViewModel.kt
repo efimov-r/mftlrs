@@ -129,11 +129,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
     val searchState: SearchState
         get() = _searchStateLiveData.valueCompat
 
+    // A new query is a new list: the selection ends.
     fun search(query: String) {
         val searchState = _searchStateLiveData.valueCompat
         if (searchState.isSearching && searchState.query == query) {
             return
         }
+        stopSelectionMode()
         _searchStateLiveData.value = SearchState(true, query)
     }
 
@@ -273,6 +275,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     fun stopSelectionMode() {
+        selectAllSnapshot = null
+        isSelectionStartedBySelectAll = false
         clearSelectedFiles()
         if (!isSelectionMode) {
             return
@@ -462,6 +466,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _events.trySend(FileListEvent.ScrollTo(ScrollPosition(0, 0)))
         }
         _uiState.update { it.copy(content = it.content.copy(files = files)) }
+        updateSelectionBar() // "all selected" depends on the files on the screen
     }
 
     private fun onPickOptionsChanged(pickOptions: PickOptions?) {
@@ -487,19 +492,35 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     private fun onSelectionModeChanged(selectionMode: Boolean) {
         updateSelectionBar()
-        _uiState.update { it.copy(content = it.content.copy(isSelectionMode = selectionMode)) }
+        _uiState.update {
+            it.copy(
+                content = it.content.copy(isSelectionMode = selectionMode),
+                topBar = it.topBar.copy(isSelectionMode = selectionMode),
+            )
+        }
     }
 
-    // Was FileListFragment.updateOverlayToolbar(). When hidden, the bar fades out with its old
-    // title and actions.
+    // The selection island; was FileListFragment.updateOverlayToolbar(). When hidden, the island
+    // slides out with its old count and actions.
     private fun updateSelectionBar() {
         if (!isSelectionMode) {
             _uiState.update { it.copy(selectionBar = it.selectionBar.copy(isVisible = false)) }
             return
         }
         val files = selectedFiles
-        val actions = selectionBarActions(files, pickOptions, currentPath)
-        val selectionBar = FileListUiState.SelectionBar(true, files.size, actions)
+        val pickOptions = pickOptions
+        var actions = selectionBarActions(files, pickOptions, currentPath)
+        if (isSelectionStartedBySelectAll) {
+            actions = actions - FileListSelectionAction.SELECT_ALL
+        }
+        val selectableFiles = _uiState.value.content.files.filter { isFileSelectable(it, pickOptions) }
+        val selectionBar = FileListUiState.SelectionBar(
+            isVisible = true,
+            count = files.size,
+            counts = selectionCounts(files),
+            actions = actions,
+            isAllSelected = selectableFiles.isNotEmpty() && selectableFiles.all { it in files },
+        )
         _uiState.update { it.copy(selectionBar = selectionBar) }
     }
 
@@ -578,7 +599,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     private var searchJob: Job? = null
 
+    // The selection lives in one list: opening and closing the search end it, as going to
+    // another directory does.
     fun expandSearch() {
+        stopSelectionMode()
         isSearchViewExpanded = true
         debounceSearch()
     }
@@ -587,6 +611,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (!isSearchViewExpanded) {
             return
         }
+        stopSelectionMode()
         isSearchViewExpanded = false
         stopSearching()
     }
@@ -643,8 +668,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListTopBarAction.NAVIGATE_TO ->
                 showDialog(FileListDialog.NavigateToPath(currentPath))
             FileListTopBarAction.REFRESH -> reload()
-            FileListTopBarAction.SELECT -> startSelectionMode()
-            FileListTopBarAction.SELECT_ALL -> selectAllFiles()
+            FileListTopBarAction.SELECT ->
+                if (isSelectionMode) stopSelectionMode() else startSelectionMode()
+            // Shown out of the selection mode only: the entry into the mode with all selected.
+            FileListTopBarAction.SELECT_ALL ->
+                if (isSelectionMode) selectAllFilesSavingSelection() else startSelectionModeBySelectAll()
             FileListTopBarAction.SHOW_HIDDEN_FILES ->
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(
                     !Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
@@ -682,7 +710,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     KeyEvent.KEYCODE_C ->
                         it == FileListSelectionAction.COPY ||
                             it == FileListSelectionAction.COPY_EXTRACT
-                    KeyEvent.KEYCODE_A -> it == FileListSelectionAction.SELECT_ALL
                     else -> false
                 }
             }
@@ -691,11 +718,23 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 return true
             }
         }
+        // Ctrl+A selects all, out of the selection mode too; when all are selected, nothing.
+        if (keyCode == KeyEvent.KEYCODE_A) {
+            if (!state.topBar.canSelectMultiple) {
+                return false
+            }
+            if (isSelectionMode) {
+                if (!state.selectionBar.isAllSelected) {
+                    selectAllFilesSavingSelection()
+                }
+            } else {
+                startSelectionModeBySelectAll()
+            }
+            return true
+        }
         val action = when (keyCode) {
             KeyEvent.KEYCODE_L -> FileListTopBarAction.NAVIGATE_TO
             KeyEvent.KEYCODE_R -> FileListTopBarAction.REFRESH
-            KeyEvent.KEYCODE_A ->
-                if (state.topBar.canSelectMultiple) FileListTopBarAction.SELECT_ALL else null
             KeyEvent.KEYCODE_H -> FileListTopBarAction.SHOW_HIDDEN_FILES
             else -> null
         } ?: return false
@@ -716,7 +755,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListSelectionAction.ARCHIVE ->
                 showDialog(FileListDialog.CreateArchive(files.toFileItemSet()))
             FileListSelectionAction.SHARE -> shareFiles(files)
-            FileListSelectionAction.SELECT_ALL -> selectAllFiles()
+            FileListSelectionAction.SELECT_ALL -> toggleSelectAll()
         }
     }
 
@@ -992,8 +1031,36 @@ class FileListViewModel : ViewModel(), FileItemListener {
         sendEvent(FileListEvent.Share(listOf(path), listOf(mimeType)))
     }
 
-    private fun selectAllFiles() {
+    // "Select all" in the island is a toggle: the second press, while all are still selected,
+    // brings back the selection from before the first one.
+    private var selectAllSnapshot: FileItemSet? = null
+
+    // The mode was started by "Select all" (the top bar menu, Ctrl+A): the island has no
+    // "Select all" until the mode ends; the selection button on the top bar returns it as it was.
+    private var isSelectionStartedBySelectAll = false
+
+    private fun startSelectionModeBySelectAll() {
+        isSelectionStartedBySelectAll = true
         startSelectionMode() // also in an empty directory
+        selectAllFiles()
+    }
+
+    private fun selectAllFilesSavingSelection() {
+        selectAllSnapshot = selectedFiles.toFileItemSet()
+        selectAllFiles()
+    }
+
+    private fun toggleSelectAll() {
+        if (!_uiState.value.selectionBar.isAllSelected) {
+            selectAllFilesSavingSelection()
+            return
+        }
+        val snapshot = selectAllSnapshot ?: fileItemSetOf() // all were selected one by one
+        selectAllSnapshot = null
+        replaceSelectedFiles(snapshot)
+    }
+
+    private fun selectAllFiles() {
         val pickOptions = pickOptions
         val files = _uiState.value.content.files
             .filterTo(fileItemSetOf()) { isFileSelectable(it, pickOptions) }
@@ -1016,8 +1083,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
         sendEvent(FileListEvent.ShowToast(R.string.file_add_bookmark_success))
     }
 
+    // Without the paths inside another selected directory: it takes them along.
     private fun makePathListForJob(files: FileItemSet): List<Path> =
-        files.map { it.path }.sortedBy { it.toUri() }
+        files.pathsWithoutNested().sortedBy { it.toUri() }
 
     // A copy for a dialog: the selection is changed in place.
     private fun FileItemSet.toFileItemSet(): FileItemSet = FileItemSet().apply { addAll(this@toFileItemSet) }
@@ -1120,6 +1188,7 @@ internal data class FileListUiState(
         val sortOptions: FileSortOptions = FileSortOptions(By.NAME, Order.ASCENDING, true),
         val isViewSortPathSpecific: Boolean = false,
         val canSelectMultiple: Boolean = true, // the selection button and "Select all"
+        val isSelectionMode: Boolean = false, // the selection button is checked
         val showHiddenFiles: Boolean = false,
     )
 
@@ -1131,10 +1200,14 @@ internal data class FileListUiState(
         data class Counts(val directoryCount: Int, val fileCount: Int) : Subtitle
     }
 
+    // The selection island; isVisible is the selection mode, the island itself shows with
+    // selected files only.
     data class SelectionBar(
         val isVisible: Boolean = false,
         val count: Int = 0,
+        val counts: SelectionCounts = SelectionCounts(), // the label of the island
         val actions: List<FileListSelectionAction> = emptyList(),
+        val isAllSelected: Boolean = false, // "Select all" is checked
     )
 
     data class BottomBar(
