@@ -347,7 +347,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
             launch { searchViewExpandedLiveData.asFlow().collect { onSearchViewExpandedChanged(it) } }
             launch { _searchViewQueryLiveData.asFlow().collect { onSearchViewQueryChanged(it) } }
             launch { viewTypeLiveData.asFlow().collect { onViewTypeChanged(it) } }
+            launch {
+                Settings.FILE_LIST_SEARCH_VIEW_TYPE.asFlow().collect { onSearchViewTypeChanged(it) }
+            }
             launch { sortOptionsLiveData.asFlow().collect { onSortOptionsChanged(it) } }
+            launch {
+                Settings.FILE_LIST_SEARCH_DIRECTORIES_FIRST.asFlow()
+                    .collect { onSearchDirectoriesFirstChanged(it) }
+            }
             launch {
                 viewSortPathSpecificLiveData.asFlow().collect { onViewSortPathSpecificChanged(it) }
             }
@@ -392,13 +399,29 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
         _uiState.update { it.copy(topBar = it.topBar.copy(isSearchExpanded = expanded)) }
+        updateViewType()
     }
 
     private fun onSearchViewQueryChanged(query: String) {
         _uiState.update { it.copy(topBar = it.topBar.copy(searchQuery = query)) }
     }
 
+    // The view of the directory and of the search results; the shown one depends on the search.
+    private var directoryViewType = FileViewType.LIST
+    private var searchViewType = FileViewType.LIST
+
     private fun onViewTypeChanged(viewType: FileViewType) {
+        directoryViewType = viewType
+        updateViewType()
+    }
+
+    private fun onSearchViewTypeChanged(viewType: FileViewType) {
+        searchViewType = viewType
+        updateViewType()
+    }
+
+    private fun updateViewType() {
+        val viewType = if (_uiState.value.topBar.isSearchExpanded) searchViewType else directoryViewType
         _uiState.update {
             it.copy(
                 content = it.content.copy(viewType = viewType),
@@ -407,8 +430,34 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
     }
 
+    // In the search the view and "Directories first" are for the results only.
+    private fun selectViewType(viewType: FileViewType) {
+        if (isSearchViewExpanded) {
+            Settings.FILE_LIST_SEARCH_VIEW_TYPE.putValue(viewType)
+        } else {
+            this.viewType = viewType
+        }
+    }
+
+    private fun toggleDirectoriesFirst() {
+        if (isSearchViewExpanded) {
+            Settings.FILE_LIST_SEARCH_DIRECTORIES_FIRST.putValue(
+                !Settings.FILE_LIST_SEARCH_DIRECTORIES_FIRST.valueCompat
+            )
+        } else {
+            setSortDirectoriesFirst(!sortOptions.isDirectoriesFirst)
+        }
+    }
+
     private fun onSortOptionsChanged(sortOptions: FileSortOptions) {
         _uiState.update { it.copy(topBar = it.topBar.copy(sortOptions = sortOptions)) }
+        updateFiles()
+    }
+
+    private fun onSearchDirectoriesFirstChanged(isDirectoriesFirst: Boolean) {
+        _uiState.update {
+            it.copy(topBar = it.topBar.copy(isSearchDirectoriesFirst = isDirectoriesFirst))
+        }
         updateFiles()
     }
 
@@ -416,10 +465,19 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _uiState.update { it.copy(topBar = it.topBar.copy(isViewSortPathSpecific = pathSpecific)) }
     }
 
+    // Hiding the hidden files deselects them: no selection is left out of sight. On the setting,
+    // not on the menu item: Ctrl+H and another window change it too.
     private fun onShowHiddenFilesChanged(showHiddenFiles: Boolean) {
         _uiState.update { it.copy(topBar = it.topBar.copy(showHiddenFiles = showHiddenFiles)) }
+        if (!showHiddenFiles) {
+            deselectHiddenFiles()
+        }
         updateFiles()
     }
+
+    // The search directory while there are search results, otherwise null.
+    private val searchDirectory: Path?
+        get() = if (searchState.isSearching) currentPath else null
 
     private fun onFileNameEllipsizeChanged(fileNameEllipsize: TextUtils.TruncateAt) {
         _uiState.update { it.copy(content = it.content.copy(nameEllipsize = fileNameEllipsize)) }
@@ -459,8 +517,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val allFiles = _fileListLiveData.value?.value ?: return
         val topBar = _uiState.value.topBar
         val isSearching = searchState.isSearching
-        val files =
-            filterAndSortFiles(allFiles, topBar.showHiddenFiles, topBar.sortOptions, isSearching)
+        val files = filterAndSortFiles(
+            allFiles, topBar.showHiddenFiles, topBar.sortOptions, searchDirectory,
+            topBar.isSearchDirectoriesFirst
+        )
         if (isSearching != lastIsSearching) {
             lastIsSearching = isSearching
             _events.trySend(FileListEvent.ScrollTo(ScrollPosition(0, 0)))
@@ -646,8 +706,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
         when (action) {
             FileListTopBarAction.CREATE_FILE -> showDialog(FileListDialog.CreateFile)
             FileListTopBarAction.CREATE_DIRECTORY -> showDialog(FileListDialog.CreateDirectory)
-            FileListTopBarAction.VIEW_LIST -> viewType = FileViewType.LIST
-            FileListTopBarAction.VIEW_GRID -> viewType = FileViewType.GRID
+            FileListTopBarAction.VIEW_LIST -> selectViewType(FileViewType.LIST)
+            FileListTopBarAction.VIEW_GRID -> selectViewType(FileViewType.GRID)
             FileListTopBarAction.SORT_BY_NAME -> setSortBy(By.NAME)
             FileListTopBarAction.SORT_BY_TYPE -> setSortBy(By.TYPE)
             FileListTopBarAction.SORT_BY_SIZE -> setSortBy(By.SIZE)
@@ -656,8 +716,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 setSortOrder(
                     if (sortOptions.order != Order.ASCENDING) Order.ASCENDING else Order.DESCENDING
                 )
-            FileListTopBarAction.SORT_DIRECTORIES_FIRST ->
-                setSortDirectoriesFirst(!sortOptions.isDirectoriesFirst)
+            FileListTopBarAction.SORT_DIRECTORIES_FIRST -> toggleDirectoriesFirst()
             FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC ->
                 isViewSortPathSpecific = !isViewSortPathSpecific
             FileListTopBarAction.NEW_TASK -> sendEvent(FileListEvent.OpenInNewTask(currentPath))
@@ -1060,6 +1119,17 @@ class FileListViewModel : ViewModel(), FileItemListener {
         replaceSelectedFiles(snapshot)
     }
 
+    // The same check as the filter of the list; the snapshot of "Select all" loses them too.
+    private fun deselectHiddenFiles() {
+        val searchDirectory = searchDirectory
+        selectAllSnapshot = selectAllSnapshot
+            ?.filterTo(fileItemSetOf()) { !isFileHidden(it, searchDirectory) }
+        val hiddenFiles = selectedFiles.filterTo(fileItemSetOf()) { isFileHidden(it, searchDirectory) }
+        if (hiddenFiles.isNotEmpty()) {
+            selectFiles(hiddenFiles, false)
+        }
+    }
+
     private fun selectAllFiles() {
         val pickOptions = pickOptions
         val files = _uiState.value.content.files
@@ -1184,8 +1254,9 @@ internal data class FileListUiState(
         val subtitle: Subtitle? = null,
         val isSearchExpanded: Boolean = false,
         val searchQuery: String = "", // the initial text of the search field
-        val viewType: FileViewType = FileViewType.LIST,
+        val viewType: FileViewType = FileViewType.LIST, // of the search results in the search
         val sortOptions: FileSortOptions = FileSortOptions(By.NAME, Order.ASCENDING, true),
+        val isSearchDirectoriesFirst: Boolean = false,
         val isViewSortPathSpecific: Boolean = false,
         val canSelectMultiple: Boolean = true, // the selection button and "Select all"
         val isSelectionMode: Boolean = false, // the selection button is checked

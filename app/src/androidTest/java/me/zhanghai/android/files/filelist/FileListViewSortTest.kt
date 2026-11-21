@@ -84,11 +84,11 @@ class FileListViewSortTest {
             screen.assertShown("plain.txt")
             screen.assertAbsent(".secret.txt")
 
-            screen.openOverflowMenu()
+            screen.openViewSortMenu()
             screen.clickText(showHidden)
             screen.assertShown(".secret.txt")
 
-            screen.openOverflowMenu()
+            screen.openViewSortMenu()
             screen.clickText(showHidden)
             screen.assertGone(".secret.txt")
         }

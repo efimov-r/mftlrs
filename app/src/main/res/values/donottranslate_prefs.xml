@@ -17,6 +17,10 @@
     <string name="pref_key_file_list_view_type">key_file_list_view_type</string>
     <string name="pref_default_value_file_list_view_type">0</string>
     <string name="pref_key_file_list_sort_options">key_file_list_sort_options</string>
+    <string name="pref_key_file_list_search_view_type">key_file_list_search_view_type</string>
+    <string name="pref_default_value_file_list_search_view_type">0</string>
+    <string name="pref_key_file_list_search_directories_first">key_file_list_search_directories_first</string>
+    <bool name="pref_default_value_file_list_search_directories_first">false</bool>
     <string name="pref_key_create_archive_type">key_create_archive_type</string>
 
     <string name="pref_key_ftp_server_state">key_ftp_server_state</string>

@@ -61,21 +61,41 @@ internal fun FileListUiState.Content.withStatus(
     )
 }
 
-// Результаты поиска не сортируются: остаются в порядке нахождения
+// searchDirectory — папка поиска, null вне поиска. Результаты поиска не сортируются: остаются в порядке
+// нахождения, «Папки первые» поиска только поднимает папки наверх
 internal fun filterAndSortFiles(
     files: List<FileItem>,
     showHiddenFiles: Boolean,
     sortOptions: FileSortOptions,
-    isSearching: Boolean,
+    searchDirectory: Path?,
+    isSearchDirectoriesFirst: Boolean,
 ): List<FileItem> {
     var result = files
     if (!showHiddenFiles) {
-        result = result.filterNot { it.isHidden }
+        result = result.filterNot { isFileHidden(it, searchDirectory) }
     }
-    if (!isSearching) {
-        result = result.sortedWith(sortOptions.createComparator())
+    return when {
+        searchDirectory == null -> result.sortedWith(sortOptions.createComparator())
+        isSearchDirectoriesFirst -> result.sortedBy { !it.attributes.isDirectory } // сортировка стабильная
+        else -> result
     }
-    return result
+}
+
+// Пропадает ли файл при выключенных скрытых. В поиске — и содержимое папок с точкой ниже папки поиска
+// (`.git/config`). Этой же проверкой снимаются отметки при выключении скрытых
+internal fun isFileHidden(file: FileItem, searchDirectory: Path?): Boolean =
+    file.isHidden || searchDirectory != null && isInHiddenDirectory(file.path, searchDirectory)
+
+// Скрытая — по точке в начале имени, как isHidden провайдеров; в архивах скрытых нет
+private fun isInHiddenDirectory(path: Path, searchDirectory: Path): Boolean {
+    if (path.isArchivePath) return false
+
+    var parent = path.parent
+    while (parent != null && parent != searchDirectory) {
+        if (parent.fileName?.toString()?.startsWith('.') == true) return true
+        parent = parent.parent
+    }
+    return false
 }
 
 // Действия островка выделения, по важности: что не влезло в ряд, уходит в ⋮ с конца списка. Были

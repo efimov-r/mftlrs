@@ -54,6 +54,19 @@ object Settings {
             FileSortOptions(FileSortOptions.By.NAME, FileSortOptions.Order.ASCENDING, true)
         )
 
+    // Search results have their own view and "Directories first", for all directories.
+    val FILE_LIST_SEARCH_VIEW_TYPE: SettingLiveData<FileViewType> =
+        EnumSettingLiveData(
+            R.string.pref_key_file_list_search_view_type,
+            R.string.pref_default_value_file_list_search_view_type, FileViewType::class.java
+        )
+
+    val FILE_LIST_SEARCH_DIRECTORIES_FIRST: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_search_directories_first,
+            R.bool.pref_default_value_file_list_search_directories_first
+        )
+
     val CREATE_ARCHIVE_TYPE: SettingLiveData<Int> =
         ResourceIdSettingLiveData(R.string.pref_key_create_archive_type, R.id.zipRadio)
 

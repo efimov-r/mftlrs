@@ -206,6 +206,7 @@ internal fun FileListTopBar(
             if (isSelectionToggleVisible) {
                 selectionToggle()
             }
+            ViewSortMenu(state, onAction)
         } else {
             // Без значка слева заголовок — у края экрана с обычным отступом
             Title(
@@ -382,7 +383,8 @@ private fun CreateMenu(onAction: (FileListTopBarAction) -> Unit) {
     }
 }
 
-// «Вид и сортировка»: группы с одним выбором и флажки, между группами — разделитель
+// «Вид и сортировка»: группы с одним выбором и флажки, между группами — разделитель. В поиске — только вид и
+// «Папки первые» выдачи: она не сортируется. «Показывать скрытые» — для всего приложения, отдельно в конце
 @Composable
 private fun ViewSortMenu(
     state: FileListUiState.TopBar,
@@ -390,6 +392,7 @@ private fun ViewSortMenu(
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     val sortOptions = state.sortOptions
+    val isSearch = state.isSearchExpanded
 
     fun select(action: FileListTopBarAction) {
         isExpanded = false
@@ -413,33 +416,42 @@ private fun ViewSortMenu(
                 select(FileListTopBarAction.VIEW_GRID)
             }
             HorizontalDivider()
-            RadioItem(R.string.file_list_action_sort_by_name, sortOptions.by == By.NAME) {
-                select(FileListTopBarAction.SORT_BY_NAME)
+            if (!isSearch) {
+                RadioItem(R.string.file_list_action_sort_by_name, sortOptions.by == By.NAME) {
+                    select(FileListTopBarAction.SORT_BY_NAME)
+                }
+                RadioItem(R.string.file_list_action_sort_by_type, sortOptions.by == By.TYPE) {
+                    select(FileListTopBarAction.SORT_BY_TYPE)
+                }
+                RadioItem(R.string.file_list_action_sort_by_size, sortOptions.by == By.SIZE) {
+                    select(FileListTopBarAction.SORT_BY_SIZE)
+                }
+                RadioItem(R.string.file_list_action_sort_by_last_modified, sortOptions.by == By.LAST_MODIFIED) {
+                    select(FileListTopBarAction.SORT_BY_LAST_MODIFIED)
+                }
+                CheckItem(R.string.file_list_action_sort_order_ascending, sortOptions.order == Order.ASCENDING) {
+                    select(FileListTopBarAction.SORT_ORDER_ASCENDING)
+                }
             }
-            RadioItem(R.string.file_list_action_sort_by_type, sortOptions.by == By.TYPE) {
-                select(FileListTopBarAction.SORT_BY_TYPE)
-            }
-            RadioItem(R.string.file_list_action_sort_by_size, sortOptions.by == By.SIZE) {
-                select(FileListTopBarAction.SORT_BY_SIZE)
-            }
-            RadioItem(R.string.file_list_action_sort_by_last_modified, sortOptions.by == By.LAST_MODIFIED) {
-                select(FileListTopBarAction.SORT_BY_LAST_MODIFIED)
-            }
-            CheckItem(R.string.file_list_action_sort_order_ascending, sortOptions.order == Order.ASCENDING) {
-                select(FileListTopBarAction.SORT_ORDER_ASCENDING)
-            }
-            CheckItem(R.string.file_list_action_sort_directories_first, sortOptions.isDirectoriesFirst) {
+            val isDirectoriesFirst = if (isSearch) state.isSearchDirectoriesFirst else sortOptions.isDirectoriesFirst
+            CheckItem(R.string.file_list_action_sort_directories_first, isDirectoriesFirst) {
                 select(FileListTopBarAction.SORT_DIRECTORIES_FIRST)
             }
             HorizontalDivider()
-            CheckItem(R.string.file_list_action_view_sort_path_specific, state.isViewSortPathSpecific) {
-                select(FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC)
+            if (!isSearch) {
+                CheckItem(R.string.file_list_action_view_sort_path_specific, state.isViewSortPathSpecific) {
+                    select(FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC)
+                }
+                HorizontalDivider()
+            }
+            CheckItem(R.string.file_list_action_show_hidden_files, state.showHiddenFiles) {
+                select(FileListTopBarAction.SHOW_HIDDEN_FILES)
             }
         }
     }
 }
 
-// Меню ⋮: пункты и порядок — как в menu/file_list.xml
+// Меню ⋮: пункты и порядок — как в menu/file_list.xml, без «Показывать скрытые» — он в «Вид и сортировка»
 @Composable
 private fun OverflowMenu(
     state: FileListUiState.TopBar,
@@ -470,9 +482,6 @@ private fun OverflowMenu(
             // Вход в режим выбора сразу со всеми; в режиме «Выбрать все» — в островке
             if (state.canSelectMultiple && !state.isSelectionMode) {
                 TextItem(R.string.select_all) { select(FileListTopBarAction.SELECT_ALL) }
-            }
-            CheckItem(R.string.file_list_action_show_hidden_files, state.showHiddenFiles) {
-                select(FileListTopBarAction.SHOW_HIDDEN_FILES)
             }
             TextItem(R.string.share) { select(FileListTopBarAction.SHARE) }
             TextItem(R.string.file_list_action_copy_path) { select(FileListTopBarAction.COPY_PATH) }

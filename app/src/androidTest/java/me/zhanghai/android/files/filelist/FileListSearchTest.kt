@@ -30,7 +30,7 @@ class FileListSearchTest {
         sandbox.file("hay.txt")
     }
 
-    /** 48, 49: результаты из подпапок, лишнее пропадает; «Вид и сортировка» скрыт. */
+    /** 48: результаты из подпапок, лишнее пропадает. */
     @Test
     fun search_showsMatchesFromSubdirectories() {
         screen.launch().use {
@@ -38,7 +38,21 @@ class FileListSearchTest {
             screen.assertShown("needle_deep.txt")
             screen.assertShown("needle_top.txt")
             screen.assertGone("hay.txt")
-            screen.assertAbsent(By.desc(viewSort), viewSort)
+        }
+    }
+
+    /** 49: в поиске «Вид и сортировка» — без сортировки и «Только для этой папки», со скрытыми. */
+    @Test
+    fun search_viewSortMenuWithoutSorting() {
+        screen.launch().use {
+            search("needle")
+            screen.assertShown("needle_deep.txt")
+
+            screen.openViewSortMenu()
+            screen.assertShown(screen.string(R.string.file_list_action_sort_directories_first))
+            screen.assertShown(screen.string(R.string.file_list_action_show_hidden_files))
+            screen.assertAbsent(screen.string(R.string.file_list_action_sort_by_name))
+            screen.assertAbsent(screen.string(R.string.file_list_action_view_sort_path_specific))
         }
     }
 
