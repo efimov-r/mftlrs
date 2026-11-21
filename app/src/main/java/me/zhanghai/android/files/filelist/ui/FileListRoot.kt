@@ -71,17 +71,15 @@ internal fun FileListRoot(
         FileListScreen(
             windowInsets = screenInsets,
             isBottomBarVisible = state.bottomBar.isVisible,
+            isSelectionBarVisible = state.selectionBar.isVisible,
             topBar = {
                 FileListTopBar(
                     state = state.topBar,
-                    selectionBar = state.selectionBar,
                     onSearchExpand = { viewModel.expandSearch() },
                     onSearchCollapse = { viewModel.collapseSearch() },
                     onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
                     onSearchSubmit = { viewModel.onSearchSubmit(it) },
                     onAction = { viewModel.onTopBarAction(it) },
-                    onSelectionClose = { viewModel.stopSelectionMode() },
-                    onSelectionAction = { viewModel.onSelectionAction(it) },
                 )
             },
             breadcrumbs = {
@@ -90,6 +88,13 @@ internal fun FileListRoot(
                     onNavigate = { viewModel.navigateTo(it) },
                     onCopyPath = onCopyPath,
                     onOpenInNewTask = onOpenInNewTask,
+                )
+            },
+            selectionBar = {
+                FileListSelectionBar(
+                    state = state.selectionBar,
+                    onClose = { viewModel.stopSelectionMode() },
+                    onAction = { viewModel.onSelectionAction(it) },
                 )
             },
             content = { bottomInset ->

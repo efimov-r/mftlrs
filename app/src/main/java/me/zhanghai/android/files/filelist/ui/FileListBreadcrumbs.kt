@@ -44,8 +44,10 @@ import me.zhanghai.android.files.filelist.data.BreadcrumbData
 
 // Хлебные крошки главного экрана — перенос BreadcrumbLayout и menu/file_list_breadcrumb.xml
 
-private val ITEM_HEIGHT = 40.dp // маска ripple из breadcrumb_item_foreground.xml
-private val ITEM_SHAPE = RoundedCornerShape(20.dp)
+private val ROW_HEIGHT = 36.dp // было 48: экономим высоту экрана
+private val ITEM_HEIGHT = 32.dp
+private val ITEM_SHAPE = RoundedCornerShape(16.dp)
+private val ITEM_PADDING_START = 12.dp
 
 @Composable
 internal fun FileListBreadcrumbs(
@@ -74,9 +76,10 @@ internal fun FileListBreadcrumbs(
         state = listState,
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.tab_layout_height)),
+            .height(ROW_HEIGHT),
+        // Текст первой крошки — под заголовком верхней панели, у края экрана
         contentPadding = PaddingValues(
-            start = dimensionResource(R.dimen.content_start_margin_minus_12dp),
+            start = dimensionResource(R.dimen.screen_edge_margin) - ITEM_PADDING_START,
             end = dimensionResource(R.dimen.screen_edge_margin_minus_12dp),
         ),
         verticalAlignment = Alignment.CenterVertically,
@@ -127,7 +130,7 @@ private fun BreadcrumbItem(
                     onLongClick = { isMenuExpanded = true },
                     onClick = onClick,
                 )
-                .padding(start = 12.dp, end = 4.dp),
+                .padding(start = ITEM_PADDING_START, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

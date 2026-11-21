@@ -53,7 +53,6 @@ import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -74,7 +73,6 @@ import me.zhanghai.android.files.settings.FileViewType
 
 internal val TITLE_START = 72.dp // contentInsetStartWithNavigation тулбара; нужен и нижней панели
 private val SUBTITLE_SIZE = 12.sp // TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small, там 12dp
-
 // Пункты панели выделения: с иконкой — кнопка на панели, без — пункт меню ⋮
 internal enum class FileListSelectionAction(
     @StringRes val titleRes: Int,
@@ -162,58 +160,18 @@ private fun subtitleText(subtitle: FileListUiState.Subtitle?): String =
         }
     }
 
+// Основная панель. В режиме выбора её вместе с крошками закрывает FileListSelectionBar
 @Composable
 internal fun FileListTopBar(
     state: FileListUiState.TopBar,
-    selectionBar: FileListUiState.SelectionBar, // при скрытии гаснет со старыми заголовком и пунктами
     onSearchExpand: () -> Unit,
     onSearchCollapse: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onSearchSubmit: (String) -> Unit,
     onAction: (FileListTopBarAction) -> Unit,
-    onSelectionClose: () -> Unit,
-    onSelectionAction: (FileListSelectionAction) -> Unit,
-) {
-    val fadeDuration = integerResource(android.R.integer.config_shortAnimTime)
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        MainBar(
-            state = state,
-            onSearchExpand = onSearchExpand,
-            onSearchCollapse = onSearchCollapse,
-            onSearchQueryChange = onSearchQueryChange,
-            onSearchSubmit = onSearchSubmit,
-            onAction = onAction,
-            // Под панелью выделения основная остаётся (поиск не теряет текст), но скрыта от TalkBack и тестов
-            modifier = if (selectionBar.isVisible) Modifier.clearAndSetSemantics {} else Modifier,
-        )
-        AnimatedVisibility(
-            visible = selectionBar.isVisible,
-            enter = fadeIn(tween(fadeDuration)),
-            exit = fadeOut(tween(fadeDuration)),
-        ) {
-            SelectionBar(
-                title = stringResource(R.string.file_list_select_title_format, selectionBar.count),
-                actions = selectionBar.actions,
-                onClose = onSelectionClose,
-                onAction = onSelectionAction,
-            )
-        }
-    }
-}
-
-@Composable
-private fun MainBar(
-    state: FileListUiState.TopBar,
-    onSearchExpand: () -> Unit,
-    onSearchCollapse: () -> Unit,
-    onSearchQueryChange: (String) -> Unit,
-    onSearchSubmit: (String) -> Unit,
-    onAction: (FileListTopBarAction) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(
                 start = dimensionResource(R.dimen.file_list_toolbar_padding_start),
@@ -264,7 +222,31 @@ private fun MainBar(
     }
 }
 
-// Панель выделения: крестик, «Выбрано: N», кнопки и меню ⋮. Непрозрачная, касания до основной не пропускает
+// Панель выделения поверх верхней панели, с затуханием: крестик, «Выбрано: N», кнопки действий и меню ⋮.
+// При скрытии гаснет со старыми заголовком и пунктами. Непрозрачная, касания под себя не пропускает.
+// Крошки под ней работают: переход по ним снимает выделение (FileListViewModel.onCurrentPathChanged)
+@Composable
+internal fun FileListSelectionBar(
+    state: FileListUiState.SelectionBar,
+    onClose: () -> Unit,
+    onAction: (FileListSelectionAction) -> Unit,
+) {
+    val fadeDuration = integerResource(android.R.integer.config_shortAnimTime)
+
+    AnimatedVisibility(
+        visible = state.isVisible,
+        enter = fadeIn(tween(fadeDuration)),
+        exit = fadeOut(tween(fadeDuration)),
+    ) {
+        SelectionBar(
+            title = stringResource(R.string.file_list_select_title_format, state.count),
+            actions = state.actions,
+            onClose = onClose,
+            onAction = onAction,
+        )
+    }
+}
+
 @Composable
 private fun SelectionBar(
     title: String,

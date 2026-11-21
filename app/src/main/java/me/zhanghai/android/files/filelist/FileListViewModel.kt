@@ -371,7 +371,17 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _uiState.update { it.copy(isNavigationOpen = open) }
     }
 
+    // The path the screen was last shown for; null until the first one.
+    private var lastPath: Path? = null
+
+    // Going to another directory in any way ends the selection mode: the selection is kept in
+    // one directory only.
     private fun onCurrentPathChanged() {
+        val path = currentPath
+        if (lastPath != null && path != lastPath) {
+            stopSelectionMode()
+        }
+        lastPath = path
         updateSelectionBar()
         updateBottomBar()
     }
