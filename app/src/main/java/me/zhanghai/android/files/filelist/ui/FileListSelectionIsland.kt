@@ -54,13 +54,14 @@ import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.SelectionCounts
 
 // Островок выделения: плавает внизу по центру, пока отмечен хоть один файл. Сверху слева — что отмечено
-// («2 папки, 5 файлов, 1 ссылка») отдельной строкой, чтобы текст не двигал кнопки; под ним действия по
+// («Выбрано: 2 папки, 5 файлов, 1 ссылка») отдельной строкой, чтобы текст не двигал кнопки; под ним действия по
 // важности (selectionBarActions): что не влезло в ряд — в ⋮. OPEN и CREATE — заметная кнопка с текстом,
 // «Выбрать все» — переключатель. Выход из режима — «Назад» или кнопка выделения сверху
 
 private val BUTTON_SIZE = 56.dp
 private val ICON_SIZE = 32.dp
 private val LABEL_TOP_PADDING = 8.dp
+private val LABEL_START_PADDING = (BUTTON_SIZE - ICON_SIZE) / 2 + 10.dp // от края иконки первой кнопки
 private val LABEL_HEIGHT = 16.dp // высота строки labelMedium
 private val BOTTOM_PADDING = 4.dp
 private val PRIMARY_BUTTON_WIDTH = 120.dp // оценка кнопки с текстом: под неё освобождается место в ряду
@@ -127,8 +128,7 @@ private fun Island(
         val shownCount = (capacity - 1).coerceAtLeast(0) // одно место — под ⋮
         iconActions.take(shownCount) to iconActions.drop(shownCount)
     }
-    val label = countsText(state.counts)
-    val labelDescription = stringResource(R.string.file_list_select_description_format, label)
+    val label = stringResource(R.string.file_list_select_description_format, countsText(state.counts))
 
     Surface(
         modifier = Modifier
@@ -141,10 +141,7 @@ private fun Island(
         Column(modifier = Modifier.padding(start = ISLAND_PADDING, end = ISLAND_PADDING, bottom = BOTTOM_PADDING)) {
             Text(
                 text = label,
-                // Начало текста — по краю иконки первой кнопки; TalkBack читает «Выбрано: …»
-                modifier = Modifier
-                    .padding(start = (BUTTON_SIZE - ICON_SIZE) / 2, top = LABEL_TOP_PADDING)
-                    .semantics { contentDescription = labelDescription },
+                modifier = Modifier.padding(start = LABEL_START_PADDING, top = LABEL_TOP_PADDING),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

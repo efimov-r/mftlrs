@@ -292,7 +292,7 @@
     <string name="file_list_action_sort_by_name">Όνομα</string>
     <string name="file_list_action_sort_by_type">Τύπος</string>
     <string name="file_list_action_sort_by_size">Μέγεθος</string>
-    <string name="file_list_action_sort_by_last_modified">Τελευταία τροποποίηση</string>
+    <string name="file_list_action_sort_by_last_modified">Τροποπ.</string>
     <string name="file_list_action_sort_order_ascending">Αύξουσα</string>
     <string name="file_list_action_sort_directories_first">Πρώτα οι φάκελοι</string>
     <string name="file_list_action_view_sort_path_specific">Μόνο για αυτό τον φάκελο</string>

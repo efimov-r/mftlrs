@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.graphics.Insets
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,7 +59,11 @@ internal fun FileListRoot(
     BackHandler(enabled = state.selectionBar.isVisible) { viewModel.stopSelectionMode() }
     // Нижнюю панель мест «Назад» закрывает сама: у неё своё окно
 
-    val isFabVisible = !LocalConfiguration.current.isPersistentNavigation &&
+    // «Вид и сортировка»: один флаг на нижнюю панель и popover — при смене ширины окна панель переезжает
+    var isViewSortOpen by rememberSaveable { mutableStateOf(false) }
+    val isWide = LocalConfiguration.current.isPersistentNavigation
+
+    val isFabVisible = !isWide &&
         !state.topBar.isSearchExpanded &&
         !state.selectionBar.isVisible
 
@@ -78,6 +85,8 @@ internal fun FileListRoot(
                     onSearchCollapse = { viewModel.collapseSearch() },
                     onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
                     onSearchSubmit = { viewModel.onSearchSubmit(it) },
+                    isViewSortOpen = isViewSortOpen,
+                    onViewSortOpenChange = { isViewSortOpen = it },
                     onAction = { viewModel.onTopBarAction(it) },
                 )
             },
@@ -127,6 +136,15 @@ internal fun FileListRoot(
             },
         )
     }
+
+    // После остальных BackHandler: «Назад» закрывает панель первой
+    FileListViewSortSheet(
+        visible = isViewSortOpen && !isWide,
+        state = state.topBar,
+        windowInsets = windowInsets,
+        onAction = { viewModel.onTopBarAction(it) },
+        onDismissRequest = { isViewSortOpen = false },
+    )
 
     // Каждый в своём окне
     state.dialog?.let { FileListDialogHost(it, viewModel) }

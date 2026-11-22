@@ -292,7 +292,7 @@
     <string name="file_list_action_sort_by_name">Name</string>
     <string name="file_list_action_sort_by_type">Typ</string>
     <string name="file_list_action_sort_by_size">Größe</string>
-    <string name="file_list_action_sort_by_last_modified">Zuletzt geändert</string>
+    <string name="file_list_action_sort_by_last_modified">Geändert</string>
     <string name="file_list_action_sort_order_ascending">Aufsteigend</string>
     <string name="file_list_action_sort_directories_first">Ordner zuerst</string>
     <string name="file_list_action_view_sort_path_specific">Nur für diesen Ordner</string>

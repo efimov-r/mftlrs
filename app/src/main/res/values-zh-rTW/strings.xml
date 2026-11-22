@@ -262,7 +262,7 @@
     <string name="file_list_action_sort_by_name">名稱</string>
     <string name="file_list_action_sort_by_type">類型</string>
     <string name="file_list_action_sort_by_size">大小</string>
-    <string name="file_list_action_sort_by_last_modified">最後修改</string>
+    <string name="file_list_action_sort_by_last_modified">修改日期</string>
     <string name="file_list_action_sort_order_ascending">升序</string>
     <string name="file_list_action_sort_directories_first">資料夾優先</string>
     <string name="file_list_action_view_sort_path_specific">僅用於此資料夾</string>

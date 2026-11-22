@@ -348,7 +348,7 @@
     <string name="file_list_action_sort_by_name">Nazwa</string>
     <string name="file_list_action_sort_by_type">Typ</string>
     <string name="file_list_action_sort_by_size">Rozmiar</string>
-    <string name="file_list_action_sort_by_last_modified">Ostatnia modyfikacja</string>
+    <string name="file_list_action_sort_by_last_modified">Zmieniono</string>
     <string name="file_list_action_sort_order_ascending">Rosnąco</string>
     <string name="file_list_action_sort_directories_first">Najpierw katalogi</string>
     <string name="file_list_action_view_sort_path_specific">Tylko dla tego folderu</string>

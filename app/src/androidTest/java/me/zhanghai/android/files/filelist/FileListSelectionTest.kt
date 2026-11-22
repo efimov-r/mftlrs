@@ -57,6 +57,7 @@ class FileListSelectionTest {
         screen.launch().use {
             screen.openViewSortMenu()
             screen.clickText(screen.string(R.string.file_list_action_view_grid))
+            screen.closeViewSortPanel()
             screen.assertSameRow("a.txt", "b.txt")
 
             screen.selectFiles("b.txt")

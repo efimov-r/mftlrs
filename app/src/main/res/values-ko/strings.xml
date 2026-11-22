@@ -264,7 +264,7 @@
     <string name="file_list_action_sort_by_name">이름</string>
     <string name="file_list_action_sort_by_type">유형</string>
     <string name="file_list_action_sort_by_size">크기</string>
-    <string name="file_list_action_sort_by_last_modified">수정된 날짜</string>
+    <string name="file_list_action_sort_by_last_modified">수정 날짜</string>
     <string name="file_list_action_sort_order_ascending">오름차순</string>
     <string name="file_list_action_sort_directories_first">폴더를 먼저 표시</string>
     <string name="file_list_action_view_sort_path_specific">이 폴더에만 적용</string>

@@ -292,7 +292,7 @@
     <string name="file_list_action_sort_by_name">Naam</string>
     <string name="file_list_action_sort_by_type">Soort</string>
     <string name="file_list_action_sort_by_size">Grootte</string>
-    <string name="file_list_action_sort_by_last_modified">Aangepast op</string>
+    <string name="file_list_action_sort_by_last_modified">Gewijzigd</string>
     <string name="file_list_action_sort_order_ascending">Oplopend</string>
     <string name="file_list_action_sort_directories_first">Mappen vóór bestanden</string>
     <string name="file_list_action_view_sort_path_specific">Alleen in deze map</string>

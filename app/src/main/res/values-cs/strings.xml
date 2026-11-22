@@ -348,7 +348,7 @@
     <string name="file_list_action_sort_by_name">Název</string>
     <string name="file_list_action_sort_by_type">Typ</string>
     <string name="file_list_action_sort_by_size">Velikost</string>
-    <string name="file_list_action_sort_by_last_modified">Naposledy změněno</string>
+    <string name="file_list_action_sort_by_last_modified">Změněno</string>
     <string name="file_list_action_sort_order_ascending">Vzestupně</string>
     <string name="file_list_action_sort_directories_first">Složky jako první</string>
     <string name="file_list_action_view_sort_path_specific">Jen pro tuto složku</string>

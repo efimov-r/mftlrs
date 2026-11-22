@@ -350,7 +350,7 @@
     <string name="file_list_action_sort_by_name">Имя</string>
     <string name="file_list_action_sort_by_type">Тип</string>
     <string name="file_list_action_sort_by_size">Размер</string>
-    <string name="file_list_action_sort_by_last_modified">Последнее изменение</string>
+    <string name="file_list_action_sort_by_last_modified">Дата изм.</string>
     <string name="file_list_action_sort_order_ascending">По возрастанию</string>
     <string name="file_list_action_sort_directories_first">Папки первые</string>
     <string name="file_list_action_view_sort_path_specific">Только для этой папки</string>

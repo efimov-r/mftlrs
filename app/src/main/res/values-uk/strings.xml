@@ -350,7 +350,7 @@
     <string name="file_list_action_sort_by_name">Назва</string>
     <string name="file_list_action_sort_by_type">Тип</string>
     <string name="file_list_action_sort_by_size">Розмір</string>
-    <string name="file_list_action_sort_by_last_modified">Востаннє змінено</string>
+    <string name="file_list_action_sort_by_last_modified">Дата зм.</string>
     <string name="file_list_action_sort_order_ascending">Зростання</string>
     <string name="file_list_action_sort_directories_first">Теки спочатку</string>
     <string name="file_list_action_view_sort_path_specific">Тільки для цієї теки</string>

@@ -30,15 +30,17 @@ class FileListViewSortTest {
 
             screen.openViewSortMenu()
             screen.clickText(screen.string(R.string.file_list_action_view_grid))
-            screen.assertSameRow("aa.txt", "bb.txt")
+            screen.assertSameRow("aa.txt", "bb.txt") // панель открыта: изменения видны сразу
 
-            screen.openViewSortMenu()
             screen.clickText(screen.string(R.string.file_list_action_view_list))
+            screen.assertVerticalOrder("aa.txt", "bb.txt")
+
+            screen.closeViewSortPanel()
             screen.assertVerticalOrder("aa.txt", "bb.txt")
         }
     }
 
-    /** 18: сортировка по размеру, затем по убыванию. */
+    /** 18: сортировка по размеру, затем по убыванию — в одной открытой панели. */
     @Test
     fun sortBySize_thenDescending_reordersFiles() {
         sandbox.file("a.txt", "x".repeat(300))
@@ -52,9 +54,9 @@ class FileListViewSortTest {
             screen.clickText(screen.string(R.string.file_list_action_sort_by_size))
             screen.assertVerticalOrder("b.txt", "c.txt", "a.txt")
 
-            screen.openViewSortMenu()
             screen.clickText(screen.string(R.string.file_list_action_sort_order_ascending))
             screen.assertVerticalOrder("a.txt", "c.txt", "b.txt")
+            screen.closeViewSortPanel()
         }
     }
 
@@ -70,6 +72,7 @@ class FileListViewSortTest {
             screen.openViewSortMenu()
             screen.clickText(screen.string(R.string.file_list_action_sort_directories_first))
             screen.assertVerticalOrder("afile.txt", "zfolder")
+            screen.closeViewSortPanel()
         }
     }
 
@@ -88,9 +91,9 @@ class FileListViewSortTest {
             screen.clickText(showHidden)
             screen.assertShown(".secret.txt")
 
-            screen.openViewSortMenu()
             screen.clickText(showHidden)
             screen.assertGone(".secret.txt")
+            screen.closeViewSortPanel()
         }
     }
 }

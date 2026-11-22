@@ -292,7 +292,7 @@
     <string name="file_list_action_sort_by_name">Име</string>
     <string name="file_list_action_sort_by_type">Вид</string>
     <string name="file_list_action_sort_by_size">Размер</string>
-    <string name="file_list_action_sort_by_last_modified">Последна промяна</string>
+    <string name="file_list_action_sort_by_last_modified">Дата пром.</string>
     <string name="file_list_action_sort_order_ascending">Възходящ</string>
     <string name="file_list_action_sort_directories_first">Първо папките</string>
     <string name="file_list_action_view_sort_path_specific">Само за тази папка</string>

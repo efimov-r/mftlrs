@@ -19,16 +19,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.integerResource
@@ -60,9 +58,6 @@ import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
-import me.zhanghai.android.files.settings.FileSortOptions.By
-import me.zhanghai.android.files.settings.FileSortOptions.Order
-import me.zhanghai.android.files.settings.FileViewType
 
 // Верхняя панель главного экрана — перенос CrossfadeSubtitleToolbar и menu/file_list.xml; поверх неё —
 // панель выделения, перенос OverlayToolbarActionMode с menu/file_list_select.xml и file_list_pick.xml
@@ -166,9 +161,22 @@ internal fun FileListTopBar(
     onSearchCollapse: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onSearchSubmit: (String) -> Unit,
+    isViewSortOpen: Boolean,
+    onViewSortOpenChange: (Boolean) -> Unit,
     onAction: (FileListTopBarAction) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    val viewSortButton = @Composable {
+        ViewSortButton(
+            state = state,
+            isPanelOpen = isViewSortOpen,
+            onPanelOpenChange = {
+                if (it) focusManager.clearFocus() // клавиатура поиска закрыла бы панель
+                onViewSortOpenChange(it)
+            },
+            onAction = onAction,
+        )
+    }
     val isSelectionToggleVisible = state.canSelectMultiple || state.isSelectionMode
     val selectionToggle = @Composable {
         SelectionToggle(
@@ -206,7 +214,7 @@ internal fun FileListTopBar(
             if (isSelectionToggleVisible) {
                 selectionToggle()
             }
-            ViewSortMenu(state, onAction)
+            viewSortButton()
         } else {
             // Без значка слева заголовок — у края экрана с обычным отступом
             Title(
@@ -228,7 +236,7 @@ internal fun FileListTopBar(
             if (isSelectionToggleVisible) {
                 selectionToggle()
             }
-            ViewSortMenu(state, onAction)
+            viewSortButton()
         }
         OverflowMenu(state, onAction)
     }
@@ -383,70 +391,28 @@ private fun CreateMenu(onAction: (FileListTopBarAction) -> Unit) {
     }
 }
 
-// «Вид и сортировка»: группы с одним выбором и флажки, между группами — разделитель. В поиске — только вид и
-// «Папки первые» выдачи: она не сортируется. «Показывать скрытые» — для всего приложения, отдельно в конце
+// «Вид и сортировка»: кнопка и, в широком окне, всплывающая панель у неё. Нижнюю панель узкого окна ставит
+// FileListRoot — FileListViewSortPanel.kt
 @Composable
-private fun ViewSortMenu(
+private fun ViewSortButton(
     state: FileListUiState.TopBar,
+    isPanelOpen: Boolean,
+    onPanelOpenChange: (Boolean) -> Unit,
     onAction: (FileListTopBarAction) -> Unit,
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
-    val sortOptions = state.sortOptions
-    val isSearch = state.isSearchExpanded
-
-    fun select(action: FileListTopBarAction) {
-        isExpanded = false
-        onAction(action)
-    }
-
     Box {
         BarIcon(
             iconRes = R.drawable.sort_icon_control_normal_24dp,
             descriptionRes = R.string.file_list_action_view_sort,
-            onClick = { isExpanded = true },
+            onClick = { onPanelOpenChange(true) },
         )
-        DropdownMenu(
-            expanded = isExpanded,
-            onDismissRequest = { isExpanded = false },
-        ) {
-            RadioItem(R.string.file_list_action_view_list, state.viewType == FileViewType.LIST) {
-                select(FileListTopBarAction.VIEW_LIST)
-            }
-            RadioItem(R.string.file_list_action_view_grid, state.viewType == FileViewType.GRID) {
-                select(FileListTopBarAction.VIEW_GRID)
-            }
-            HorizontalDivider()
-            if (!isSearch) {
-                RadioItem(R.string.file_list_action_sort_by_name, sortOptions.by == By.NAME) {
-                    select(FileListTopBarAction.SORT_BY_NAME)
-                }
-                RadioItem(R.string.file_list_action_sort_by_type, sortOptions.by == By.TYPE) {
-                    select(FileListTopBarAction.SORT_BY_TYPE)
-                }
-                RadioItem(R.string.file_list_action_sort_by_size, sortOptions.by == By.SIZE) {
-                    select(FileListTopBarAction.SORT_BY_SIZE)
-                }
-                RadioItem(R.string.file_list_action_sort_by_last_modified, sortOptions.by == By.LAST_MODIFIED) {
-                    select(FileListTopBarAction.SORT_BY_LAST_MODIFIED)
-                }
-                CheckItem(R.string.file_list_action_sort_order_ascending, sortOptions.order == Order.ASCENDING) {
-                    select(FileListTopBarAction.SORT_ORDER_ASCENDING)
-                }
-            }
-            val isDirectoriesFirst = if (isSearch) state.isSearchDirectoriesFirst else sortOptions.isDirectoriesFirst
-            CheckItem(R.string.file_list_action_sort_directories_first, isDirectoriesFirst) {
-                select(FileListTopBarAction.SORT_DIRECTORIES_FIRST)
-            }
-            HorizontalDivider()
-            if (!isSearch) {
-                CheckItem(R.string.file_list_action_view_sort_path_specific, state.isViewSortPathSpecific) {
-                    select(FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC)
-                }
-                HorizontalDivider()
-            }
-            CheckItem(R.string.file_list_action_show_hidden_files, state.showHiddenFiles) {
-                select(FileListTopBarAction.SHOW_HIDDEN_FILES)
-            }
+        if (LocalConfiguration.current.isPersistentNavigation) {
+            FileListViewSortPopover(
+                expanded = isPanelOpen,
+                state = state,
+                onAction = onAction,
+                onDismissRequest = { onPanelOpenChange(false) },
+            )
         }
     }
 }
@@ -518,32 +484,6 @@ private fun IconItem(
                 contentDescription = null,
             )
         },
-    )
-}
-
-@Composable
-private fun RadioItem(
-    @StringRes textRes: Int,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(stringResource(textRes)) },
-        onClick = onClick,
-        trailingIcon = { RadioButton(selected = isSelected, onClick = null) },
-    )
-}
-
-@Composable
-private fun CheckItem(
-    @StringRes textRes: Int,
-    isChecked: Boolean,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(stringResource(textRes)) },
-        onClick = onClick,
-        trailingIcon = { Checkbox(checked = isChecked, onCheckedChange = null) },
     )
 }
 

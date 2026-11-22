@@ -76,6 +76,7 @@ fun MftlrsBottomSheet(
     onDismissRequest: () -> Unit,
     windowInsets: Insets, // px: сверху — строка состояния, снизу — панель навигации
     isFullHeight: Boolean = false, // иначе — по содержимому, но не выше строки состояния
+    scrimAlpha: Float = SCRIM_ALPHA,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -128,7 +129,7 @@ fun MftlrsBottomSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .drawBehind { drawRect(scrimColor, alpha = SCRIM_ALPHA * motion.progress) }
+                .drawBehind { drawRect(scrimColor, alpha = scrimAlpha * motion.progress) }
                 .pointerInput(Unit) { detectTapGestures { currentOnDismissRequest() } },
         )
         // Вне панели касания проходят к затемнению

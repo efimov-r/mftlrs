@@ -227,8 +227,15 @@ class FileListScreen : ExternalResource() {
         bar!!.findObject(overflow).click()
     }
 
+    /** Панель «Вид и сортировка»: нажатия в ней её не закрывают — закрыть [closeViewSortPanel]. */
     fun openViewSortMenu() {
         clickDescription(string(R.string.file_list_action_view_sort))
+        waitFor(VIEW_SORT_PANEL, "панель «Вид и сортировка»")
+    }
+
+    fun closeViewSortPanel() {
+        device.pressBack()
+        assertGone(VIEW_SORT_PANEL, "панель «Вид и сортировка»")
     }
 
     /** Элемент списка или сетки целиком (`testTag("fileItem")`), где есть имя. */
@@ -397,5 +404,6 @@ class FileListScreen : ExternalResource() {
 
         // Контейнер навигации: testTag("navigation") панели в Compose (на Views был id navigationFragment)
         private val NAVIGATION: BySelector = By.res(Pattern.compile("(.+:id/)?navigation(Fragment)?"))
+        private val VIEW_SORT_PANEL: BySelector = By.res(Pattern.compile("(.+:id/)?viewSortPanel"))
     }
 }

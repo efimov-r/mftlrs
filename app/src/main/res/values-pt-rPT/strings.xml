@@ -322,7 +322,7 @@
     <string name="file_list_action_sort_by_name">Nome</string>
     <string name="file_list_action_sort_by_type">Tipo</string>
     <string name="file_list_action_sort_by_size">Tamanho</string>
-    <string name="file_list_action_sort_by_last_modified">Última modificação</string>
+    <string name="file_list_action_sort_by_last_modified">Modificado</string>
     <string name="file_list_action_sort_order_ascending">Ascendente</string>
     <string name="file_list_action_sort_directories_first">Pastas primeiro</string>
     <string name="file_list_action_view_sort_path_specific">Apenas para esta pasta</string>

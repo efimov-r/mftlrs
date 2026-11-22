@@ -252,7 +252,7 @@
     <string name="file_list_action_sort_by_name">Tên</string>
     <string name="file_list_action_sort_by_type">Loại</string>
     <string name="file_list_action_sort_by_size">Kích cỡ</string>
-    <string name="file_list_action_sort_by_last_modified">Thay đổi lần cuối</string>
+    <string name="file_list_action_sort_by_last_modified">Ngày sửa</string>
     <string name="file_list_action_sort_order_ascending">Tăng dần</string>
     <string name="file_list_action_sort_directories_first">Thư mục lên trước</string>
     <string name="file_list_action_new_task">Cửa sổ mới</string>

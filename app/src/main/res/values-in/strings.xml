@@ -264,7 +264,7 @@
     <string name="file_list_action_sort_by_name">Nama</string>
     <string name="file_list_action_sort_by_type">Tipe</string>
     <string name="file_list_action_sort_by_size">Ukuran</string>
-    <string name="file_list_action_sort_by_last_modified">Terakhir diubah</string>
+    <string name="file_list_action_sort_by_last_modified">Diubah</string>
     <string name="file_list_action_sort_order_ascending">Naik</string>
     <string name="file_list_action_sort_directories_first">Folder di atas</string>
     <string name="file_list_action_view_sort_path_specific">Hanya untuk folder ini</string>
