@@ -101,7 +101,6 @@ internal enum class FileListTopBarAction {
     COPY_PATH,
     OPEN_IN_TERMINAL,
     ADD_BOOKMARK,
-    CREATE_SHORTCUT,
 }
 
 // Заголовок экрана по режиму выбора; его же фрагмент ставит заголовком Activity
@@ -422,7 +421,7 @@ private fun ViewSortButton(
 
 // Меню ⋮: только на обычном экране — вне режима выбора, поиска и выбора для другого приложения. Без «Вверх» (то
 // же, что «Назад»), «Поделиться» папкой (её — из меню папки), «Показывать скрытые» (он в «Вид и сортировка») и
-// «Выбрать все» (он в островке, который виден с входа в режим выбора)
+// «Выбрать все» (он в островке, который виден с входа в режим выбора), «Создать ярлык» (редкое; есть в меню папки)
 @Composable
 private fun OverflowMenu(
     state: FileListUiState.TopBar,
@@ -446,27 +445,42 @@ private fun OverflowMenu(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
         ) {
-            TextItem(R.string.file_list_action_new_task) { select(FileListTopBarAction.NEW_TASK) }
-            TextItem(R.string.file_list_action_navigate_to) { select(FileListTopBarAction.NAVIGATE_TO) }
-            TextItem(R.string.refresh) { select(FileListTopBarAction.REFRESH) }
-            TextItem(R.string.file_list_action_copy_path) { select(FileListTopBarAction.COPY_PATH) }
-            if (state.isLinuxPath) { // архив, сеть, SAF терминал не откроет
-                TextItem(R.string.file_list_action_open_in_terminal) { select(FileListTopBarAction.OPEN_IN_TERMINAL) }
+            MenuItem(R.string.file_list_action_new_task, R.drawable.open_in_new_icon_control_normal_24dp) {
+                select(FileListTopBarAction.NEW_TASK)
             }
-            TextItem(R.string.file_list_action_add_bookmark) { select(FileListTopBarAction.ADD_BOOKMARK) }
-            TextItem(R.string.file_list_action_create_shortcut) { select(FileListTopBarAction.CREATE_SHORTCUT) }
+            MenuItem(R.string.file_list_action_navigate_to, R.drawable.drive_file_move_icon_control_normal_24dp) {
+                select(FileListTopBarAction.NAVIGATE_TO)
+            }
+            MenuItem(R.string.refresh, R.drawable.refresh_icon_control_normal_24dp) {
+                select(FileListTopBarAction.REFRESH)
+            }
+            // Не content_copy: его не спутать с «Копировать» файлов в островке и буфере
+            MenuItem(R.string.file_list_action_copy_path, R.drawable.link_icon_control_normal_24dp) {
+                select(FileListTopBarAction.COPY_PATH)
+            }
+            if (state.isLinuxPath) { // архив, сеть, SAF терминал не откроет
+                MenuItem(R.string.file_list_action_open_in_terminal, R.drawable.terminal_icon_control_normal_24dp) {
+                    select(FileListTopBarAction.OPEN_IN_TERMINAL)
+                }
+            }
+            MenuItem(R.string.file_list_action_add_bookmark, R.drawable.bookmark_add_icon_control_normal_24dp) {
+                select(FileListTopBarAction.ADD_BOOKMARK)
+            }
         }
     }
 }
 
+// Пункт меню с иконкой слева — как в ⋮ островка выделения
 @Composable
-private fun TextItem(
+private fun MenuItem(
     @StringRes textRes: Int,
+    @DrawableRes iconRes: Int,
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
         text = { Text(stringResource(textRes)) },
         onClick = onClick,
+        leadingIcon = { Icon(painterResource(iconRes), contentDescription = null) },
     )
 }
 

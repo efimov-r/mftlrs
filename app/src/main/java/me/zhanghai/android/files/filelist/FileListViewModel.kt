@@ -785,8 +785,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 }
             }
             FileListTopBarAction.ADD_BOOKMARK -> addBookmark(currentPath)
-            FileListTopBarAction.CREATE_SHORTCUT ->
-                sendEvent(FileListEvent.CreateShortcut(currentPath, MimeType.DIRECTORY))
         }
     }
 
