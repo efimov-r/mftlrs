@@ -6,8 +6,10 @@
 package me.zhanghai.android.files.filelist.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
@@ -19,6 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -37,17 +41,28 @@ internal fun FileListFab(
     val margin = dimensionResource(R.dimen.screen_edge_margin)
 
     Box(modifier = Modifier.fillMaxSize()) {
+        // Без fadeIn/fadeOut: их прозрачность рисует FAB в буфер по его размеру, тень обрезана до конца анимации
         AnimatedVisibility(
             visible = visible,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = margin + endPadding, bottom = margin + bottomPadding),
-            enter = scaleIn() + fadeIn(),
-            exit = scaleOut() + fadeOut(),
+            enter = scaleIn(),
+            exit = scaleOut(),
         ) {
+            val alpha = transition.animateFloat(
+                transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) }, // как у scaleIn/scaleOut
+                label = "fabAlpha",
+            ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
+
             FloatingActionButton(
                 onClick = onClick,
-                modifier = Modifier.testTag("navigationFab"),
+                modifier = Modifier
+                    .testTag("navigationFab")
+                    .graphicsLayer {
+                        this.alpha = alpha.value
+                        compositingStrategy = CompositingStrategy.ModulateAlpha // без буфера: тень не обрезается
+                    },
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ) {
