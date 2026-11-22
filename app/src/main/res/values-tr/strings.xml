@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">%1$s kapatılsın mı?</string>
     <string name="file_list_exit_minimize">Küçült</string>
+    <string name="file_list_exit_remember">Seçimimi hatırla</string>
+    <string name="settings_root_back_action_title">Geri ile çıkış</string>
+    <string name="settings_root_back_action_narrow_title">Telefon ve dar pencere</string>
+    <string name="settings_root_back_action_wide_title">Tablet ve geniş pencere</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Sor</item>
+        <item>Küçült</item>
+        <item>Kapat</item>
+    </string-array>
 
     <string name="close">Kapat</string>
     <string name="copy">Kopyala</string>

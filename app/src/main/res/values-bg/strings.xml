@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Затваряне на %1$s?</string>
     <string name="file_list_exit_minimize">Минимизиране</string>
+    <string name="file_list_exit_remember">Запомняне на избора</string>
+    <string name="settings_root_back_action_title">Изход с „Назад“</string>
+    <string name="settings_root_back_action_narrow_title">Телефон и тесен прозорец</string>
+    <string name="settings_root_back_action_wide_title">Таблет и широк прозорец</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Питане</item>
+        <item>Минимизиране</item>
+        <item>Затваряне</item>
+    </string-array>
 
     <string name="close">Затваряне</string>
     <string name="copy">Копиране</string>

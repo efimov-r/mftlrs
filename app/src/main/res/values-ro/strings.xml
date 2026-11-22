@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Închizi %1$s?</string>
     <string name="file_list_exit_minimize">Minimizează</string>
+    <string name="file_list_exit_remember">Ține minte alegerea</string>
+    <string name="settings_root_back_action_title">Ieșire cu Înapoi</string>
+    <string name="settings_root_back_action_narrow_title">Telefon și fereastră îngustă</string>
+    <string name="settings_root_back_action_wide_title">Tabletă și fereastră lată</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Întreabă</item>
+        <item>Minimizează</item>
+        <item>Închide</item>
+    </string-array>
 
     <string name="close">Închide</string>
     <string name="copy">Copiază</string>

@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Đóng %1$s?</string>
     <string name="file_list_exit_minimize">Thu nhỏ</string>
+    <string name="file_list_exit_remember">Ghi nhớ lựa chọn</string>
+    <string name="settings_root_back_action_title">Thoát bằng nút Quay lại</string>
+    <string name="settings_root_back_action_narrow_title">Điện thoại và cửa sổ hẹp</string>
+    <string name="settings_root_back_action_wide_title">Máy tính bảng và cửa sổ rộng</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Hỏi</item>
+        <item>Thu nhỏ</item>
+        <item>Đóng</item>
+    </string-array>
 
     <string name="close">Đóng</string>
     <string name="copy">Sao chép</string>

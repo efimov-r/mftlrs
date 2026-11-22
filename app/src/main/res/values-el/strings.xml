@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Κλείσιμο του %1$s;</string>
     <string name="file_list_exit_minimize">Ελαχιστοποίηση</string>
+    <string name="file_list_exit_remember">Απομνημόνευση επιλογής</string>
+    <string name="settings_root_back_action_title">Έξοδος με Πίσω</string>
+    <string name="settings_root_back_action_narrow_title">Τηλέφωνο και στενό παράθυρο</string>
+    <string name="settings_root_back_action_wide_title">Tablet και φαρδύ παράθυρο</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Ερώτηση</item>
+        <item>Ελαχιστοποίηση</item>
+        <item>Κλείσιμο</item>
+    </string-array>
 
     <string name="close">Κλείσιμο</string>
     <string name="copy">Αντιγραφή</string>

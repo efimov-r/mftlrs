@@ -13,6 +13,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Закрыть %1$s?</string>
     <string name="file_list_exit_minimize">Свернуть</string>
+    <string name="file_list_exit_remember">Запомнить выбор</string>
+    <string name="settings_root_back_action_title">Выход по «Назад»</string>
+    <string name="settings_root_back_action_narrow_title">Телефон и узкое окно</string>
+    <string name="settings_root_back_action_wide_title">Планшет и широкое окно</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Спрашивать</item>
+        <item>Сворачивать</item>
+        <item>Закрывать</item>
+    </string-array>
 
     <string name="close">Закрыть</string>
     <string name="copy">Копировать</string>

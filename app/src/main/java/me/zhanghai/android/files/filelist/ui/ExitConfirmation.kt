@@ -7,28 +7,28 @@ package me.zhanghai.android.files.filelist.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.ui.compose.MftlrsBottomSheet
+import me.zhanghai.android.files.settings.RootBackAction
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
+import me.zhanghai.android.files.ui.compose.MftlrsChoice
+import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
+import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
+import me.zhanghai.android.files.ui.compose.MftlrsModal
+import me.zhanghai.android.files.util.valueCompat
 
-// «Назад» спрашивает: закрыть приложение, свернуть или остаться.
+// «Назад» в корне — по настройке своей ширины окна (порог — как у панели мест): спросить, свернуть или закрыть.
+// Вопрос — MftlrsChoice в MftlrsModal: в узком окне панель снизу, в широком — диалог по центру с «Запомнить выбор».
 // Ставить раньше остальных BackHandler экрана: позже добавленный срабатывает первым
 @Composable
 internal fun FileListExitConfirmation(
@@ -36,67 +36,77 @@ internal fun FileListExitConfirmation(
     windowInsets: Insets, // px
 ) {
     val activity = requireNotNull(LocalActivity.current)
-    var visible by remember { mutableStateOf(false) }
+    val isWide = LocalConfiguration.current.isPersistentNavigation
+    val setting = if (isWide) Settings.ROOT_BACK_ACTION_WIDE else Settings.ROOT_BACK_ACTION_NARROW
+    val action by setting.observeAsState(setting.valueCompat)
+    var visible by rememberSaveable { mutableStateOf(false) }
 
-    BackHandler(enabled) { visible = true }
+    val close: () -> Unit = { activity.finishAndRemoveTask() } // и убрать из недавних
+    val minimize: () -> Unit = {
+        visible = false
+        activity.moveTaskToBack(true)
+    }
 
-    ExitSheet(
+    // Сворачиваем сами, а не отдаём «Назад» системе: она сворачивает только задачу, открытую из лаунчера,
+    // а окно из «Открыть в новом окне» и ярлыка закрыла бы
+    BackHandler(enabled) {
+        when (action) {
+            RootBackAction.ASK -> visible = true
+            RootBackAction.MINIMIZE -> minimize()
+            RootBackAction.CLOSE -> close()
+        }
+    }
+
+    MftlrsModal(
         visible = visible,
-        windowInsets = windowInsets,
-        onClose = { activity.finishAndRemoveTask() }, // и убрать из недавних
-        onMinimize = {
-            visible = false
-            activity.moveTaskToBack(true)
-        },
+        isWide = isWide,
         onDismissRequest = { visible = false },
-    )
-}
-
-@Composable
-private fun ExitSheet(
-    visible: Boolean,
-    windowInsets: Insets,
-    onClose: () -> Unit,
-    onMinimize: () -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    MftlrsBottomSheet(
-        visible = visible,
-        onDismissRequest = onDismissRequest,
         windowInsets = windowInsets,
     ) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.file_list_exit_title, stringResource(R.string.app_name)),
-                modifier = Modifier.padding(bottom = 8.dp),
-                style = MaterialTheme.typography.titleLarge,
+        ExitChoice(
+            canRemember = isWide,
+            onClose = { shouldRemember ->
+                if (shouldRemember) Settings.ROOT_BACK_ACTION_WIDE.putValue(RootBackAction.CLOSE)
+                close()
+            },
+            onMinimize = { shouldRemember ->
+                if (shouldRemember) Settings.ROOT_BACK_ACTION_WIDE.putValue(RootBackAction.MINIMIZE)
+                minimize()
+            },
+            onCancel = { visible = false },
+        )
+    }
+}
+
+// Флажок «Запомнить выбор» — только в широком окне: запоминается настройка широкого окна. «Отмена» его не учитывает
+@Composable
+private fun ExitChoice(
+    canRemember: Boolean,
+    onClose: (shouldRemember: Boolean) -> Unit,
+    onMinimize: (shouldRemember: Boolean) -> Unit,
+    onCancel: () -> Unit,
+) {
+    var shouldRemember by rememberSaveable { mutableStateOf(false) }
+
+    MftlrsChoice(
+        title = stringResource(R.string.file_list_exit_title, stringResource(R.string.app_name)),
+        buttons = listOf(
+            MftlrsChoiceButton(stringResource(R.string.close), MftlrsChoiceRole.PRIMARY) {
+                onClose(canRemember && shouldRemember)
+            },
+            MftlrsChoiceButton(stringResource(R.string.file_list_exit_minimize), MftlrsChoiceRole.SECONDARY) {
+                onMinimize(canRemember && shouldRemember)
+            },
+            MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
+        ),
+    ) {
+        if (canRemember) {
+            MftlrsCheckboxRow(
+                text = stringResource(R.string.file_list_exit_remember),
+                isChecked = shouldRemember,
+                horizontalPadding = 0.dp, // отступы — у MftlrsChoice
+                onCheckedChange = { shouldRemember = it },
             )
-
-            Button(
-                onClick = onClose,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.close))
-            }
-
-            FilledTonalButton(
-                onClick = onMinimize,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.file_list_exit_minimize))
-            }
-
-            OutlinedButton(
-                onClick = onDismissRequest,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(android.R.string.cancel))
-            }
         }
     }
 }

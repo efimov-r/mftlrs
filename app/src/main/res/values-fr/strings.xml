@@ -13,6 +13,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Fermer %1$s ?</string>
     <string name="file_list_exit_minimize">Réduire</string>
+    <string name="file_list_exit_remember">Mémoriser mon choix</string>
+    <string name="settings_root_back_action_title">Quitter avec Retour</string>
+    <string name="settings_root_back_action_narrow_title">Téléphone et fenêtre étroite</string>
+    <string name="settings_root_back_action_wide_title">Tablette et fenêtre large</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Demander</item>
+        <item>Réduire</item>
+        <item>Fermer</item>
+    </string-array>
 
     <string name="close">Fermer</string>
     <string name="copy">Copier</string>

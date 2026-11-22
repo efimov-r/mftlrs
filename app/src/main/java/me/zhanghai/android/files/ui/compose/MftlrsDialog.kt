@@ -8,7 +8,7 @@ package me.zhanghai.android.files.ui.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -47,14 +47,17 @@ fun MftlrsDialog(
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Column(Modifier.weight(1f, fill = false)) { content() }
-                Row(
+                // Не влезшая кнопка уходит на следующую строку целиком, как в AlertDialog. В Row последней
+                // доставался остаток ширины, и её текст переносился по буквам
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = buttons,
-                )
+                    verticalArrangement = Arrangement.spacedBy(12.dp), // AlertDialog: ButtonsCrossAxisSpacing
+                ) {
+                    buttons()
+                }
             }
         }
     }

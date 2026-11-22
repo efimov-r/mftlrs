@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -75,6 +74,7 @@ import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
 import me.zhanghai.android.files.util.Failure
@@ -319,7 +319,7 @@ internal fun SetModeDialog(file: FileItem, onDismissRequest: () -> Unit) {
                 if (isDirectory) {
                     Column {
                         RecursiveCheckbox(isRecursive, horizontalPadding = 0.dp) { isRecursive = it }
-                        CheckboxRow(
+                        MftlrsCheckboxRow(
                             text = stringResource(R.string.file_properties_permission_set_mode_uppercase_x),
                             isChecked = isUppercaseX,
                             isEnabled = isRecursive,
@@ -416,43 +416,12 @@ private fun RecursiveCheckbox(
     horizontalPadding: Dp = 24.dp,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    CheckboxRow(
+    MftlrsCheckboxRow(
         text = stringResource(R.string.file_properties_permission_recursive),
         isChecked = isChecked,
         horizontalPadding = horizontalPadding,
         onCheckedChange = onCheckedChange,
     )
-}
-
-// Флажок с подписью, нажимается вся строка
-@Composable
-private fun CheckboxRow(
-    text: String,
-    isChecked: Boolean,
-    isEnabled: Boolean = true,
-    horizontalPadding: Dp,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .toggleable(value = isChecked, enabled = isEnabled, role = Role.Checkbox, onValueChange = onCheckedChange)
-            .padding(horizontal = horizontalPadding),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = isChecked, onCheckedChange = null, enabled = isEnabled)
-        Text(
-            text = text,
-            modifier = Modifier.padding(start = 16.dp),
-            color = if (isEnabled) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            },
-            style = MaterialTheme.typography.bodyLarge,
-        )
-    }
 }
 
 private val OWNER_MODE_BITS = listOf(

@@ -64,6 +64,11 @@ android {
         warning 'InvalidPackage', 'MissingTranslation'
     }
     buildTypes {
+        debug {
+            // Pseudo-locale en-XA ("English (XA)" in system languages): longer strings, to catch text
+            // that doesn't fit.
+            pseudoLocalesEnabled true
+        }
         release {
             minifyEnabled true
             shrinkResources true

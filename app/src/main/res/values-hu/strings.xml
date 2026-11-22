@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Bezárja: %1$s?</string>
     <string name="file_list_exit_minimize">Kis méret</string>
+    <string name="file_list_exit_remember">Választás megjegyzése</string>
+    <string name="settings_root_back_action_title">Kilépés a Vissza gombbal</string>
+    <string name="settings_root_back_action_narrow_title">Telefon és keskeny ablak</string>
+    <string name="settings_root_back_action_wide_title">Táblagép és széles ablak</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Kérdezzen</item>
+        <item>Kis méret</item>
+        <item>Bezárás</item>
+    </string-array>
 
     <string name="close">Bezárás</string>
     <string name="copy">Másolás</string>

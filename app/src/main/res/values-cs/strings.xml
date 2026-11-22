@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Zavřít %1$s?</string>
     <string name="file_list_exit_minimize">Minimalizovat</string>
+    <string name="file_list_exit_remember">Zapamatovat volbu</string>
+    <string name="settings_root_back_action_title">Ukončení tlačítkem Zpět</string>
+    <string name="settings_root_back_action_narrow_title">Telefon a úzké okno</string>
+    <string name="settings_root_back_action_wide_title">Tablet a široké okno</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Zeptat se</item>
+        <item>Minimalizovat</item>
+        <item>Zavřít</item>
+    </string-array>
 
     <string name="close">Zavřít</string>
     <string name="copy">Kopírovat</string>

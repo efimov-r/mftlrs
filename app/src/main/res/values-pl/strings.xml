@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Zamknąć %1$s?</string>
     <string name="file_list_exit_minimize">Minimalizuj</string>
+    <string name="file_list_exit_remember">Zapamiętaj wybór</string>
+    <string name="settings_root_back_action_title">Wyjście przyciskiem Wstecz</string>
+    <string name="settings_root_back_action_narrow_title">Telefon i wąskie okno</string>
+    <string name="settings_root_back_action_wide_title">Tablet i szerokie okno</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Pytaj</item>
+        <item>Minimalizuj</item>
+        <item>Zamknij</item>
+    </string-array>
 
     <string name="close">Zamknij</string>
     <string name="copy">Kopiuj</string>

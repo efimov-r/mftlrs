@@ -86,4 +86,23 @@
             android:title="@string/settings_read_remote_files_for_thumbnail_title"
             android:defaultValue="@bool/pref_default_value_read_remote_files_for_thumbnail" />
     </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_root_back_action_title">
+
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_root_back_action_narrow"
+            android:title="@string/settings_root_back_action_narrow_title"
+            android:defaultValue="@string/pref_default_value_root_back_action"
+            android:entries="@array/settings_root_back_action_entries"
+            android:entryValues="@array/pref_entry_values_root_back_action"
+            app:useSimpleSummaryProvider="true" />
+
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_root_back_action_wide"
+            android:title="@string/settings_root_back_action_wide_title"
+            android:defaultValue="@string/pref_default_value_root_back_action"
+            android:entries="@array/settings_root_back_action_entries"
+            android:entryValues="@array/pref_entry_values_root_back_action"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
 </PreferenceScreen>

@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">%1$s sluiten?</string>
     <string name="file_list_exit_minimize">Minimaliseren</string>
+    <string name="file_list_exit_remember">Keuze onthouden</string>
+    <string name="settings_root_back_action_title">Afsluiten met Terug</string>
+    <string name="settings_root_back_action_narrow_title">Telefoon en smal venster</string>
+    <string name="settings_root_back_action_wide_title">Tablet en breed venster</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Vragen</item>
+        <item>Minimaliseren</item>
+        <item>Sluiten</item>
+    </string-array>
 
     <string name="close">Sluiten</string>
     <string name="copy">Kopiëren</string>

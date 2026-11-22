@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">Tutup %1$s?</string>
     <string name="file_list_exit_minimize">Minimalkan</string>
+    <string name="file_list_exit_remember">Ingat pilihan saya</string>
+    <string name="settings_root_back_action_title">Keluar dengan Kembali</string>
+    <string name="settings_root_back_action_narrow_title">Ponsel dan jendela sempit</string>
+    <string name="settings_root_back_action_wide_title">Tablet dan jendela lebar</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>Tanya</item>
+        <item>Minimalkan</item>
+        <item>Tutup</item>
+    </string-array>
 
     <string name="close">Tutup</string>
     <string name="copy">Salin</string>

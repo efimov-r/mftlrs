@@ -115,6 +115,19 @@ object Settings {
             TextUtils.TruncateAt::class.java
         )
 
+    // Back in the root of the main screen, separately for narrow and wide windows: phone and DeX share settings.
+    val ROOT_BACK_ACTION_NARROW: SettingLiveData<RootBackAction> =
+        EnumSettingLiveData(
+            R.string.pref_key_root_back_action_narrow, R.string.pref_default_value_root_back_action,
+            RootBackAction::class.java
+        )
+
+    val ROOT_BACK_ACTION_WIDE: SettingLiveData<RootBackAction> =
+        EnumSettingLiveData(
+            R.string.pref_key_root_back_action_wide, R.string.pref_default_value_root_back_action,
+            RootBackAction::class.java
+        )
+
     val STANDARD_DIRECTORY_SETTINGS: SettingLiveData<List<StandardDirectorySettings>> =
         ParcelValueSettingLiveData(R.string.pref_key_standard_directory_settings, emptyList())
 

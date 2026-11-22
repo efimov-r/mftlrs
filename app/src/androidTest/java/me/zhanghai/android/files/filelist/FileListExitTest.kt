@@ -9,6 +9,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.RootBackAction
+import me.zhanghai.android.files.settings.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +58,32 @@ class FileListExitTest {
 
             screen.clickText(screen.string(R.string.file_list_exit_minimize))
             screen.waitUntil("Экран не свёрнут") { scenario.state == Lifecycle.State.CREATED }
+        }
+    }
+
+    @Test
+    fun back_onRoot_withCloseSetting_closesWithoutPanel() {
+        setRootBackAction(RootBackAction.CLOSE)
+        screen.launch(File("/")).use { scenario ->
+            screen.pressBack()
+            screen.waitUntil("Экран не закрыт") { scenario.state == Lifecycle.State.DESTROYED }
+        }
+    }
+
+    @Test
+    fun back_onRoot_withMinimizeSetting_minimizesWithoutPanel() {
+        setRootBackAction(RootBackAction.MINIMIZE)
+        screen.launch(File("/")).use { scenario ->
+            screen.pressBack()
+            screen.waitUntil("Экран не свёрнут") { scenario.state == Lifecycle.State.CREATED }
+        }
+    }
+
+    // Обе ширины окна: тест не зависит от того, телефон или планшет
+    private fun setRootBackAction(action: RootBackAction) {
+        screen.instrumentation.runOnMainSync {
+            Settings.ROOT_BACK_ACTION_NARROW.putValue(action)
+            Settings.ROOT_BACK_ACTION_WIDE.putValue(action)
         }
     }
 }

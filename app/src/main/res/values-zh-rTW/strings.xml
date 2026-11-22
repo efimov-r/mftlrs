@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">關閉 %1$s？</string>
     <string name="file_list_exit_minimize">最小化</string>
+    <string name="file_list_exit_remember">記住我的選擇</string>
+    <string name="settings_root_back_action_title">按返回鍵退出</string>
+    <string name="settings_root_back_action_narrow_title">手機和窄視窗</string>
+    <string name="settings_root_back_action_wide_title">平板和寬視窗</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>詢問</item>
+        <item>最小化</item>
+        <item>關閉</item>
+    </string-array>
 
     <string name="close">關閉</string>
     <string name="copy">複製</string>

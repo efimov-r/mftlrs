@@ -54,6 +54,14 @@
         <item>2</item>
         <item>3</item>
     </string-array>
+    <string name="pref_key_root_back_action_narrow">key_root_back_action_narrow</string>
+    <string name="pref_key_root_back_action_wide">key_root_back_action_wide</string>
+    <string name="pref_default_value_root_back_action">0</string>
+    <string-array name="pref_entry_values_root_back_action">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
     <string name="pref_key_standard_directory_settings">key_standard_directories</string>
     <string name="pref_key_bookmark_directories">key_bookmark_directories</string>
     <string name="pref_key_root_strategy">key_root_strategy</string>

@@ -11,6 +11,15 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_exit_title">%1$s을(를) 닫으시겠습니까?</string>
     <string name="file_list_exit_minimize">최소화</string>
+    <string name="file_list_exit_remember">선택 기억하기</string>
+    <string name="settings_root_back_action_title">뒤로 버튼으로 종료</string>
+    <string name="settings_root_back_action_narrow_title">휴대전화 및 좁은 창</string>
+    <string name="settings_root_back_action_wide_title">태블릿 및 넓은 창</string>
+    <string-array name="settings_root_back_action_entries">
+        <item>묻기</item>
+        <item>최소화</item>
+        <item>닫기</item>
+    </string-array>
 
     <string name="close">닫기</string>
     <string name="copy">복사</string>
