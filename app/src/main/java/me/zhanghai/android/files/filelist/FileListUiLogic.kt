@@ -102,19 +102,15 @@ private fun isInHiddenDirectory(path: Path, searchDirectory: Path): Boolean {
 }
 
 // Действия островка выделения, по важности: что не влезло в ряд, уходит в ⋮ с конца списка. Были
-// menu/file_list_select.xml и file_list_pick.xml. Режим выбора без выделенных — только «Выбрать все»; при выборе
-// нескольких файлов для другого приложения островок виден всегда — и «Выбрать», неактивная, пока ничего не отмечено
+// menu/file_list_select.xml и file_list_pick.xml. Островок виден с входа в режим: без выделенных — только «Выбрать
+// все», при выборе для другого приложения — ещё «Выбрать» («Сохранить»), неактивная, пока ничего не отмечено
 internal fun selectionBarActions(
     files: Collection<FileItem>,
     pickOptions: PickOptions?,
     currentPath: Path,
 ): List<FileListSelectionAction> {
-    if (files.isEmpty()) {
-        return when {
-            pickOptions == null -> listOf(FileListSelectionAction.SELECT_ALL)
-            pickOptions.allowMultiple -> listOf(FileListSelectionAction.OPEN, FileListSelectionAction.SELECT_ALL)
-            else -> emptyList()
-        }
+    if (files.isEmpty() && pickOptions == null) {
+        return listOf(FileListSelectionAction.SELECT_ALL)
     }
     if (pickOptions != null) {
         val isOpen = when (pickOptions.mode) {

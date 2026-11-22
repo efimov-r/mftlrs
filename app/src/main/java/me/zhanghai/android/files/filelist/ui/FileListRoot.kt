@@ -16,9 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java8.nio.file.Path
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListPermissionDialog
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
@@ -67,9 +70,16 @@ internal fun FileListRoot(
     var isViewSortOpen by rememberSaveable { mutableStateOf(false) }
     val isWide = LocalConfiguration.current.isPersistentNavigation
 
+    // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
+    // приложения) отметки при переходе остаются — FAB видна, над островком
     val isFabVisible = !isWide &&
         !state.topBar.isSearchExpanded &&
-        !state.selectionBar.isVisible
+        (!state.selectionBar.isVisible || state.selectionBar.isPersistent)
+    val fabIslandPadding = if (state.selectionBar.isPersistent) {
+        SELECTION_ISLAND_HEIGHT + dimensionResource(R.dimen.screen_edge_margin)
+    } else {
+        0.dp
+    }
 
     FileListNavigation(
         isOpen = state.isNavigationOpen,
@@ -133,7 +143,7 @@ internal fun FileListRoot(
             fab = { bottomPadding, endPadding ->
                 FileListFab(
                     visible = isFabVisible,
-                    bottomPadding = bottomPadding,
+                    bottomPadding = bottomPadding + fabIslandPadding,
                     endPadding = endPadding,
                     onClick = { onNavigationOpenChange(true) },
                 )

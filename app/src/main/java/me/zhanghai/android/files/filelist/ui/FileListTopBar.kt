@@ -99,7 +99,6 @@ internal enum class FileListTopBarAction {
     NAVIGATE_TO,
     REFRESH,
     SELECT, // включить режим выбора
-    SELECT_ALL,
     SHOW_HIDDEN_FILES,
     COPY_PATH,
     OPEN_IN_TERMINAL,
@@ -238,9 +237,9 @@ internal fun FileListTopBar(
             }
             viewSortButton()
         }
-        // В режиме выбора файлов и при выборе одного файла, папки или места сохранения для другого приложения в ⋮
-        // осталось бы одно «Обновить» — вместо меню сразу кнопка
-        if (state.isSelectionMode || !state.canSelectMultiple) {
+        // ⋮ — только на обычном экране (и с буфером). В режиме выбора, поиске и при выборе для другого приложения в
+        // нём осталось бы одно «Обновить» — вместо меню сразу кнопка
+        if (state.isSelectionMode || state.isSearchExpanded || state.pickOptions != null) {
             BarIcon(
                 iconRes = R.drawable.refresh_icon_control_normal_24dp,
                 descriptionRes = R.string.refresh,
@@ -447,17 +446,15 @@ private fun ViewSortButton(
     }
 }
 
-// Меню ⋮, только вне режима выбора. Без «Вверх» (то же, что «Назад»), «Поделиться» папкой (её — из меню
-// папки) и «Показывать скрытые» (он в «Вид и сортировка»). Действия с текущей папкой скрыты в поиске — они не
-// про результаты — и в выборе для другого приложения; «Перейти к…» — в поиске (переход сбросил бы результаты)
-// и в выборе для другого приложения (там открывается последняя папка выбора)
+// Меню ⋮: только на обычном экране — вне режима выбора, поиска и выбора для другого приложения. Без «Вверх» (то
+// же, что «Назад»), «Поделиться» папкой (её — из меню папки), «Показывать скрытые» (он в «Вид и сортировка») и
+// «Выбрать все» (он в островке, который виден с входа в режим выбора)
 @Composable
 private fun OverflowMenu(
     state: FileListUiState.TopBar,
     onAction: (FileListTopBarAction) -> Unit,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
-    val isDirectoryActionsVisible = state.pickOptions == null && !state.isSearchExpanded
 
     fun select(action: FileListTopBarAction) {
         isExpanded = false
@@ -475,25 +472,15 @@ private fun OverflowMenu(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
         ) {
-            if (isDirectoryActionsVisible) {
-                TextItem(R.string.file_list_action_new_task) { select(FileListTopBarAction.NEW_TASK) }
-            }
-            if (state.canNavigateTo) {
-                TextItem(R.string.file_list_action_navigate_to) { select(FileListTopBarAction.NAVIGATE_TO) }
-            }
+            TextItem(R.string.file_list_action_new_task) { select(FileListTopBarAction.NEW_TASK) }
+            TextItem(R.string.file_list_action_navigate_to) { select(FileListTopBarAction.NAVIGATE_TO) }
             TextItem(R.string.refresh) { select(FileListTopBarAction.REFRESH) }
-            // Вход в режим выбора сразу со всеми; в режиме «Выбрать все» — в островке
-            if (state.canSelectMultiple) {
-                TextItem(R.string.select_all) { select(FileListTopBarAction.SELECT_ALL) }
+            TextItem(R.string.file_list_action_copy_path) { select(FileListTopBarAction.COPY_PATH) }
+            if (state.isLinuxPath) { // архив, сеть, SAF терминал не откроет
+                TextItem(R.string.file_list_action_open_in_terminal) { select(FileListTopBarAction.OPEN_IN_TERMINAL) }
             }
-            if (isDirectoryActionsVisible) {
-                TextItem(R.string.file_list_action_copy_path) { select(FileListTopBarAction.COPY_PATH) }
-                if (state.isLinuxPath) { // архив, сеть, SAF терминал не откроет
-                    TextItem(R.string.file_list_action_open_in_terminal) { select(FileListTopBarAction.OPEN_IN_TERMINAL) }
-                }
-                TextItem(R.string.file_list_action_add_bookmark) { select(FileListTopBarAction.ADD_BOOKMARK) }
-                TextItem(R.string.file_list_action_create_shortcut) { select(FileListTopBarAction.CREATE_SHORTCUT) }
-            }
+            TextItem(R.string.file_list_action_add_bookmark) { select(FileListTopBarAction.ADD_BOOKMARK) }
+            TextItem(R.string.file_list_action_create_shortcut) { select(FileListTopBarAction.CREATE_SHORTCUT) }
         }
     }
 }

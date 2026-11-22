@@ -102,7 +102,9 @@ class FileListScreen : ExternalResource() {
     fun quantityString(@PluralsRes id: Int, quantity: Int): String =
         context.resources.getQuantityString(id, quantity, quantity)
 
-    fun selectedTitle(count: Int): String = string(R.string.file_list_select_title_format, count)
+    // Был заголовок старой панели выделения (строка file_list_select_title_format удалена). Островок показывает
+    // «Выбрано: …» — тесты выделения переписать (docs/ai/todo.md)
+    fun selectedTitle(count: Int): String = String.format(context.resources.configuration.locales[0], "%,d", count)
 
     // ---- Поиск и проверки ----
 

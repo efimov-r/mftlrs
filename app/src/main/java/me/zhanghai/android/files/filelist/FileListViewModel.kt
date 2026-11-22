@@ -207,8 +207,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
 
     val breadcrumbLiveData: LiveData<BreadcrumbData> = BreadcrumbLiveData(trailLiveData)
-    val canNavigateUpBreadcrumb: Boolean
-        get() = breadcrumbLiveData.valueCompat.selectedIndex > 0
 
     private val _viewTypeLiveData = FileViewTypeLiveData(currentPathLiveData)
     val viewTypeLiveData: LiveData<FileViewType> = _viewTypeLiveData
@@ -314,9 +312,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private val isSelectionPersistent: Boolean
         get() = pickOptions?.allowMultiple == true
 
-    // Another directory, opening or closing the search, a new query: the selection lives in one
-    // list, except when it is persistent.
-    private fun endSelectionForNewList() {
+    // Another directory, a place, opening or closing the search, a new query: the selection lives
+    // in one list, except when it is persistent.
+    fun endSelectionForNewList() {
         if (isSelectionPersistent) {
             selectAllSnapshot = null // "Select all" toggles back within one list only
         } else {
@@ -777,9 +775,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListTopBarAction.REFRESH -> refresh()
             FileListTopBarAction.SELECT ->
                 if (isSelectionMode) stopSelectionMode() else startSelectionMode()
-            // Shown out of the selection mode only: the entry into the mode with all selected.
-            FileListTopBarAction.SELECT_ALL ->
-                if (isSelectionMode) selectAllFilesSavingSelection() else startSelectionModeBySelectAll()
             FileListTopBarAction.SHOW_HIDDEN_FILES ->
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(
                     !Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
@@ -1144,7 +1139,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // brings back the selection from before the first one.
     private var selectAllSnapshot: FileItemSet? = null
 
-    // The mode was started by "Select all" (the top bar menu, Ctrl+A): the island has no
+    // The mode was started by "Select all" (Ctrl+A): the island has no
     // "Select all" until the mode ends; the selection button on the top bar returns it as it was.
     private var isSelectionStartedBySelectAll = false
 
@@ -1310,7 +1305,7 @@ internal data class FileListUiState(
         val sortOptions: FileSortOptions = FileSortOptions(By.NAME, Order.ASCENDING, true),
         val isSearchDirectoriesFirst: Boolean = false,
         val isViewSortPathSpecific: Boolean = false,
-        val canSelectMultiple: Boolean = true, // the selection button and "Select all"
+        val canSelectMultiple: Boolean = true, // the selection button and Ctrl+A
         val isSelectionMode: Boolean = false, // the selection button is checked
         val showHiddenFiles: Boolean = false,
         val isLinuxPath: Boolean = false, // "Open in terminal" in the menu
@@ -1329,11 +1324,11 @@ internal data class FileListUiState(
         data class Counts(val directoryCount: Int, val fileCount: Int) : Subtitle
     }
 
-    // The selection island; isVisible is the selection mode, the island itself shows with
-    // selected files only, or always when the selection is persistent.
+    // The selection island; isVisible is the selection mode, the island shows with nothing
+    // selected too.
     data class SelectionBar(
         val isVisible: Boolean = false,
-        // Picking several files for another app: shown with nothing selected, Back doesn't end the mode.
+        // Picking several files for another app: the mode is always on, Back doesn't end it.
         val isPersistent: Boolean = false,
         val count: Int = 0,
         val counts: SelectionCounts = SelectionCounts(), // the label of the island

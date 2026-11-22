@@ -8,8 +8,11 @@ package me.zhanghai.android.files.filelist.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
@@ -53,10 +56,10 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.SelectionCounts
 
-// Островок выделения: плавает внизу по центру, пока отмечен хоть один файл; при выборе нескольких файлов для
-// другого приложения (isPersistent) — всегда, «Выбрать» неактивна, пока ничего не отмечено. Сверху слева — что
+// Островок выделения: плавает внизу по центру, пока включён режим выбора, и без отметок — «Ничего не выбрано» и
+// «Выбрать все»; «Выбрать» («Сохранить») неактивна, пока ничего не отмечено. Сверху слева — что
 // отмечено («Выбрано: 2 папки, 5 файлов, 1 ссылка») отдельной строкой, чтобы текст не двигал кнопки; под ним действия
-// по важности (selectionBarActions): что не влезло в ряд — в ⋮. OPEN и CREATE — заметная кнопка с текстом,
+// по важности (selectionBarActions), ряд по центру: что не влезло в ряд — в ⋮. OPEN и CREATE — заметная кнопка с текстом,
 // «Выбрать все» — переключатель. Выход из режима — «Назад» или кнопка выделения сверху
 
 private val BUTTON_SIZE = 56.dp
@@ -76,6 +79,22 @@ internal val SELECTION_ISLAND_HEIGHT = LABEL_TOP_PADDING + LABEL_HEIGHT + BUTTON
 
 private val PRIMARY_ACTIONS = setOf(FileListSelectionAction.OPEN, FileListSelectionAction.CREATE)
 
+// Порядок кнопок в ряду — как в selectionBarActions; каждая кнопка анимируется на своём месте
+private val ROW_ORDER = listOf(
+    FileListSelectionAction.OPEN,
+    FileListSelectionAction.CREATE,
+    FileListSelectionAction.CUT,
+    FileListSelectionAction.COPY,
+    FileListSelectionAction.COPY_EXTRACT,
+    FileListSelectionAction.DELETE,
+    FileListSelectionAction.SHARE,
+    FileListSelectionAction.ARCHIVE,
+    FileListSelectionAction.EXTRACT,
+    FileListSelectionAction.SELECT_ALL,
+)
+private val BUTTON_ENTER = expandHorizontally(expandFrom = Alignment.Start) + fadeIn()
+private val BUTTON_EXIT = shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut()
+
 @Composable
 internal fun FileListSelectionIsland(
     state: FileListUiState.SelectionBar,
@@ -85,7 +104,7 @@ internal fun FileListSelectionIsland(
     onAction: (FileListSelectionAction) -> Unit,
 ) {
     val margin = dimensionResource(R.dimen.screen_edge_margin)
-    val isShown = state.isVisible && (state.count > 0 || state.isPersistent)
+    val isShown = state.isVisible
     // Уезжает со старыми подписью и кнопками: при снятии последней отметки они уже другие
     val lastShown = remember { arrayOf(state) }
     if (isShown) lastShown[0] = state
@@ -129,7 +148,15 @@ private fun Island(
         val shownCount = (capacity - 1).coerceAtLeast(0) // одно место — под ⋮
         iconActions.take(shownCount) to iconActions.drop(shownCount)
     }
-    val label = stringResource(R.string.file_list_select_description_format, countsText(state.counts))
+    val label = if (state.count == 0) {
+        stringResource(R.string.file_list_select_nothing)
+    } else {
+        stringResource(R.string.file_list_select_description_format, countsText(state.counts))
+    }
+    val shownActions = buildSet {
+        primaryAction?.let { add(it) }
+        addAll(rowActions)
+    }
 
     Surface(
         modifier = Modifier
@@ -139,43 +166,66 @@ private fun Island(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = SHADOW_ELEVATION,
     ) {
-        Column(modifier = Modifier.padding(start = ISLAND_PADDING, end = ISLAND_PADDING, bottom = BOTTOM_PADDING)) {
+        // Ряд по центру: когда надпись шире ряда (одна-две кнопки), кнопки не прижаты влево
+        Column(
+            modifier = Modifier.padding(start = ISLAND_PADDING, end = ISLAND_PADDING, bottom = BOTTOM_PADDING),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 text = label,
-                modifier = Modifier.padding(start = LABEL_START_PADDING, top = LABEL_TOP_PADDING),
+                modifier = Modifier
+                    .align(Alignment.Start)
+                    .animateContentSize() // ширина меняется плавно, текст — сразу
+                    .padding(start = LABEL_START_PADDING, top = LABEL_TOP_PADDING, end = LABEL_START_PADDING),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelMedium,
             )
+            // Все возможные кнопки в постоянном порядке, каждая появляется и исчезает на своём месте: новые
+            // расширяются от нуля, соседи разъезжаются (островок по центру, «Выбрать все» справа отъезжает вправо).
+            // Ушедшая в ⋮ кнопка схлопывается, ⋮ проявляется
             Row(verticalAlignment = Alignment.CenterVertically) {
-                primaryAction?.let { action ->
-                    Button(
-                        onClick = { onAction(action) },
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                        enabled = state.count > 0,
+                ROW_ORDER.forEach { action ->
+                    AnimatedVisibility(
+                        visible = action in shownActions,
+                        enter = BUTTON_ENTER,
+                        exit = BUTTON_EXIT,
                     ) {
-                        Text(stringResource(action.titleRes))
+                        if (action in PRIMARY_ACTIONS) {
+                            Button(
+                                onClick = { onAction(action) },
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                                enabled = state.count > 0,
+                            ) {
+                                Text(stringResource(action.titleRes))
+                            }
+                        } else {
+                            IslandButton(
+                                iconRes = action.iconRes,
+                                descriptionRes = action.titleRes,
+                                isChecked = if (action == FileListSelectionAction.SELECT_ALL) state.isAllSelected else null,
+                                onClick = { onAction(action) },
+                            )
+                        }
                     }
                 }
-                rowActions.forEach { action ->
-                    IslandButton(
-                        iconRes = action.iconRes,
-                        descriptionRes = action.titleRes,
-                        isChecked = if (action == FileListSelectionAction.SELECT_ALL) state.isAllSelected else null,
-                        onClick = { onAction(action) },
-                    )
-                }
-                if (menuActions.isNotEmpty()) {
-                    IslandOverflowMenu(menuActions, state.isAllSelected, onAction)
+                // Пункты на момент скрытия: пока ⋮ схлопывается, меню у неё не пустое
+                val lastMenuActions = remember { arrayOf(menuActions) }
+                if (menuActions.isNotEmpty()) lastMenuActions[0] = menuActions
+                AnimatedVisibility(
+                    visible = menuActions.isNotEmpty(),
+                    enter = BUTTON_ENTER,
+                    exit = BUTTON_EXIT,
+                ) {
+                    IslandOverflowMenu(lastMenuActions[0], state.isAllSelected, onAction)
                 }
             }
         }
     }
 }
 
-// «2 папки, 5 файлов, 1 ссылка»: строки подзаголовка верхней панели, нулевые не показываются; ничего не отмечено
-// (островок, который виден всегда) — «0 файлов»
+// «2 папки, 5 файлов, 1 ссылка»: строки подзаголовка верхней панели, нулевые не показываются
 @Composable
 private fun countsText(counts: SelectionCounts): String {
     val parts = buildList {
@@ -191,9 +241,6 @@ private fun countsText(counts: SelectionCounts): String {
         }
         if (counts.linkCount > 0) {
             add(pluralStringResource(R.plurals.file_list_select_link_count_format, counts.linkCount, counts.linkCount))
-        }
-        if (isEmpty()) {
-            add(pluralStringResource(R.plurals.file_list_subtitle_file_count_format, 0, 0))
         }
     }
     return parts.joinToString(stringResource(R.string.file_list_subtitle_separator))

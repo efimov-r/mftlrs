@@ -83,11 +83,17 @@ internal fun FileListContent(
                         state = state,
                         gridState = gridState,
                         columnCount = columnCount,
-                        // Последний элемент — над FAB и над островком выделения, он выше
-                        bottomPadding = maxOf(
-                            dimensionResource(R.dimen.list_bottom_padding_with_fab),
-                            dimensionResource(R.dimen.screen_edge_margin) + SELECTION_ISLAND_HEIGHT + 8.dp,
-                        ) + bottomInset,
+                        // Последний элемент — над FAB и над островком выделения, он выше. При выборе нескольких файлов
+                        // для другого приложения FAB стоит над островком
+                        bottomPadding = if (state.pickOptions?.allowMultiple == true) {
+                            dimensionResource(R.dimen.list_bottom_padding_with_fab) +
+                                SELECTION_ISLAND_HEIGHT + dimensionResource(R.dimen.screen_edge_margin)
+                        } else {
+                            maxOf(
+                                dimensionResource(R.dimen.list_bottom_padding_with_fab),
+                                dimensionResource(R.dimen.screen_edge_margin) + SELECTION_ISLAND_HEIGHT + 8.dp,
+                            )
+                        } + bottomInset,
                         listener = listener,
                     )
                 }

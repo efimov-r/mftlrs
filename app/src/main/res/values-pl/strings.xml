@@ -353,7 +353,6 @@
     <string name="file_list_action_sort_directories_first">Najpierw katalogi</string>
     <string name="file_list_action_view_sort_path_specific">Tylko dla tego folderu</string>
     <string name="file_list_action_new_task">Nowe okno</string>
-    <string name="file_list_action_navigate_up">Idź w górę</string>
     <string name="file_list_action_navigate_to">Idź do</string>
     <string name="file_list_action_show_hidden_files">Pokazuj ukryte pliki</string>
     <string name="file_list_action_copy_path">Kopiuj ścieżkę</string>
@@ -361,7 +360,6 @@
     <string name="file_list_action_add_bookmark">Dodaj zakładkę</string>
     <string name="file_list_action_create_shortcut">Utwórz skrót</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Otwórz w nowym oknie</string>
-    <string name="file_list_select_title_format">%1$,d</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d dowiązanie</item>
         <item quantity="few">%1$,d dowiązania</item>
@@ -369,6 +367,7 @@
         <item quantity="other">%1$,d dowiązania</item>
     </plurals>
     <string name="file_list_select_description_format">Zaznaczono: %1$s</string>
+    <string name="file_list_select_nothing">Nic nie zaznaczono</string>
     <string name="file_list_create_file_name_hint">Nazwa pliku</string>
     <string name="file_list_open_current_directory_format">Wybierz „%1$s”</string>
     <string name="file_list_paste_move_title_format">Przenoszenie %1$,d</string>

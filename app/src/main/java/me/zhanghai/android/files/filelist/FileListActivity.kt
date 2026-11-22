@@ -212,9 +212,9 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
     }
 
     // NavigationItem.Listener. A tap on a place is a fresh start: the selection mode ends even if
-    // the place is the current directory.
+    // the place is the current directory, unless the selection is persistent.
     override fun navigateTo(path: Path) {
-        viewModel.stopSelectionMode()
+        viewModel.endSelectionForNewList()
         viewModel.navigateTo(path)
     }
 
@@ -222,7 +222,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
         get() = viewModel.currentPath
 
     override fun navigateToRoot(path: Path) {
-        viewModel.stopSelectionMode()
+        viewModel.endSelectionForNewList()
         viewModel.navigateToRoot(path)
     }
 

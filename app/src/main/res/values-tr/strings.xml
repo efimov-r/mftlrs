@@ -258,7 +258,6 @@
     <string name="file_list_action_sort_order_ascending">Artan</string>
     <string name="file_list_action_sort_directories_first">Önce klasörler</string>
     <string name="file_list_action_new_task">Yeni pencere</string>
-    <string name="file_list_action_navigate_up">Yukarı git</string>
     <string name="file_list_action_show_hidden_files">Gizli dosyaları göster</string>
     <string name="file_list_action_copy_path">Yolu kopyala</string>
     <string name="file_list_action_open_in_terminal">Terminalde aç</string>
@@ -551,4 +550,5 @@
         <item quantity="other">%1$,d bağlantı</item>
     </plurals>
     <string name="file_list_select_description_format">Seçildi: %1$s</string>
+    <string name="file_list_select_nothing">Hiçbir şey seçilmedi</string>
 </resources>

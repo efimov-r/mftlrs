@@ -220,12 +220,12 @@ class FileListUiLogicTest {
     fun selectionBar_nothingSelected_onlySelectAll() {
         assertEquals(listOf(SELECT_ALL), selectionBarActions(emptyList(), null, dir))
         assertEquals(listOf(SELECT_ALL), selectionBarActions(emptyList(), null, archiveDir))
-        assertEquals(emptyList<Any>(), selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE), dir))
     }
 
-    // Выбор нескольких файлов для другого приложения: островок виден всегда, «Выбрать» — неактивная
+    // Выбор для другого приложения: островок виден и без отметок, «Выбрать» — неактивная
     @Test
-    fun selectionBar_nothingSelected_pickMultiple_openAndSelectAll() {
+    fun selectionBar_nothingSelected_pick_openDisabledInIsland() {
+        assertEquals(listOf(OPEN), selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE), dir))
         assertEquals(
             listOf(OPEN, SELECT_ALL),
             selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE, allowMultiple = true), dir),
