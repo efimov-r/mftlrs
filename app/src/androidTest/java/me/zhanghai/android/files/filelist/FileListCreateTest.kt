@@ -21,35 +21,35 @@ class FileListCreateTest {
     private val sandbox get() = screen.sandbox
 
     @Test
-    fun createMenu_createsDirectory() {
+    fun createPanel_createsDirectory() {
         sandbox.file("existing.txt")
 
         screen.launch().use {
-            createWithMenu(R.string.file_list_action_create_directory, "NewFolder")
+            create(R.string.file_list_action_create_directory, "NewFolder")
             screen.assertShown("NewFolder")
             screen.waitUntil("Нет папки NewFolder") { sandbox.root.resolve("NewFolder").isDirectory }
         }
     }
 
     @Test
-    fun createMenu_createsFile() {
+    fun createPanel_createsFile() {
         sandbox.file("existing.txt")
 
         screen.launch().use {
-            createWithMenu(R.string.file_list_action_create_file, "new.txt")
+            create(R.string.file_list_action_create_file, "new.txt")
             screen.assertShown("new.txt")
             screen.waitUntil("Нет файла new.txt") { sandbox.root.resolve("new.txt").isFile }
         }
     }
 
-    /** 46: имя существующего файла — ошибка в поле, диалог остаётся. */
+    /** 46: имя существующего файла — ошибка в поле, панель остаётся. */
     @Test
     fun existingName_showsError() {
         sandbox.dir("Existing")
         val title = screen.string(R.string.file_create_directory_title)
 
         screen.launch().use {
-            createWithMenu(R.string.file_list_action_create_directory, "Existing")
+            create(R.string.file_list_action_create_directory, "Existing")
             screen.assertShown(screen.string(R.string.file_name_error_already_exists))
             screen.assertShown(title)
 
@@ -58,15 +58,21 @@ class FileListCreateTest {
         }
     }
 
-    /** 47: «Назад» при открытом меню «+» закрывает его и не уходит из папки. */
+    /** 47: «Назад» на шаге имени — к выбору «Файл» / «Папка», следующее «Назад» закрывает панель, папка та же. */
     @Test
-    fun back_closesCreateMenu() {
+    fun back_returnsToChoiceThenCloses() {
         sandbox.file("here.txt")
         val folder = screen.string(R.string.file_list_action_create_directory)
+        val title = screen.string(R.string.file_create_directory_title)
 
         screen.launch().use {
             screen.assertShown("here.txt")
             screen.openCreateMenu()
+            screen.clickText(folder)
+            screen.waitForEditText()
+
+            screen.pressBackToCloseSearch() // первое «Назад» может только спрятать клавиатуру
+            screen.assertGone(title)
             screen.assertShown(folder)
 
             screen.pressBack()
@@ -75,10 +81,10 @@ class FileListCreateTest {
         }
     }
 
-    private fun createWithMenu(actionTitle: Int, name: String) {
+    private fun create(choiceTitle: Int, name: String) {
         screen.openCreateMenu()
-        screen.clickText(screen.string(actionTitle))
+        screen.clickText(screen.string(choiceTitle))
         screen.waitFor(By.clazz("android.widget.EditText"), "поле имени").text = name
-        screen.clickText(screen.string(android.R.string.ok))
+        screen.clickText(screen.string(R.string.file_list_action_create))
     }
 }

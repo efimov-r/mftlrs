@@ -65,6 +65,7 @@
             android:name="me.zhanghai.android.files.filelist.FileListActivity"
             android:exported="true"
             android:visibleToInstantApps="true"
+            android:windowSoftInputMode="adjustResize"
             tools:ignore="UnusedAttribute">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

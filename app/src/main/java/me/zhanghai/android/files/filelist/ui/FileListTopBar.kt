@@ -84,8 +84,6 @@ internal enum class FileListSelectionAction(
 
 // Пункты меню панели, вместо id из menu/file_list.xml
 internal enum class FileListTopBarAction {
-    CREATE_FILE,
-    CREATE_DIRECTORY,
     VIEW_LIST,
     VIEW_GRID,
     SORT_BY_NAME,
@@ -160,6 +158,7 @@ internal fun FileListTopBar(
     onSearchSubmit: (String) -> Unit,
     isViewSortOpen: Boolean,
     onViewSortOpenChange: (Boolean) -> Unit,
+    onCreate: (FileListCreateStep) -> Unit,
     onAction: (FileListTopBarAction) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
@@ -226,7 +225,7 @@ internal fun FileListTopBar(
                             dimensionResource(R.dimen.file_list_toolbar_padding_start),
                     ),
             )
-            CreateButton(state.pickOptions, onAction)
+            CreateButton(state.pickOptions, onCreate)
             BarIcon(
                 iconRes = R.drawable.search_icon_control_normal_24dp,
                 descriptionRes = R.string.search,
@@ -370,53 +369,28 @@ private fun SearchField(
     }
 }
 
-// Создание в текущей папке. Обычно — «+» с меню «Файл», «Папка». При выборе папки и сохранении файла для другого
-// приложения — сразу «Новая папка»: новая папка бывает нужна, пустой файл — нет (имя сохраняемого вводится внизу).
-// При выборе файлов — ничего: новый пустой файл или папку другому приложению не отдать
+// Создание в текущей папке — панель FileListCreatePanel. Обычно — «+», панель с выбором «Файл», «Папка». При выборе
+// папки и сохранении файла для другого приложения — сразу «Новая папка»: новая папка бывает нужна, пустой файл — нет
+// (имя сохраняемого вводится внизу). При выборе файлов — ничего: новый пустой файл или папку другому приложению не отдать
 @Composable
 private fun CreateButton(
     pickOptions: PickOptions?,
-    onAction: (FileListTopBarAction) -> Unit,
+    onCreate: (FileListCreateStep) -> Unit,
 ) {
     when (pickOptions?.mode) {
-        null -> CreateMenu(onAction)
+        null ->
+            BarIcon(
+                iconRes = R.drawable.add_icon_white_24dp,
+                descriptionRes = R.string.file_list_action_create,
+                onClick = { onCreate(FileListCreateStep.CHOOSE) },
+            )
         PickOptions.Mode.OPEN_DIRECTORY, PickOptions.Mode.CREATE_FILE ->
             BarIcon(
                 iconRes = R.drawable.create_new_folder_icon_control_normal_24dp,
                 descriptionRes = R.string.file_create_directory_title,
-                onClick = { onAction(FileListTopBarAction.CREATE_DIRECTORY) },
+                onClick = { onCreate(FileListCreateStep.DIRECTORY_ONLY) },
             )
         PickOptions.Mode.OPEN_FILE -> {}
-    }
-}
-
-// «+»: меню «Файл», «Папка»
-@Composable
-private fun CreateMenu(onAction: (FileListTopBarAction) -> Unit) {
-    var isExpanded by remember { mutableStateOf(false) }
-
-    fun select(action: FileListTopBarAction) {
-        isExpanded = false
-        onAction(action)
-    }
-
-    Box {
-        BarIcon(
-            iconRes = R.drawable.add_icon_white_24dp,
-            descriptionRes = R.string.file_list_action_create,
-            onClick = { isExpanded = true },
-        )
-        DropdownMenu(
-            expanded = isExpanded,
-            onDismissRequest = { isExpanded = false },
-        ) {
-            IconItem(R.string.file_list_action_create_file, R.drawable.file_icon_white_24dp) {
-                select(FileListTopBarAction.CREATE_FILE)
-            }
-            IconItem(R.string.file_list_action_create_directory, R.drawable.directory_icon_white_24dp) {
-                select(FileListTopBarAction.CREATE_DIRECTORY)
-            }
-        }
     }
 }
 
@@ -493,24 +467,6 @@ private fun TextItem(
     DropdownMenuItem(
         text = { Text(stringResource(textRes)) },
         onClick = onClick,
-    )
-}
-
-@Composable
-private fun IconItem(
-    @StringRes textRes: Int,
-    @DrawableRes iconRes: Int,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(stringResource(textRes)) },
-        onClick = onClick,
-        leadingIcon = {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-            )
-        },
     )
 }
 

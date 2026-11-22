@@ -754,8 +754,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     internal fun onTopBarAction(action: FileListTopBarAction) {
         when (action) {
-            FileListTopBarAction.CREATE_FILE -> showDialog(FileListDialog.CreateFile)
-            FileListTopBarAction.CREATE_DIRECTORY -> showDialog(FileListDialog.CreateDirectory)
             FileListTopBarAction.VIEW_LIST -> selectViewType(FileViewType.LIST)
             FileListTopBarAction.VIEW_GRID -> selectViewType(FileViewType.GRID)
             FileListTopBarAction.SORT_BY_NAME -> setSortBy(By.NAME)
@@ -1018,14 +1016,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
         deselectAfterAction(files)
     }
 
-    fun onCreateFileOk(text: String): Int? =
+    // Result of FileListCreatePanel: the error for the field, or null when created.
+    fun onCreateOk(text: String, isDirectory: Boolean): Int? =
         onFileNameOk(text, null) {
-            FileJobService.create(currentPath.resolve(it), false, application)
-        }
-
-    fun onCreateDirectoryOk(text: String): Int? =
-        onFileNameOk(text, null) {
-            FileJobService.create(currentPath.resolve(it), true, application)
+            FileJobService.create(currentPath.resolve(it), isDirectory, application)
         }
 
     fun onRenameFileOk(file: FileItem, text: String): Int? =
@@ -1403,10 +1397,6 @@ internal sealed interface FileListDialog {
     data class RenameFile(val file: FileItem) : FileListDialog
 
     data class OpenApk(val file: FileItem) : FileListDialog
-
-    data object CreateFile : FileListDialog
-
-    data object CreateDirectory : FileListDialog
 }
 
 // The rationale dialogs of the permission requests. The

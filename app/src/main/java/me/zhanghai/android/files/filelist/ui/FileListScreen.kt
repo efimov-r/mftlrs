@@ -44,7 +44,8 @@ private val BOTTOM_BAR_ELEVATION = 4.dp // design_appbar_elevation у BottomBarL
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun FileListScreen(
-    windowInsets: Insets, // px, systemWindowInsets от DrawerLayout: типов в них нет, WindowInsets Compose не подходят
+    windowInsets: Insets, // px, системные панели из слушателя insets FileListActivity; WindowInsets Compose не подходят
+    imeInset: Int, // px, клавиатура вместе с панелью навигации: поднимает только нижнюю панель (поле имени при сохранении)
     isBottomBarVisible: Boolean,
     topBar: @Composable () -> Unit,
     breadcrumbs: @Composable () -> Unit,
@@ -61,6 +62,7 @@ internal fun FileListScreen(
     val (left, top, right, bottom) = with(density) {
         listOf(windowInsets.left.toDp(), windowInsets.top.toDp(), windowInsets.right.toDp(), windowInsets.bottom.toDp())
     }
+    val bottomBarBottom = with(density) { maxOf(windowInsets.bottom, imeInset).toDp() }
     var bottomBarHeightPx by remember { mutableIntStateOf(0) } // вместе с отступом под навигацию; меняется при выезде
     val bottomBarHeight = with(density) { bottomBarHeightPx.toDp() }
 
@@ -108,7 +110,7 @@ internal fun FileListScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = left, end = right, bottom = bottom)
+                            .padding(start = left, end = right, bottom = bottomBarBottom)
                             .height(barHeight),
                     ) {
                         bottomBar()

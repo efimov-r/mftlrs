@@ -8,6 +8,8 @@ package me.zhanghai.android.files.filelist.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +35,8 @@ import me.zhanghai.android.files.util.valueCompat
 @Composable
 internal fun FileListRoot(
     viewModel: FileListViewModel,
-    windowInsets: Insets, // px
+    windowInsets: Insets, // px, системные панели
+    imeInset: Int, // px, клавиатура снизу окна вместе с панелью навигации; только панелям с полем ввода
     gridState: LazyGridState,
     createFileName: TextFieldState,
     isCreateFileNameFocusRequested: Boolean,
@@ -69,6 +72,9 @@ internal fun FileListRoot(
     // «Вид и сортировка»: один флаг на нижнюю панель и popover — при смене ширины окна панель переезжает
     var isViewSortOpen by rememberSaveable { mutableStateOf(false) }
     val isWide = LocalConfiguration.current.isPersistentNavigation
+    // Панель создания: шаг и имя — здесь, чтобы пережить поворот и переезд между нижней панелью и окном по центру
+    var createStep by rememberSaveable { mutableStateOf<FileListCreateStep?>(null) }
+    val createName = rememberTextFieldState()
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
     // приложения) отметки при переходе остаются — FAB видна, над островком
@@ -91,6 +97,7 @@ internal fun FileListRoot(
     ) { screenInsets ->
         FileListScreen(
             windowInsets = screenInsets,
+            imeInset = imeInset,
             isBottomBarVisible = state.bottomBar.isVisible,
             topBar = {
                 FileListTopBar(
@@ -101,6 +108,10 @@ internal fun FileListRoot(
                     onSearchSubmit = { viewModel.onSearchSubmit(it) },
                     isViewSortOpen = isViewSortOpen,
                     onViewSortOpenChange = { isViewSortOpen = it },
+                    onCreate = {
+                        createName.clearText()
+                        createStep = it
+                    },
                     onAction = { viewModel.onTopBarAction(it) },
                 )
             },
@@ -158,6 +169,16 @@ internal fun FileListRoot(
         windowInsets = windowInsets,
         onAction = { viewModel.onTopBarAction(it) },
         onDismissRequest = { isViewSortOpen = false },
+    )
+    FileListCreatePanel(
+        step = createStep,
+        name = createName,
+        // Панель растёт вверх над клавиатурой, экран под ней стоит
+        windowInsets = Insets.of(
+            windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
+        ),
+        onStepChange = { createStep = it },
+        onCreate = { name, isDirectory -> viewModel.onCreateOk(name, isDirectory) },
     )
 
     // Каждый в своём окне

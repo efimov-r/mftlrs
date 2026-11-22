@@ -61,20 +61,6 @@ internal fun FileListDialogHost(dialog: FileListDialog, viewModel: FileListViewM
     // Новый диалог — новые поля, даже если прежний не успел уйти из композиции
     key(dialog) {
         when (dialog) {
-            FileListDialog.CreateFile ->
-                NameDialog(
-                    title = stringResource(R.string.file_create_file_title),
-                    state = rememberTextFieldState(),
-                    onConfirm = { viewModel.onCreateFileOk(it) },
-                    onDismissRequest = dismiss,
-                )
-            FileListDialog.CreateDirectory ->
-                NameDialog(
-                    title = stringResource(R.string.file_create_directory_title),
-                    state = rememberTextFieldState(),
-                    onConfirm = { viewModel.onCreateDirectoryOk(it) },
-                    onDismissRequest = dismiss,
-                )
             is FileListDialog.RenameFile ->
                 NameDialog(
                     title = stringResource(R.string.rename),

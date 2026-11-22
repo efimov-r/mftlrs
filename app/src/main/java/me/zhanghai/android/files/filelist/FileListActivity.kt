@@ -12,19 +12,24 @@ import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsAnimation
 import androidx.activity.compose.setContent
+import androidx.annotation.RequiresApi
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.viewModels
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -73,6 +78,12 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
     // System window insets for FileListScreen.
     private var windowInsets by mutableStateOf(Insets.NONE)
 
+    // Keyboard height from the bottom of the window, including the navigation bar; follows the
+    // keyboard animation on R+.
+    private var imeInset by mutableIntStateOf(0)
+    private var isImeAnimating = false
+    private var imeInsetAfterAnimation = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -82,6 +93,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
                 FileListRoot(
                     viewModel = viewModel,
                     windowInsets = windowInsets,
+                    imeInset = imeInset,
                     gridState = gridState,
                     createFileName = createFileNameState,
                     isCreateFileNameFocusRequested = isCreateFileNameFocusRequested,
@@ -107,12 +119,21 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                 layoutInNavigation = true
             }
-            setOnApplyWindowInsetsListener { _, insets ->
-                windowInsets = Insets.of(
-                    insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom
-                )
+            // adjustResize: the window is neither panned nor resized, the keyboard comes in the insets.
+            // The screen gets only the system bars, the keyboard goes separately to the panels with text fields.
+            setOnApplyWindowInsetsListener { view, insets ->
+                val insetsCompat = WindowInsetsCompat.toWindowInsetsCompat(insets, view)
+                windowInsets = insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars())
+                imeInsetAfterAnimation = insetsCompat.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                // During the animation the end state comes here at once, the frames come to the callback.
+                if (!isImeAnimating) {
+                    imeInset = imeInsetAfterAnimation
+                }
                 insets
+            }
+            // Below R, the compat callback would replace the listener above: the keyboard height jumps.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                setWindowInsetsAnimationCallback(ImeAnimationCallback())
             }
         }
 
@@ -232,6 +253,35 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
 
     override fun closeNavigationDrawer() {
         setNavigationOpen(false)
+    }
+
+    // Keyboard height frame by frame: the panels with text fields grow together with the keyboard.
+    @RequiresApi(Build.VERSION_CODES.R)
+    private inner class ImeAnimationCallback :
+        WindowInsetsAnimation.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+        override fun onPrepare(animation: WindowInsetsAnimation) {
+            if (animation.typeMask and WindowInsets.Type.ime() != 0) {
+                isImeAnimating = true
+            }
+        }
+
+        override fun onProgress(
+            insets: WindowInsets,
+            runningAnimations: List<WindowInsetsAnimation>
+        ): WindowInsets {
+            if (isImeAnimating) {
+                imeInset = insets.getInsets(WindowInsets.Type.ime()).bottom
+            }
+            return insets
+        }
+
+        override fun onEnd(animation: WindowInsetsAnimation) {
+            if (animation.typeMask and WindowInsets.Type.ime() == 0) {
+                return
+            }
+            isImeAnimating = false
+            imeInset = imeInsetAfterAnimation
+        }
     }
 
     companion object {
