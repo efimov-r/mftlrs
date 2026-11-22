@@ -25,7 +25,11 @@ abstract class NavigationItem {
 
     abstract fun onClick(listener: Listener)
 
-    open fun onLongClick(listener: Listener): Boolean = false
+    // TODO(mftlrs): temporary pencil button in the navigation list, until a proper edit UI.
+    open val isEditable: Boolean
+        get() = false
+
+    open fun onEdit(listener: Listener) {}
 
     interface Listener {
         val currentPath: Path

@@ -6,9 +6,8 @@
 package me.zhanghai.android.files.filelist.ui
 
 import android.content.res.Configuration
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -26,6 +25,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -196,7 +197,6 @@ private fun NavigationList(
 }
 
 // Пункт: иконка и заголовок с подзаголовком в «таблетке», выбранный — на secondaryContainer
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NavigationRow(
     item: NavigationItem,
@@ -217,11 +217,7 @@ private fun NavigationRow(
             .clip(CircleShape)
             .background(if (isChecked) colorScheme.secondaryContainer else Color.Transparent)
             .semantics { selected = isChecked }
-            .combinedClickable(
-                // Без своего долгого нажатия View выполнял обычное нажатие
-                onLongClick = { if (!item.onLongClick(listener)) item.onClick(listener) },
-                onClick = { item.onClick(listener) },
-            ),
+            .clickable { item.onClick(listener) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -252,6 +248,15 @@ private fun NavigationRow(
                         fontSize = SUBTITLE_TEXT_SIZE,
                         lineHeight = SUBTITLE_LINE_HEIGHT,
                     ),
+                )
+            }
+        }
+        if (item.isEditable) { // TODO(mftlrs): временно — изменение хранилища и закладки без долгого нажатия
+            IconButton(onClick = { item.onEdit(listener) }) {
+                Icon(
+                    painter = painterResource(R.drawable.edit_icon),
+                    contentDescription = stringResource(R.string.edit),
+                    tint = contentColor,
                 )
             }
         }

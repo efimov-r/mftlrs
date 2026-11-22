@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.os.Environment
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
 import me.zhanghai.android.files.R
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -168,33 +169,22 @@ class FileListNavigationTest {
         }
     }
 
-    /** 73: долгое нажатие на закладку — диалог правки закладки. */
+    /** 73: карандаш у закладки — диалог правки закладки; у стандартной папки карандаша нет. */
     @Test
-    fun bookmark_longClick_opensEditDialog() {
+    fun bookmark_editButton_opensEditDialog() {
         sandbox.dir("Marked")
+        val edit = By.desc(screen.string(R.string.edit))
 
         screen.launch().use {
             addBookmark("Marked", inside = screen.string(R.string.file_list_empty))
 
             screen.openNavigation()
-            screen.navigationItem("Marked").longClick()
+            val downloads = screen.navigationItem(screen.string(R.string.navigation_standard_directory_downloads))
+            assertFalse("Карандаш у «Загрузок»", downloads.hasObject(edit))
+            screen.navigationItem("Marked").findObject(edit).click()
             screen.assertShown(screen.string(R.string.navigation_edit_bookmark_directory_title))
             screen.clickText(screen.string(android.R.string.cancel)) // «Назад» сначала прячет клавиатуру поля имени
             screen.assertGone(screen.string(R.string.navigation_edit_bookmark_directory_title))
-        }
-    }
-
-    /** 73: долгое нажатие на стандартную папку — экран «Стандартные папки». */
-    @Test
-    fun standardDirectory_longClick_opensSettings() {
-        val title = screen.string(R.string.settings_standard_directory_list_title)
-
-        screen.launch().use {
-            screen.openNavigation()
-            screen.navigationItem(screen.string(R.string.navigation_standard_directory_downloads)).longClick()
-            screen.assertShown(title)
-            screen.pressBack()
-            screen.assertGone(title)
         }
     }
 

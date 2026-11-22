@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.navigation
@@ -27,7 +28,6 @@ import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
-import me.zhanghai.android.files.settings.StandardDirectoryListActivity
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
@@ -103,9 +103,11 @@ private class PathStorageItem(
     override fun getSubtitle(context: Context): String? =
         storage.linuxPath?.let { getStorageSubtitle(it, context) }
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override val isEditable: Boolean
+        get() = true
+
+    override fun onEdit(listener: Listener) {
         listener.launchIntent(storage.createEditIntent())
-        return true
     }
 
     override fun getName(context: Context): String = getTitle(context)
@@ -132,9 +134,11 @@ private class IntentStorageItem(
         listener.closeNavigationDrawer()
     }
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override val isEditable: Boolean
+        get() = true
+
+    override fun onEdit(listener: Listener) {
         listener.launchIntent(storage.createEditIntent())
-        return true
     }
 }
 
@@ -224,11 +228,6 @@ private class StandardDirectoryItem(
         get() = standardDirectory.iconRes
 
     override fun getTitle(context: Context): String = standardDirectory.getTitle(context)
-
-    override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(StandardDirectoryListActivity::class.createIntent())
-        return true
-    }
 }
 
 val standardDirectories: List<StandardDirectory>
@@ -346,12 +345,14 @@ private class BookmarkDirectoryItem(
 
     override fun getTitle(context: Context): String = bookmarkDirectory.name
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override val isEditable: Boolean
+        get() = true
+
+    override fun onEdit(listener: Listener) {
         listener.launchIntent(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
                 .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))
         )
-        return true
     }
 }
 
