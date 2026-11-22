@@ -56,7 +56,11 @@ internal fun FileListRoot(
     )
     BackHandler(enabled = breadcrumbData != null && breadcrumbData.selectedIndex > 0) { viewModel.navigateUp() }
     BackHandler(enabled = state.topBar.isSearchExpanded) { viewModel.collapseSearch() }
-    BackHandler(enabled = state.selectionBar.isVisible) { viewModel.stopSelectionMode() }
+    // Постоянный режим выбора (несколько файлов для другого приложения) «Назад» не закрывает: обычный «Назад», отметки
+    // остаются
+    BackHandler(enabled = state.selectionBar.isVisible && !state.selectionBar.isPersistent) {
+        viewModel.stopSelectionMode()
+    }
     // Нижнюю панель мест «Назад» закрывает сама: у неё своё окно
 
     // «Вид и сортировка»: один флаг на нижнюю панель и popover — при смене ширины окна панель переезжает
@@ -104,7 +108,7 @@ internal fun FileListRoot(
                     gridState = gridState,
                     listener = viewModel,
                     bottomInset = bottomInset,
-                    onRefresh = { viewModel.reload() },
+                    onRefresh = { viewModel.refresh() },
                 )
             },
             bottomBar = {

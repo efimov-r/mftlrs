@@ -123,7 +123,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
         setNavigationOpen(savedInstanceState?.getBoolean(STATE_NAVIGATION_OPEN) == true)
 
         // The start path and the pick mode are read from the intent by the view model.
-        viewModel.start(intent)
+        viewModel.start(intent, callingPackage)
         viewModel.pickOptionsLiveData.observe(this) { initCreateFileName(it) }
         lifecycleScope.launch {
             snapshotFlow { gridState.scrollPosition }.collect { viewModel.scrollPosition = it }

@@ -58,6 +58,7 @@ import me.zhanghai.android.files.filelist.data.FileListLiveData
 import me.zhanghai.android.files.filelist.data.FileSortOptionsLiveData
 import me.zhanghai.android.files.filelist.data.FileViewSortPathSpecificLiveData
 import me.zhanghai.android.files.filelist.data.FileViewTypeLiveData
+import me.zhanghai.android.files.filelist.data.LastPickDirectories
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.SearchFileListLiveData
@@ -129,13 +130,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
     val searchState: SearchState
         get() = _searchStateLiveData.valueCompat
 
-    // A new query is a new list: the selection ends.
+    // A new query is a new list: the selection ends (see endSelectionForNewList()).
     fun search(query: String) {
         val searchState = _searchStateLiveData.valueCompat
         if (searchState.isSearching && searchState.query == query) {
             return
         }
-        stopSelectionMode()
+        endSelectionForNewList()
         _searchStateLiveData.value = SearchState(true, query)
     }
 
@@ -160,6 +161,29 @@ class FileListViewModel : ViewModel(), FileItemListener {
             path.archiveRefresh()
         }
         _fileListLiveData.reload()
+    }
+
+    // Whether the refresh indicator is kept after a fast reload asked by the user.
+    private var isRefreshHeld = false
+    private var refreshHoldJob: Job? = null
+
+    // A reload asked by the user (swipe, the refresh button, the menu, Ctrl+R): the indicator is
+    // shown for REFRESH_INDICATOR_MIN_MILLIS at least, otherwise a fast reload is not noticed.
+    fun refresh() {
+        refreshHoldJob?.cancel()
+        setRefreshHeld(true)
+        refreshHoldJob = viewModelScope.launch {
+            delay(REFRESH_INDICATOR_MIN_MILLIS)
+            setRefreshHeld(false)
+        }
+        reload()
+    }
+
+    private fun setRefreshHeld(held: Boolean) {
+        isRefreshHeld = held
+        val stateful = fileListStateful
+        val isSearching = searchState.isSearching
+        _uiState.update { it.copy(content = it.content.withStatus(stateful, isSearching, held)) }
     }
 
     val searchViewExpandedLiveData = MutableLiveData(false)
@@ -284,6 +308,22 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _selectionModeLiveData.value = false
     }
 
+    // Picking several files for another app: the selection mode is always on, a tap on a file
+    // selects it, a tap on a directory goes into it, and the selection is kept across directories
+    // and searches.
+    private val isSelectionPersistent: Boolean
+        get() = pickOptions?.allowMultiple == true
+
+    // Another directory, opening or closing the search, a new query: the selection lives in one
+    // list, except when it is persistent.
+    private fun endSelectionForNewList() {
+        if (isSelectionPersistent) {
+            selectAllSnapshot = null // "Select all" toggles back within one list only
+        } else {
+            stopSelectionMode()
+        }
+    }
+
     fun replaceSelectedFiles(files: FileItemSet) {
         val selectedFiles = _selectedFilesLiveData.valueCompat
         if (selectedFiles == files) {
@@ -386,13 +426,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private var lastPath: Path? = null
 
     // Going to another directory in any way ends the selection mode: the selection is kept in
-    // one directory only.
+    // one directory only (see endSelectionForNewList()).
     private fun onCurrentPathChanged() {
         val path = currentPath
         if (lastPath != null && path != lastPath) {
-            stopSelectionMode()
+            endSelectionForNewList()
         }
         lastPath = path
+        _uiState.update { it.copy(topBar = it.topBar.copy(isLinuxPath = path.isLinuxPath)) }
         updateSelectionBar()
         updateBottomBar()
     }
@@ -495,7 +536,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
         _uiState.update {
             it.copy(
-                content = it.content.withStatus(stateful, isSearching),
+                content = it.content.withStatus(stateful, isSearching, isRefreshHeld),
                 topBar = it.topBar.copy(subtitle = fileListSubtitle(stateful, isSearching)),
             )
         }
@@ -576,6 +617,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val selectableFiles = _uiState.value.content.files.filter { isFileSelectable(it, pickOptions) }
         val selectionBar = FileListUiState.SelectionBar(
             isVisible = true,
+            isPersistent = isSelectionPersistent,
             count = files.size,
             counts = selectionCounts(files),
             actions = actions,
@@ -591,12 +633,16 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _uiState.update { it.copy(bottomBar = bottomBar ?: it.bottomBar.copy(isVisible = false)) }
     }
 
+    // The app that asked to pick a file or a directory; null if it doesn't wait for the result.
+    private var callingPackage: String? = null
+
     // The start path and the pick mode from
     // the intent of FileListActivity.
-    fun start(intent: Intent) {
+    fun start(intent: Intent, callingPackage: String?) {
         if (hasTrail) {
             return
         }
+        this.callingPackage = callingPackage
         var path = intent.extraPath
         var pickOptions: PickOptions? = null
         when (val action = intent.action) {
@@ -648,21 +694,27 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     }
                 }
         }
+        if (path == null && pickOptions != null) {
+            path = LastPickDirectories.get(callingPackage, pickOptions.mode)
+        }
         if (path == null) {
             path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
         }
         resetTo(path)
         if (pickOptions != null) {
             this.pickOptions = pickOptions
+            if (pickOptions.allowMultiple) {
+                startSelectionMode() // isSelectionPersistent
+            }
         }
     }
 
     private var searchJob: Job? = null
 
     // The selection lives in one list: opening and closing the search end it, as going to
-    // another directory does.
+    // another directory does (see endSelectionForNewList()).
     fun expandSearch() {
-        stopSelectionMode()
+        endSelectionForNewList()
         isSearchViewExpanded = true
         debounceSearch()
     }
@@ -671,7 +723,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (!isSearchViewExpanded) {
             return
         }
-        stopSelectionMode()
+        endSelectionForNewList()
         isSearchViewExpanded = false
         stopSearching()
     }
@@ -720,13 +772,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC ->
                 isViewSortPathSpecific = !isViewSortPathSpecific
             FileListTopBarAction.NEW_TASK -> sendEvent(FileListEvent.OpenInNewTask(currentPath))
-            FileListTopBarAction.NAVIGATE_UP -> {
-                collapseSearch()
-                navigateUp()
-            }
             FileListTopBarAction.NAVIGATE_TO ->
                 showDialog(FileListDialog.NavigateToPath(currentPath))
-            FileListTopBarAction.REFRESH -> reload()
+            FileListTopBarAction.REFRESH -> refresh()
             FileListTopBarAction.SELECT ->
                 if (isSelectionMode) stopSelectionMode() else startSelectionMode()
             // Shown out of the selection mode only: the entry into the mode with all selected.
@@ -736,7 +784,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(
                     !Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
                 )
-            FileListTopBarAction.SHARE -> share(currentPath, MimeType.DIRECTORY)
             FileListTopBarAction.COPY_PATH -> sendEvent(FileListEvent.CopyPath(currentPath))
             FileListTopBarAction.OPEN_IN_TERMINAL -> {
                 val path = currentPath
@@ -792,7 +839,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             return true
         }
         val action = when (keyCode) {
-            KeyEvent.KEYCODE_L -> FileListTopBarAction.NAVIGATE_TO
+            KeyEvent.KEYCODE_L -> FileListTopBarAction.NAVIGATE_TO.takeIf { state.topBar.canNavigateTo }
             KeyEvent.KEYCODE_R -> FileListTopBarAction.REFRESH
             KeyEvent.KEYCODE_H -> FileListTopBarAction.SHOW_HIDDEN_FILES
             else -> null
@@ -1062,8 +1109,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
         pick(files.mapTo(linkedSetOf()) { it.path })
     }
 
+    // The directory is remembered on a successful pick only: a cancel doesn't overwrite it.
     private fun pick(paths: LinkedHashSet<Path>) {
-        sendEvent(FileListEvent.Pick(paths, pickOptions!!))
+        val pickOptions = pickOptions!!
+        LastPickDirectories.put(callingPackage, pickOptions.mode, currentPath)
+        sendEvent(FileListEvent.Pick(paths, pickOptions))
     }
 
     private fun cutFiles(files: FileItemSet) {
@@ -1179,6 +1229,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
 
         private const val SEARCH_DELAY_MILLIS = 1000L
+
+        private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
     }
 
     private class FileListSwitchMapLiveData(
@@ -1261,7 +1313,13 @@ internal data class FileListUiState(
         val canSelectMultiple: Boolean = true, // the selection button and "Select all"
         val isSelectionMode: Boolean = false, // the selection button is checked
         val showHiddenFiles: Boolean = false,
-    )
+        val isLinuxPath: Boolean = false, // "Open in terminal" in the menu
+    ) {
+        // Going to another directory would drop the selection and the search results. When picking for another app,
+        // the last pick directory is opened instead.
+        val canNavigateTo: Boolean
+            get() = pickOptions == null && !isSelectionMode && !isSearchExpanded
+    }
 
     sealed interface Subtitle {
         data object Loading : Subtitle
@@ -1272,9 +1330,11 @@ internal data class FileListUiState(
     }
 
     // The selection island; isVisible is the selection mode, the island itself shows with
-    // selected files only.
+    // selected files only, or always when the selection is persistent.
     data class SelectionBar(
         val isVisible: Boolean = false,
+        // Picking several files for another app: shown with nothing selected, Back doesn't end the mode.
+        val isPersistent: Boolean = false,
         val count: Int = 0,
         val counts: SelectionCounts = SelectionCounts(), // the label of the island
         val actions: List<FileListSelectionAction> = emptyList(),

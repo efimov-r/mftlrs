@@ -81,6 +81,17 @@ class FileListUiLogicTest {
     }
 
     @Test
+    fun status_refreshHeld_showsRefreshAfterLoad() {
+        val loaded = FileListUiState.Content().withStatus(Success(files), false, isRefreshHeld = true)
+        val empty = FileListUiState.Content().withStatus(Success(emptyList()), false, isRefreshHeld = true)
+        val loadingFromScratch = FileListUiState.Content().withStatus(Loading(null), false, isRefreshHeld = true)
+
+        assertTrue(loaded.isRefreshing)
+        assertTrue(empty.isRefreshing && empty.isEmpty)
+        assertTrue(loadingFromScratch.isLoading && !loadingFromScratch.isRefreshing)
+    }
+
+    @Test
     fun status_successWithoutFiles_isEmpty() {
         assertTrue(FileListUiState.Content().withStatus(Success(emptyList()), false).isEmpty)
         assertFalse(FileListUiState.Content().withStatus(Success(files), false).isEmpty)
@@ -209,11 +220,16 @@ class FileListUiLogicTest {
     fun selectionBar_nothingSelected_onlySelectAll() {
         assertEquals(listOf(SELECT_ALL), selectionBarActions(emptyList(), null, dir))
         assertEquals(listOf(SELECT_ALL), selectionBarActions(emptyList(), null, archiveDir))
+        assertEquals(emptyList<Any>(), selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE), dir))
+    }
+
+    // Выбор нескольких файлов для другого приложения: островок виден всегда, «Выбрать» — неактивная
+    @Test
+    fun selectionBar_nothingSelected_pickMultiple_openAndSelectAll() {
         assertEquals(
-            listOf(SELECT_ALL),
+            listOf(OPEN, SELECT_ALL),
             selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE, allowMultiple = true), dir),
         )
-        assertEquals(emptyList<Any>(), selectionBarActions(emptyList(), pickOptions(PickOptions.Mode.OPEN_FILE), dir))
     }
 
     // Подпись островка выделения

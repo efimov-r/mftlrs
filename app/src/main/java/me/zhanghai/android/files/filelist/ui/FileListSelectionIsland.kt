@@ -53,9 +53,10 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.SelectionCounts
 
-// Островок выделения: плавает внизу по центру, пока отмечен хоть один файл. Сверху слева — что отмечено
-// («Выбрано: 2 папки, 5 файлов, 1 ссылка») отдельной строкой, чтобы текст не двигал кнопки; под ним действия по
-// важности (selectionBarActions): что не влезло в ряд — в ⋮. OPEN и CREATE — заметная кнопка с текстом,
+// Островок выделения: плавает внизу по центру, пока отмечен хоть один файл; при выборе нескольких файлов для
+// другого приложения (isPersistent) — всегда, «Выбрать» неактивна, пока ничего не отмечено. Сверху слева — что
+// отмечено («Выбрано: 2 папки, 5 файлов, 1 ссылка») отдельной строкой, чтобы текст не двигал кнопки; под ним действия
+// по важности (selectionBarActions): что не влезло в ряд — в ⋮. OPEN и CREATE — заметная кнопка с текстом,
 // «Выбрать все» — переключатель. Выход из режима — «Назад» или кнопка выделения сверху
 
 private val BUTTON_SIZE = 56.dp
@@ -84,7 +85,7 @@ internal fun FileListSelectionIsland(
     onAction: (FileListSelectionAction) -> Unit,
 ) {
     val margin = dimensionResource(R.dimen.screen_edge_margin)
-    val isShown = state.isVisible && state.count > 0
+    val isShown = state.isVisible && (state.count > 0 || state.isPersistent)
     // Уезжает со старыми подписью и кнопками: при снятии последней отметки они уже другие
     val lastShown = remember { arrayOf(state) }
     if (isShown) lastShown[0] = state
@@ -152,6 +153,7 @@ private fun Island(
                     Button(
                         onClick = { onAction(action) },
                         modifier = Modifier.padding(horizontal = 4.dp),
+                        enabled = state.count > 0,
                     ) {
                         Text(stringResource(action.titleRes))
                     }
@@ -172,7 +174,8 @@ private fun Island(
     }
 }
 
-// «2 папки, 5 файлов, 1 ссылка»: строки подзаголовка верхней панели, нулевые не показываются
+// «2 папки, 5 файлов, 1 ссылка»: строки подзаголовка верхней панели, нулевые не показываются; ничего не отмечено
+// (островок, который виден всегда) — «0 файлов»
 @Composable
 private fun countsText(counts: SelectionCounts): String {
     val parts = buildList {
@@ -188,6 +191,9 @@ private fun countsText(counts: SelectionCounts): String {
         }
         if (counts.linkCount > 0) {
             add(pluralStringResource(R.plurals.file_list_select_link_count_format, counts.linkCount, counts.linkCount))
+        }
+        if (isEmpty()) {
+            add(pluralStringResource(R.plurals.file_list_subtitle_file_count_format, 0, 0))
         }
     }
     return parts.joinToString(stringResource(R.string.file_list_subtitle_separator))

@@ -46,16 +46,19 @@ internal fun fileListSubtitle(
     }
 }
 
-// Ошибка на месте списка — только если файлов нет; иначе её показывает тост
+// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. isRefreshHeld — индикатор обновления
+// держится после быстрой загрузки, кроме загрузки с нуля: у неё свой индикатор по центру
 internal fun FileListUiState.Content.withStatus(
     stateful: Stateful<List<FileItem>>,
     isSearching: Boolean,
+    isRefreshHeld: Boolean = false,
 ): FileListUiState.Content {
     val hasFiles = !stateful.value.isNullOrEmpty()
     val throwable = (stateful as? Failure)?.throwable
+    val isLoading = stateful is Loading && !(hasFiles || isSearching)
     return copy(
-        isRefreshing = stateful is Loading && (hasFiles || isSearching),
-        isLoading = stateful is Loading && !(hasFiles || isSearching),
+        isRefreshing = !isLoading && (stateful is Loading || isRefreshHeld),
+        isLoading = isLoading,
         errorText = if (hasFiles) null else throwable?.toString(),
         isEmpty = stateful is Success && !hasFiles,
     )
@@ -99,15 +102,19 @@ private fun isInHiddenDirectory(path: Path, searchDirectory: Path): Boolean {
 }
 
 // Действия островка выделения, по важности: что не влезло в ряд, уходит в ⋮ с конца списка. Были
-// menu/file_list_select.xml и file_list_pick.xml. Режим выбора без выделенных — только «Выбрать все»
+// menu/file_list_select.xml и file_list_pick.xml. Режим выбора без выделенных — только «Выбрать все»; при выборе
+// нескольких файлов для другого приложения островок виден всегда — и «Выбрать», неактивная, пока ничего не отмечено
 internal fun selectionBarActions(
     files: Collection<FileItem>,
     pickOptions: PickOptions?,
     currentPath: Path,
 ): List<FileListSelectionAction> {
     if (files.isEmpty()) {
-        val canSelectMultiple = pickOptions == null || pickOptions.allowMultiple
-        return if (canSelectMultiple) listOf(FileListSelectionAction.SELECT_ALL) else emptyList()
+        return when {
+            pickOptions == null -> listOf(FileListSelectionAction.SELECT_ALL)
+            pickOptions.allowMultiple -> listOf(FileListSelectionAction.OPEN, FileListSelectionAction.SELECT_ALL)
+            else -> emptyList()
+        }
     }
     if (pickOptions != null) {
         val isOpen = when (pickOptions.mode) {

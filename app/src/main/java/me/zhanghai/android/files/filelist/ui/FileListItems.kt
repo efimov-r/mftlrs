@@ -114,6 +114,7 @@ internal fun FileListItem(
         ui = ui,
         isChecked = isChecked,
         isSelectionMode = isSelectionMode,
+        isSelectable = actions.isSelectable,
         isEnabled = actions.isEnabled,
         nameEllipsize = nameEllipsize,
         onClick = actions.onClick,
@@ -138,6 +139,7 @@ internal fun FileGridItem(
         ui = ui,
         isChecked = isChecked,
         isSelectionMode = isSelectionMode,
+        isSelectable = actions.isSelectable,
         isEnabled = actions.isEnabled,
         onClick = actions.onClick,
         menuItems = actions.menuItems,
@@ -188,6 +190,7 @@ private class FileItemMenuItem(
 )
 
 private class FileItemActions(
+    val isSelectable: Boolean, // в режиме выбора — с флажком; иначе (папка при выборе файлов) тап — переход
     val isEnabled: Boolean,
     val onClick: () -> Unit,
     val menuItems: List<FileItemMenuItem>, // пустой — меню не открывается
@@ -245,8 +248,10 @@ private fun rememberFileItemActions(
     val isSelectable = isFileSelectable(file, pickOptions)
 
     FileItemActions(
+        isSelectable = isSelectable,
         isEnabled = isSelectable || file.attributes.isDirectory,
-        onClick = if (isSelectionMode) select else open,
+        // Папка при выборе файлов для другого приложения не выбирается — тап по ней и в режиме выбора ведёт в неё
+        onClick = if (isSelectionMode && isSelectable) select else open,
         // Меню всегда — этого элемента, на отмеченном — без «Выбрать». Действия над всеми отмеченными — в островке
         menuItems = fileItemMenuItems(file, isSelectable && !isChecked, pickOptions != null, listener, select),
     )
@@ -297,7 +302,8 @@ private fun fileItemMenuItems(
     }
 }
 
-// Строка списка; в режиме выбора слева флажок, строка сдвигается вправо
+// Строка списка; в режиме выбора слева флажок, строка сдвигается вправо. У того, что выбрать нельзя, флажок
+// прозрачный: строки остаются на одной линии
 @Composable
 private fun FileListItemContent(
     ui: FileItemUi,
@@ -308,12 +314,13 @@ private fun FileListItemContent(
     onClick: () -> Unit,
     menuItems: List<FileItemMenuItem>,
     modifier: Modifier = Modifier,
+    isSelectable: Boolean = true,
 ) {
     var isThumbnailLoaded by remember(ui.thumbnail) { mutableStateOf(false) }
 
     FileItemContainer(
         isChecked = isChecked,
-        isSelectionMode = isSelectionMode,
+        isSelectionMode = isSelectionMode && isSelectable,
         isEnabled = isEnabled,
         onClick = onClick,
         menuItems = menuItems,
@@ -329,7 +336,9 @@ private fun FileListItemContent(
                 Checkbox(
                     checked = isChecked,
                     onCheckedChange = null, // переключает тап по всему элементу
-                    modifier = Modifier.padding(start = dimensionResource(R.dimen.screen_edge_margin)),
+                    modifier = Modifier
+                        .padding(start = dimensionResource(R.dimen.screen_edge_margin))
+                        .alpha(if (isSelectable) 1f else 0f),
                 )
             }
 
@@ -377,7 +386,7 @@ private fun FileListItemContent(
     }
 }
 
-// Плитка сетки; в режиме выбора флажок в левом верхнем углу превью
+// Плитка сетки; в режиме выбора флажок в левом верхнем углу превью — у того, что можно выбрать
 @Composable
 private fun FileGridItemContent(
     ui: FileItemUi,
@@ -387,10 +396,11 @@ private fun FileGridItemContent(
     onClick: () -> Unit,
     menuItems: List<FileItemMenuItem>,
     modifier: Modifier = Modifier,
+    isSelectable: Boolean = true,
 ) {
     FileItemContainer(
         isChecked = isChecked,
-        isSelectionMode = isSelectionMode,
+        isSelectionMode = isSelectionMode && isSelectable,
         isEnabled = isEnabled,
         onClick = onClick,
         menuItems = menuItems,
@@ -409,7 +419,7 @@ private fun FileGridItemContent(
                     modifier = Modifier.matchParentSize(),
                 )
                 FileGridCheckbox(
-                    isVisible = isSelectionMode,
+                    isVisible = isSelectionMode && isSelectable,
                     isChecked = isChecked,
                     modifier = Modifier
                         .align(Alignment.TopStart)
