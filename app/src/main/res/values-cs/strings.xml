@@ -388,6 +388,7 @@
     <string name="file_list_action_create_file">Soubor</string>
     <string name="file_list_action_create_directory">Složka</string>
 
+    <string name="file_item_description_broken_symbolic_link_format">Cíl nenalezen → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Otevřít v</string>
     <string name="file_item_action_extract">Rozbalit</string>

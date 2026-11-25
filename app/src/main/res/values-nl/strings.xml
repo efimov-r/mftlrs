@@ -330,6 +330,7 @@
     <string name="file_list_action_create_file">Bestand</string>
     <string name="file_list_action_create_directory">Map</string>
 
+    <string name="file_item_description_broken_symbolic_link_format">Doel niet gevonden → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Openen met</string>
     <string name="file_item_action_extract">Uitpakken</string>

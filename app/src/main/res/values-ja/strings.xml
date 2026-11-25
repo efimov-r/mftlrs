@@ -301,6 +301,7 @@
     <string name="file_list_action_create_file">ファイル</string>
     <string name="file_list_action_create_directory">フォルダ</string>
 
+    <string name="file_item_description_broken_symbolic_link_format">リンク先が見つかりません → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">アプリで開く</string>
     <string name="file_item_action_extract">展開</string>

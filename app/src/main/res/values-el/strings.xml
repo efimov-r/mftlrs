@@ -330,6 +330,7 @@
     <string name="file_list_action_create_file">Αρχείο</string>
     <string name="file_list_action_create_directory">Φάκελος</string>
 
+    <string name="file_item_description_broken_symbolic_link_format">Ο προορισμός δεν βρέθηκε → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Άνοιγμα με</string>
     <string name="file_item_action_extract">Εξαγωγή</string>

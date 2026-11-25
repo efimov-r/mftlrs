@@ -342,6 +342,8 @@
     <string name="file_list_action_create_file">File</string>
     <string name="file_list_action_create_directory">Folder</string>
 
+    <string name="file_item_description_symbolic_link_format" translatable="false">→ %1$s</string>
+    <string name="file_item_description_broken_symbolic_link_format">Target not found → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Open with</string>
     <string name="file_item_action_extract">Extract</string>

@@ -388,6 +388,7 @@
     <string name="file_list_action_create_file">Plik</string>
     <string name="file_list_action_create_directory">Katalog</string>
 
+    <string name="file_item_description_broken_symbolic_link_format">Nie znaleziono celu → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Otwórz za pomocą</string>
     <string name="file_item_action_extract">Wypakuj</string>

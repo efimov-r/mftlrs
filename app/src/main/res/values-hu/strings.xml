@@ -330,6 +330,7 @@
     <string name="file_list_action_create_file">Fájl</string>
     <string name="file_list_action_create_directory">Mappa</string>
 
+    <string name="file_item_description_broken_symbolic_link_format">A cél nem található → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Megnyitás ezzel:</string>
     <string name="file_item_action_extract">Kibontás</string>

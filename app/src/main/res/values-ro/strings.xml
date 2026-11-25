@@ -345,6 +345,7 @@
     <string name="file_list_action_create_file">Fișier</string>
     <string name="file_list_action_create_directory">Dosar</string>
 
+    <string name="file_item_description_broken_symbolic_link_format">Ținta nu a fost găsită → %1$s</string>
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Deschide cu</string>
     <string name="file_item_action_extract">Extrage</string>

@@ -175,7 +175,9 @@ private fun selectFile(
 // Что показать; без Path и атрибутов, чтобы превью строились без файловой системы
 private data class FileItemUi(
     val name: String,
-    val description: String?, // у папки нет
+    val description: String?, // у папки нет, у ссылки — цель
+    val isDescriptionLink: Boolean = false, // цель ссылки: обрезка посередине
+    val isDescriptionError: Boolean = false, // битая ссылка: красным
     val isDirectory: Boolean,
     @DrawableRes val iconRes: Int,
     val thumbnail: Any?, // модель Coil: Pair<Path, BasicFileAttributes>
@@ -201,15 +203,21 @@ private class FileItemActions(
 private fun rememberFileItemUi(file: FileItem): FileItemUi {
     val context = LocalContext.current
     val separator = stringResource(R.string.file_item_description_separator) // не через context: lint, смена конфигурации
-    return remember(file, separator) {
+    val linkFormat = stringResource(R.string.file_item_description_symbolic_link_format)
+    val brokenLinkFormat = stringResource(R.string.file_item_description_broken_symbolic_link_format)
+    return remember(file, separator, linkFormat, brokenLinkFormat) {
         val attributes = file.attributes
         val isDirectory = attributes.isDirectory
-        val description = if (isDirectory) {
-            null
-        } else {
-            val lastModificationTime = attributes.lastModifiedTime().toInstant().formatShort(context)
-            val size = attributes.fileSize.formatHumanReadable(context)
-            listOf(lastModificationTime, size).joinToString(separator)
+        val linkTarget = file.symbolicLinkTarget
+        val isBrokenLink = linkTarget != null && file.isSymbolicLinkBroken
+        val description = when {
+            linkTarget != null -> (if (isBrokenLink) brokenLinkFormat else linkFormat).format(linkTarget)
+            isDirectory -> null
+            else -> {
+                val lastModificationTime = attributes.lastModifiedTime().toInstant().formatShort(context)
+                val size = attributes.fileSize.formatHumanReadable(context)
+                listOf(lastModificationTime, size).joinToString(separator)
+            }
         }
         val badgeRes = if (file.attributesNoFollowLinks.isSymbolicLink) {
             if (file.isSymbolicLinkBroken) {
@@ -226,6 +234,8 @@ private fun rememberFileItemUi(file: FileItem): FileItemUi {
         FileItemUi(
             name = file.name,
             description = description,
+            isDescriptionLink = linkTarget != null,
+            isDescriptionError = isBrokenLink,
             isDirectory = isDirectory,
             iconRes = file.mimeType.iconRes,
             thumbnail = if (file.supportsThumbnail) file.contentPath to attributes else null, // у ссылки — цель: Coil определяет тип по имени
@@ -376,9 +386,14 @@ private fun FileListItemContent(
                 if (ui.description != null) {
                     Text(
                         text = ui.description,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (ui.isDescriptionError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = if (ui.isDescriptionLink) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis, // у пути важен конец — имя цели
+                        softWrap = false, // как у имени: обрезка в одной строке
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -746,7 +761,8 @@ private val previewFile = FileItemUi(
 
 private val previewDirectory = FileItemUi(
     name = "Download",
-    description = null,
+    description = "→ /storage/emulated/0/Download",
+    isDescriptionLink = true,
     isDirectory = true,
     iconRes = R.drawable.file_directory_icon,
     thumbnail = null,
