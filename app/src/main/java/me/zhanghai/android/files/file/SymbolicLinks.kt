@@ -13,6 +13,9 @@ fun Path.resolveSymbolicLinkTarget(target: String): Path {
     return parent.resolve(target).normalize()
 }
 
+val FileItem.isBrokenSymbolicLink: Boolean
+    get() = attributesNoFollowLinks.isSymbolicLink && isSymbolicLinkBroken
+
 // Путь цели у рабочей ссылки, null — не ссылка или битая
 val FileItem.symbolicLinkTargetPath: Path?
     get() {

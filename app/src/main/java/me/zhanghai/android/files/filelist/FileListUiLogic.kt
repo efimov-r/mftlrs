@@ -13,6 +13,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isArchiveFile
+import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.filelist.data.FileItemSet
 import me.zhanghai.android.files.filelist.data.PasteState
@@ -135,7 +136,9 @@ internal fun selectionBarActions(
         if (!isAnyFileReadOnly) {
             add(FileListSelectionAction.DELETE)
         }
-        add(FileListSelectionAction.SHARE)
+        if (files.none { it.isBrokenSymbolicLink }) { // битую не отправить, а молча пропустить — отправится не всё отмеченное
+            add(FileListSelectionAction.SHARE)
+        }
         if (!currentPath.fileSystem.isReadOnly) {
             add(FileListSelectionAction.ARCHIVE)
         }

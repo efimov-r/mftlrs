@@ -56,6 +56,14 @@ internal fun fileItem(
     return FileItem(path, nameCollationKey, attributes, null, null, isHidden, mimeType)
 }
 
+// Битая символическая ссылка: атрибуты самой ссылки, цели нет
+internal fun brokenLink(path: String, target: String = "missing"): FileItem {
+    val linkPath = linuxPath(path)
+    val nameCollationKey = Collator.getInstance(Locale.ROOT).getCollationKeyForFileName(linkPath.name)
+    val attributes = TestAttributes(false, target.length.toLong(), 0, isSymbolicLink = true)
+    return FileItem(linkPath, nameCollationKey, attributes, target, null, false, "inode/symlink".asMimeType())
+}
+
 internal fun pickOptions(mode: PickOptions.Mode, allowMultiple: Boolean = false): PickOptions =
     PickOptions(mode, null, false, listOf(MimeType.ANY), false, allowMultiple)
 
@@ -63,6 +71,7 @@ private class TestAttributes(
     private val isDirectory: Boolean,
     private val size: Long,
     lastModified: Long,
+    private val isSymbolicLink: Boolean = false,
 ) : BasicFileAttributes {
     private val time = FileTime.fromMillis(lastModified)
 
@@ -72,11 +81,11 @@ private class TestAttributes(
 
     override fun creationTime(): FileTime = time
 
-    override fun isRegularFile(): Boolean = !isDirectory
+    override fun isRegularFile(): Boolean = !isDirectory && !isSymbolicLink
 
     override fun isDirectory(): Boolean = isDirectory
 
-    override fun isSymbolicLink(): Boolean = false
+    override fun isSymbolicLink(): Boolean = isSymbolicLink
 
     override fun isOther(): Boolean = false
 

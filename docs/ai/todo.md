@@ -45,12 +45,8 @@ adb shell "run-as <applicationId> sh -c 'mkdir -p files/test/target_dir && echo 
 ### Список работ
 
 1. **Тип по цели** — сделано 2026-11-25, владелец проверил на телефоне (чек-лист 92). Полный путь цели — `file/SymbolicLinks.kt` (`resolveSymbolicLinkTarget`, `symbolicLinkTargetPath`, `contentPath`); `FileItem.extension` у ссылки — тоже по цели; миниатюра грузится по пути цели.
-2. **Вторая строка в списке.** Чек-лист 93.
-   - Где: `filelist/ui/FileListItems.kt`, `rememberFileItemUi` (`description`).
-   - Что: у рабочей ссылки — `→ <строка цели как есть>` (коротко, `→ target.txt`) вместо даты и размера; у битой — что она битая и цель (например, «Битая ссылка → missing», точный текст — при реализации). У обычных файлов и папок — без изменений. В сетке второй строки нет — без изменений.
-3. **Меню битой ссылки.** Чек-лист 95.
-   - Где: `FileListItems.kt`, `fileItemMenuItems`.
-   - Что: у битой ссылки (`attributesNoFollowLinks.isSymbolicLink && isSymbolicLinkBroken`) нет «Открыть с помощью», «Поделиться», «Создать ярлык». Остальное — как у файла. Островок выделения: решить при реализации, скрывать ли «Поделиться», если среди отмеченных есть битая ссылка.
+2. **Вторая строка в списке** — сделано 2026-11-25, владелец проверил (чек-лист 93). `rememberFileItemUi`: у ссылки (и на папку) — `→ <строка цели>`, обрезка посередине; у битой — «Цель не найдена → …» красным (`colorScheme.error`). Строки `file_item_description_symbolic_link_format`, `file_item_description_broken_symbolic_link_format` — «Цель не найдена» использовать и в пункте 5.
+3. **Меню битой ссылки** — сделано 2026-11-25, владелец проверил (чек-лист 95). `FileItem.isBrokenSymbolicLink` (`SymbolicLinks.kt`); в меню нет «Открыть с помощью», «Поделиться», «Создать ярлык»; островок без «Поделиться», если среди отмеченных есть битая; в `OPEN_FILE` для другого приложения битая не выбирается (`isFileSelectable`).
 4. **Тап по битой ссылке — окно «Ссылка битая».** Чек-лист 94.
    - Где: `FileListViewModel.openFile` — в начале, до APK и папок; окно — новый `FileListDialog` и composable в `MftlrsModal` (`ui/compose/MftlrsModal.kt`), как вопрос «Закрыть mftlrs?» (`filelist/ui/ExitConfirmation.kt`, `MftlrsChoice`).
    - Вид: окно уже 600 dp — панель снизу, шире — окно по центру; поворот и смена ширины — окно переезжает, не закрывается.

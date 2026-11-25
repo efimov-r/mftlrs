@@ -82,6 +82,7 @@ import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isArchiveFile
+import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.supportsThumbnail
 import me.zhanghai.android.files.filelist.data.PickOptions
@@ -152,7 +153,10 @@ internal fun FileGridItem(
 internal fun isFileSelectable(file: FileItem, pickOptions: PickOptions?): Boolean {
     pickOptions ?: return true
     return when (pickOptions.mode) {
-        PickOptions.Mode.OPEN_FILE, PickOptions.Mode.CREATE_FILE ->
+        PickOptions.Mode.OPEN_FILE ->
+            !file.attributes.isDirectory && !file.isBrokenSymbolicLink // битую не открыть
+                && pickOptions.mimeTypes.any { it.match(file.mimeType) }
+        PickOptions.Mode.CREATE_FILE ->
             !file.attributes.isDirectory && pickOptions.mimeTypes.any { it.match(file.mimeType) }
         PickOptions.Mode.OPEN_DIRECTORY -> file.attributes.isDirectory
     }
@@ -209,7 +213,7 @@ private fun rememberFileItemUi(file: FileItem): FileItemUi {
         val attributes = file.attributes
         val isDirectory = attributes.isDirectory
         val linkTarget = file.symbolicLinkTarget
-        val isBrokenLink = linkTarget != null && file.isSymbolicLinkBroken
+        val isBrokenLink = file.isBrokenSymbolicLink
         val description = when {
             linkTarget != null -> (if (isBrokenLink) brokenLinkFormat else linkFormat).format(linkTarget)
             isDirectory -> null
@@ -280,12 +284,15 @@ private fun fileItemMenuItems(
     val path = file.path
     val isReadOnly = path.fileSystem.isReadOnly
     val isArchivePath = path.isArchivePath
+    val isBrokenLink = file.isBrokenSymbolicLink // нечего открыть, отправить и запустить ярлыком
 
     return buildList {
         if (isSelectable) {
             add(FileItemMenuItem(R.string.select, onClick = select))
         }
-        add(FileItemMenuItem(R.string.file_item_action_open_with) { listener.openFileWith(file) })
+        if (!isBrokenLink) {
+            add(FileItemMenuItem(R.string.file_item_action_open_with) { listener.openFileWith(file) })
+        }
         if (!hasPickOptions && !isReadOnly) {
             add(FileItemMenuItem(R.string.cut) { listener.cutFile(file) })
         }
@@ -303,12 +310,16 @@ private fun fileItemMenuItems(
         if (!isArchivePath) {
             add(FileItemMenuItem(R.string.file_item_action_archive) { listener.showCreateArchiveDialog(file) })
         }
-        add(FileItemMenuItem(R.string.share) { listener.shareFile(file) })
+        if (!isBrokenLink) {
+            add(FileItemMenuItem(R.string.share) { listener.shareFile(file) })
+        }
         add(FileItemMenuItem(R.string.file_item_action_copy_path) { listener.copyPath(file) })
         if (file.attributes.isDirectory) {
             add(FileItemMenuItem(R.string.file_item_action_add_bookmark) { listener.addBookmark(file) })
         }
-        add(FileItemMenuItem(R.string.file_item_action_create_shortcut) { listener.createShortcut(file) })
+        if (!isBrokenLink) {
+            add(FileItemMenuItem(R.string.file_item_action_create_shortcut) { listener.createShortcut(file) })
+        }
         add(FileItemMenuItem(R.string.file_item_action_properties) { listener.showPropertiesDialog(file) })
     }
 }

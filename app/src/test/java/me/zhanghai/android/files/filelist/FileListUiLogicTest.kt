@@ -12,6 +12,7 @@ import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
+import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.ARCHIVE
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY_EXTRACT
@@ -202,6 +203,22 @@ class FileListUiLogicTest {
         val actions = selectionBarActions(entries, null, archiveDir)
 
         assertEquals(listOf(COPY_EXTRACT, SHARE, SELECT_ALL), actions)
+    }
+
+    @Test
+    fun selectionBar_brokenLink_noShare() {
+        val actions = selectionBarActions(listOf(file("/d/a"), brokenLink("/d/link")), null, dir)
+
+        assertEquals(listOf(CUT, COPY, DELETE, ARCHIVE, SELECT_ALL), actions)
+    }
+
+    @Test
+    fun brokenLink_notSelectableForOpen_selectableForCreate() {
+        val link = brokenLink("/d/link")
+
+        assertFalse(isFileSelectable(link, pickOptions(PickOptions.Mode.OPEN_FILE)))
+        assertTrue(isFileSelectable(link, pickOptions(PickOptions.Mode.CREATE_FILE)))
+        assertTrue(isFileSelectable(file("/d/a"), pickOptions(PickOptions.Mode.OPEN_FILE)))
     }
 
     @Test
