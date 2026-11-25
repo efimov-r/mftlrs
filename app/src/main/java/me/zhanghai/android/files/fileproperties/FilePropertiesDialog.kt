@@ -50,9 +50,14 @@ import me.zhanghai.android.files.ui.compose.MftlrsDialog
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
 
 // Диалог «Свойства», был FilePropertiesDialogFragment: вкладки по типу файла, ViewModel вкладок живут,
-// пока диалог открыт. Вкладка загружает данные, когда её впервые открыли (как фрагменты в ViewPager)
+// пока диалог открыт. Вкладка загружает данные, когда её впервые открыли (как фрагменты в ViewPager).
+// onNavigateToSymbolicLinkTarget — «Перейти» у ссылки: диалог закрывается, переход — на главном экране
 @Composable
-fun FilePropertiesDialog(file: FileItem, onDismissRequest: () -> Unit) {
+fun FilePropertiesDialog(
+    file: FileItem,
+    onDismissRequest: () -> Unit,
+    onNavigateToSymbolicLinkTarget: ((FileItem) -> Unit)? = null,
+) {
     MftlrsViewModelScope("FilePropertiesDialog") { finish ->
         val dismiss = {
             finish()
@@ -99,7 +104,15 @@ fun FilePropertiesDialog(file: FileItem, onDismissRequest: () -> Unit) {
             ) { page ->
                 if (openedPages and (1 shl page) == 0) return@HorizontalPager
                 when (tabs[page]) {
-                    FilePropertiesTabType.BASIC -> FilePropertiesBasicTab(fileViewModel)
+                    FilePropertiesTabType.BASIC -> FilePropertiesBasicTab(
+                        viewModel = fileViewModel,
+                        onNavigateToSymbolicLinkTarget = onNavigateToSymbolicLinkTarget?.let { navigate ->
+                            { linkFile ->
+                                dismiss()
+                                navigate(linkFile)
+                            }
+                        },
+                    )
                     FilePropertiesTabType.PERMISSION -> FilePropertiesPermissionTab(fileViewModel)
                     FilePropertiesTabType.IMAGE -> FilePropertiesImageTab(file)
                     FilePropertiesTabType.AUDIO -> FilePropertiesAudioTab(file)

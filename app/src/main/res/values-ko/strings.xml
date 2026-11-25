@@ -318,6 +318,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">%1$s (%2$s) 로의 바로가기</string>
     <string name="file_properties_basic_symbolic_link_target">바로가기 대상</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">기록된 값: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">이동</string>
+    <string name="file_properties_basic_change_symbolic_link_target">대상 변경</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">링크 대상을 변경할 수 없음: %1$s</string>
+    <string name="file_properties_basic_target_size">대상 크기</string>
+    <string name="file_properties_basic_target_contents">대상 내용</string>
+    <string name="file_properties_basic_target_last_modification_time">대상 마지막 수정</string>
     <string name="file_properties_basic_size">크기</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">내부</string>

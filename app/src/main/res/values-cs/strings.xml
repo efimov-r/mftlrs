@@ -405,6 +405,13 @@
     <string name="file_properties_basic_type_format">%1$s(%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Odkaz k %1$s(%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Cíl odkazu</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Zapsáno jako: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Přejít</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Změnit cíl</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Cíl odkazu se nepodařilo změnit: %1$s</string>
+    <string name="file_properties_basic_target_size">Velikost cíle</string>
+    <string name="file_properties_basic_target_contents">Obsah cíle</string>
+    <string name="file_properties_basic_target_last_modification_time">Poslední změna cíle</string>
     <string name="file_properties_basic_size">Velikost</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s(%2$s)</string>
     <string name="file_properties_basic_contents">Obsah</string>

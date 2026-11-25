@@ -407,6 +407,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Ссылка на %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Цель ссылки</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Записано: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Перейти</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Изменить цель</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Не удалось изменить цель ссылки: %1$s</string>
+    <string name="file_properties_basic_target_size">Размер цели</string>
+    <string name="file_properties_basic_target_contents">Содержимое цели</string>
+    <string name="file_properties_basic_target_last_modification_time">Последнее изменение цели</string>
     <string name="file_properties_basic_size">Размер</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Содержимое</string>

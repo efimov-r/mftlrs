@@ -347,6 +347,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Препратка към %1$s(%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Цел на препратката</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Записано като: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Отиване</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Промяна на целта</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Целта на препратката не можа да бъде променена: %1$s</string>
+    <string name="file_properties_basic_target_size">Размер на целта</string>
+    <string name="file_properties_basic_target_contents">Съдържание на целта</string>
+    <string name="file_properties_basic_target_last_modification_time">Последна промяна на целта</string>
     <string name="file_properties_basic_size">Размер</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Съдържание</string>

@@ -347,6 +347,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Link erre: %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Link célja</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Beírva: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Ugrás</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Cél módosítása</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Nem sikerült módosítani a link célját: %1$s</string>
+    <string name="file_properties_basic_target_size">Cél mérete</string>
+    <string name="file_properties_basic_target_contents">Cél tartalma</string>
+    <string name="file_properties_basic_target_last_modification_time">Cél utolsó módosítása</string>
     <string name="file_properties_basic_size">Méret</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Tartalom</string>

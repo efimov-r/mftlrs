@@ -316,6 +316,13 @@
     <string name="file_properties_basic_type_format">%1$s（%2$s）</string>
     <string name="file_properties_basic_type_symbolic_link_format">到 %1$s 的链接（%2$s）</string>
     <string name="file_properties_basic_symbolic_link_target">链接目标</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">写入为：%1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">前往</string>
+    <string name="file_properties_basic_change_symbolic_link_target">更改目标</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">无法更改链接目标：%1$s</string>
+    <string name="file_properties_basic_target_size">目标大小</string>
+    <string name="file_properties_basic_target_contents">目标内容</string>
+    <string name="file_properties_basic_target_last_modification_time">目标最后修改时间</string>
     <string name="file_properties_basic_size">大小</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s（%2$s）</string>
     <string name="file_properties_basic_contents">内容</string>

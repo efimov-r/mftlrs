@@ -6,13 +6,23 @@
 package me.zhanghai.android.files.fileproperties.basic
 
 import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
 import java8.nio.file.FileVisitResult
 import java8.nio.file.FileVisitor
 import java8.nio.file.Files
@@ -29,25 +39,35 @@ import kotlinx.coroutines.isActive
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.contentPath
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.getMimeTypeName
+import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
+import me.zhanghai.android.files.file.supportsSymbolicLinks
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.fileproperties.FilePropertiesFileViewModel
 import me.zhanghai.android.files.fileproperties.FilePropertiesTab
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.fileproperties.FilePropertyItemWithSupportingText
 import me.zhanghai.android.files.provider.archive.ArchiveFileAttributes
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.ui.compose.MftlrsInputDialog
 import java.io.IOException
 
 // Вкладка «Основное», была FilePropertiesBasicTabFragment. У папки — число файлов и размер,
-// обновляются по ходу обхода
+// обновляются по ходу обхода. У рабочей ссылки размер, содержимое и дата — цели, с подписью об этом
 @Composable
-internal fun FilePropertiesBasicTab(viewModel: FilePropertiesFileViewModel) {
+internal fun FilePropertiesBasicTab(
+    viewModel: FilePropertiesFileViewModel,
+    onNavigateToSymbolicLinkTarget: ((FileItem) -> Unit)?,
+) {
     val stateful by viewModel.fileLiveData.observeAsState()
     val context = LocalContext.current
+    var isEditingTarget by rememberSaveable { mutableStateOf(false) }
 
     FilePropertiesTab(stateful, onRefresh = viewModel::reload) { file ->
         FilePropertyItem(stringResource(R.string.file_properties_basic_name), file.name)
@@ -65,22 +85,107 @@ internal fun FilePropertiesBasicTab(viewModel: FilePropertiesFileViewModel) {
             }
         }
         FilePropertyItem(stringResource(R.string.file_properties_basic_type), typeText(file))
-        file.symbolicLinkTarget?.let {
-            FilePropertyItem(stringResource(R.string.file_properties_basic_symbolic_link_target), it)
+        file.symbolicLinkTarget?.let { target ->
+            SymbolicLinkTargetItem(
+                file = file,
+                target = target,
+                onNavigate = onNavigateToSymbolicLinkTarget,
+                onEdit = { isEditingTarget = true },
+            )
+            if (isEditingTarget) {
+                ChangeSymbolicLinkTargetDialog(
+                    target = target,
+                    onConfirm = { viewModel.changeSymbolicLinkTarget(path, it) },
+                    onDismissRequest = { isEditingTarget = false },
+                )
+            }
         }
+        val isWorkingLink = file.attributesNoFollowLinks.isSymbolicLink && !file.isSymbolicLinkBroken
         if (file.attributes.isDirectory) {
             val contents by produceState(DirectoryContents(0, 0), file) {
-                directoryContents(path).collect { value = it }
+                directoryContents(file.contentPath).collect { value = it } // у ссылки — папка цели, а не сама ссылка
             }
-            FilePropertyItem(stringResource(R.string.file_properties_basic_contents), directoryContentsText(contents))
-        } else {
-            FilePropertyItem(stringResource(R.string.file_properties_basic_size), sizeText(file, context))
+            FilePropertyItem(
+                stringResource(
+                    if (isWorkingLink) R.string.file_properties_basic_target_contents else R.string.file_properties_basic_contents
+                ),
+                directoryContentsText(contents),
+            )
+        } else if (!file.isBrokenSymbolicLink) { // у битой размер — длина строки цели, не нужен
+            FilePropertyItem(
+                stringResource(if (isWorkingLink) R.string.file_properties_basic_target_size else R.string.file_properties_basic_size),
+                sizeText(file, context),
+            )
         }
         FilePropertyItem(
-            stringResource(R.string.file_properties_basic_last_modification_time),
+            stringResource(
+                if (isWorkingLink) {
+                    R.string.file_properties_basic_target_last_modification_time
+                } else {
+                    R.string.file_properties_basic_last_modification_time
+                }
+            ),
             file.attributes.lastModifiedTime().toInstant().formatLong(),
         )
     }
+}
+
+// Цель ссылки полным путём; у относительной — под полем строка как записана. Под ним «Перейти» (рабочая ссылка) и
+// «Изменить цель» (где ссылки можно создавать) — кнопками: тап по полю в «Свойствах» значит «изменить»
+@Composable
+private fun SymbolicLinkTargetItem(
+    file: FileItem,
+    target: String,
+    onNavigate: ((FileItem) -> Unit)?,
+    onEdit: () -> Unit,
+) {
+    val path = file.path
+    FilePropertyItemWithSupportingText(
+        label = stringResource(R.string.file_properties_basic_symbolic_link_target),
+        text = path.resolveSymbolicLinkTarget(target).toUserFriendlyString(),
+        supportingText = if (target.startsWith('/')) {
+            null
+        } else {
+            stringResource(R.string.file_properties_basic_symbolic_link_target_written_format, target)
+        },
+    )
+    val canNavigate = onNavigate != null && !file.isBrokenSymbolicLink
+    val canEdit = path.supportsSymbolicLinks && !path.fileSystem.isReadOnly
+    if (!canNavigate && !canEdit) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (canNavigate) {
+            OutlinedButton(onClick = { onNavigate?.invoke(file) }) {
+                Text(stringResource(R.string.file_properties_basic_go_to_symbolic_link_target))
+            }
+        }
+        if (canEdit) {
+            OutlinedButton(onClick = onEdit) {
+                Text(stringResource(R.string.file_properties_basic_change_symbolic_link_target))
+            }
+        }
+    }
+}
+
+// Новая цель — строка как есть; пустая или прежняя — ОК неактивна
+@Composable
+private fun ChangeSymbolicLinkTargetDialog(
+    target: String,
+    onConfirm: (String) -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    val state = rememberTextFieldState(target, TextRange(0, target.length))
+    val newTarget = state.text.toString()
+    MftlrsInputDialog(
+        title = stringResource(R.string.file_properties_basic_change_symbolic_link_target),
+        state = state,
+        onConfirm = {
+            onDismissRequest()
+            onConfirm(newTarget)
+            null
+        },
+        onDismissRequest = onDismissRequest,
+        isConfirmEnabled = newTarget.isNotEmpty() && newTarget != target,
+    )
 }
 
 @Composable

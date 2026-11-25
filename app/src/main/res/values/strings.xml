@@ -363,6 +363,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Link to %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Link Target</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Written as: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Go to</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Change target</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Couldn\'t change the link target: %1$s</string>
+    <string name="file_properties_basic_target_size">Target Size</string>
+    <string name="file_properties_basic_target_contents">Target Contents</string>
+    <string name="file_properties_basic_target_last_modification_time">Target Last Modified</string>
     <string name="file_properties_basic_size">Size</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Contents</string>

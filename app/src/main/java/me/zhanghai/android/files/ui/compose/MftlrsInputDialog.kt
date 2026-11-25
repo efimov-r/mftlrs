@@ -41,11 +41,12 @@ fun MftlrsInputDialog(
     state: TextFieldState,
     onConfirm: () -> Int?,
     onDismissRequest: () -> Unit,
+    isConfirmEnabled: Boolean = true, // false — ОК неактивна, Enter ничего не делает
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     var errorRes by rememberSaveable { mutableStateOf<Int?>(null) } // @StringRes
     val focusRequester = remember { FocusRequester() }
-    val confirm = { errorRes = onConfirm() }
+    val confirm = { if (isConfirmEnabled) errorRes = onConfirm() }
 
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }
@@ -57,7 +58,7 @@ fun MftlrsInputDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            TextButton(onClick = confirm) { Text(stringResource(android.R.string.ok)) }
+            TextButton(onClick = confirm, enabled = isConfirmEnabled) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = {
             TextButton(onClick = onDismissRequest) { Text(stringResource(android.R.string.cancel)) }

@@ -362,6 +362,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Link către %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Destinația linkului</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Scris ca: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Mergi</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Schimbă ținta</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Ținta linkului nu a putut fi schimbată: %1$s</string>
+    <string name="file_properties_basic_target_size">Dimensiunea țintei</string>
+    <string name="file_properties_basic_target_contents">Conținutul țintei</string>
+    <string name="file_properties_basic_target_last_modification_time">Ultima modificare a țintei</string>
     <string name="file_properties_basic_size">Dimensiune</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Conținut</string>

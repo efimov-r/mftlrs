@@ -377,6 +377,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Ligação para %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Destino da ligação</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Escrito como: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Ir</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Alterar destino</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Não foi possível alterar o destino da ligação: %1$s</string>
+    <string name="file_properties_basic_target_size">Tamanho do destino</string>
+    <string name="file_properties_basic_target_contents">Conteúdo do destino</string>
+    <string name="file_properties_basic_target_last_modification_time">Última modificação do destino</string>
     <string name="file_properties_basic_size">Tamanho</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Conteúdo</string>

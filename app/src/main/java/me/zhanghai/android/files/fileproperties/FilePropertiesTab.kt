@@ -93,6 +93,22 @@ private fun TabMessage(content: @Composable () -> Unit) {
 // целиком, справа стрелка
 @Composable
 internal fun FilePropertyItem(label: String, text: String, onClick: (() -> Unit)? = null) {
+    FilePropertyField(label, text, null, onClick)
+}
+
+// То же, только для чтения, с мелкой строкой под рамкой (null — без неё)
+@Composable
+internal fun FilePropertyItemWithSupportingText(label: String, text: String, supportingText: String?) {
+    FilePropertyField(label, text, supportingText, null)
+}
+
+@Composable
+private fun FilePropertyField(
+    label: String,
+    text: String,
+    supportingText: String?,
+    onClick: (() -> Unit)?,
+) {
     Box {
         OutlinedTextField(
             value = text,
@@ -103,6 +119,7 @@ internal fun FilePropertyItem(label: String, text: String, onClick: (() -> Unit)
             trailingIcon = onClick?.let {
                 { Icon(painterResource(com.google.android.material.R.drawable.mtrl_ic_arrow_drop_down), null) }
             },
+            supportingText = supportingText?.let { { Text(it) } },
             textStyle = MaterialTheme.typography.bodyLarge,
         )
         if (onClick != null) {

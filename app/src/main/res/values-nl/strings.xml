@@ -347,6 +347,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Verwijzen naar %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Verwijsdoel</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Opgeslagen als: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Ga naar</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Doel wijzigen</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Kan het verwijsdoel niet wijzigen: %1$s</string>
+    <string name="file_properties_basic_target_size">Grootte van doel</string>
+    <string name="file_properties_basic_target_contents">Inhoud van doel</string>
+    <string name="file_properties_basic_target_last_modification_time">Doel laatst gewijzigd</string>
     <string name="file_properties_basic_size">Grootte</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Inhoud</string>

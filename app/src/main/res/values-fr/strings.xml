@@ -377,6 +377,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Lié à %1$s (%2$s) </string>
     <string name="file_properties_basic_symbolic_link_target">Lien Cible</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Écrit : %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Aller</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Modifier la cible</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Impossible de modifier la cible du lien : %1$s</string>
+    <string name="file_properties_basic_target_size">Taille de la cible</string>
+    <string name="file_properties_basic_target_contents">Contenu de la cible</string>
+    <string name="file_properties_basic_target_last_modification_time">Dernière modification de la cible</string>
     <string name="file_properties_basic_size">Taille</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Contenus</string>

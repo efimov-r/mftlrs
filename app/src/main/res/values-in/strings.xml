@@ -318,6 +318,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Tautan ke %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Target Tautan</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Ditulis sebagai: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Buka</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Ubah target</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Tidak dapat mengubah target tautan: %1$s</string>
+    <string name="file_properties_basic_target_size">Ukuran target</string>
+    <string name="file_properties_basic_target_contents">Isi target</string>
+    <string name="file_properties_basic_target_last_modification_time">Terakhir diubah (target)</string>
     <string name="file_properties_basic_size">Ukuran</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Konten</string>

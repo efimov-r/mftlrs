@@ -347,6 +347,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Σύνδεση με %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Προορισμός Σύνδεσης</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Γράφτηκε ως: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Μετάβαση</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Αλλαγή προορισμού</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Δεν ήταν δυνατή η αλλαγή του προορισμού: %1$s</string>
+    <string name="file_properties_basic_target_size">Μέγεθος προορισμού</string>
+    <string name="file_properties_basic_target_contents">Περιεχόμενα προορισμού</string>
+    <string name="file_properties_basic_target_last_modification_time">Τελευταία τροποποίηση προορισμού</string>
     <string name="file_properties_basic_size">Μέγεθος</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Περιεχόμενα</string>

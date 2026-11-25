@@ -318,6 +318,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">%1$s にリンク (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">対象をリンクする</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">記述: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">移動</string>
+    <string name="file_properties_basic_change_symbolic_link_target">リンク先を変更</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">リンク先を変更できませんでした: %1$s</string>
+    <string name="file_properties_basic_target_size">リンク先のサイズ</string>
+    <string name="file_properties_basic_target_contents">リンク先の内容</string>
+    <string name="file_properties_basic_target_last_modification_time">リンク先の最終更新</string>
     <string name="file_properties_basic_size">サイズ</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">コンテンツ</string>

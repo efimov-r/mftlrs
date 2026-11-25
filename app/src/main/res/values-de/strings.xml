@@ -347,6 +347,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Link zu %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Verknüpfungsziel</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Gespeichert als: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Öffnen</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Ziel ändern</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Verknüpfungsziel konnte nicht geändert werden: %1$s</string>
+    <string name="file_properties_basic_target_size">Zielgröße</string>
+    <string name="file_properties_basic_target_contents">Zielinhalt</string>
+    <string name="file_properties_basic_target_last_modification_time">Ziel zuletzt geändert</string>
     <string name="file_properties_basic_size">Größe</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Inhalt</string>

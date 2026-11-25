@@ -298,6 +298,13 @@
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">Liên kết tới %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Đích đến liên kết</string>
+    <string name="file_properties_basic_symbolic_link_target_written_format">Ghi là: %1$s</string>
+    <string name="file_properties_basic_go_to_symbolic_link_target">Đi tới</string>
+    <string name="file_properties_basic_change_symbolic_link_target">Đổi đích</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error_format">Không thể đổi đích liên kết: %1$s</string>
+    <string name="file_properties_basic_target_size">Kích thước đích</string>
+    <string name="file_properties_basic_target_contents">Nội dung đích</string>
+    <string name="file_properties_basic_target_last_modification_time">Lần sửa đổi cuối của đích</string>
     <string name="file_properties_basic_size">Kích cỡ</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Nội dung</string>
