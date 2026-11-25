@@ -76,6 +76,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.appDirectoryPackageName
+import me.zhanghai.android.files.file.contentPath
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
@@ -227,7 +228,7 @@ private fun rememberFileItemUi(file: FileItem): FileItemUi {
             description = description,
             isDirectory = isDirectory,
             iconRes = file.mimeType.iconRes,
-            thumbnail = if (file.supportsThumbnail) file.path to attributes else null,
+            thumbnail = if (file.supportsThumbnail) file.contentPath to attributes else null, // у ссылки — цель: Coil определяет тип по имени
             isApk = file.mimeType.isApk,
             appIconPackageName = file.appDirectoryPackageName?.let { AppIconPackageName(it) },
             badgeRes = badgeRes,

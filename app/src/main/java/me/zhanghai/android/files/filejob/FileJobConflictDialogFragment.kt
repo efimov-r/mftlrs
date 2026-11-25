@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.filejob
@@ -33,6 +34,7 @@ import me.zhanghai.android.files.compat.requireViewByIdCompat
 import me.zhanghai.android.files.databinding.FileJobConflictDialogViewBinding
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.appDirectoryPackageName
+import me.zhanghai.android.files.file.contentPath
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
@@ -154,7 +156,6 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
         badgeImage: ImageView,
         descriptionText: TextView
     ) {
-        val path = file.path
         iconImage.apply {
             isVisible = true
             setImageResource(file.mimeType.iconRes)
@@ -166,7 +167,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
             val supportsThumbnail = file.supportsThumbnail
             isVisible = supportsThumbnail
             if (supportsThumbnail) {
-                load(path to attributes) {
+                load(file.contentPath to attributes) {
                     listener { _, _ -> iconImage.isVisible = false }
                 }
             }

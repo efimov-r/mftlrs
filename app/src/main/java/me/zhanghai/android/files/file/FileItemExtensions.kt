@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.file
@@ -28,8 +29,13 @@ val FileItem.name: String
 val FileItem.baseName: String
     get() = if (attributes.isDirectory) name else name.asFileName().baseName
 
+// Extension of the type: for a working link it's taken from the target, like the MIME type.
 val FileItem.extension: String
-    get() = if (attributes.isDirectory) "" else name.asFileName().extensions
+    get() {
+        if (attributes.isDirectory) return ""
+        val typeName = symbolicLinkTargetPath?.name ?: name
+        return typeName.asFileName().extensions
+    }
 
 fun FileItem.getMimeTypeName(context: Context): String {
         if (attributesNoFollowLinks.isSymbolicLink && isSymbolicLinkBroken) {

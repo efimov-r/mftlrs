@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.file
@@ -58,9 +59,15 @@ fun Path.loadFileItem(): FileItem {
         e.printStackTrace()
         null
     }
-    val mimeType = AndroidFileTypeDetector.getMimeType(
-        this, symbolicLinkTargetAttributes ?: attributes
-    ).asMimeType()
+    // Type of a working link is determined by its target, e.g. a link without extension to a text
+    // file.
+    val mimeType = if (symbolicLinkTargetAttributes != null) {
+        AndroidFileTypeDetector.getMimeType(
+            resolveSymbolicLinkTarget(symbolicLinkTarget), symbolicLinkTargetAttributes
+        )
+    } else {
+        AndroidFileTypeDetector.getMimeType(this, attributes)
+    }.asMimeType()
     return FileItem(
         this, nameCollationKey, attributes, symbolicLinkTarget, symbolicLinkTargetAttributes,
         isHidden, mimeType
