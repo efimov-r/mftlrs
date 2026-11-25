@@ -31,6 +31,12 @@
     <string name="file_list_create_link_error">Impossible de créer le lien. Les liens ne sont peut-être pas pris en charge dans ce dossier.</string>
     <string name="file_list_create_links_error_format">Impossible de créer %1$,d liens sur %2$,d : %3$s. Les liens ne sont peut-être pas pris en charge dans ce dossier.</string>
     <string name="file_list_create_link_timeout">Le stockage ne répond pas. Le lien n\'a peut-être pas été créé.</string>
+    <!-- «+» → «Ссылка»: плитка, шаг панели создания, выбор цели -->
+    <string name="file_list_action_create_link">Lien</string>
+    <string name="file_create_link_title">Nouveau lien</string>
+    <string name="file_create_link_target">Cible</string>
+    <string name="file_create_link_pick_target">Choisir la cible</string>
+    <string name="file_list_title_open_link_target">Choisir la cible du lien</string>
     <string name="file_list_exit_title">Fermer %1$s ?</string>
     <string name="file_list_exit_minimize">Réduire</string>
     <string name="file_list_exit_remember">Mémoriser mon choix</string>

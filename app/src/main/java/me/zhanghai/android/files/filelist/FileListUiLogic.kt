@@ -15,6 +15,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.parseSymbolicLinkTargetInput
 import me.zhanghai.android.files.file.supportsSymbolicLinks
 import me.zhanghai.android.files.file.symbolicLinkTargetPath
 import me.zhanghai.android.files.filelist.data.FileItemSet
@@ -118,7 +119,7 @@ internal fun selectionBarActions(
     }
     if (pickOptions != null) {
         val isOpen = when (pickOptions.mode) {
-            PickOptions.Mode.OPEN_FILE, PickOptions.Mode.OPEN_DIRECTORY -> true
+            PickOptions.Mode.OPEN_FILE, PickOptions.Mode.OPEN_DIRECTORY, PickOptions.Mode.OPEN_ANY -> true
             PickOptions.Mode.CREATE_FILE -> false
         }
         return buildList {
@@ -155,6 +156,19 @@ internal fun selectionBarActions(
         }
     }
 }
+
+// Создавать ссылки в папке: хранилище их умеет и доступно на запись. Сама папка всё равно может отказать
+// (supportsSymbolicLinks)
+internal fun canCreateSymbolicLinksIn(directory: Path): Boolean =
+    directory.supportsSymbolicLinks && !directory.fileSystem.isReadOnly
+
+// Имя цели, введённой в поле шага «Ссылка»; пусто — цели нет или у неё нет имени («/»)
+internal fun symbolicLinkTargetName(directory: Path, targetText: String): String =
+    directory.parseSymbolicLinkTargetInput(targetText)?.fileName?.toString().orEmpty()
+
+// Имя новой ссылки при смене цели: пока совпадает с именем прежней цели (руками не правили) — имя новой цели
+internal fun followSymbolicLinkName(name: String, oldTargetName: String, newTargetName: String): String =
+    if (name == oldTargetName) newTargetName else name
 
 // «Перейти к цели» ссылки: папку — открыть, файл — открыть его папку и показать его. null — битая ссылка
 internal data class SymbolicLinkNavigation(
@@ -214,13 +228,17 @@ internal fun fileListBottomBar(
                     action = FileListBottomBarAction.CREATE,
                     isActionEnabled = true,
                 )
-            PickOptions.Mode.OPEN_DIRECTORY ->
+            // Цель ссылки — только в её хранилище: в чужом «Выбрать» неактивна с причиной
+            PickOptions.Mode.OPEN_DIRECTORY, PickOptions.Mode.OPEN_ANY -> {
+                val isAllowed = pickOptions.isStorageAllowed(currentPath)
                 FileListUiState.BottomBar(
                     isVisible = true,
                     title = FileListUiState.BottomBarTitle.OpenDirectory(currentPath),
                     action = FileListBottomBarAction.OPEN,
-                    isActionEnabled = true,
+                    isActionEnabled = isAllowed,
+                    hintRes = if (isAllowed) null else R.string.file_list_paste_link_other_storage,
                 )
+            }
             PickOptions.Mode.OPEN_FILE -> null
         }
     }
@@ -249,8 +267,7 @@ private fun pasteTitle(@StringRes formatRes: Int, files: Collection<FileItem>): 
 // тогда под заголовком причина. Конкретная папка (папка пользователя) может отказать уже при создании
 private fun linkBottomBar(files: Collection<FileItem>, currentPath: Path): FileListUiState.BottomBar {
     val reasonRes = when {
-        !currentPath.supportsSymbolicLinks || currentPath.fileSystem.isReadOnly ->
-            R.string.file_list_paste_link_not_supported
+        !canCreateSymbolicLinksIn(currentPath) -> R.string.file_list_paste_link_not_supported
         files.any { it.path.fileSystem != currentPath.fileSystem } -> R.string.file_list_paste_link_other_storage
         else -> null
     }

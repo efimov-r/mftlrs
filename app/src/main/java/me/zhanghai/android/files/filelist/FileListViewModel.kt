@@ -43,6 +43,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.SymbolicLinkFailure
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.createDummyArchiveRoot
 import me.zhanghai.android.files.file.createSymbolicLinks
@@ -718,6 +719,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     PickOptions.Mode.OPEN_DIRECTORY, null, false, emptyList(), localOnly, false
                 )
             }
+            // Цель новой ссылки: файл или папка в хранилище папки ссылки (path)
+            FileListActivity.ACTION_PICK_LINK_TARGET ->
+                pickOptions = PickOptions(
+                    PickOptions.Mode.OPEN_ANY, null, true, listOf(MimeType.ANY), false, false,
+                    sameStorageAs = path,
+                )
             ACTION_VIEW_DOWNLOADS ->
                 path = Paths.get(
                     Environment.getExternalStoragePublicDirectory(
@@ -908,7 +915,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // fileName is the text of the file name field, for CREATE.
     internal fun onBottomBarAction(action: FileListBottomBarAction, fileName: String) {
         when (action) {
-            FileListBottomBarAction.OPEN -> pick(linkedSetOf(currentPath))
+            FileListBottomBarAction.OPEN ->
+                if (_uiState.value.bottomBar.isActionEnabled) pick(linkedSetOf(currentPath))
             FileListBottomBarAction.CREATE -> {
                 if (fileName.isEmpty()) {
                     sendEvent(FileListEvent.ShowToast(R.string.file_list_create_file_name_error_empty))
@@ -941,31 +949,65 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (dialog.isCreating) return
         showDialog(dialog.copy(isCreating = true, error = null))
         viewModelScope.launch {
-            val creation = async(Dispatchers.IO) {
-                createSymbolicLinks(dialog.targets, dialog.directory, name, isRelative)
-            }
-            val failures = withTimeoutOrNull(CREATE_LINKS_TIMEOUT_MILLIS) { creation.await() }
+            val failures = createSymbolicLinksWaiting(dialog.targets, dialog.directory, name, isRelative)
             val current = _uiState.value.dialog as? FileListDialog.CreateSymbolicLinks
             if (current?.id != dialog.id) return@launch // окно уже закрыли
-            when {
-                failures == null ->
-                    showDialog(
-                        current.copy(isCreating = false, error = CreateSymbolicLinksError(emptyList(), 0, null))
-                    )
-                failures.isEmpty() -> {
-                    dismissDialog()
-                    clearPasteState()
-                }
-                else -> {
-                    val error = CreateSymbolicLinksError(
-                        failures.map { it.name }, dialog.targets.size, failures.first().reason
-                    )
-                    // «Повторить» — только несозданные
-                    showDialog(current.copy(targets = failures.map { it.target }, isCreating = false, error = error))
-                }
+            val error = createSymbolicLinksError(failures, dialog.targets.size)
+            if (error == null) {
+                dismissDialog()
+                clearPasteState()
+            } else {
+                // «Повторить» — только несозданные
+                val targets = failures?.map { it.target } ?: dialog.targets
+                showDialog(current.copy(targets = targets, isCreating = false, error = error))
             }
         }
     }
+
+    // Result of the "Link" step of FileListCreatePanel: the same creation as above, one target. The panel waits and
+    // shows the error itself, and closes when created.
+    internal fun onCreateLinkOk(target: Path, name: String, isRelative: Boolean) {
+        if (_uiState.value.createLink.isCreating) return
+        val directory = currentPath
+        if (target.fileSystem != directory.fileSystem) return // выбор цели не даёт другое хранилище
+        _uiState.update { it.copy(createLink = FileListUiState.CreateLink(isCreating = true)) }
+        viewModelScope.launch {
+            val failures = createSymbolicLinksWaiting(listOf(target), directory, name, isRelative)
+            val error = createSymbolicLinksError(failures, 1)
+            _uiState.update {
+                it.copy(createLink = FileListUiState.CreateLink(isCreated = error == null, error = error))
+            }
+        }
+    }
+
+    // The panel has handled the result, or the input has changed: the error goes away. Not while creating.
+    internal fun clearCreateLink() {
+        _uiState.update {
+            if (it.createLink.isCreating) it else it.copy(createLink = FileListUiState.CreateLink())
+        }
+    }
+
+    // null — the storage hasn't answered in CREATE_LINKS_TIMEOUT_MILLIS; a network call can't be stopped, so it goes
+    // on in the background.
+    private suspend fun createSymbolicLinksWaiting(
+        targets: List<Path>,
+        directory: Path,
+        name: String?,
+        isRelative: Boolean,
+    ): List<SymbolicLinkFailure>? {
+        val creation = viewModelScope.async(Dispatchers.IO) {
+            createSymbolicLinks(targets, directory, name, isRelative)
+        }
+        return withTimeoutOrNull(CREATE_LINKS_TIMEOUT_MILLIS) { creation.await() }
+    }
+
+    // null — all created.
+    private fun createSymbolicLinksError(failures: List<SymbolicLinkFailure>?, totalCount: Int): CreateSymbolicLinksError? =
+        when {
+            failures == null -> CreateSymbolicLinksError(emptyList(), 0, null)
+            failures.isEmpty() -> null
+            else -> CreateSymbolicLinksError(failures.map { it.name }, totalCount, failures.first().reason)
+        }
 
     // The name of a single link: empty — the button is disabled without a message.
     internal fun checkSymbolicLinkName(name: String): NameInput =
@@ -981,6 +1023,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     PickOptions.Mode.OPEN_FILE -> pickFiles(fileItemSetOf(file))
                     PickOptions.Mode.CREATE_FILE -> confirmReplaceFile(file)
                     PickOptions.Mode.OPEN_DIRECTORY -> {}
+                    PickOptions.Mode.OPEN_ANY ->
+                        if (isFileSelectable(file, pickOptions)) pickFiles(fileItemSetOf(file))
                 }
             }
             return
@@ -1192,10 +1236,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
         pick(files.mapTo(linkedSetOf()) { it.path })
     }
 
-    // The directory is remembered on a successful pick only: a cancel doesn't overwrite it.
+    // The directory is remembered on a successful pick only: a cancel doesn't overwrite it. The link target is
+    // picked by this app itself and starts in the directory of the link.
     private fun pick(paths: LinkedHashSet<Path>) {
         val pickOptions = pickOptions!!
-        LastPickDirectories.put(callingPackage, pickOptions.mode, currentPath)
+        if (pickOptions.mode != PickOptions.Mode.OPEN_ANY) {
+            LastPickDirectories.put(callingPackage, pickOptions.mode, currentPath)
+        }
         sendEvent(FileListEvent.Pick(paths, pickOptions))
     }
 
@@ -1378,7 +1425,16 @@ internal data class FileListUiState(
     val dialog: FileListDialog? = null,
     // Separate from dialog: may be shown on resume over another dialog.
     val permissionDialog: FileListPermissionDialog? = null,
+    val createLink: CreateLink = CreateLink(), // the "Link" step of FileListCreatePanel
 ) {
+    // Создание ссылки из панели: isCreating — ждём хранилище, «Создать» неактивна; isCreated — создана, панель
+    // закрывается и сбрасывает это (clearCreateLink); error — что не вышло, панель остаётся
+    data class CreateLink(
+        val isCreating: Boolean = false,
+        val isCreated: Boolean = false,
+        val error: CreateSymbolicLinksError? = null,
+    )
+
     data class Content(
         val files: List<FileItem> = emptyList(), // filtered and sorted
         val isRefreshing: Boolean = false, // loading when there are files already

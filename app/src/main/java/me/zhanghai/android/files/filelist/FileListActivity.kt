@@ -289,6 +289,9 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
         private const val STATE_CREATE_FILE_NAME = "createFileName"
         private const val STATE_NAVIGATION_OPEN = "navigationOpen"
 
+        // The target of a new link: a file or a directory on the storage of extraPath, starting there.
+        internal const val ACTION_PICK_LINK_TARGET = "me.zhanghai.android.files.intent.action.PICK_LINK_TARGET"
+
         fun createViewIntent(path: Path): Intent =
             FileListActivity::class.createIntent()
                 .setAction(Intent.ACTION_VIEW)
@@ -320,6 +323,17 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
                     input.second?.let { putExtra(Intent.EXTRA_TITLE, it) }
                     input.third?.let { extraPath = it }
                 }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Path? =
+            if (resultCode == RESULT_OK) intent?.extraPath else null
+    }
+
+    // Input — the directory of the new link.
+    class PickLinkTargetContract : ActivityResultContract<Path, Path?>() {
+        override fun createIntent(context: Context, input: Path): Intent =
+            FileListActivity::class.createIntent()
+                .setAction(ACTION_PICK_LINK_TARGET)
+                .apply { extraPath = input }
 
         override fun parseResult(resultCode: Int, intent: Intent?): Path? =
             if (resultCode == RESULT_OK) intent?.extraPath else null

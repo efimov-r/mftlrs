@@ -165,6 +165,7 @@ internal fun isFileSelectable(file: FileItem, pickOptions: PickOptions?): Boolea
         PickOptions.Mode.CREATE_FILE ->
             !file.attributes.isDirectory && pickOptions.mimeTypes.any { it.match(file.mimeType) }
         PickOptions.Mode.OPEN_DIRECTORY -> file.attributes.isDirectory
+        PickOptions.Mode.OPEN_ANY -> pickOptions.isStorageAllowed(file.path) // битая — тоже цель
     }
 }
 

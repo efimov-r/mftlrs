@@ -29,6 +29,12 @@
     <string name="file_list_create_link_error">Kan de koppeling niet maken. In deze map kunnen mogelijk geen koppelingen worden gemaakt.</string>
     <string name="file_list_create_links_error_format">Kan %1$,d van %2$,d koppelingen niet maken: %3$s. In deze map kunnen mogelijk geen koppelingen worden gemaakt.</string>
     <string name="file_list_create_link_timeout">De opslag reageert niet. De koppeling is mogelijk niet gemaakt.</string>
+    <!-- «+» → «Ссылка»: плитка, шаг панели создания, выбор цели -->
+    <string name="file_list_action_create_link">Koppeling</string>
+    <string name="file_create_link_title">Nieuwe koppeling</string>
+    <string name="file_create_link_target">Doel</string>
+    <string name="file_create_link_pick_target">Doel kiezen</string>
+    <string name="file_list_title_open_link_target">Kies het doel van de koppeling</string>
     <string name="file_list_exit_title">%1$s sluiten?</string>
     <string name="file_list_exit_minimize">Minimaliseren</string>
     <string name="file_list_exit_remember">Keuze onthouden</string>

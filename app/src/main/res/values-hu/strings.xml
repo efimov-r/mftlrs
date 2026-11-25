@@ -29,6 +29,12 @@
     <string name="file_list_create_link_error">Nem sikerült létrehozni a linket. Lehet, hogy ebben a mappában nem hozhatók létre linkek.</string>
     <string name="file_list_create_links_error_format">%2$,d linkből %1$,d nem jött létre: %3$s. Lehet, hogy ebben a mappában nem hozhatók létre linkek.</string>
     <string name="file_list_create_link_timeout">A tárhely nem válaszol. Lehet, hogy a link nem jött létre.</string>
+    <!-- «+» → «Ссылка»: плитка, шаг панели создания, выбор цели -->
+    <string name="file_list_action_create_link">Link</string>
+    <string name="file_create_link_title">Új link</string>
+    <string name="file_create_link_target">Cél</string>
+    <string name="file_create_link_pick_target">Cél kiválasztása</string>
+    <string name="file_list_title_open_link_target">Válassza ki a link célját</string>
     <string name="file_list_exit_title">Bezárja: %1$s?</string>
     <string name="file_list_exit_minimize">Kis méret</string>
     <string name="file_list_exit_remember">Választás megjegyzése</string>

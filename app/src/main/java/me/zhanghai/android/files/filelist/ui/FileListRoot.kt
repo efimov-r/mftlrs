@@ -73,9 +73,11 @@ internal fun FileListRoot(
     // «Вид и сортировка»: один флаг на нижнюю панель и popover — при смене ширины окна панель переезжает
     var isViewSortOpen by rememberSaveable { mutableStateOf(false) }
     val isWide = LocalConfiguration.current.isPersistentNavigation
-    // Панель создания: шаг и имя — здесь, чтобы пережить поворот и переезд между нижней панелью и окном по центру
+    // Панель создания: шаг и поля — здесь, чтобы пережить поворот и переезд между нижней панелью и окном по центру
     var createStep by rememberSaveable { mutableStateOf<FileListCreateStep?>(null) }
     val createName = rememberTextFieldState()
+    val createLink = rememberFileListCreateLinkInput()
+    val currentPath = viewModel.currentPathLiveData.observeAsState().value
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
     // приложения) отметки при переходе остаются — FAB видна, над островком
@@ -92,7 +94,7 @@ internal fun FileListRoot(
         isOpen = state.isNavigationOpen,
         windowInsets = windowInsets,
         items = NavigationItemListLiveData.observeAsState(NavigationItemListLiveData.valueCompat).value,
-        currentPath = viewModel.currentPathLiveData.observeAsState().value,
+        currentPath = currentPath,
         listener = navigationListener,
         onOpenChange = onNavigationOpenChange,
     ) { screenInsets ->
@@ -111,6 +113,8 @@ internal fun FileListRoot(
                     onViewSortOpenChange = { isViewSortOpen = it },
                     onCreate = {
                         createName.clearText()
+                        createLink.clear()
+                        viewModel.clearCreateLink()
                         createStep = it
                     },
                     onAction = { viewModel.onTopBarAction(it) },
@@ -174,12 +178,18 @@ internal fun FileListRoot(
     FileListCreatePanel(
         step = createStep,
         name = createName,
+        link = createLink,
+        linkState = state.createLink,
+        directory = currentPath,
         // Панель растёт вверх над клавиатурой, экран под ней стоит
         windowInsets = Insets.of(
             windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
         ),
         onStepChange = { createStep = it },
         onCreate = { name, isDirectory -> viewModel.onCreateOk(name, isDirectory) },
+        checkLinkName = { viewModel.checkSymbolicLinkName(it) },
+        onCreateLink = { target, name, isRelative -> viewModel.onCreateLinkOk(target, name, isRelative) },
+        onClearLinkState = { viewModel.clearCreateLink() },
     )
     FileListCreateLinkModal(
         dialog = state.dialog as? FileListDialog.CreateSymbolicLinks,

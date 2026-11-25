@@ -401,4 +401,57 @@ class FileListUiLogicTest {
         assertEquals(FileListBottomBarAction.OPEN, openDirectory.action)
         assertNull(fileListBottomBar(pickOptions(PickOptions.Mode.OPEN_FILE), paste, dir))
     }
+
+    // Выбор цели ссылки: в хранилище ссылки «Выбрать эту папку» активна, в чужом (архив) — нет, с причиной
+    private fun linkTargetPickOptions(): PickOptions =
+        PickOptions(PickOptions.Mode.OPEN_ANY, null, true, emptyList(), false, false, sameStorageAs = dir)
+
+    @Test
+    fun bottomBar_pickLinkTarget() {
+        val pickOptions = linkTargetPickOptions()
+
+        val here = fileListBottomBar(pickOptions, PasteState(), linuxPath("/e"))!!
+        val inArchive = fileListBottomBar(pickOptions, PasteState(), archiveDir)!!
+
+        assertEquals(FileListBottomBarAction.OPEN, here.action)
+        assertTrue(here.isActionEnabled)
+        assertNull(here.hintRes)
+        assertFalse(inArchive.isActionEnabled)
+        assertEquals(R.string.file_list_paste_link_other_storage, inArchive.hintRes)
+    }
+
+    @Test
+    fun pickLinkTarget_fileOrDirectoryOnSameStorage() {
+        val pickOptions = linkTargetPickOptions()
+
+        assertTrue(isFileSelectable(file("/e/a"), pickOptions))
+        assertTrue(isFileSelectable(directory("/e/b"), pickOptions))
+        assertFalse(isFileSelectable(fileItem(archivePath("/e/b.zip", "x")), pickOptions))
+    }
+
+    // Шаг «Ссылка» в «+»
+
+    @Test
+    fun createLinksIn_byStorage() {
+        assertTrue(canCreateSymbolicLinksIn(dir))
+        assertFalse(canCreateSymbolicLinksIn(archiveDir))
+    }
+
+    @Test
+    fun linkTargetName_fromInput() {
+        assertEquals("a.txt", symbolicLinkTargetName(linuxPath("/d"), "/e/a.txt"))
+        assertEquals("a.txt", symbolicLinkTargetName(linuxPath("/d"), "../e/a.txt"))
+        assertEquals("d", symbolicLinkTargetName(linuxPath("/d/sub"), ".."))
+        assertEquals("", symbolicLinkTargetName(linuxPath("/d"), "/"))
+        assertEquals("", symbolicLinkTargetName(linuxPath("/d"), " "))
+    }
+
+    // Имя следует за целью, пока его не правили руками
+    @Test
+    fun linkName_followsTargetUntilEdited() {
+        assertEquals("b.txt", followSymbolicLinkName("", "", "b.txt"))
+        assertEquals("b.txt", followSymbolicLinkName("a.txt", "a.txt", "b.txt"))
+        assertEquals("mine", followSymbolicLinkName("mine", "a.txt", "b.txt"))
+        assertEquals("", followSymbolicLinkName("", "a.txt", "b.txt")) // стёрли руками
+    }
 }

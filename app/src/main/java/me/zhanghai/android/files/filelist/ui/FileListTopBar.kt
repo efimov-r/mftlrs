@@ -114,6 +114,7 @@ internal fun fileListTitle(pickOptions: PickOptions?): String {
         PickOptions.Mode.OPEN_FILE -> pluralStringResource(R.plurals.file_list_title_open_file, count)
         PickOptions.Mode.CREATE_FILE -> stringResource(R.string.file_list_title_create_file)
         PickOptions.Mode.OPEN_DIRECTORY -> pluralStringResource(R.plurals.file_list_title_open_directory, count)
+        PickOptions.Mode.OPEN_ANY -> stringResource(R.string.file_list_title_open_link_target)
     }
 }
 
@@ -371,7 +372,8 @@ private fun SearchField(
 
 // Создание в текущей папке — панель FileListCreatePanel. Обычно — «+», панель с выбором «Файл», «Папка». При выборе
 // папки и сохранении файла для другого приложения — сразу «Новая папка»: новая папка бывает нужна, пустой файл — нет
-// (имя сохраняемого вводится внизу). При выборе файлов — ничего: новый пустой файл или папку другому приложению не отдать
+// (имя сохраняемого вводится внизу). При выборе файлов и цели ссылки — ничего: новый пустой файл или папку другому
+// приложению не отдать, а новый пустой файл как цель ссылки не нужен
 @Composable
 private fun CreateButton(
     pickOptions: PickOptions?,
@@ -390,7 +392,7 @@ private fun CreateButton(
                 descriptionRes = R.string.file_create_directory_title,
                 onClick = { onCreate(FileListCreateStep.DIRECTORY_ONLY) },
             )
-        PickOptions.Mode.OPEN_FILE -> {}
+        PickOptions.Mode.OPEN_FILE, PickOptions.Mode.OPEN_ANY -> {}
     }
 }
 

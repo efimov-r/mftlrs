@@ -7,6 +7,7 @@ package me.zhanghai.android.files.ui.compose
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BasicAlertDialog
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.Insets
 
 // Модальное окно по ширине: узкое окно — MftlrsBottomSheet снизу, широкое — диалог по центру (своё окно,
@@ -40,9 +42,21 @@ fun MftlrsModal(
         content = content,
     )
     if (visible && isWide) {
-        BasicAlertDialog(onDismissRequest = onDismissRequest) {
+        BasicAlertDialog(
+            onDismissRequest = onDismissRequest,
+            // Окно диалога системы в альбомной ориентации телефона — ~320 dp и не шире: dialogMinWidth без этого не
+            // действует. Широкое окно — и во всю высоту экрана, а не между строкой состояния и панелью навигации:
+            // на телефоне в альбомной ориентации иначе не влезают поля с ошибкой
+            properties = DialogProperties(
+                usePlatformDefaultWidth = dialogMinWidth == 0.dp,
+                decorFitsSystemWindows = dialogMinWidth == 0.dp,
+            ),
+        ) {
+            // Окно во весь экран само над клавиатурой не сдвигается: отступ снизу на её высоту — окно по центру места
+            // над ней. Размер окна при этом не меняется, петли «клавиатура ↔ окно» нет (gotchas.md)
+            val imeModifier = if (dialogMinWidth == 0.dp) Modifier else Modifier.imePadding()
             Surface(
-                modifier = Modifier.widthIn(min = dialogMinWidth),
+                modifier = imeModifier.widthIn(min = dialogMinWidth),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer, // как у MftlrsBottomSheet
             ) {

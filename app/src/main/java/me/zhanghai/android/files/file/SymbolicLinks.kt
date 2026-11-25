@@ -7,6 +7,7 @@ package me.zhanghai.android.files.file
 
 import androidx.annotation.WorkerThread
 import java8.nio.file.FileSystemException
+import java8.nio.file.InvalidPathException
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import me.zhanghai.android.files.filejob.getPathForDuplicate
@@ -51,6 +52,17 @@ fun createSymbolicLinks(targets: List<Path>, directory: Path, name: String?, isR
             SymbolicLinkFailure(target, linkName, reason)
         }
     }
+
+// Цель новой ссылки в этой папке из поля ввода: абсолютный путь — как есть, относительный — от папки; пусто или
+// недопустимый путь — null. Существовать цель не обязана: будет битая ссылка
+fun Path.parseSymbolicLinkTargetInput(text: String): Path? {
+    if (text.isBlank()) return null
+    return try {
+        resolve(text).normalize()
+    } catch (e: InvalidPathException) {
+        null
+    }
+}
 
 // Полный путь цели ссылки: относительная строка — от папки ссылки, абсолютная — как есть
 fun Path.resolveSymbolicLinkTarget(target: String): Path {

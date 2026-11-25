@@ -29,6 +29,12 @@
     <string name="file_list_create_link_error">Препратката не можа да бъде създадена. Възможно е в тази папка да не могат да се създават препратки.</string>
     <string name="file_list_create_links_error_format">%1$,d от %2$,d препратки не можаха да бъдат създадени: %3$s. Възможно е в тази папка да не могат да се създават препратки.</string>
     <string name="file_list_create_link_timeout">Хранилището не отговаря. Препратката може да не е създадена.</string>
+    <!-- «+» → «Ссылка»: плитка, шаг панели создания, выбор цели -->
+    <string name="file_list_action_create_link">Препратка</string>
+    <string name="file_create_link_title">Нова препратка</string>
+    <string name="file_create_link_target">Цел</string>
+    <string name="file_create_link_pick_target">Избор на цел</string>
+    <string name="file_list_title_open_link_target">Изберете цел на препратката</string>
     <string name="file_list_exit_title">Затваряне на %1$s?</string>
     <string name="file_list_exit_minimize">Минимизиране</string>
     <string name="file_list_exit_remember">Запомняне на избора</string>

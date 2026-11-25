@@ -29,6 +29,12 @@
     <string name="file_list_create_link_error">Linkul nu a putut fi creat. Este posibil ca în acest dosar să nu se poată crea linkuri.</string>
     <string name="file_list_create_links_error_format">%1$,d din %2$,d linkuri nu au putut fi create: %3$s. Este posibil ca în acest dosar să nu se poată crea linkuri.</string>
     <string name="file_list_create_link_timeout">Spațiul de stocare nu răspunde. Este posibil ca linkul să nu fi fost creat.</string>
+    <!-- «+» → «Ссылка»: плитка, шаг панели создания, выбор цели -->
+    <string name="file_list_action_create_link">Link</string>
+    <string name="file_create_link_title">Link nou</string>
+    <string name="file_create_link_target">Țintă</string>
+    <string name="file_create_link_pick_target">Alege ținta</string>
+    <string name="file_list_title_open_link_target">Alegeți ținta linkului</string>
     <string name="file_list_exit_title">Închizi %1$s?</string>
     <string name="file_list_exit_minimize">Minimizează</string>
     <string name="file_list_exit_remember">Ține minte alegerea</string>

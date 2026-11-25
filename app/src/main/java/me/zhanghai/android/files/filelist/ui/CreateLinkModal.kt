@@ -73,6 +73,7 @@ internal fun FileListCreateLinkModal(
         isWide = isWide,
         onDismissRequest = onDismissRequest,
         windowInsets = windowInsets,
+        dialogMinWidth = 560.dp, // широкое окно — широко и низко, как шаг «Ссылка» панели «+»
     ) {
         if (shownDialog == null) return@MftlrsModal
         val isSingle = shownDialog.targets.size == 1
@@ -97,16 +98,18 @@ internal fun FileListCreateLinkModal(
                 ),
                 MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onDismissRequest),
             ),
+            buttonsInRow = isWide,
         ) {
             if (isSingle) {
-                // Пустое — кнопка неактивна без текста; недопустимое или занятое — текст под полем
+                // Пустое — кнопка неактивна без текста; недопустимое или занятое — текст под полем. Строка под ошибку
+                // есть всегда: окно не меняет высоту, пока вводят имя
                 val errorRes = (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() }
                 OutlinedTextField(
                     state = name,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.file_list_create_link_name)) },
                     isError = errorRes != null,
-                    supportingText = errorRes?.let { { Text(stringResource(it)) } },
+                    supportingText = { Text(errorRes?.let { stringResource(it) }.orEmpty()) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
             } else {
@@ -116,39 +119,57 @@ internal fun FileListCreateLinkModal(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                listOf(false, true).forEachIndexed { index, relative ->
-                    SegmentedButton(
-                        selected = isRelative == relative,
-                        onClick = { isRelative = relative },
-                        shape = SegmentedButtonDefaults.itemShape(index, 2),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (relative) R.string.file_list_create_link_relative else R.string.file_list_create_link_absolute
-                            )
-                        )
-                    }
-                }
-            }
+            SymbolicLinkKindRow(isRelative = isRelative, onIsRelativeChange = { isRelative = it })
             LinkTargetPreview(shownDialog, isRelative)
             shownDialog.error?.let { CreateLinksErrorText(it) }
         }
     }
 }
 
-// Что запишется в ссылку: «→ /data/…/target.txt» или «→ ../target.txt»; при нескольких — первая и «и ещё N».
-// Одной строкой, сокращение посередине: высота окна не меняется при переключении «Абсолютная | Относительная»
+// «Абсолютная | Относительная» — как записать цель в новую ссылку. Общее с шагом «Ссылка» панели создания
 @Composable
-private fun LinkTargetPreview(dialog: FileListDialog.CreateSymbolicLinks, isRelative: Boolean) {
-    val target = dialog.targets.first()
-    val targetString = if (isRelative) dialog.directory.relativizeSymbolicLinkTarget(target) else target.toString()
+internal fun SymbolicLinkKindRow(isRelative: Boolean, onIsRelativeChange: (Boolean) -> Unit) {
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        listOf(false, true).forEachIndexed { index, relative ->
+            SegmentedButton(
+                selected = isRelative == relative,
+                onClick = { onIsRelativeChange(relative) },
+                shape = SegmentedButtonDefaults.itemShape(index, 2),
+            ) {
+                Text(
+                    stringResource(
+                        if (relative) R.string.file_list_create_link_relative else R.string.file_list_create_link_absolute
+                    )
+                )
+            }
+        }
+    }
+}
+
+// Что запишется в ссылку: «→ /data/…/target.txt» или «→ ../target.txt». Одной строкой, сокращение посередине:
+// высота не меняется при переключении «Абсолютная | Относительная». Пустая цель — пустая строка той же высоты
+@Composable
+internal fun SymbolicLinkTargetLine(targetString: String, modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(R.string.file_item_description_symbolic_link_format, targetString),
+        text = if (targetString.isEmpty()) {
+            ""
+        } else {
+            stringResource(R.string.file_item_description_symbolic_link_format, targetString)
+        },
+        modifier = modifier,
         maxLines = 1,
         overflow = TextOverflow.MiddleEllipsis,
         softWrap = false,
         style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+// Строка цели; при нескольких — первая и «и ещё N»
+@Composable
+private fun LinkTargetPreview(dialog: FileListDialog.CreateSymbolicLinks, isRelative: Boolean) {
+    val target = dialog.targets.first()
+    SymbolicLinkTargetLine(
+        if (isRelative) dialog.directory.relativizeSymbolicLinkTarget(target) else target.toString()
     )
     if (dialog.targets.size > 1) {
         Text(
@@ -162,7 +183,7 @@ private fun LinkTargetPreview(dialog: FileListDialog.CreateSymbolicLinks, isRela
 
 // Что не вышло — крупно, цветом ошибки; ниже мелко причина от системы
 @Composable
-private fun CreateLinksErrorText(error: CreateSymbolicLinksError) {
+internal fun CreateLinksErrorText(error: CreateSymbolicLinksError) {
     val message = when {
         error.failedNames.isEmpty() -> stringResource(R.string.file_list_create_link_timeout)
         error.totalCount == 1 -> stringResource(R.string.file_list_create_link_error)
