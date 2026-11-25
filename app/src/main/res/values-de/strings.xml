@@ -209,6 +209,10 @@
     <string name="file_job_conflict_name_hint">Neuer Name</string>
     <string name="file_job_archive_error_title_format">Fehler beim Komprimieren von \"%1$s\"</string>
     <string name="file_job_archive_error_message_format">Es ist ein Fehler beim Komprimieren der Datei nach \"%1$s\" aufgetreten.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Verknüpfung „%1$s“ konnte nicht kopiert werden</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Verknüpfung „%1$s“ konnte nicht verschoben werden</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Verknüpfung „%1$s“ konnte nicht entpackt werden</string>
+    <string name="file_job_symbolic_link_error_message_format">In „%1$s“ können möglicherweise keine Verknüpfungen erstellt werden. Um das Ziel der Verknüpfung zu erhalten, öffnen Sie sie und kopieren Sie den Inhalt.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Fehler beim Kopieren von \"%1$s\"</string>
     <string name="file_job_copy_error_message_format">Es ist ein Fehler beim Kopieren der Datei nach \"%1$s\" aufgetreten.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Fehler beim Extrahieren von \"%1$s\"</string>

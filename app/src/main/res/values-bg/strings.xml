@@ -209,6 +209,10 @@
     <string name="file_job_conflict_name_hint">Ново име</string>
     <string name="file_job_archive_error_title_format">Грешка при компресирането на “%1$s”</string>
     <string name="file_job_archive_error_message_format">Възникна грешка докато файлът се компресираше в “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Препратката „%1$s“ не можа да бъде копирана</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Препратката „%1$s“ не можа да бъде преместена</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Препратката „%1$s“ не можа да бъде извлечена</string>
+    <string name="file_job_symbolic_link_error_message_format">Възможно е в „%1$s“ да не могат да се създават препратки. За да получите това, към което сочи препратката, отворете я и копирайте съдържанието.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Грешка при копирането на “%1$s”</string>
     <string name="file_job_copy_error_message_format">Възникна грешка докато файлът се копираше в “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Грешка при извличането на “%1$s”</string>

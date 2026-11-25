@@ -232,6 +232,10 @@
     <string name="file_job_conflict_name_hint">Nouveau nom</string>
     <string name="file_job_archive_error_title_format">Erreur lors de la compression “%1$s”</string>
     <string name="file_job_archive_error_message_format">Une erreur s\'est produite lors de la compression du fichier \"%1$s\".\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Impossible de copier le lien « %1$s »</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Impossible de déplacer le lien « %1$s »</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Impossible d\'extraire le lien « %1$s »</string>
+    <string name="file_job_symbolic_link_error_message_format">Les liens ne sont peut-être pas pris en charge dans « %1$s ». Pour obtenir ce vers quoi pointe le lien, ouvrez-le et copiez son contenu.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Erreur lors de copie “%1$s”</string>
     <string name="file_job_copy_error_message_format">Une erreur s\'est produite lors de la copie du fichier dans \"%1$s\".\n%2$s</string>
     <string name="file_job_extract_error_title_format">Erreur lors de l\'extraction “%1$s”</string>

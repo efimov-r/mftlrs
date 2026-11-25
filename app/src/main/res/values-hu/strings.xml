@@ -209,6 +209,10 @@
     <string name="file_job_conflict_name_hint">Új név</string>
     <string name="file_job_archive_error_title_format">Hiba a(z) „%1$s” tömörítésekor</string>
     <string name="file_job_archive_error_message_format">Hiba történt a(z) „%1$s” létrehozásakor.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Nem sikerült másolni a(z) „%1$s” linket</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Nem sikerült áthelyezni a(z) „%1$s” linket</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Nem sikerült kibontani a(z) „%1$s” linket</string>
+    <string name="file_job_symbolic_link_error_message_format">Lehet, hogy ide nem hozhatók létre linkek: „%1$s”. Ahhoz, hogy megkapja, amire a link mutat, nyissa meg, és másolja a tartalmát.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Hiba a(z) „%1$s” másolásakor</string>
     <string name="file_job_copy_error_message_format">Hiba történt a fájl ide másolásakor: „%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Hiba a(z) „%1$s” kibontásakor</string>

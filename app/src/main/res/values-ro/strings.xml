@@ -230,6 +230,10 @@
     <string name="file_job_conflict_name_hint">Nume nou</string>
     <string name="file_job_archive_error_title_format">A apărut o eroare în timpul compresiei \"%1$s\"</string>
     <string name="file_job_archive_error_message_format">A apărut o eroare în timpul compresiei fișierului în \"%1$s\".\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Linkul „%1$s” nu a putut fi copiat</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Linkul „%1$s” nu a putut fi mutat</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Linkul „%1$s” nu a putut fi extras</string>
+    <string name="file_job_symbolic_link_error_message_format">Este posibil ca în „%1$s” să nu se poată crea linkuri. Pentru a obține ceea ce indică linkul, deschide-l și copiază conținutul.\n%2$s</string>
     <string name="file_job_copy_error_title_format">A apărut o eroare în timpul copierii \"%1$s\"</string>
     <string name="file_job_copy_error_message_format">A apărut o eroare în timpul copierii fișierului în \"%1$s\".\n%2$s</string>
     <string name="file_job_extract_error_title_format">A apărut o eroare în timpul extragerii \"%1$s\"</string>

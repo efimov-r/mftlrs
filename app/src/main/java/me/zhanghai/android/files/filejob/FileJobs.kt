@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.filejob
@@ -1291,10 +1292,15 @@ private fun FileJob.copyOrMove(
         }.toTypedArray()
         try {
             postCopyMoveNotification(transferInfo, source, type)
-            if (useCopy) {
-                source.copyTo(target, *options)
-            } else {
-                source.moveTo(target, *options)
+            try {
+                if (useCopy) {
+                    source.copyTo(target, *options)
+                } else {
+                    source.moveTo(target, *options)
+                }
+            } catch (e: UnsupportedOperationException) {
+                // SAF, FTP, WebDAV не умеют создавать ссылки — как обычная ошибка, а не обрыв всей операции
+                throw IOException(e.message, e)
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)
@@ -1389,21 +1395,46 @@ private fun FileJob.copyOrMove(
                     continue
                 }
             }
-            val result = showErrorDialog(
+            // Ссылка: причину не угадываем (FUSE, vfat, SAF, сервер — «возможно, нельзя»), объясняем, что делать
+            val isSymbolicLink = try {
+                source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).isSymbolicLink
+            } catch (e2: IOException) {
+                e2.printStackTrace()
+                false
+            }
+            val title = if (isSymbolicLink) {
+                getString(
+                    type.getResourceId(
+                        R.string.file_job_copy_symbolic_link_error_title_format,
+                        R.string.file_job_extract_symbolic_link_error_title_format,
+                        R.string.file_job_move_symbolic_link_error_title_format
+                    ), getFileName(source)
+                )
+            } else {
                 getString(
                     type.getResourceId(
                         R.string.file_job_copy_error_title_format,
                         R.string.file_job_extract_error_title_format,
                         R.string.file_job_move_error_title_format
                     ), getFileName(source)
-                ),
+                )
+            }
+            val message = if (isSymbolicLink) {
+                getString(
+                    R.string.file_job_symbolic_link_error_message_format, getFileName(targetParent), e.toString()
+                )
+            } else {
                 getString(
                     type.getResourceId(
                         R.string.file_job_copy_error_message_format,
                         R.string.file_job_extract_error_message_format,
                         R.string.file_job_move_error_message_format
                     ), getFileName(targetParent), e.toString()
-                ),
+                )
+            }
+            val result = showErrorDialog(
+                title,
+                message,
                 getReadOnlyFileStore(target, e),
                 true,
                 getString(R.string.retry),

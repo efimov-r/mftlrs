@@ -251,6 +251,10 @@
     <string name="file_job_conflict_name_hint">Nowa nazwa</string>
     <string name="file_job_archive_error_title_format">Błąd podczas kompresowania „%1$s”</string>
     <string name="file_job_archive_error_message_format">Wystąpił błąd podczas kompresowania pliku do „%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Nie udało się skopiować linku „%1$s”</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Nie udało się przenieść linku „%1$s”</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Nie udało się wyodrębnić linku „%1$s”</string>
+    <string name="file_job_symbolic_link_error_message_format">W „%1$s” prawdopodobnie nie można tworzyć linków. Aby uzyskać to, na co wskazuje link, otwórz go i skopiuj zawartość.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Błąd podczas kopiowania „%1$s”</string>
     <string name="file_job_copy_error_message_format">Wystąpił błąd podczas kopiowania pliku do „%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Błąd podczas rozpakowywania „%1$s”</string>

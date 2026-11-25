@@ -230,6 +230,10 @@
     <string name="file_job_conflict_name_hint">Nombre nuevo</string>
     <string name="file_job_archive_error_title_format">Error al comprimir “%1$s”</string>
     <string name="file_job_archive_error_message_format">Se produjo un error al comprimir el archivo en “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">No se pudo copiar el enlace «%1$s»</string>
+    <string name="file_job_move_symbolic_link_error_title_format">No se pudo mover el enlace «%1$s»</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">No se pudo extraer el enlace «%1$s»</string>
+    <string name="file_job_symbolic_link_error_message_format">Es posible que en «%1$s» no se puedan crear enlaces. Para obtener aquello a lo que apunta el enlace, ábralo y copie su contenido.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Error al copiar “%1$s”</string>
     <string name="file_job_copy_error_message_format">Se produjo un error al copiar el archivo en “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Error al extraer “%1$s”</string>

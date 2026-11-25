@@ -213,6 +213,10 @@
     <string name="file_job_conflict_name_hint">New name</string>
     <string name="file_job_archive_error_title_format">Error while compressing “%1$s”</string>
     <string name="file_job_archive_error_message_format">There was an error compressing the file into “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Couldn\'t copy link “%1$s”</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Couldn\'t move link “%1$s”</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Couldn\'t extract link “%1$s”</string>
+    <string name="file_job_symbolic_link_error_message_format">Links may not be supported in “%1$s”. To get what the link points to, open the link and copy its contents.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Error while copying “%1$s”</string>
     <string name="file_job_copy_error_message_format">There was an error copying the file into “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Error while extracting “%1$s”</string>

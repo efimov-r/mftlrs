@@ -186,6 +186,10 @@
     <string name="file_job_conflict_name_hint">新名稱</string>
     <string name="file_job_archive_error_title_format">壓縮「%1$s」時發生錯誤</string>
     <string name="file_job_archive_error_message_format">將檔案壓縮進「%1$s」時發生錯誤。\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">無法複製連結「%1$s」</string>
+    <string name="file_job_move_symbolic_link_error_title_format">無法移動連結「%1$s」</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">無法解壓縮連結「%1$s」</string>
+    <string name="file_job_symbolic_link_error_message_format">「%1$s」中可能無法建立連結。若要取得連結指向的內容，請開啟連結並複製其內容。\n%2$s</string>
     <string name="file_job_copy_error_title_format">複製「%1$s」時發生錯誤</string>
     <string name="file_job_copy_error_message_format">將檔案複製到「%1$s」時發生錯誤。\n%2$s</string>
     <string name="file_job_extract_error_title_format">解開「%1$s」時發生錯誤</string>

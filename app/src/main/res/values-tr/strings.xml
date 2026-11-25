@@ -199,6 +199,10 @@
     <string name="file_job_conflict_name_hint">Yeni isim</string>
     <string name="file_job_archive_error_title_format">“%1$s” sıkıştırılırken hata oluştu</string>
     <string name="file_job_archive_error_message_format">Dosya “%1$s” içine sıkıştırılırken bir sorun oluştu.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">“%1$s” bağlantısı kopyalanamadı</string>
+    <string name="file_job_move_symbolic_link_error_title_format">“%1$s” bağlantısı taşınamadı</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">“%1$s” bağlantısı çıkarılamadı</string>
+    <string name="file_job_symbolic_link_error_message_format">“%1$s” içinde bağlantı oluşturulamıyor olabilir. Bağlantının gösterdiği şeyi almak için bağlantıyı açıp içeriğini kopyalayın.\n%2$s</string>
     <string name="file_job_copy_error_title_format">“%1$s” kopyalanırken hata oluştu</string>
     <string name="file_job_copy_error_message_format">Dosya “%1$s” içine kopyalanırken bir sorun oluştu.\n%2$s</string>
     <string name="file_job_extract_error_title_format">“%1$s” çıkartılırken hata oluştu</string>

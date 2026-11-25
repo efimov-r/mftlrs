@@ -188,6 +188,10 @@
     <string name="file_job_conflict_name_hint">新しい名前</string>
     <string name="file_job_archive_error_title_format">「%1$s」の圧縮中にエラーが発生しました</string>
     <string name="file_job_archive_error_message_format">ファイルを「%1$s」に圧縮中にエラーが発生しました。\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">リンク「%1$s」をコピーできませんでした</string>
+    <string name="file_job_move_symbolic_link_error_title_format">リンク「%1$s」を移動できませんでした</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">リンク「%1$s」を展開できませんでした</string>
+    <string name="file_job_symbolic_link_error_message_format">「%1$s」ではリンクを作成できない可能性があります。リンク先を取得するには、リンクを開いて内容をコピーしてください。\n%2$s</string>
     <string name="file_job_copy_error_title_format">「%1$s」のコピー中にエラーが発生しました</string>
     <string name="file_job_copy_error_message_format">ファイルを「%1$s」にコピー中にエラーが発生しました。\n%2$s</string>
     <string name="file_job_extract_error_title_format">「%1$s」の展開中にエラーが発生しました</string>

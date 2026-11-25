@@ -209,6 +209,10 @@
     <string name="file_job_conflict_name_hint">Νέο όνομα</string>
     <string name="file_job_archive_error_title_format">Σφάλμα κατά τη συμπίεση “%1$s”</string>
     <string name="file_job_archive_error_message_format">Υπήρξε σφάλμα συμπίεσης του αρχείου σε “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Δεν ήταν δυνατή η αντιγραφή του συνδέσμου «%1$s»</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Δεν ήταν δυνατή η μετακίνηση του συνδέσμου «%1$s»</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Δεν ήταν δυνατή η εξαγωγή του συνδέσμου «%1$s»</string>
+    <string name="file_job_symbolic_link_error_message_format">Ίσως δεν επιτρέπεται η δημιουργία συνδέσμων στο «%1$s». Για να πάρετε αυτό στο οποίο δείχνει ο σύνδεσμος, ανοίξτε τον και αντιγράψτε το περιεχόμενο.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Σφάλμα κατά την αντιγραφή “%1$s”</string>
     <string name="file_job_copy_error_message_format">Υπήρξε σφάλμα κατά την αντιγραφή του αρχείου στο “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Σφάλμα κατά την εξαγωγή “%1$s”</string>

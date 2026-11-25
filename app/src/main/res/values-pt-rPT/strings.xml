@@ -232,6 +232,10 @@
     <string name="file_job_conflict_name_hint">Novo nome</string>
     <string name="file_job_archive_error_title_format">Erro ao compactar “%1$s”</string>
     <string name="file_job_archive_error_message_format">Ocorreu um erro ao compactar o ficheiro para “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Não foi possível copiar a ligação “%1$s”</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Não foi possível mover a ligação “%1$s”</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Não foi possível extrair a ligação “%1$s”</string>
+    <string name="file_job_symbolic_link_error_message_format">Talvez não seja possível criar ligações em “%1$s”. Para obter aquilo para que a ligação aponta, abra-a e copie o conteúdo.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Erro ao copiar “%1$s”</string>
     <string name="file_job_copy_error_message_format">Ocorreu um erro ao copiar o ficheiro para “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Erro ao extrair “%1$s”</string>

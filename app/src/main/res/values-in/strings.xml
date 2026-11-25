@@ -188,6 +188,10 @@
     <string name="file_job_conflict_name_hint">Nama baru</string>
     <string name="file_job_archive_error_title_format">Terjadi kesalahan saat mengompres “%1$s”</string>
     <string name="file_job_archive_error_message_format">Telah terjadi kesalahan saat mengompres berkas ke dalam “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Tidak dapat menyalin tautan “%1$s”</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Tidak dapat memindahkan tautan “%1$s”</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Tidak dapat mengekstrak tautan “%1$s”</string>
+    <string name="file_job_symbolic_link_error_message_format">Tautan mungkin tidak didukung di “%1$s”. Untuk mendapatkan yang dituju tautan, buka tautan dan salin isinya.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Terjadi kesalahan saat menyalin “%1$s”</string>
     <string name="file_job_copy_error_message_format">Telah terjadi kesalahan saat menyalin berkas ke dalam “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Terjadi kesalahan saat mengekstrak “%1$s”</string>

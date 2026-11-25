@@ -253,6 +253,10 @@
     <string name="file_job_conflict_name_hint">Новое имя</string>
     <string name="file_job_archive_error_title_format">Ошибка при сжатии “%1$s”</string>
     <string name="file_job_archive_error_message_format">При сжатии файла в “%1$s” произошла ошибка.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Не удалось скопировать ссылку «%1$s»</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Не удалось перенести ссылку «%1$s»</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Не удалось извлечь ссылку «%1$s»</string>
+    <string name="file_job_symbolic_link_error_message_format">Возможно, в «%1$s» нельзя создавать ссылки. Чтобы получить то, на что указывает ссылка, откройте её и скопируйте содержимое.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Ошибка при копировании “%1$s”</string>
     <string name="file_job_copy_error_message_format">При копировании файла в “%1$s” произошла ошибка.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Ошибка при извлечении “%1$s”</string>

@@ -251,6 +251,10 @@
     <string name="file_job_conflict_name_hint">Nový název</string>
     <string name="file_job_archive_error_title_format">Chyba při kompresi \"%1$s\"</string>
     <string name="file_job_archive_error_message_format">Nastala chyba při kompresi souboru do \"%1$s\".\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Odkaz „%1$s“ se nepodařilo zkopírovat</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Odkaz „%1$s“ se nepodařilo přesunout</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Odkaz „%1$s“ se nepodařilo rozbalit</string>
+    <string name="file_job_symbolic_link_error_message_format">V „%1$s“ možná nelze vytvářet odkazy. Chcete-li získat to, na co odkaz ukazuje, otevřete jej a zkopírujte obsah.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Chyba při kopírování \"%1$s\"</string>
     <string name="file_job_copy_error_message_format">Nastala chyba při kopírování souboru do \"%1$s\".\n%2$s</string>
     <string name="file_job_extract_error_title_format">Chyba při rozbalování \"%1$s\"</string>

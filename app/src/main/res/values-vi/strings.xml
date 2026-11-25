@@ -188,6 +188,10 @@
     <string name="file_job_conflict_name_hint">Tên mới</string>
     <string name="file_job_archive_error_title_format">Lỗi khi nén “%1$s”</string>
     <string name="file_job_archive_error_message_format">Đã có lỗi khi nén tệp thành “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Không thể sao chép liên kết “%1$s”</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Không thể di chuyển liên kết “%1$s”</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Không thể giải nén liên kết “%1$s”</string>
+    <string name="file_job_symbolic_link_error_message_format">Có thể không tạo được liên kết trong “%1$s”. Để lấy nội dung mà liên kết trỏ tới, hãy mở liên kết và sao chép nội dung.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Lỗi khi sao chép “%1$s”</string>
     <string name="file_job_copy_error_message_format">Đã có lỗi khi sao chép tệp vào “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Lỗi khi giải nén “%1$s”</string>

@@ -230,6 +230,10 @@
     <string name="file_job_conflict_name_hint">Nuovo nome</string>
     <string name="file_job_archive_error_title_format">Errore nella compressione di “%1$s”</string>
     <string name="file_job_archive_error_message_format">Si è verificato un errore comprimendo il file in “%1$s”.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Impossibile copiare il collegamento “%1$s”</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Impossibile spostare il collegamento “%1$s”</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Impossibile estrarre il collegamento “%1$s”</string>
+    <string name="file_job_symbolic_link_error_message_format">In “%1$s” potrebbe non essere possibile creare collegamenti. Per ottenere ciò a cui punta il collegamento, aprilo e copiane il contenuto.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Errore nella copia di “%1$s”</string>
     <string name="file_job_copy_error_message_format">Si è verificato un errore copiando il file in “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Errore nell\'estrazione di “%1$s”</string>

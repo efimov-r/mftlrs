@@ -186,6 +186,10 @@
     <string name="file_job_conflict_name_hint">新名称</string>
     <string name="file_job_archive_error_title_format">压缩“%1$s”时发生错误</string>
     <string name="file_job_archive_error_message_format">将文件压缩进“%1$s”时发生错误。\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">无法复制链接“%1$s”</string>
+    <string name="file_job_move_symbolic_link_error_title_format">无法移动链接“%1$s”</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">无法解压链接“%1$s”</string>
+    <string name="file_job_symbolic_link_error_message_format">“%1$s”中可能无法创建链接。要获取链接指向的内容，请打开链接并复制其内容。\n%2$s</string>
     <string name="file_job_copy_error_title_format">复制“%1$s”时发生错误</string>
     <string name="file_job_copy_error_message_format">将文件复制到“%1$s”时发生错误。\n%2$s</string>
     <string name="file_job_extract_error_title_format">提取“%1$s”时发生错误</string>

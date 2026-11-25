@@ -209,6 +209,10 @@
     <string name="file_job_conflict_name_hint">Nieuwe naam</string>
     <string name="file_job_archive_error_title_format">Fout tijdens inpakken van ‘%1$s’</string>
     <string name="file_job_archive_error_message_format">Er is een fout opgetreden tijdens het inpakken in ‘%1$s’.\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Kan koppeling ‘%1$s’ niet kopiëren</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Kan koppeling ‘%1$s’ niet verplaatsen</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Kan koppeling ‘%1$s’ niet uitpakken</string>
+    <string name="file_job_symbolic_link_error_message_format">In ‘%1$s’ kunnen mogelijk geen koppelingen worden gemaakt. Open de koppeling en kopieer de inhoud om te krijgen waarnaar ze verwijst.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Fout tijdens kopiëren van ‘%1$s’</string>
     <string name="file_job_copy_error_message_format">Er is een fout opgetreden tijdens het kopiëren naar ‘%1$s’.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Fout tijdens uitpakken van ‘%1$s’</string>

@@ -253,6 +253,10 @@
     <string name="file_job_conflict_name_hint">Нова назва</string>
     <string name="file_job_archive_error_title_format">Помилка під час стиснення «%1$s»</string>
     <string name="file_job_archive_error_message_format">Сталася помилка під час стиснення файлу в «%1$s».\n%2$s</string>
+    <string name="file_job_copy_symbolic_link_error_title_format">Не вдалося скопіювати посилання «%1$s»</string>
+    <string name="file_job_move_symbolic_link_error_title_format">Не вдалося перемістити посилання «%1$s»</string>
+    <string name="file_job_extract_symbolic_link_error_title_format">Не вдалося видобути посилання «%1$s»</string>
+    <string name="file_job_symbolic_link_error_message_format">Можливо, у «%1$s» не можна створювати посилання. Щоб отримати те, на що вказує посилання, відкрийте його та скопіюйте вміст.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Помилка під час копіювання «%1$s»</string>
     <string name="file_job_copy_error_message_format">Сталася помилка копіювання файлу в «%1$s».\n%2$s</string>
     <string name="file_job_extract_error_title_format">Помилка під час видобування «%1$s»</string>
