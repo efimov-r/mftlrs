@@ -46,7 +46,6 @@ internal fun FileListRoot(
     navigationListener: NavigationItem.Listener,
     onTitleChange: (String) -> Unit,
     onNavigationOpenChange: (Boolean) -> Unit,
-    onCopyPath: (Path) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
     onPermissionDialogResult: (FileListPermissionDialog, shouldRequest: Boolean) -> Unit,
 ) {
@@ -121,7 +120,7 @@ internal fun FileListRoot(
                 FileListBreadcrumbs(
                     data = breadcrumbData,
                     onNavigate = { viewModel.navigateTo(it) },
-                    onCopyPath = onCopyPath,
+                    onCopyPath = { viewModel.copyPathToClipboard(it) },
                     onOpenInNewTask = onOpenInNewTask,
                 )
             },
@@ -181,6 +180,15 @@ internal fun FileListRoot(
         ),
         onStepChange = { createStep = it },
         onCreate = { name, isDirectory -> viewModel.onCreateOk(name, isDirectory) },
+    )
+    FileListCopyPathModal(
+        dialog = state.dialog as? FileListDialog.CopyPath,
+        windowInsets = windowInsets,
+        onCopy = {
+            viewModel.dismissDialog()
+            viewModel.copyPathToClipboard(it)
+        },
+        onDismissRequest = { viewModel.dismissDialog() },
     )
     FileListBrokenLinkModal(
         file = (state.dialog as? FileListDialog.BrokenSymbolicLink)?.file,

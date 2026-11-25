@@ -312,6 +312,11 @@
     <string name="file_list_action_navigate_to">Gehe zu</string>
     <string name="file_list_action_show_hidden_files">Versteckte Dateien anzeigen</string>
     <string name="file_list_action_copy_path">Pfad kopieren</string>
+    <string name="file_list_copy_path_title">Welchen Pfad kopieren?</string>
+    <string name="file_list_copy_path_link_path">Pfad der Verknüpfung</string>
+    <string name="file_list_copy_path_target_path">Zielpfad</string>
+    <string name="file_list_copy_path_action_link_path">Pfad der Verknüpfung kopieren</string>
+    <string name="file_list_copy_path_action_target_path">Zielpfad kopieren</string>
     <string name="file_list_action_open_in_terminal">Im Terminal öffnen</string>
     <string name="file_list_action_add_bookmark">Lesezeichen hinzufügen</string>
     <string name="file_list_action_create_shortcut">Verknüpfung erstellen</string>

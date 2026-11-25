@@ -328,6 +328,11 @@
     <string name="file_list_action_navigate_to">Sari la</string>
     <string name="file_list_action_show_hidden_files">Arată fișiere ascunse</string>
     <string name="file_list_action_copy_path">Copiază calea</string>
+    <string name="file_list_copy_path_title">Ce cale copiezi?</string>
+    <string name="file_list_copy_path_link_path">Calea linkului</string>
+    <string name="file_list_copy_path_target_path">Calea țintei</string>
+    <string name="file_list_copy_path_action_link_path">Copiază calea linkului</string>
+    <string name="file_list_copy_path_action_target_path">Copiază calea țintei</string>
     <string name="file_list_action_open_in_terminal">Deschide în terminal</string>
     <string name="file_list_action_add_bookmark">Adaugă marcaj</string>
     <string name="file_list_action_create_shortcut">Creează scurtătură</string>

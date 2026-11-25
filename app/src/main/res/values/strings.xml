@@ -318,6 +318,11 @@
     <string name="file_list_navigate_to_title" translatable="false">@string/file_list_action_navigate_to</string>
     <string name="file_list_action_show_hidden_files">Show hidden files</string>
     <string name="file_list_action_copy_path">Copy path</string>
+    <string name="file_list_copy_path_title">Which path to copy?</string>
+    <string name="file_list_copy_path_link_path">Link path</string>
+    <string name="file_list_copy_path_target_path">Target path</string>
+    <string name="file_list_copy_path_action_link_path">Copy link path</string>
+    <string name="file_list_copy_path_action_target_path">Copy target path</string>
     <string name="file_list_action_open_in_terminal">Open in terminal</string>
     <string name="file_list_action_add_bookmark">Add bookmark</string>
     <string name="file_list_action_create_shortcut">Create shortcut</string>

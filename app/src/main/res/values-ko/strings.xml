@@ -284,6 +284,11 @@
     <string name="file_list_action_navigate_to">이동</string>
     <string name="file_list_action_show_hidden_files">숨김 파일 표시</string>
     <string name="file_list_action_copy_path">경로 복사</string>
+    <string name="file_list_copy_path_title">어떤 경로를 복사할까요?</string>
+    <string name="file_list_copy_path_link_path">링크 경로</string>
+    <string name="file_list_copy_path_target_path">대상 경로</string>
+    <string name="file_list_copy_path_action_link_path">링크 경로 복사</string>
+    <string name="file_list_copy_path_action_target_path">대상 경로 복사</string>
     <string name="file_list_action_open_in_terminal">터미널에서 열기</string>
     <string name="file_list_action_add_bookmark">즐겨찾기에 추가</string>
     <string name="file_list_action_create_shortcut">바로가기 만들기</string>

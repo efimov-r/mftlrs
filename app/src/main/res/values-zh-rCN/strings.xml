@@ -282,6 +282,11 @@
     <string name="file_list_action_navigate_to">转到</string>
     <string name="file_list_action_show_hidden_files">显示隐藏文件</string>
     <string name="file_list_action_copy_path">复制路径</string>
+    <string name="file_list_copy_path_title">复制哪个路径？</string>
+    <string name="file_list_copy_path_link_path">链接路径</string>
+    <string name="file_list_copy_path_target_path">目标路径</string>
+    <string name="file_list_copy_path_action_link_path">复制链接路径</string>
+    <string name="file_list_copy_path_action_target_path">复制目标路径</string>
     <string name="file_list_action_open_in_terminal">在终端中打开</string>
     <string name="file_list_action_add_bookmark">添加书签</string>
     <string name="file_list_action_create_shortcut">创建快捷方式</string>

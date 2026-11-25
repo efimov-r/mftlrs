@@ -101,7 +101,6 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
                     navigationListener = this@FileListActivity,
                     onTitleChange = { title = it },
                     onNavigationOpenChange = { setNavigationOpen(it) },
-                    onCopyPath = { copyPath(it) },
                     onOpenInNewTask = { startActivitySafe(createOpenInNewTaskIntent(it)) },
                     onPermissionDialogResult = { dialog, shouldRequest ->
                         permissions.onPermissionDialogResult(dialog, shouldRequest)

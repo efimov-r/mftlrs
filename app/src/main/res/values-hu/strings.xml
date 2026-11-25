@@ -312,6 +312,11 @@
     <string name="file_list_action_navigate_to">Ugrás ide:</string>
     <string name="file_list_action_show_hidden_files">Rejtett fájlok megjelenítése</string>
     <string name="file_list_action_copy_path">Útvonal másolása</string>
+    <string name="file_list_copy_path_title">Melyik útvonalat másolja?</string>
+    <string name="file_list_copy_path_link_path">Link útvonala</string>
+    <string name="file_list_copy_path_target_path">Cél útvonala</string>
+    <string name="file_list_copy_path_action_link_path">Link útvonalának másolása</string>
+    <string name="file_list_copy_path_action_target_path">Cél útvonalának másolása</string>
     <string name="file_list_action_open_in_terminal">Megnyitás terminálban</string>
     <string name="file_list_action_add_bookmark">Könyvjelző hozzáadása</string>
     <string name="file_list_action_create_shortcut">Parancsikon létrehozása</string>

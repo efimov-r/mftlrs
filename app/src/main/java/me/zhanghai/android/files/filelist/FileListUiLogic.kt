@@ -163,6 +163,13 @@ internal fun symbolicLinkNavigation(file: FileItem): SymbolicLinkNavigation? {
     return SymbolicLinkNavigation(directory, target)
 }
 
+// «Копировать путь» элемента: у рабочей ссылки — выбор «путь ссылки / путь цели», иначе — копировать сразу (null).
+// ⋮ и крошки копируют сразу: системные ссылки Android (/sdcard, /data/user/0) давали бы выбор почти везде
+internal fun copyPathDialog(file: FileItem): FileListDialog.CopyPath? {
+    val targetPath = file.symbolicLinkTargetPath ?: return null
+    return FileListDialog.CopyPath(file.path, targetPath)
+}
+
 // Подпись островка выделения: символическая ссылка считается отдельно, даже на папку и битая
 internal data class SelectionCounts(
     val directoryCount: Int = 0,

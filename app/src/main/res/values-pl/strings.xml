@@ -368,6 +368,11 @@
     <string name="file_list_action_navigate_to">Idź do</string>
     <string name="file_list_action_show_hidden_files">Pokazuj ukryte pliki</string>
     <string name="file_list_action_copy_path">Kopiuj ścieżkę</string>
+    <string name="file_list_copy_path_title">Którą ścieżkę skopiować?</string>
+    <string name="file_list_copy_path_link_path">Ścieżka linku</string>
+    <string name="file_list_copy_path_target_path">Ścieżka celu</string>
+    <string name="file_list_copy_path_action_link_path">Kopiuj ścieżkę linku</string>
+    <string name="file_list_copy_path_action_target_path">Kopiuj ścieżkę celu</string>
     <string name="file_list_action_open_in_terminal">Otwórz w terminalu</string>
     <string name="file_list_action_add_bookmark">Dodaj zakładkę</string>
     <string name="file_list_action_create_shortcut">Utwórz skrót</string>

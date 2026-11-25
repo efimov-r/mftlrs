@@ -8,12 +8,14 @@ package me.zhanghai.android.files.ui.compose
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 
@@ -28,6 +30,7 @@ fun MftlrsModal(
     isWide: Boolean,
     onDismissRequest: () -> Unit,
     windowInsets: Insets, // px, для нижней панели
+    dialogMinWidth: Dp = 0.dp, // широкое окно: иначе диалог по ширине содержимого — с длинным текстом узкий
     content: @Composable ColumnScope.() -> Unit,
 ) {
     MftlrsBottomSheet(
@@ -39,6 +42,7 @@ fun MftlrsModal(
     if (visible && isWide) {
         BasicAlertDialog(onDismissRequest = onDismissRequest) {
             Surface(
+                modifier = Modifier.widthIn(min = dialogMinWidth),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer, // как у MftlrsBottomSheet
             ) {

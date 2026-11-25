@@ -2,6 +2,10 @@
 
 На чём легко ошибиться и как правильно. Новые записи — сверху.
 
+## Реальный путь и цель ссылки на локальной ФС
+- **Что случится:** `LinuxPath.toRealPath()` бросает `UnsupportedOperationException`; `readSymbolicLink()` локальной ФС возвращает `ByteStringPath`, у которого `root`, `getName`, `resolve` тоже бросают `UnsupportedOperationException` (обнаружено 2026-11-25)
+- **Как правильно:** цель ссылки как путь той же ФС — `fileSystem.getPath(readSymbolicLinkByteString().toString())` или `resolveSymbolicLinkTarget(строка)` (`file/SymbolicLinks.kt`). Реальный путь — только свой обход по компонентам через провайдер (был `readRealPath`, удалён вместе с окном «путь / реальный путь», [decisions.md](decisions.md), «Симлинки»). Учесть: в пространстве монтирования приложения системные пути — тоже ссылки (`/sdcard`, `/data/user/0` → `/data/data`), реальный путь отличается от показанного почти везде
+
 ## Тень обрезана во время `fadeIn` / `fadeOut`
 - **Что случится:** элемент с тенью (FAB, `Surface` с `shadowElevation`) плавно появляется без тени, а в последнем кадре тень возникает рывком
 - **Причина:** `fadeIn`/`fadeOut` у `AnimatedVisibility` задают alpha через `graphicsLayer` обёртки; при alpha < 1 слой рисуется в offscreen-буфер размером с элемент, а тень ребёнка лежит за его краями и обрезается. При alpha = 1 буфер выключается, тень появляется целиком (FAB главного экрана, 2026-11-22)

@@ -368,6 +368,11 @@
     <string name="file_list_action_navigate_to">Jít na</string>
     <string name="file_list_action_show_hidden_files">Zobrazit skryté soubory</string>
     <string name="file_list_action_copy_path">Zkopírovat cestu</string>
+    <string name="file_list_copy_path_title">Kterou cestu zkopírovat?</string>
+    <string name="file_list_copy_path_link_path">Cesta odkazu</string>
+    <string name="file_list_copy_path_target_path">Cesta cíle</string>
+    <string name="file_list_copy_path_action_link_path">Zkopírovat cestu odkazu</string>
+    <string name="file_list_copy_path_action_target_path">Zkopírovat cestu cíle</string>
     <string name="file_list_action_open_in_terminal">Otevřít v příkazovém řádku</string>
     <string name="file_list_action_add_bookmark">Přidat záložku</string>
     <string name="file_list_action_create_shortcut">Vytvořit zástupce</string>

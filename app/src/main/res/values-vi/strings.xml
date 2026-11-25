@@ -271,6 +271,11 @@
     <string name="file_list_action_navigate_to">Đi đến</string>
     <string name="file_list_action_show_hidden_files">Hiện các tệp ẩn</string>
     <string name="file_list_action_copy_path">Sao chép đường dẫn</string>
+    <string name="file_list_copy_path_title">Sao chép đường dẫn nào?</string>
+    <string name="file_list_copy_path_link_path">Đường dẫn liên kết</string>
+    <string name="file_list_copy_path_target_path">Đường dẫn đích</string>
+    <string name="file_list_copy_path_action_link_path">Sao chép đường dẫn liên kết</string>
+    <string name="file_list_copy_path_action_target_path">Sao chép đường dẫn đích</string>
     <string name="file_list_action_open_in_terminal">Mở trong cửa sổ dòng lệnh</string>
     <string name="file_list_action_add_bookmark">Thêm đánh dấu</string>
     <string name="file_list_action_create_shortcut">Tạo lối tắt</string>

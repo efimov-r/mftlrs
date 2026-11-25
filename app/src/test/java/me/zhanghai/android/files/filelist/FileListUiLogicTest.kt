@@ -239,6 +239,21 @@ class FileListUiLogicTest {
         assertEquals(SymbolicLinkNavigation(linuxPath("/e/photos"), linuxPath("/e/photos/picture.png")), absolute)
     }
 
+    // «Копировать путь» элемента: выбор только у рабочей ссылки
+
+    @Test
+    fun copyPath_fileOrBrokenLink_copiesAtOnce() {
+        assertNull(copyPathDialog(file("/d/test/a.txt")))
+        assertNull(copyPathDialog(brokenLink("/d/test/link")))
+    }
+
+    @Test
+    fun copyPath_workingLink_asksLinkOrTarget() {
+        val dialog = copyPathDialog(link("/d/test/link", "../other/dir", isTargetDirectory = true))
+
+        assertEquals(FileListDialog.CopyPath(linuxPath("/d/test/link"), linuxPath("/d/other/dir")), dialog)
+    }
+
     @Test
     fun brokenLink_noNavigation() {
         assertNull(symbolicLinkNavigation(brokenLink("/d/link")))

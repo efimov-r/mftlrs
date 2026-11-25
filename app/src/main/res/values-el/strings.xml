@@ -312,6 +312,11 @@
     <string name="file_list_action_navigate_to">Μετάβαση σε</string>
     <string name="file_list_action_show_hidden_files">Εμφάνιση κρυφών αρχείων</string>
     <string name="file_list_action_copy_path">Αντιγραφή διαδρομής</string>
+    <string name="file_list_copy_path_title">Ποια διαδρομή να αντιγραφεί;</string>
+    <string name="file_list_copy_path_link_path">Διαδρομή συνδέσμου</string>
+    <string name="file_list_copy_path_target_path">Διαδρομή προορισμού</string>
+    <string name="file_list_copy_path_action_link_path">Αντιγραφή διαδρομής συνδέσμου</string>
+    <string name="file_list_copy_path_action_target_path">Αντιγραφή διαδρομής προορισμού</string>
     <string name="file_list_action_open_in_terminal">Άνοιγμα στο τερματικό</string>
     <string name="file_list_action_add_bookmark">Προσθήκη σελιδοδείκτη</string>
     <string name="file_list_action_create_shortcut">Δημιουργία συντόμευσης</string>

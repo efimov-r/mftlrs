@@ -282,6 +282,11 @@
     <string name="file_list_action_navigate_to">移至</string>
     <string name="file_list_action_show_hidden_files">顯示隱藏檔案</string>
     <string name="file_list_action_copy_path">複製路徑</string>
+    <string name="file_list_copy_path_title">要複製哪個路徑？</string>
+    <string name="file_list_copy_path_link_path">連結路徑</string>
+    <string name="file_list_copy_path_target_path">目標路徑</string>
+    <string name="file_list_copy_path_action_link_path">複製連結路徑</string>
+    <string name="file_list_copy_path_action_target_path">複製目標路徑</string>
     <string name="file_list_action_open_in_terminal">在終端中開啟</string>
     <string name="file_list_action_add_bookmark">加入書籤</string>
     <string name="file_list_action_create_shortcut">建立捷徑</string>

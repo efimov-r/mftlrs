@@ -812,7 +812,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(
                     !Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
                 )
-            FileListTopBarAction.COPY_PATH -> sendEvent(FileListEvent.CopyPath(currentPath))
+            FileListTopBarAction.COPY_PATH -> copyPathToClipboard(currentPath)
             FileListTopBarAction.OPEN_IN_TERMINAL -> {
                 val path = currentPath
                 if (path.isLinuxPath) {
@@ -1021,8 +1021,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
         share(file.path, file.mimeType)
     }
 
+    // Рабочая ссылка — выбор «путь ссылки / путь цели»; цель уже известна, без обращения к ФС
     override fun copyPath(file: FileItem) {
-        sendEvent(FileListEvent.CopyPath(file.path))
+        val dialog = copyPathDialog(file)
+        if (dialog != null) showDialog(dialog) else copyPathToClipboard(file.path)
+    }
+
+    fun copyPathToClipboard(path: Path) {
+        sendEvent(FileListEvent.CopyPath(path))
     }
 
     override fun addBookmark(file: FileItem) {
@@ -1438,6 +1444,9 @@ internal sealed interface FileListDialog {
     data class OpenApk(val file: FileItem) : FileListDialog
 
     data class BrokenSymbolicLink(val file: FileItem) : FileListDialog // FileListBrokenLinkModal
+
+    // FileListCopyPathModal: путь ссылки или путь цели
+    data class CopyPath(val linkPath: Path, val targetPath: Path) : FileListDialog
 }
 
 // The rationale dialogs of the permission requests. The

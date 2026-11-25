@@ -284,6 +284,11 @@
     <string name="file_list_action_navigate_to">パスを入力して移動</string>
     <string name="file_list_action_show_hidden_files">隠しファイルを表示する</string>
     <string name="file_list_action_copy_path">パスをコピー</string>
+    <string name="file_list_copy_path_title">どのパスをコピーしますか？</string>
+    <string name="file_list_copy_path_link_path">リンクのパス</string>
+    <string name="file_list_copy_path_target_path">リンク先のパス</string>
+    <string name="file_list_copy_path_action_link_path">リンクのパスをコピー</string>
+    <string name="file_list_copy_path_action_target_path">リンク先のパスをコピー</string>
     <string name="file_list_action_open_in_terminal">ターミナルで開く</string>
     <string name="file_list_action_add_bookmark">ブックマークに追加</string>
     <string name="file_list_action_create_shortcut">ショートカットを作成</string>

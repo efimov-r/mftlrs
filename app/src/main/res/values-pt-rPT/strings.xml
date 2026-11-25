@@ -342,6 +342,11 @@
     <string name="file_list_action_navigate_to">Ir para</string>
     <string name="file_list_action_show_hidden_files">Mostrar ficheiros ocultos</string>
     <string name="file_list_action_copy_path">Copiar caminho</string>
+    <string name="file_list_copy_path_title">Que caminho copiar?</string>
+    <string name="file_list_copy_path_link_path">Caminho da ligação</string>
+    <string name="file_list_copy_path_target_path">Caminho do destino</string>
+    <string name="file_list_copy_path_action_link_path">Copiar caminho da ligação</string>
+    <string name="file_list_copy_path_action_target_path">Copiar caminho do destino</string>
     <string name="file_list_action_open_in_terminal">Abrir no terminal</string>
     <string name="file_list_action_add_bookmark">Adicionar marcador</string>
     <string name="file_list_action_create_shortcut">Criar atalho</string>

@@ -370,6 +370,11 @@
     <string name="file_list_action_navigate_to">Перейти к</string>
     <string name="file_list_action_show_hidden_files">Показывать скрытые файлы</string>
     <string name="file_list_action_copy_path">Скопировать путь</string>
+    <string name="file_list_copy_path_title">Какой путь скопировать?</string>
+    <string name="file_list_copy_path_link_path">Путь ссылки</string>
+    <string name="file_list_copy_path_target_path">Путь цели</string>
+    <string name="file_list_copy_path_action_link_path">Скопировать путь ссылки</string>
+    <string name="file_list_copy_path_action_target_path">Скопировать путь цели</string>
     <string name="file_list_action_open_in_terminal">Открыть в терминале</string>
     <string name="file_list_action_add_bookmark">Добавить закладку</string>
     <string name="file_list_action_create_shortcut">Создать ярлык</string>

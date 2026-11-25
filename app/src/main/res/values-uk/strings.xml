@@ -370,6 +370,11 @@
     <string name="file_list_action_navigate_to">Перейти в</string>
     <string name="file_list_action_show_hidden_files">Показати приховані файли</string>
     <string name="file_list_action_copy_path">Копіювати шлях</string>
+    <string name="file_list_copy_path_title">Який шлях копіювати?</string>
+    <string name="file_list_copy_path_link_path">Шлях посилання</string>
+    <string name="file_list_copy_path_target_path">Шлях цілі</string>
+    <string name="file_list_copy_path_action_link_path">Копіювати шлях посилання</string>
+    <string name="file_list_copy_path_action_target_path">Копіювати шлях цілі</string>
     <string name="file_list_action_open_in_terminal">Відкрити в терміналі</string>
     <string name="file_list_action_add_bookmark">Додати закладку</string>
     <string name="file_list_action_create_shortcut">Створити скорочення</string>

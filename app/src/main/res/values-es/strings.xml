@@ -340,6 +340,11 @@
     <string name="file_list_action_navigate_to">Ir a</string>
     <string name="file_list_action_show_hidden_files">Mostrar archivos ocultos</string>
     <string name="file_list_action_copy_path">Copiar ruta</string>
+    <string name="file_list_copy_path_title">¿Qué ruta copiar?</string>
+    <string name="file_list_copy_path_link_path">Ruta del enlace</string>
+    <string name="file_list_copy_path_target_path">Ruta del destino</string>
+    <string name="file_list_copy_path_action_link_path">Copiar ruta del enlace</string>
+    <string name="file_list_copy_path_action_target_path">Copiar ruta del destino</string>
     <string name="file_list_action_open_in_terminal">Abrir en terminal</string>
     <string name="file_list_action_add_bookmark">Añadir a favoritos</string>
     <string name="file_list_action_create_shortcut">Crear acceso directo</string>
