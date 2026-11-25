@@ -2,6 +2,10 @@
 
 На чём легко ошибиться и как правильно. Новые записи — сверху.
 
+## Root-провайдер и пути, которые не `RootablePath`
+- **Что случится:** `callRootable(path1, path2)` (`provider/root/RootablePath.kt`) бросает `IllegalArgumentException: … is not a RootablePath`, если второй путь — не путь локальной ФС, например цель ссылки строкой (`ByteStringPath`). Это не `IOException`: код, который ловит только `IOException`, пропускает её; `FileJob` показывает тост с сырым текстом (обнаружено 2026-11-25, ссылки не создавались вообще)
+- **Как правильно:** в `RootableFileSystemProvider` для второго пути, который может быть строкой, — `callRootable(path1)` по первому пути (так сделано в `createSymbolicLink`). Вокруг вызовов провайдера, которые показывают ошибку пользователю, ловить `Exception`, а не только `IOException` (`createSymbolicLinks` в `file/SymbolicLinks.kt`, «Изменить цель»)
+
 ## Реальный путь и цель ссылки на локальной ФС
 - **Что случится:** `LinuxPath.toRealPath()` бросает `UnsupportedOperationException`; `readSymbolicLink()` локальной ФС возвращает `ByteStringPath`, у которого `root`, `getName`, `resolve` тоже бросают `UnsupportedOperationException` (обнаружено 2026-11-25)
 - **Как правильно:** цель ссылки как путь той же ФС — `fileSystem.getPath(readSymbolicLinkByteString().toString())` или `resolveSymbolicLinkTarget(строка)` (`file/SymbolicLinks.kt`). Реальный путь — только свой обход по компонентам через провайдер (был `readRealPath`, удалён вместе с окном «путь / реальный путь», [decisions.md](decisions.md), «Симлинки»). Учесть: в пространстве монтирования приложения системные пути — тоже ссылки (`/sdcard`, `/data/user/0` → `/data/data`), реальный путь отличается от показанного почти везде

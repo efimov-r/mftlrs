@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">失效的链接</string>
     <string name="file_list_broken_link_message_format">链接“%1$s”指向 %2$s，但该文件或文件夹不存在。</string>
     <string name="file_list_broken_link_delete">删除链接</string>
+    <string name="file_item_action_create_symbolic_link">创建链接</string>
+    <string name="file_list_paste_move_title">移动：%1$s</string>
+    <string name="file_list_paste_copy_title">复制：%1$s</string>
+    <string name="file_list_paste_extract_title">解压：%1$s</string>
+    <string name="file_list_paste_link_title">指向 %1$s 的链接</string>
+    <string name="file_list_paste_files_format">%1$s 以及另外 %2$,d 个</string>    <string name="file_list_paste_action_create_links">在此创建链接</string>
+    <string name="file_list_paste_link_not_supported">此处不支持链接</string>
+    <string name="file_list_paste_link_other_storage">链接不能指向其他存储</string>
+    <string name="file_list_create_links_title_format">创建链接：%1$,d</string>
+    <string name="file_list_create_link_name">链接名称</string>
+    <string name="file_list_create_links_names_note">链接将使用其目标的名称。</string>
+    <string name="file_list_create_link_absolute">绝对</string>
+    <string name="file_list_create_link_relative">相对</string>
+    <string name="file_list_create_links_more_format">以及另外 %1$,d 个</string>
+    <string name="file_list_create_link_error">无法创建链接。此文件夹中可能无法创建链接。</string>
+    <string name="file_list_create_links_error_format">无法创建 %2$,d 个链接中的 %1$,d 个：%3$s。此文件夹中可能无法创建链接。</string>
+    <string name="file_list_create_link_timeout">存储空间无响应。链接可能未创建。</string>
     <string name="file_list_exit_title">关闭 %1$s？</string>
     <string name="file_list_exit_minimize">最小化</string>
     <string name="file_list_exit_remember">记住我的选择</string>

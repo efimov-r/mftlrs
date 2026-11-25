@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filelist.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.filelist.FileListUiState
@@ -48,9 +50,12 @@ internal enum class FileListBottomBarAction(
 ) {
     PASTE(R.string.paste, R.drawable.paste_icon_control_normal_24dp),
     EXTRACT_HERE(R.string.file_list_paste_action_extract_here, R.drawable.paste_icon_control_normal_24dp), // вставка из архива
+    CREATE_LINKS(R.string.file_list_paste_action_create_links, R.drawable.add_link_icon_control_normal_24dp),
     OPEN(R.string.select, R.drawable.check_icon_control_normal_24dp),
     CREATE(R.string.save, R.drawable.save_icon_control_normal_24dp),
 }
+
+private val TITLE_FONT_SIZE = 18.sp
 
 @Composable
 internal fun FileListBottomBar(
@@ -88,14 +93,26 @@ internal fun FileListBottomBar(
                 modifier = Modifier.weight(1f),
             )
         } else {
-            Text(
-                text = titleText(title),
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = titleText(title),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.MiddleEllipsis, // видно и начало, и «и ещё 2»
+                    softWrap = false,
+                    // Между titleMedium (16 sp) и titleLarge (22 sp): имя файла длиннее прежнего «Копирование 1»
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = TITLE_FONT_SIZE),
+                )
+                state.hintRes?.let { // почему нельзя
+                    Text(
+                        text = stringResource(it),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
         }
         val action = state.action
         BarIcon(
@@ -107,12 +124,19 @@ internal fun FileListBottomBar(
     }
 }
 
-// «Перемещение: N» и др. или «Открыть «<папка>»»: имя хранилища, если папка — его корень
+// «Перемещение: a.txt и ещё 2» и др. или «Открыть «<папка>»»: имя хранилища, если папка — его корень
 @Composable
 private fun titleText(title: FileListUiState.BottomBarTitle): String =
     when (title) {
         FileListUiState.BottomBarTitle.FileName -> ""
-        is FileListUiState.BottomBarTitle.Paste -> stringResource(title.formatRes, title.count)
+        is FileListUiState.BottomBarTitle.Paste -> {
+            val files = if (title.moreCount > 0) {
+                stringResource(R.string.file_list_paste_files_format, title.firstName, title.moreCount)
+            } else {
+                title.firstName
+            }
+            stringResource(title.formatRes, files)
+        }
         is FileListUiState.BottomBarTitle.OpenDirectory -> {
             val context = LocalContext.current
             val name = remember(title.path) {

@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Liên kết hỏng</string>
     <string name="file_list_broken_link_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng tệp hoặc thư mục này không tồn tại.</string>
     <string name="file_list_broken_link_delete">Xóa liên kết</string>
+    <string name="file_item_action_create_symbolic_link">Tạo liên kết</string>
+    <string name="file_list_paste_move_title">Đang di chuyển: %1$s</string>
+    <string name="file_list_paste_copy_title">Đang sao chép: %1$s</string>
+    <string name="file_list_paste_extract_title">Đang giải nén: %1$s</string>
+    <string name="file_list_paste_link_title">Liên kết tới %1$s</string>
+    <string name="file_list_paste_files_format">%1$s và %2$,d mục khác</string>    <string name="file_list_paste_action_create_links">Tạo liên kết tại đây</string>
+    <string name="file_list_paste_link_not_supported">Không hỗ trợ liên kết ở đây</string>
+    <string name="file_list_paste_link_other_storage">Liên kết không thể trỏ tới bộ nhớ khác</string>
+    <string name="file_list_create_links_title_format">Tạo liên kết: %1$,d</string>
+    <string name="file_list_create_link_name">Tên liên kết</string>
+    <string name="file_list_create_links_names_note">Liên kết sẽ có tên giống đích của chúng.</string>
+    <string name="file_list_create_link_absolute">Tuyệt đối</string>
+    <string name="file_list_create_link_relative">Tương đối</string>
+    <string name="file_list_create_links_more_format">và %1$,d mục khác</string>
+    <string name="file_list_create_link_error">Không thể tạo liên kết. Có thể không tạo được liên kết trong thư mục này.</string>
+    <string name="file_list_create_links_error_format">Không thể tạo %1$,d trong %2$,d liên kết: %3$s. Có thể không tạo được liên kết trong thư mục này.</string>
+    <string name="file_list_create_link_timeout">Bộ nhớ không phản hồi. Liên kết có thể chưa được tạo.</string>
     <string name="file_list_exit_title">Đóng %1$s?</string>
     <string name="file_list_exit_minimize">Thu nhỏ</string>
     <string name="file_list_exit_remember">Ghi nhớ lựa chọn</string>

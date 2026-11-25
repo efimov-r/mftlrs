@@ -15,8 +15,10 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.supportsSymbolicLinks
 import me.zhanghai.android.files.file.symbolicLinkTargetPath
 import me.zhanghai.android.files.filelist.data.FileItemSet
+import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
@@ -129,6 +131,7 @@ internal fun selectionBarActions(
     val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
     val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
     val areAllFilesArchiveFiles = files.all { it.isArchiveFile }
+    // «Выбрать все» — четвёртой, «Поделиться» — последней: не влезло в ряд — первой уходит под ⋮
     return buildList {
         if (!isAnyFileReadOnly) {
             add(FileListSelectionAction.CUT)
@@ -137,16 +140,19 @@ internal fun selectionBarActions(
         if (!isAnyFileReadOnly) {
             add(FileListSelectionAction.DELETE)
         }
-        if (files.none { it.isBrokenSymbolicLink }) { // битую не отправить, а молча пропустить — отправится не всё отмеченное
-            add(FileListSelectionAction.SHARE)
-        }
+        add(FileListSelectionAction.SELECT_ALL)
         if (!currentPath.fileSystem.isReadOnly) {
             add(FileListSelectionAction.ARCHIVE)
         }
         if (areAllFilesArchiveFiles) {
             add(FileListSelectionAction.EXTRACT)
         }
-        add(FileListSelectionAction.SELECT_ALL)
+        if (files.all { it.path.supportsSymbolicLinks }) {
+            add(FileListSelectionAction.CREATE_LINK)
+        }
+        if (files.none { it.isBrokenSymbolicLink }) { // битую не отправить, а молча пропустить — отправится не всё отмеченное
+            add(FileListSelectionAction.SHARE)
+        }
     }
 }
 
@@ -220,17 +226,40 @@ internal fun fileListBottomBar(
     }
     val files = pasteState.files
     if (files.isEmpty()) return null
+    if (pasteState.mode == PasteMode.LINK) return linkBottomBar(files, currentPath)
     val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
     val titleRes = when {
-        !pasteState.copy -> R.string.file_list_paste_move_title_format
-        areAllFilesArchivePaths -> R.string.file_list_paste_extract_title_format
-        else -> R.string.file_list_paste_copy_title_format
+        pasteState.mode == PasteMode.MOVE -> R.string.file_list_paste_move_title
+        areAllFilesArchivePaths -> R.string.file_list_paste_extract_title
+        else -> R.string.file_list_paste_copy_title
     }
     return FileListUiState.BottomBar(
         isVisible = true,
-        title = FileListUiState.BottomBarTitle.Paste(titleRes, files.size),
+        title = pasteTitle(titleRes, files),
         action = if (areAllFilesArchivePaths) FileListBottomBarAction.EXTRACT_HERE else FileListBottomBarAction.PASTE,
         isActionEnabled = !currentPath.fileSystem.isReadOnly,
+    )
+}
+
+// «Копирование: a.txt и ещё 2» — что в буфере, по имени первого
+private fun pasteTitle(@StringRes formatRes: Int, files: Collection<FileItem>): FileListUiState.BottomBarTitle.Paste =
+    FileListUiState.BottomBarTitle.Paste(formatRes, files.first().name, files.size - 1)
+
+// «Ссылка на a.txt». Нельзя, если хранилище не умеет ссылки или только для чтения, и если цели в другом хранилище —
+// тогда под заголовком причина. Конкретная папка (папка пользователя) может отказать уже при создании
+private fun linkBottomBar(files: Collection<FileItem>, currentPath: Path): FileListUiState.BottomBar {
+    val reasonRes = when {
+        !currentPath.supportsSymbolicLinks || currentPath.fileSystem.isReadOnly ->
+            R.string.file_list_paste_link_not_supported
+        files.any { it.path.fileSystem != currentPath.fileSystem } -> R.string.file_list_paste_link_other_storage
+        else -> null
+    }
+    return FileListUiState.BottomBar(
+        isVisible = true,
+        title = pasteTitle(R.string.file_list_paste_link_title, files),
+        action = FileListBottomBarAction.CREATE_LINKS,
+        isActionEnabled = reasonRes == null,
+        hintRes = reasonRes,
     )
 }
 
@@ -248,13 +277,13 @@ internal fun FileItemSet.select(files: Collection<FileItem>, selected: Boolean):
     return changed
 }
 
-// Вырезать и копировать не смешиваются: смена режима сбрасывает прежние файлы
-internal fun PasteState.add(copy: Boolean, files: Collection<FileItem>): Boolean {
+// Вырезать, копировать и ссылки не смешиваются: смена режима сбрасывает прежние файлы
+internal fun PasteState.add(mode: PasteMode, files: Collection<FileItem>): Boolean {
     var changed = false
-    if (this.copy != copy) {
+    if (this.mode != mode) {
         changed = this.files.isNotEmpty()
         this.files.clear()
-        this.copy = copy
+        this.mode = mode
     }
     return this.files.addAll(files) or changed
 }

@@ -11,7 +11,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class SymbolicLinksTest {
     @Test
@@ -29,18 +28,18 @@ class SymbolicLinksTest {
     }
 
     @Test
-    fun insideStorageVolume_noLinks() {
-        val volumes = listOf(File("/storage/emulated/0"), File("/storage/1234-5678"))
-
-        assertTrue(File("/storage/emulated/0/Download/a").isInsideAny(volumes))
-        assertTrue(File("/storage/1234-5678").isInsideAny(volumes))
-        assertFalse(File("/data/user/0/app/files").isInsideAny(volumes))
-        assertFalse(File("/storage/emulated/01").isInsideAny(volumes)) // по компонентам пути, не по строке
+    fun linksByStorageType() {
+        assertTrue(linuxPath("/storage/emulated/0/Download").supportsSymbolicLinks) // папку проверит создание
+        assertFalse(archivePath("/d/a.zip", "x").supportsSymbolicLinks)
     }
 
     @Test
-    fun archive_noLinks() {
-        assertFalse(archivePath("/d/a.zip", "x").supportsSymbolicLinks)
+    fun relativizeNewLinkTarget() {
+        val directory = linuxPath("/data/test")
+
+        assertEquals("target.txt", directory.relativizeSymbolicLinkTarget(linuxPath("/data/test/target.txt")))
+        assertEquals("../media/photos/a.png", directory.relativizeSymbolicLinkTarget(linuxPath("/data/media/photos/a.png")))
+        assertEquals(".", directory.relativizeSymbolicLinkTarget(directory))
     }
 
     @Test

@@ -19,6 +19,7 @@ interface FileItemListener {
     fun navigateToSymbolicLinkTarget(file: FileItem)
     fun cutFile(file: FileItem)
     fun copyFile(file: FileItem)
+    fun createSymbolicLinkTo(file: FileItem)
     fun confirmDeleteFile(file: FileItem)
     fun showRenameFileDialog(file: FileItem)
     fun extractFile(file: FileItem)

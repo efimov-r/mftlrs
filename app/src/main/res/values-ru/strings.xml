@@ -14,6 +14,23 @@
     <string name="file_list_broken_link_title">Битая ссылка</string>
     <string name="file_list_broken_link_message_format">Ссылка «%1$s» ведёт на %2$s, но такого файла или папки нет.</string>
     <string name="file_list_broken_link_delete">Удалить ссылку</string>
+    <string name="file_item_action_create_symbolic_link">Создать ссылку</string>
+    <string name="file_list_paste_move_title">Перемещение: %1$s</string>
+    <string name="file_list_paste_copy_title">Копирование: %1$s</string>
+    <string name="file_list_paste_extract_title">Извлечение: %1$s</string>
+    <string name="file_list_paste_link_title">Ссылка на %1$s</string>
+    <string name="file_list_paste_files_format">%1$s и ещё %2$,d</string>    <string name="file_list_paste_action_create_links">Создать ссылки здесь</string>
+    <string name="file_list_paste_link_not_supported">Здесь ссылки не поддерживаются</string>
+    <string name="file_list_paste_link_other_storage">Ссылка не может вести в другое хранилище</string>
+    <string name="file_list_create_links_title_format">Создать ссылки: %1$,d</string>
+    <string name="file_list_create_link_name">Имя ссылки</string>
+    <string name="file_list_create_links_names_note">Ссылки получат имена своих целей.</string>
+    <string name="file_list_create_link_absolute">Абсолютная</string>
+    <string name="file_list_create_link_relative">Относительная</string>
+    <string name="file_list_create_links_more_format">и ещё %1$,d</string>
+    <string name="file_list_create_link_error">Не удалось создать ссылку. Возможно, в этой папке нельзя создавать ссылки.</string>
+    <string name="file_list_create_links_error_format">Не удалось создать %1$,d из %2$,d ссылок: %3$s. Возможно, в этой папке нельзя создавать ссылки.</string>
+    <string name="file_list_create_link_timeout">Хранилище не отвечает. Ссылка могла не создаться.</string>
     <string name="file_list_exit_title">Закрыть %1$s?</string>
     <string name="file_list_exit_minimize">Свернуть</string>
     <string name="file_list_exit_remember">Запомнить выбор</string>

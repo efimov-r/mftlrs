@@ -5,25 +5,52 @@
 
 package me.zhanghai.android.files.file
 
+import androidx.annotation.WorkerThread
+import java8.nio.file.FileSystemException
+import java8.nio.file.LinkOption
 import java8.nio.file.Path
-import me.zhanghai.android.files.compat.pathFileCompat
+import me.zhanghai.android.files.filejob.getPathForDuplicate
+import me.zhanghai.android.files.provider.common.createSymbolicLink
+import me.zhanghai.android.files.provider.common.exists
+import me.zhanghai.android.files.provider.common.isDirectory
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.sftp.isSftpPath
 import me.zhanghai.android.files.provider.smb.isSmbPath
-import me.zhanghai.android.files.storage.StorageVolumeListLiveData
-import me.zhanghai.android.files.util.valueCompat
-import java.io.File
 
-// Можно ли создать ссылку по этому пути. Нельзя: архив, SAF, content, FTP, WebDAV и тома хранилищ (папка
-// пользователя, SD-карта, USB — FUSE, vfat/exFAT). SMB зависит от сервера — считается «можно»
+// Умеет ли хранилище создавать ссылки — по типу, без догадок о папках: локальная ФС, SFTP, SMB. Архив, SAF, content,
+// FTP, WebDAV не умеют вовсе. Конкретная папка всё равно может отказать (папка пользователя, SD-карта — FUSE,
+// vfat/exFAT, сервер) — это видно только при создании, текст ошибки — «возможно, нельзя»
 val Path.supportsSymbolicLinks: Boolean
-    get() = when {
-        isLinuxPath -> !File(toString()).isInsideAny(StorageVolumeListLiveData.valueCompat.map { it.pathFileCompat })
-        isSftpPath || isSmbPath -> true
-        else -> false
-    }
+    get() = isLinuxPath || isSftpPath || isSmbPath
 
-internal fun File.isInsideAny(directories: List<File>): Boolean = directories.any { startsWith(it) }
+// Строка цели новой ссылки в этой папке, относительная: «../a/target.txt»
+fun Path.relativizeSymbolicLinkTarget(target: Path): String = relativize(target).toString().ifEmpty { "." }
+
+// Не созданная ссылка: на что и почему (текст причины без имени класса, если есть)
+class SymbolicLinkFailure(val target: Path, val name: String, val reason: String)
+
+// Ссылки на targets в directory, по очереди; ошибка одной не мешает остальным. Имя — name (только при одной цели)
+// или имя цели, занято — с номером, как при копировании. Цель — абсолютным путём или относительным от directory.
+// Возвращает несозданные. Вызывать не на главном потоке
+@WorkerThread
+fun createSymbolicLinks(targets: List<Path>, directory: Path, name: String?, isRelative: Boolean): List<SymbolicLinkFailure> =
+    targets.mapNotNull { target ->
+        val linkName = name ?: target.fileName.toString()
+        try {
+            var link = directory.resolve(linkName)
+            if (link.exists(LinkOption.NOFOLLOW_LINKS)) {
+                link = getPathForDuplicate(link, target.isDirectory())
+            }
+            val targetString = if (isRelative) directory.relativizeSymbolicLinkTarget(target) else target.toString()
+            link.createSymbolicLink(targetString.toByteString())
+            null
+        } catch (e: Exception) { // не только IOException: провайдеры бросают и UnsupportedOperationException
+            e.printStackTrace()
+            val reason = (e as? FileSystemException)?.reason ?: e.message ?: e.javaClass.simpleName
+            SymbolicLinkFailure(target, linkName, reason)
+        }
+    }
 
 // Полный путь цели ссылки: относительная строка — от папки ссылки, абсолютная — как есть
 fun Path.resolveSymbolicLinkTarget(target: String): Path {

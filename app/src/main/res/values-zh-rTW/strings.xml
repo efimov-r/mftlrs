@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">失效的連結</string>
     <string name="file_list_broken_link_message_format">連結「%1$s」指向 %2$s，但該檔案或資料夾不存在。</string>
     <string name="file_list_broken_link_delete">刪除連結</string>
+    <string name="file_item_action_create_symbolic_link">建立連結</string>
+    <string name="file_list_paste_move_title">移動：%1$s</string>
+    <string name="file_list_paste_copy_title">複製：%1$s</string>
+    <string name="file_list_paste_extract_title">解壓縮：%1$s</string>
+    <string name="file_list_paste_link_title">指向 %1$s 的連結</string>
+    <string name="file_list_paste_files_format">%1$s 以及另外 %2$,d 個</string>    <string name="file_list_paste_action_create_links">在此建立連結</string>
+    <string name="file_list_paste_link_not_supported">此處不支援連結</string>
+    <string name="file_list_paste_link_other_storage">連結無法指向其他儲存空間</string>
+    <string name="file_list_create_links_title_format">建立連結：%1$,d</string>
+    <string name="file_list_create_link_name">連結名稱</string>
+    <string name="file_list_create_links_names_note">連結將使用其目標的名稱。</string>
+    <string name="file_list_create_link_absolute">絕對</string>
+    <string name="file_list_create_link_relative">相對</string>
+    <string name="file_list_create_links_more_format">以及另外 %1$,d 個</string>
+    <string name="file_list_create_link_error">無法建立連結。此資料夾中可能無法建立連結。</string>
+    <string name="file_list_create_links_error_format">無法建立 %2$,d 個連結中的 %1$,d 個：%3$s。此資料夾中可能無法建立連結。</string>
+    <string name="file_list_create_link_timeout">儲存空間沒有回應。連結可能未建立。</string>
     <string name="file_list_exit_title">關閉 %1$s？</string>
     <string name="file_list_exit_minimize">最小化</string>
     <string name="file_list_exit_remember">記住我的選擇</string>

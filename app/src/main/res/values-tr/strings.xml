@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Bozuk bağlantı</string>
     <string name="file_list_broken_link_message_format">“%1$s” bağlantısı %2$s konumunu gösteriyor, ancak böyle bir dosya veya klasör yok.</string>
     <string name="file_list_broken_link_delete">Bağlantıyı sil</string>
+    <string name="file_item_action_create_symbolic_link">Bağlantı oluştur</string>
+    <string name="file_list_paste_move_title">Taşınıyor: %1$s</string>
+    <string name="file_list_paste_copy_title">Kopyalanıyor: %1$s</string>
+    <string name="file_list_paste_extract_title">Çıkarılıyor: %1$s</string>
+    <string name="file_list_paste_link_title">%1$s bağlantısı</string>
+    <string name="file_list_paste_files_format">%1$s ve %2$,d tane daha</string>    <string name="file_list_paste_action_create_links">Bağlantıları burada oluştur</string>
+    <string name="file_list_paste_link_not_supported">Burada bağlantılar desteklenmiyor</string>
+    <string name="file_list_paste_link_other_storage">Bağlantı başka bir depolama alanını gösteremez</string>
+    <string name="file_list_create_links_title_format">Bağlantı oluştur: %1$,d</string>
+    <string name="file_list_create_link_name">Bağlantı adı</string>
+    <string name="file_list_create_links_names_note">Bağlantılar hedeflerinin adlarını alacak.</string>
+    <string name="file_list_create_link_absolute">Mutlak</string>
+    <string name="file_list_create_link_relative">Göreli</string>
+    <string name="file_list_create_links_more_format">ve %1$,d tane daha</string>
+    <string name="file_list_create_link_error">Bağlantı oluşturulamadı. Bu klasörde bağlantı oluşturulamıyor olabilir.</string>
+    <string name="file_list_create_links_error_format">%2$,d bağlantıdan %1$,d tanesi oluşturulamadı: %3$s. Bu klasörde bağlantı oluşturulamıyor olabilir.</string>
+    <string name="file_list_create_link_timeout">Depolama alanı yanıt vermiyor. Bağlantı oluşturulmamış olabilir.</string>
     <string name="file_list_exit_title">%1$s kapatılsın mı?</string>
     <string name="file_list_exit_minimize">Küçült</string>
     <string name="file_list_exit_remember">Seçimimi hatırla</string>

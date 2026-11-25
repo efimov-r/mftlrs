@@ -22,7 +22,9 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -36,12 +38,14 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.createDummyArchiveRoot
+import me.zhanghai.android.files.file.createSymbolicLinks
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isArchiveFile
@@ -60,6 +64,7 @@ import me.zhanghai.android.files.filelist.data.FileSortOptionsLiveData
 import me.zhanghai.android.files.filelist.data.FileViewSortPathSpecificLiveData
 import me.zhanghai.android.files.filelist.data.FileViewTypeLiveData
 import me.zhanghai.android.files.filelist.data.LastPickDirectories
+import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.SearchFileListLiveData
@@ -379,10 +384,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
     val pasteState: PasteState
         get() = _pasteStateLiveData.valueCompat
 
-    fun addToPasteState(copy: Boolean, files: FileItemSet) {
+    fun addToPasteState(mode: PasteMode, files: FileItemSet) {
         val pasteState = _pasteStateLiveData.valueCompat
         // The logic is in FileListUiLogic.kt, for unit tests.
-        if (pasteState.add(copy, files)) {
+        if (pasteState.add(mode, files)) {
             _pasteStateLiveData.value = pasteState
         }
     }
@@ -888,6 +893,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 showDialog(FileListDialog.CreateArchive(files.toFileItemSet()))
             FileListSelectionAction.SHARE -> shareFiles(files)
             FileListSelectionAction.SELECT_ALL -> toggleSelectAll()
+            FileListSelectionAction.CREATE_LINK -> linkFiles(files)
         }
     }
 
@@ -921,8 +927,49 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
             FileListBottomBarAction.PASTE, FileListBottomBarAction.EXTRACT_HERE ->
                 pasteFiles(currentPath)
+            // Окно: абсолютная или относительная, имя — при одной цели
+            FileListBottomBarAction.CREATE_LINKS ->
+                showDialog(FileListDialog.CreateSymbolicLinks(pasteState.files.map { it.path }, currentPath))
         }
     }
+
+    // Result of FileListCreateLinkModal. A link is a single system call, so no background job: the dialog waits and
+    // shows the error itself; the "links" mode stays until all are created. A network call can't be stopped, so the
+    // dialog stops waiting after CREATE_LINKS_TIMEOUT_MILLIS and the call goes on in the background.
+    internal fun onCreateSymbolicLinksOk(name: String?, isRelative: Boolean) {
+        val dialog = _uiState.value.dialog as? FileListDialog.CreateSymbolicLinks ?: return
+        if (dialog.isCreating) return
+        showDialog(dialog.copy(isCreating = true, error = null))
+        viewModelScope.launch {
+            val creation = async(Dispatchers.IO) {
+                createSymbolicLinks(dialog.targets, dialog.directory, name, isRelative)
+            }
+            val failures = withTimeoutOrNull(CREATE_LINKS_TIMEOUT_MILLIS) { creation.await() }
+            val current = _uiState.value.dialog as? FileListDialog.CreateSymbolicLinks
+            if (current?.id != dialog.id) return@launch // окно уже закрыли
+            when {
+                failures == null ->
+                    showDialog(
+                        current.copy(isCreating = false, error = CreateSymbolicLinksError(emptyList(), 0, null))
+                    )
+                failures.isEmpty() -> {
+                    dismissDialog()
+                    clearPasteState()
+                }
+                else -> {
+                    val error = CreateSymbolicLinksError(
+                        failures.map { it.name }, dialog.targets.size, failures.first().reason
+                    )
+                    // «Повторить» — только несозданные
+                    showDialog(current.copy(targets = failures.map { it.target }, isCreating = false, error = error))
+                }
+            }
+        }
+    }
+
+    // The name of a single link: empty — the button is disabled without a message.
+    internal fun checkSymbolicLinkName(name: String): NameInput =
+        checkFileName(name, null) { getFileWithName(it) != null }
 
     override fun openFile(file: FileItem) {
         val pickOptions = pickOptions
@@ -999,6 +1046,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     override fun copyFile(file: FileItem) {
         copyFiles(fileItemSetOf(file))
+    }
+
+    override fun createSymbolicLinkTo(file: FileItem) {
+        linkFiles(fileItemSetOf(file))
     }
 
     override fun confirmDeleteFile(file: FileItem) {
@@ -1149,12 +1200,18 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     private fun cutFiles(files: FileItemSet) {
-        addToPasteState(false, files)
+        addToPasteState(PasteMode.MOVE, files)
         deselectAfterAction(files)
     }
 
     private fun copyFiles(files: FileItemSet) {
-        addToPasteState(true, files)
+        addToPasteState(PasteMode.COPY, files)
+        deselectAfterAction(files)
+    }
+
+    // Targets of new links: the panel "Links: N", then "Create links here" in another directory.
+    private fun linkFiles(files: FileItemSet) {
+        addToPasteState(PasteMode.LINK, files)
         deselectAfterAction(files)
     }
 
@@ -1222,7 +1279,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private fun pasteFiles(targetDirectory: Path) {
         val pasteState = pasteState
         val sources = makePathListForJob(pasteState.files)
-        if (pasteState.copy) {
+        if (pasteState.mode == PasteMode.COPY) {
             FileJobService.copy(sources, targetDirectory, application)
         } else {
             FileJobService.move(sources, targetDirectory, application)
@@ -1264,6 +1321,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
         private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
         private const val HIGHLIGHT_MILLIS = 1500L // подсветка файла после «Перейти к цели»
+        private const val CREATE_LINKS_TIMEOUT_MILLIS = 15_000L // окно создания ссылок больше не ждёт хранилище
     }
 
     private class FileListSwitchMapLiveData(
@@ -1380,6 +1438,7 @@ internal data class FileListUiState(
         val title: BottomBarTitle = BottomBarTitle.FileName,
         val action: FileListBottomBarAction = FileListBottomBarAction.PASTE,
         val isActionEnabled: Boolean = true,
+        @StringRes val hintRes: Int? = null, // under the title: why the action is disabled
     )
 
     sealed interface BottomBarTitle {
@@ -1387,7 +1446,8 @@ internal data class FileListUiState(
 
         data class OpenDirectory(val path: Path) : BottomBarTitle
 
-        data class Paste(@StringRes val formatRes: Int, val count: Int) : BottomBarTitle
+        // "Copying: a.txt and 2 more": what is in the buffer, by the name of the first file
+        data class Paste(@StringRes val formatRes: Int, val firstName: String, val moreCount: Int) : BottomBarTitle
     }
 }
 
@@ -1447,7 +1507,24 @@ internal sealed interface FileListDialog {
 
     // FileListCopyPathModal: путь ссылки или путь цели
     data class CopyPath(val linkPath: Path, val targetPath: Path) : FileListDialog
+
+    // FileListCreateLinkModal: ссылки на targets в directory. id — новое окно (сброс имени); isCreating — идёт
+    // создание, окно ждёт; error — что не вышло, окно остаётся
+    data class CreateSymbolicLinks(
+        val targets: List<Path>,
+        val directory: Path,
+        val id: Long = System.nanoTime(),
+        val isCreating: Boolean = false,
+        val error: CreateSymbolicLinksError? = null,
+    ) : FileListDialog
 }
+
+// failedNames пуст — хранилище не ответило за CREATE_LINKS_TIMEOUT_MILLIS, ссылки могли не создаться
+internal data class CreateSymbolicLinksError(
+    val failedNames: List<String>,
+    val totalCount: Int,
+    val reason: String?,
+)
 
 // The rationale dialogs of the permission requests. The
 // result goes to FileListPermissions, which has the permission launchers.

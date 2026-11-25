@@ -80,6 +80,7 @@ internal enum class FileListSelectionAction(
     ARCHIVE(R.string.file_list_select_action_archive, R.drawable.archive_icon_control_normal_24dp),
     SHARE(R.string.share, R.drawable.share_icon_control_normal_24dp),
     SELECT_ALL(R.string.select_all, R.drawable.select_all_icon_control_normal_24dp),
+    CREATE_LINK(R.string.file_item_action_create_symbolic_link, R.drawable.add_link_icon_control_normal_24dp),
 }
 
 // Пункты меню панели, вместо id из menu/file_list.xml

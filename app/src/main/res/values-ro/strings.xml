@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Link nefuncțional</string>
     <string name="file_list_broken_link_message_format">Linkul „%1$s” indică spre %2$s, dar acest fișier sau dosar nu există.</string>
     <string name="file_list_broken_link_delete">Șterge linkul</string>
+    <string name="file_item_action_create_symbolic_link">Creează link</string>
+    <string name="file_list_paste_move_title">Mutare: %1$s</string>
+    <string name="file_list_paste_copy_title">Copiere: %1$s</string>
+    <string name="file_list_paste_extract_title">Extragere: %1$s</string>
+    <string name="file_list_paste_link_title">Link către %1$s</string>
+    <string name="file_list_paste_files_format">%1$s și încă %2$,d</string>    <string name="file_list_paste_action_create_links">Creează linkurile aici</string>
+    <string name="file_list_paste_link_not_supported">Linkurile nu sunt acceptate aici</string>
+    <string name="file_list_paste_link_other_storage">Un link nu poate indica alt spațiu de stocare</string>
+    <string name="file_list_create_links_title_format">Creează linkuri: %1$,d</string>
+    <string name="file_list_create_link_name">Numele linkului</string>
+    <string name="file_list_create_links_names_note">Linkurile vor primi numele țintelor lor.</string>
+    <string name="file_list_create_link_absolute">Absolută</string>
+    <string name="file_list_create_link_relative">Relativă</string>
+    <string name="file_list_create_links_more_format">și încă %1$,d</string>
+    <string name="file_list_create_link_error">Linkul nu a putut fi creat. Este posibil ca în acest dosar să nu se poată crea linkuri.</string>
+    <string name="file_list_create_links_error_format">%1$,d din %2$,d linkuri nu au putut fi create: %3$s. Este posibil ca în acest dosar să nu se poată crea linkuri.</string>
+    <string name="file_list_create_link_timeout">Spațiul de stocare nu răspunde. Este posibil ca linkul să nu fi fost creat.</string>
     <string name="file_list_exit_title">Închizi %1$s?</string>
     <string name="file_list_exit_minimize">Minimizează</string>
     <string name="file_list_exit_remember">Ține minte alegerea</string>

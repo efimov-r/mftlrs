@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.root
@@ -79,7 +80,13 @@ abstract class RootableFileSystemProvider(
 
     @Throws(IOException::class)
     override fun createSymbolicLink(link: Path, target: Path, vararg attributes: FileAttribute<*>) {
-        callRootable(link, target) { createSymbolicLink(link, target, *attributes) }
+        // The target may be a plain string (ByteStringPath), even a missing or relative one: only the link decides
+        // whether root is required.
+        if (target is RootablePath) {
+            callRootable(link, target) { createSymbolicLink(link, target, *attributes) }
+        } else {
+            callRootable(link) { createSymbolicLink(link, target, *attributes) }
+        }
     }
 
     @Throws(IOException::class)

@@ -245,8 +245,9 @@ private fun ViewSortContent(
     }
 }
 
-// Без галочки у выбранного: выбранный и так залит цветом, а галочка отняла бы место у текста. Длинный текст
-// уменьшается до SEGMENT_MIN_FONT_SIZE, дальше — многоточие
+// Галочка — только в ряду из двух (правило владельца, compose.md): из двух без неё не видно, какой выбран; от трёх
+// выбранный виден по заливке, а галочка отняла бы место у текста. Длинный текст уменьшается до SEGMENT_MIN_FONT_SIZE,
+// дальше — многоточие
 @Composable
 private fun SingleChoiceSegmentedButtonRowScope.Segment(
     index: Int,
@@ -259,7 +260,11 @@ private fun SingleChoiceSegmentedButtonRowScope.Segment(
         selected = isSelected,
         onClick = onClick,
         shape = SegmentedButtonDefaults.itemShape(index = index, count = count),
-        icon = {},
+        icon = if (count <= 2) {
+            { SegmentedButtonDefaults.Icon(isSelected) }
+        } else {
+            {}
+        },
     ) {
         Text(
             text = stringResource(textRes),

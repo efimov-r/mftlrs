@@ -13,6 +13,7 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,9 +42,11 @@ class FilePropertiesFileViewModel(file: FileItem) : ViewModel() {
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) { replaceSymbolicLink(path, target) }
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // не только IOException: провайдер бросает и UnsupportedOperationException
                 e.printStackTrace()
-                val reason = (e as? FileSystemException)?.reason ?: e.message.orEmpty()
+                val reason = (e as? FileSystemException)?.reason ?: e.message ?: e.javaClass.simpleName
                 application.showToast(
                     application.getString(R.string.file_properties_basic_change_symbolic_link_target_error_format, reason)
                 )
@@ -64,7 +67,7 @@ private fun replaceSymbolicLink(path: Path, target: String) {
     temporaryPath.createSymbolicLink(target.toByteString())
     try {
         temporaryPath.moveTo(path, StandardCopyOption.REPLACE_EXISTING, LinkOption.NOFOLLOW_LINKS)
-    } catch (e: IOException) {
+    } catch (e: Exception) {
         runCatching { temporaryPath.deleteIfExists() }
         throw e
     }

@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Κατεστραμμένος σύνδεσμος</string>
     <string name="file_list_broken_link_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, αλλά αυτό το αρχείο ή ο φάκελος δεν υπάρχει.</string>
     <string name="file_list_broken_link_delete">Διαγραφή συνδέσμου</string>
+    <string name="file_item_action_create_symbolic_link">Δημιουργία συνδέσμου</string>
+    <string name="file_list_paste_move_title">Μετακίνηση: %1$s</string>
+    <string name="file_list_paste_copy_title">Αντιγραφή: %1$s</string>
+    <string name="file_list_paste_extract_title">Εξαγωγή: %1$s</string>
+    <string name="file_list_paste_link_title">Σύνδεσμος προς %1$s</string>
+    <string name="file_list_paste_files_format">%1$s και %2$,d ακόμη</string>    <string name="file_list_paste_action_create_links">Δημιουργία συνδέσμων εδώ</string>
+    <string name="file_list_paste_link_not_supported">Οι σύνδεσμοι δεν υποστηρίζονται εδώ</string>
+    <string name="file_list_paste_link_other_storage">Ο σύνδεσμος δεν μπορεί να δείχνει σε άλλο χώρο αποθήκευσης</string>
+    <string name="file_list_create_links_title_format">Δημιουργία συνδέσμων: %1$,d</string>
+    <string name="file_list_create_link_name">Όνομα συνδέσμου</string>
+    <string name="file_list_create_links_names_note">Οι σύνδεσμοι θα πάρουν τα ονόματα των προορισμών τους.</string>
+    <string name="file_list_create_link_absolute">Απόλυτη</string>
+    <string name="file_list_create_link_relative">Σχετική</string>
+    <string name="file_list_create_links_more_format">και %1$,d ακόμη</string>
+    <string name="file_list_create_link_error">Δεν ήταν δυνατή η δημιουργία του συνδέσμου. Ίσως δεν επιτρέπονται σύνδεσμοι σε αυτόν τον φάκελο.</string>
+    <string name="file_list_create_links_error_format">Δεν ήταν δυνατή η δημιουργία %1$,d από %2$,d συνδέσμους: %3$s. Ίσως δεν επιτρέπονται σύνδεσμοι σε αυτόν τον φάκελο.</string>
+    <string name="file_list_create_link_timeout">Ο χώρος αποθήκευσης δεν αποκρίνεται. Ο σύνδεσμος ίσως δεν δημιουργήθηκε.</string>
     <string name="file_list_exit_title">Κλείσιμο του %1$s;</string>
     <string name="file_list_exit_minimize">Ελαχιστοποίηση</string>
     <string name="file_list_exit_remember">Απομνημόνευση επιλογής</string>

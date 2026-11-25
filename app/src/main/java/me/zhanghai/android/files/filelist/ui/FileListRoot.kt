@@ -181,6 +181,16 @@ internal fun FileListRoot(
         onStepChange = { createStep = it },
         onCreate = { name, isDirectory -> viewModel.onCreateOk(name, isDirectory) },
     )
+    FileListCreateLinkModal(
+        dialog = state.dialog as? FileListDialog.CreateSymbolicLinks,
+        // Поле имени: панель растёт вверх над клавиатурой, как панель создания
+        windowInsets = Insets.of(
+            windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
+        ),
+        checkName = { viewModel.checkSymbolicLinkName(it) },
+        onCreate = { name, isRelative -> viewModel.onCreateSymbolicLinksOk(name, isRelative) },
+        onDismissRequest = { viewModel.dismissDialog() },
+    )
     FileListCopyPathModal(
         dialog = state.dialog as? FileListDialog.CopyPath,
         windowInsets = windowInsets,

@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Tautan rusak</string>
     <string name="file_list_broken_link_message_format">Tautan “%1$s” mengarah ke %2$s, tetapi file atau folder tersebut tidak ada.</string>
     <string name="file_list_broken_link_delete">Hapus tautan</string>
+    <string name="file_item_action_create_symbolic_link">Buat tautan</string>
+    <string name="file_list_paste_move_title">Memindahkan: %1$s</string>
+    <string name="file_list_paste_copy_title">Menyalin: %1$s</string>
+    <string name="file_list_paste_extract_title">Mengekstrak: %1$s</string>
+    <string name="file_list_paste_link_title">Tautan ke %1$s</string>
+    <string name="file_list_paste_files_format">%1$s dan %2$,d lainnya</string>    <string name="file_list_paste_action_create_links">Buat tautan di sini</string>
+    <string name="file_list_paste_link_not_supported">Tautan tidak didukung di sini</string>
+    <string name="file_list_paste_link_other_storage">Tautan tidak dapat mengarah ke penyimpanan lain</string>
+    <string name="file_list_create_links_title_format">Buat tautan: %1$,d</string>
+    <string name="file_list_create_link_name">Nama tautan</string>
+    <string name="file_list_create_links_names_note">Tautan akan diberi nama sesuai targetnya.</string>
+    <string name="file_list_create_link_absolute">Absolut</string>
+    <string name="file_list_create_link_relative">Relatif</string>
+    <string name="file_list_create_links_more_format">dan %1$,d lainnya</string>
+    <string name="file_list_create_link_error">Tidak dapat membuat tautan. Tautan mungkin tidak didukung di folder ini.</string>
+    <string name="file_list_create_links_error_format">Tidak dapat membuat %1$,d dari %2$,d tautan: %3$s. Tautan mungkin tidak didukung di folder ini.</string>
+    <string name="file_list_create_link_timeout">Penyimpanan tidak merespons. Tautan mungkin belum dibuat.</string>
     <string name="file_list_exit_title">Tutup %1$s?</string>
     <string name="file_list_exit_minimize">Minimalkan</string>
     <string name="file_list_exit_remember">Ingat pilihan saya</string>

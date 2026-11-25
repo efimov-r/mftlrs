@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Enlace roto</string>
     <string name="file_list_broken_link_message_format">El enlace «%1$s» apunta a %2$s, pero ese archivo o carpeta no existe.</string>
     <string name="file_list_broken_link_delete">Eliminar enlace</string>
+    <string name="file_item_action_create_symbolic_link">Crear enlace</string>
+    <string name="file_list_paste_move_title">Moviendo: %1$s</string>
+    <string name="file_list_paste_copy_title">Copiando: %1$s</string>
+    <string name="file_list_paste_extract_title">Extrayendo: %1$s</string>
+    <string name="file_list_paste_link_title">Enlace a %1$s</string>
+    <string name="file_list_paste_files_format">%1$s y %2$,d más</string>    <string name="file_list_paste_action_create_links">Crear enlaces aquí</string>
+    <string name="file_list_paste_link_not_supported">Aquí no se admiten enlaces</string>
+    <string name="file_list_paste_link_other_storage">Un enlace no puede apuntar a otro almacenamiento</string>
+    <string name="file_list_create_links_title_format">Crear enlaces: %1$,d</string>
+    <string name="file_list_create_link_name">Nombre del enlace</string>
+    <string name="file_list_create_links_names_note">Los enlaces tendrán los nombres de sus destinos.</string>
+    <string name="file_list_create_link_absolute">Absoluta</string>
+    <string name="file_list_create_link_relative">Relativa</string>
+    <string name="file_list_create_links_more_format">y %1$,d más</string>
+    <string name="file_list_create_link_error">No se pudo crear el enlace. Es posible que en esta carpeta no se puedan crear enlaces.</string>
+    <string name="file_list_create_links_error_format">No se pudieron crear %1$,d de %2$,d enlaces: %3$s. Es posible que en esta carpeta no se puedan crear enlaces.</string>
+    <string name="file_list_create_link_timeout">El almacenamiento no responde. Es posible que el enlace no se haya creado.</string>
     <string name="file_list_exit_title">¿Cerrar %1$s?</string>
     <string name="file_list_exit_minimize">Minimizar</string>
     <string name="file_list_exit_remember">Recordar mi elección</string>

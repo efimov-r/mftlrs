@@ -793,87 +793,93 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         })
     }
 
-    private fun getTargetPathForDuplicate(source: Path): Path {
-        source.asByteStringListPath()
-        val sourceFileName = source.fileNameByteString!!
-        // We do want to follow symbolic links here.
-        val countEndIndex = if (source.isDirectory()) {
-            sourceFileName.length
-        } else {
-            sourceFileName.asFileName().baseName.length
-        }
-        val countInfo = getDuplicateCountInfo(sourceFileName, countEndIndex)
-        var i = countInfo.count + 1
-        while (i > 0) {
-            val targetFileName = setDuplicateCount(sourceFileName, countInfo, i)
-            val target = source.resolveSibling(targetFileName)
-            if (!target.exists(LinkOption.NOFOLLOW_LINKS)) {
-                return target
-            }
-            ++i
-        }
-        // Just leave it to conflict handling logic.
-        return source
-    }
-
-    private fun getDuplicateCountInfo(fileName: ByteString, countEnd: Int): DuplicateCountInfo {
-        while (true) {
-            // /(?<=.) \(\d+\)$/
-            var index = countEnd - 1
-            // \)
-            if (index < 0 || fileName[index] != ')'.code.toByte()) {
-                break
-            }
-            --index
-            // \d+
-            val digitsEndInclusive = index
-            while (index >= 0) {
-                val b = fileName[index]
-                if (b < '0'.code.toByte() || b > '9'.code.toByte()) {
-                    break
-                }
-                --index
-            }
-            if (index == digitsEndInclusive) {
-                break
-            }
-            val countString = fileName.substring(index + 1, digitsEndInclusive + 1).toString()
-            val count = try {
-                countString.toInt()
-            } catch (e: NumberFormatException) {
-                break
-            }
-            // \(
-            if (index < 0 || fileName[index] != '('.code.toByte()) {
-                break
-            }
-            --index
-            //
-            if (index < 0 || fileName[index] != ' '.code.toByte()) {
-                break
-            }
-            // (?<=.)
-            if (index == 0) {
-                break
-            }
-            return DuplicateCountInfo(index, countEnd, count)
-        }
-        return DuplicateCountInfo(countEnd, countEnd, 0)
-    }
-
-    private fun setDuplicateCount(
-        fileName: ByteString,
-        countInfo: DuplicateCountInfo,
-        count: Int
-    ): ByteString {
-        return ByteStringBuilder(fileName.substring(0, countInfo.countStart))
-            .append(" ($count)".toByteString())
-            .append(fileName.substring(countInfo.countEnd))
-            .toByteString()
-    }
-
-    private class DuplicateCountInfo(val countStart: Int, val countEnd: Int, val count: Int)
+    // We do want to follow symbolic links here.
+    private fun getTargetPathForDuplicate(source: Path): Path =
+        getPathForDuplicate(source, source.isDirectory())
 }
+
+// The first free name like "a (1).txt" next to path, whose name is taken. The count goes at the end of the name of a
+// directory, before the extension otherwise. Shared by copying into the same directory and creating links
+// (createSymbolicLinks in file/SymbolicLinks.kt).
+internal fun getPathForDuplicate(path: Path, isDirectory: Boolean): Path {
+    path.asByteStringListPath()
+    val fileName = path.fileNameByteString!!
+    val countEndIndex = if (isDirectory) {
+        fileName.length
+    } else {
+        fileName.asFileName().baseName.length
+    }
+    val countInfo = getDuplicateCountInfo(fileName, countEndIndex)
+    var i = countInfo.count + 1
+    while (i > 0) {
+        val duplicateFileName = setDuplicateCount(fileName, countInfo, i)
+        val duplicatePath = path.resolveSibling(duplicateFileName)
+        if (!duplicatePath.exists(LinkOption.NOFOLLOW_LINKS)) {
+            return duplicatePath
+        }
+        ++i
+    }
+    // Just leave it to conflict handling logic.
+    return path
+}
+
+private fun getDuplicateCountInfo(fileName: ByteString, countEnd: Int): DuplicateCountInfo {
+    while (true) {
+        // /(?<=.) \(\d+\)$/
+        var index = countEnd - 1
+        // \)
+        if (index < 0 || fileName[index] != ')'.code.toByte()) {
+            break
+        }
+        --index
+        // \d+
+        val digitsEndInclusive = index
+        while (index >= 0) {
+            val b = fileName[index]
+            if (b < '0'.code.toByte() || b > '9'.code.toByte()) {
+                break
+            }
+            --index
+        }
+        if (index == digitsEndInclusive) {
+            break
+        }
+        val countString = fileName.substring(index + 1, digitsEndInclusive + 1).toString()
+        val count = try {
+            countString.toInt()
+        } catch (e: NumberFormatException) {
+            break
+        }
+        // \(
+        if (index < 0 || fileName[index] != '('.code.toByte()) {
+            break
+        }
+        --index
+        //
+        if (index < 0 || fileName[index] != ' '.code.toByte()) {
+            break
+        }
+        // (?<=.)
+        if (index == 0) {
+            break
+        }
+        return DuplicateCountInfo(index, countEnd, count)
+    }
+    return DuplicateCountInfo(countEnd, countEnd, 0)
+}
+
+private fun setDuplicateCount(
+    fileName: ByteString,
+    countInfo: DuplicateCountInfo,
+    count: Int
+): ByteString {
+    return ByteStringBuilder(fileName.substring(0, countInfo.countStart))
+        .append(" ($count)".toByteString())
+        .append(fileName.substring(countInfo.countEnd))
+        .toByteString()
+}
+
+private class DuplicateCountInfo(val countStart: Int, val countEnd: Int, val count: Int)
 
 @Throws(IOException::class)
 private fun FileJob.copy(

@@ -14,6 +14,23 @@
     <string name="file_list_broken_link_title">Пошкоджене посилання</string>
     <string name="file_list_broken_link_message_format">Посилання «%1$s» веде на %2$s, але такого файлу чи папки немає.</string>
     <string name="file_list_broken_link_delete">Видалити посилання</string>
+    <string name="file_item_action_create_symbolic_link">Створити посилання</string>
+    <string name="file_list_paste_move_title">Переміщення: %1$s</string>
+    <string name="file_list_paste_copy_title">Копіювання: %1$s</string>
+    <string name="file_list_paste_extract_title">Видобування: %1$s</string>
+    <string name="file_list_paste_link_title">Посилання на %1$s</string>
+    <string name="file_list_paste_files_format">%1$s і ще %2$,d</string>    <string name="file_list_paste_action_create_links">Створити посилання тут</string>
+    <string name="file_list_paste_link_not_supported">Тут посилання не підтримуються</string>
+    <string name="file_list_paste_link_other_storage">Посилання не може вести в інше сховище</string>
+    <string name="file_list_create_links_title_format">Створити посилання: %1$,d</string>
+    <string name="file_list_create_link_name">Ім’я посилання</string>
+    <string name="file_list_create_links_names_note">Посилання отримають імена своїх цілей.</string>
+    <string name="file_list_create_link_absolute">Абсолютне</string>
+    <string name="file_list_create_link_relative">Відносне</string>
+    <string name="file_list_create_links_more_format">і ще %1$,d</string>
+    <string name="file_list_create_link_error">Не вдалося створити посилання. Можливо, у цій папці не можна створювати посилання.</string>
+    <string name="file_list_create_links_error_format">Не вдалося створити %1$,d з %2$,d посилань: %3$s. Можливо, у цій папці не можна створювати посилання.</string>
+    <string name="file_list_create_link_timeout">Сховище не відповідає. Посилання могло не створитися.</string>
     <string name="file_list_exit_title">Закрити %1$s?</string>
     <string name="file_list_exit_minimize">Згорнути</string>
     <string name="file_list_exit_remember">Запам\'ятати вибір</string>

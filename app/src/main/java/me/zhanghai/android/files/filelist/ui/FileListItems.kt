@@ -86,6 +86,7 @@ import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
+import me.zhanghai.android.files.file.supportsSymbolicLinks
 import me.zhanghai.android.files.file.supportsThumbnail
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filelist.data.PickOptions
@@ -320,6 +321,9 @@ private fun fileItemMenuItems(
         if (!hasPickOptions) {
             val titleRes = if (isArchivePath) R.string.file_item_action_extract else R.string.copy
             add(FileItemMenuItem(titleRes) { listener.copyFile(file) })
+        }
+        if (!hasPickOptions && path.supportsSymbolicLinks) {
+            add(FileItemMenuItem(R.string.file_item_action_create_symbolic_link) { listener.createSymbolicLinkTo(file) })
         }
         if (!isReadOnly) {
             add(FileItemMenuItem(R.string.delete) { listener.confirmDeleteFile(file) })

@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Uszkodzony link</string>
     <string name="file_list_broken_link_message_format">Link „%1$s” wskazuje na %2$s, ale taki plik lub folder nie istnieje.</string>
     <string name="file_list_broken_link_delete">Usuń link</string>
+    <string name="file_item_action_create_symbolic_link">Utwórz link</string>
+    <string name="file_list_paste_move_title">Przenoszenie: %1$s</string>
+    <string name="file_list_paste_copy_title">Kopiowanie: %1$s</string>
+    <string name="file_list_paste_extract_title">Wyodrębnianie: %1$s</string>
+    <string name="file_list_paste_link_title">Link do %1$s</string>
+    <string name="file_list_paste_files_format">%1$s i jeszcze %2$,d</string>    <string name="file_list_paste_action_create_links">Utwórz linki tutaj</string>
+    <string name="file_list_paste_link_not_supported">Linki nie są tu obsługiwane</string>
+    <string name="file_list_paste_link_other_storage">Link nie może wskazywać innej pamięci</string>
+    <string name="file_list_create_links_title_format">Utwórz linki: %1$,d</string>
+    <string name="file_list_create_link_name">Nazwa linku</string>
+    <string name="file_list_create_links_names_note">Linki otrzymają nazwy swoich celów.</string>
+    <string name="file_list_create_link_absolute">Bezwzględna</string>
+    <string name="file_list_create_link_relative">Względna</string>
+    <string name="file_list_create_links_more_format">i jeszcze %1$,d</string>
+    <string name="file_list_create_link_error">Nie udało się utworzyć linku. W tym folderze prawdopodobnie nie można tworzyć linków.</string>
+    <string name="file_list_create_links_error_format">Nie udało się utworzyć %1$,d z %2$,d linków: %3$s. W tym folderze prawdopodobnie nie można tworzyć linków.</string>
+    <string name="file_list_create_link_timeout">Pamięć nie odpowiada. Link mógł nie zostać utworzony.</string>
     <string name="file_list_exit_title">Zamknąć %1$s?</string>
     <string name="file_list_exit_minimize">Minimalizuj</string>
     <string name="file_list_exit_remember">Zapamiętaj wybór</string>

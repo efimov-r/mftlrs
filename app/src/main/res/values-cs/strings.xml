@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Nefunkční odkaz</string>
     <string name="file_list_broken_link_message_format">Odkaz „%1$s“ vede na %2$s, ale takový soubor ani složka neexistuje.</string>
     <string name="file_list_broken_link_delete">Smazat odkaz</string>
+    <string name="file_item_action_create_symbolic_link">Vytvořit odkaz</string>
+    <string name="file_list_paste_move_title">Přesouvání: %1$s</string>
+    <string name="file_list_paste_copy_title">Kopírování: %1$s</string>
+    <string name="file_list_paste_extract_title">Rozbalování: %1$s</string>
+    <string name="file_list_paste_link_title">Odkaz na %1$s</string>
+    <string name="file_list_paste_files_format">%1$s a další %2$,d</string>    <string name="file_list_paste_action_create_links">Vytvořit odkazy zde</string>
+    <string name="file_list_paste_link_not_supported">Zde nejsou odkazy podporovány</string>
+    <string name="file_list_paste_link_other_storage">Odkaz nemůže vést do jiného úložiště</string>
+    <string name="file_list_create_links_title_format">Vytvořit odkazy: %1$,d</string>
+    <string name="file_list_create_link_name">Název odkazu</string>
+    <string name="file_list_create_links_names_note">Odkazy dostanou názvy svých cílů.</string>
+    <string name="file_list_create_link_absolute">Absolutní</string>
+    <string name="file_list_create_link_relative">Relativní</string>
+    <string name="file_list_create_links_more_format">a další %1$,d</string>
+    <string name="file_list_create_link_error">Odkaz se nepodařilo vytvořit. V této složce možná nelze vytvářet odkazy.</string>
+    <string name="file_list_create_links_error_format">Nepodařilo se vytvořit %1$,d z %2$,d odkazů: %3$s. V této složce možná nelze vytvářet odkazy.</string>
+    <string name="file_list_create_link_timeout">Úložiště neodpovídá. Odkaz se možná nevytvořil.</string>
     <string name="file_list_exit_title">Zavřít %1$s?</string>
     <string name="file_list_exit_minimize">Minimalizovat</string>
     <string name="file_list_exit_remember">Zapamatovat volbu</string>

@@ -7,7 +7,7 @@ package me.zhanghai.android.files.fileproperties.basic
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -152,7 +152,8 @@ private fun SymbolicLinkTargetItem(
     val canNavigate = onNavigate != null && !file.isBrokenSymbolicLink
     val canEdit = path.supportsSymbolicLinks && !path.fileSystem.isReadOnly
     if (!canNavigate && !canEdit) return
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // FlowRow: на длинном языке кнопки уходят на вторую строку, а не переносят текст по буквам (compose.md)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (canNavigate) {
             OutlinedButton(onClick = { onNavigate?.invoke(file) }) {
                 Text(stringResource(R.string.file_properties_basic_go_to_symbolic_link_target))

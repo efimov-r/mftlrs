@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Defekter Link</string>
     <string name="file_list_broken_link_message_format">Der Link „%1$s“ zeigt auf %2$s, aber diese Datei oder dieser Ordner existiert nicht.</string>
     <string name="file_list_broken_link_delete">Link löschen</string>
+    <string name="file_item_action_create_symbolic_link">Verknüpfung erstellen</string>
+    <string name="file_list_paste_move_title">Verschieben: %1$s</string>
+    <string name="file_list_paste_copy_title">Kopieren: %1$s</string>
+    <string name="file_list_paste_extract_title">Entpacken: %1$s</string>
+    <string name="file_list_paste_link_title">Verknüpfung zu %1$s</string>
+    <string name="file_list_paste_files_format">%1$s und %2$,d weitere</string>    <string name="file_list_paste_action_create_links">Verknüpfungen hier erstellen</string>
+    <string name="file_list_paste_link_not_supported">Hier werden keine Verknüpfungen unterstützt</string>
+    <string name="file_list_paste_link_other_storage">Eine Verknüpfung kann nicht auf einen anderen Speicher zeigen</string>
+    <string name="file_list_create_links_title_format">Verknüpfungen erstellen: %1$,d</string>
+    <string name="file_list_create_link_name">Name der Verknüpfung</string>
+    <string name="file_list_create_links_names_note">Die Verknüpfungen erhalten die Namen ihrer Ziele.</string>
+    <string name="file_list_create_link_absolute">Absolut</string>
+    <string name="file_list_create_link_relative">Relativ</string>
+    <string name="file_list_create_links_more_format">und %1$,d weitere</string>
+    <string name="file_list_create_link_error">Die Verknüpfung konnte nicht erstellt werden. In diesem Ordner können möglicherweise keine Verknüpfungen erstellt werden.</string>
+    <string name="file_list_create_links_error_format">%1$,d von %2$,d Verknüpfungen konnten nicht erstellt werden: %3$s. In diesem Ordner können möglicherweise keine Verknüpfungen erstellt werden.</string>
+    <string name="file_list_create_link_timeout">Der Speicher antwortet nicht. Die Verknüpfung wurde möglicherweise nicht erstellt.</string>
     <string name="file_list_exit_title">%1$s schließen?</string>
     <string name="file_list_exit_minimize">Minimieren</string>
     <string name="file_list_exit_remember">Auswahl merken</string>

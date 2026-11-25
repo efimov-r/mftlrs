@@ -15,6 +15,23 @@
     <string name="file_list_broken_link_title">Broken link</string>
     <string name="file_list_broken_link_message_format">Link “%1$s” points to %2$s, which doesn\'t exist.</string>
     <string name="file_list_broken_link_delete">Delete link</string>
+    <string name="file_item_action_create_symbolic_link">Create link</string>
+    <string name="file_list_paste_move_title">Moving: %1$s</string>
+    <string name="file_list_paste_copy_title">Copying: %1$s</string>
+    <string name="file_list_paste_extract_title">Extracting: %1$s</string>
+    <string name="file_list_paste_link_title">Link to %1$s</string>
+    <string name="file_list_paste_files_format">%1$s and %2$,d more</string>    <string name="file_list_paste_action_create_links">Create links here</string>
+    <string name="file_list_paste_link_not_supported">Links aren\'t supported here</string>
+    <string name="file_list_paste_link_other_storage">A link can\'t point to another storage</string>
+    <string name="file_list_create_links_title_format">Create links: %1$,d</string>
+    <string name="file_list_create_link_name">Link name</string>
+    <string name="file_list_create_links_names_note">Links will be named after their targets.</string>
+    <string name="file_list_create_link_absolute">Absolute</string>
+    <string name="file_list_create_link_relative">Relative</string>
+    <string name="file_list_create_links_more_format">and %1$,d more</string>
+    <string name="file_list_create_link_error">Couldn\'t create the link. Links may not be supported in this folder.</string>
+    <string name="file_list_create_links_error_format">Couldn\'t create %1$,d of %2$,d links: %3$s. Links may not be supported in this folder.</string>
+    <string name="file_list_create_link_timeout">The storage isn\'t responding. The link may not have been created.</string>
     <string name="file_list_exit_title">Close %1$s?</string>
     <string name="file_list_exit_minimize">Minimize</string>
     <string name="file_list_exit_remember">Remember my choice</string>

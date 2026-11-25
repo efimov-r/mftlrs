@@ -41,14 +41,17 @@ fun MftlrsChoice(
         content()
         buttons.forEach { button ->
             val modifier = Modifier.fillMaxWidth()
+            val onClick = button.onClick ?: {}
+            val enabled = button.onClick != null
             when (button.role) {
-                MftlrsChoiceRole.PRIMARY -> Button(onClick = button.onClick, modifier = modifier) {
+                MftlrsChoiceRole.PRIMARY -> Button(onClick = onClick, modifier = modifier, enabled = enabled) {
                     Text(button.text)
                 }
-                MftlrsChoiceRole.SECONDARY -> FilledTonalButton(onClick = button.onClick, modifier = modifier) {
-                    Text(button.text)
-                }
-                MftlrsChoiceRole.CANCEL -> OutlinedButton(onClick = button.onClick, modifier = modifier) {
+                MftlrsChoiceRole.SECONDARY ->
+                    FilledTonalButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+                        Text(button.text)
+                    }
+                MftlrsChoiceRole.CANCEL -> OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled) {
                     Text(button.text)
                 }
             }
@@ -59,7 +62,7 @@ fun MftlrsChoice(
 class MftlrsChoiceButton(
     val text: String,
     val role: MftlrsChoiceRole,
-    val onClick: () -> Unit,
+    val onClick: (() -> Unit)?, // null — кнопка неактивна
 )
 
 enum class MftlrsChoiceRole {

@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">깨진 링크</string>
     <string name="file_list_broken_link_message_format">링크 “%1$s”이(가) 가리키는 %2$s이(가) 존재하지 않습니다.</string>
     <string name="file_list_broken_link_delete">링크 삭제</string>
+    <string name="file_item_action_create_symbolic_link">링크 만들기</string>
+    <string name="file_list_paste_move_title">이동: %1$s</string>
+    <string name="file_list_paste_copy_title">복사: %1$s</string>
+    <string name="file_list_paste_extract_title">추출: %1$s</string>
+    <string name="file_list_paste_link_title">%1$s 링크</string>
+    <string name="file_list_paste_files_format">%1$s 외 %2$,d개</string>    <string name="file_list_paste_action_create_links">여기에 링크 만들기</string>
+    <string name="file_list_paste_link_not_supported">여기서는 링크가 지원되지 않습니다</string>
+    <string name="file_list_paste_link_other_storage">링크는 다른 저장소를 가리킬 수 없습니다</string>
+    <string name="file_list_create_links_title_format">링크 만들기: %1$,d</string>
+    <string name="file_list_create_link_name">링크 이름</string>
+    <string name="file_list_create_links_names_note">링크 이름은 대상 이름과 같습니다.</string>
+    <string name="file_list_create_link_absolute">절대 경로</string>
+    <string name="file_list_create_link_relative">상대 경로</string>
+    <string name="file_list_create_links_more_format">외 %1$,d개</string>
+    <string name="file_list_create_link_error">링크를 만들 수 없습니다. 이 폴더에서는 링크를 만들 수 없을 수 있습니다.</string>
+    <string name="file_list_create_links_error_format">링크 %2$,d개 중 %1$,d개를 만들 수 없음: %3$s. 이 폴더에서는 링크를 만들 수 없을 수 있습니다.</string>
+    <string name="file_list_create_link_timeout">저장소가 응답하지 않습니다. 링크가 만들어지지 않았을 수 있습니다.</string>
     <string name="file_list_exit_title">%1$s을(를) 닫으시겠습니까?</string>
     <string name="file_list_exit_minimize">최소화</string>
     <string name="file_list_exit_remember">선택 기억하기</string>

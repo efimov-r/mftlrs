@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Повредена връзка</string>
     <string name="file_list_broken_link_message_format">Връзката „%1$s“ сочи към %2$s, но такъв файл или папка не съществува.</string>
     <string name="file_list_broken_link_delete">Изтриване на връзката</string>
+    <string name="file_item_action_create_symbolic_link">Създаване на препратка</string>
+    <string name="file_list_paste_move_title">Преместване: %1$s</string>
+    <string name="file_list_paste_copy_title">Копиране: %1$s</string>
+    <string name="file_list_paste_extract_title">Извличане: %1$s</string>
+    <string name="file_list_paste_link_title">Препратка към %1$s</string>
+    <string name="file_list_paste_files_format">%1$s и още %2$,d</string>    <string name="file_list_paste_action_create_links">Създаване на препратки тук</string>
+    <string name="file_list_paste_link_not_supported">Тук не се поддържат препратки</string>
+    <string name="file_list_paste_link_other_storage">Препратката не може да сочи към друго хранилище</string>
+    <string name="file_list_create_links_title_format">Създаване на препратки: %1$,d</string>
+    <string name="file_list_create_link_name">Име на препратката</string>
+    <string name="file_list_create_links_names_note">Препратките ще получат имената на целите си.</string>
+    <string name="file_list_create_link_absolute">Абсолютна</string>
+    <string name="file_list_create_link_relative">Относителна</string>
+    <string name="file_list_create_links_more_format">и още %1$,d</string>
+    <string name="file_list_create_link_error">Препратката не можа да бъде създадена. Възможно е в тази папка да не могат да се създават препратки.</string>
+    <string name="file_list_create_links_error_format">%1$,d от %2$,d препратки не можаха да бъдат създадени: %3$s. Възможно е в тази папка да не могат да се създават препратки.</string>
+    <string name="file_list_create_link_timeout">Хранилището не отговаря. Препратката може да не е създадена.</string>
     <string name="file_list_exit_title">Затваряне на %1$s?</string>
     <string name="file_list_exit_minimize">Минимизиране</string>
     <string name="file_list_exit_remember">Запомняне на избора</string>

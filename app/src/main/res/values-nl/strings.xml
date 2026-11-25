@@ -12,6 +12,23 @@
     <string name="file_list_broken_link_title">Verbroken koppeling</string>
     <string name="file_list_broken_link_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, maar dat bestand of die map bestaat niet.</string>
     <string name="file_list_broken_link_delete">Koppeling verwijderen</string>
+    <string name="file_item_action_create_symbolic_link">Koppeling maken</string>
+    <string name="file_list_paste_move_title">Verplaatsen: %1$s</string>
+    <string name="file_list_paste_copy_title">Kopiëren: %1$s</string>
+    <string name="file_list_paste_extract_title">Uitpakken: %1$s</string>
+    <string name="file_list_paste_link_title">Koppeling naar %1$s</string>
+    <string name="file_list_paste_files_format">%1$s en nog %2$,d</string>    <string name="file_list_paste_action_create_links">Koppelingen hier maken</string>
+    <string name="file_list_paste_link_not_supported">Koppelingen worden hier niet ondersteund</string>
+    <string name="file_list_paste_link_other_storage">Een koppeling kan niet naar een andere opslag verwijzen</string>
+    <string name="file_list_create_links_title_format">Koppelingen maken: %1$,d</string>
+    <string name="file_list_create_link_name">Naam van koppeling</string>
+    <string name="file_list_create_links_names_note">De koppelingen krijgen de namen van hun doelen.</string>
+    <string name="file_list_create_link_absolute">Absoluut</string>
+    <string name="file_list_create_link_relative">Relatief</string>
+    <string name="file_list_create_links_more_format">en nog %1$,d</string>
+    <string name="file_list_create_link_error">Kan de koppeling niet maken. In deze map kunnen mogelijk geen koppelingen worden gemaakt.</string>
+    <string name="file_list_create_links_error_format">Kan %1$,d van %2$,d koppelingen niet maken: %3$s. In deze map kunnen mogelijk geen koppelingen worden gemaakt.</string>
+    <string name="file_list_create_link_timeout">De opslag reageert niet. De koppeling is mogelijk niet gemaakt.</string>
     <string name="file_list_exit_title">%1$s sluiten?</string>
     <string name="file_list_exit_minimize">Minimaliseren</string>
     <string name="file_list_exit_remember">Keuze onthouden</string>

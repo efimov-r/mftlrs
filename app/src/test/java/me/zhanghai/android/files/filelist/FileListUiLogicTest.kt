@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filelist
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
@@ -17,6 +18,7 @@ import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.ARCHIVE
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY_EXTRACT
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.CREATE
+import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.CREATE_LINK
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.CUT
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.DELETE
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.EXTRACT
@@ -184,7 +186,7 @@ class FileListUiLogicTest {
     fun selectionBar_files() {
         val actions = selectionBarActions(listOf(file("/d/a"), directory("/d/sub")), null, dir)
 
-        assertEquals(listOf(CUT, COPY, DELETE, SHARE, ARCHIVE, SELECT_ALL), actions)
+        assertEquals(listOf(CUT, COPY, DELETE, SELECT_ALL, ARCHIVE, CREATE_LINK, SHARE), actions)
     }
 
     @Test
@@ -192,24 +194,28 @@ class FileListUiLogicTest {
         val zips = listOf(file("/d/a.zip", mimeType = ZIP), file("/d/b.zip", mimeType = ZIP))
         val mixed = listOf(file("/d/a.zip", mimeType = ZIP), file("/d/a"))
 
-        assertEquals(listOf(CUT, COPY, DELETE, SHARE, ARCHIVE, EXTRACT, SELECT_ALL), selectionBarActions(zips, null, dir))
+        assertEquals(
+            listOf(CUT, COPY, DELETE, SELECT_ALL, ARCHIVE, EXTRACT, CREATE_LINK, SHARE),
+            selectionBarActions(zips, null, dir),
+        )
         assertFalse(EXTRACT in selectionBarActions(mixed, null, dir))
     }
 
+    // В архиве ссылку не создать — «Создать ссылку» нет
     @Test
     fun selectionBar_insideArchive_readOnly() {
         val entries = listOf(fileItem(archivePath("/d/b.zip", "x")), fileItem(archivePath("/d/b.zip", "y")))
 
         val actions = selectionBarActions(entries, null, archiveDir)
 
-        assertEquals(listOf(COPY_EXTRACT, SHARE, SELECT_ALL), actions)
+        assertEquals(listOf(COPY_EXTRACT, SELECT_ALL, SHARE), actions)
     }
 
     @Test
     fun selectionBar_brokenLink_noShare() {
         val actions = selectionBarActions(listOf(file("/d/a"), brokenLink("/d/link")), null, dir)
 
-        assertEquals(listOf(CUT, COPY, DELETE, ARCHIVE, SELECT_ALL), actions)
+        assertEquals(listOf(CUT, COPY, DELETE, SELECT_ALL, ARCHIVE, CREATE_LINK), actions)
     }
 
     @Test
@@ -322,8 +328,8 @@ class FileListUiLogicTest {
 
     // Нижняя панель
 
-    private fun pasteState(copy: Boolean, vararg files: FileItem): PasteState =
-        PasteState(copy, fileItemSetOf(*files))
+    private fun pasteState(mode: PasteMode, vararg files: FileItem): PasteState =
+        PasteState(mode, fileItemSetOf(*files))
 
     @Test
     fun bottomBar_nothingToPaste_hidden() {
@@ -332,39 +338,59 @@ class FileListUiLogicTest {
 
     @Test
     fun bottomBar_copy() {
-        val bar = fileListBottomBar(null, pasteState(true, file("/e/a"), file("/e/b")), dir)!!
+        val bar = fileListBottomBar(null, pasteState(PasteMode.COPY, file("/e/a"), file("/e/b")), dir)!!
 
-        assertEquals(FileListUiState.BottomBarTitle.Paste(R.string.file_list_paste_copy_title_format, 2), bar.title)
+        assertEquals(FileListUiState.BottomBarTitle.Paste(R.string.file_list_paste_copy_title, "a", 1), bar.title)
         assertEquals(FileListBottomBarAction.PASTE, bar.action)
+        assertNull(bar.hintRes)
         assertTrue(bar.isVisible && bar.isActionEnabled)
     }
 
     @Test
     fun bottomBar_cut() {
-        val bar = fileListBottomBar(null, pasteState(false, file("/e/a")), dir)!!
+        val bar = fileListBottomBar(null, pasteState(PasteMode.MOVE, file("/e/a")), dir)!!
 
-        assertEquals(FileListUiState.BottomBarTitle.Paste(R.string.file_list_paste_move_title_format, 1), bar.title)
+        assertEquals(FileListUiState.BottomBarTitle.Paste(R.string.file_list_paste_move_title, "a", 0), bar.title)
         assertEquals(FileListBottomBarAction.PASTE, bar.action)
     }
 
     @Test
     fun bottomBar_copyFromArchive_extracts() {
-        val bar = fileListBottomBar(null, pasteState(true, fileItem(archivePath("/e/b.zip", "x"))), dir)!!
+        val bar = fileListBottomBar(null, pasteState(PasteMode.COPY, fileItem(archivePath("/e/b.zip", "x"))), dir)!!
 
-        assertEquals(FileListUiState.BottomBarTitle.Paste(R.string.file_list_paste_extract_title_format, 1), bar.title)
+        assertEquals(FileListUiState.BottomBarTitle.Paste(R.string.file_list_paste_extract_title, "x", 0), bar.title)
         assertEquals(FileListBottomBarAction.EXTRACT_HERE, bar.action)
     }
 
     @Test
     fun bottomBar_inArchive_pasteDisabled() {
-        val bar = fileListBottomBar(null, pasteState(true, file("/e/a")), archiveDir)!!
+        val bar = fileListBottomBar(null, pasteState(PasteMode.COPY, file("/e/a")), archiveDir)!!
 
         assertFalse(bar.isActionEnabled)
     }
 
+    // «Ссылки: N»: в папке на локальной ФС — можно (папку пользователя проверит создание), в архиве — нет, с причиной
+    @Test
+    fun bottomBar_links() {
+        val bar = fileListBottomBar(null, pasteState(PasteMode.LINK, file("/e/a"), file("/e/b")), dir)!!
+
+        assertEquals(FileListUiState.BottomBarTitle.Paste(R.string.file_list_paste_link_title, "a", 1), bar.title)
+        assertEquals(FileListBottomBarAction.CREATE_LINKS, bar.action)
+        assertTrue(bar.isActionEnabled)
+        assertNull(bar.hintRes)
+    }
+
+    @Test
+    fun bottomBar_linksInArchive_disabledWithReason() {
+        val bar = fileListBottomBar(null, pasteState(PasteMode.LINK, file("/e/a")), archiveDir)!!
+
+        assertFalse(bar.isActionEnabled)
+        assertEquals(R.string.file_list_paste_link_not_supported, bar.hintRes)
+    }
+
     @Test
     fun bottomBar_pickModes() {
-        val paste = pasteState(true, file("/e/a"))
+        val paste = pasteState(PasteMode.COPY, file("/e/a"))
 
         val create = fileListBottomBar(pickOptions(PickOptions.Mode.CREATE_FILE), paste, dir)!!
         val openDirectory = fileListBottomBar(pickOptions(PickOptions.Mode.OPEN_DIRECTORY), paste, dir)!!
