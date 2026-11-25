@@ -15,6 +15,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.symbolicLinkTargetPath
 import me.zhanghai.android.files.filelist.data.FileItemSet
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
@@ -147,6 +148,19 @@ internal fun selectionBarActions(
         }
         add(FileListSelectionAction.SELECT_ALL)
     }
+}
+
+// «Перейти к цели» ссылки: папку — открыть, файл — открыть его папку и показать его. null — битая ссылка
+internal data class SymbolicLinkNavigation(
+    val directory: Path,
+    val revealPath: Path?,
+)
+
+internal fun symbolicLinkNavigation(file: FileItem): SymbolicLinkNavigation? {
+    val target = file.symbolicLinkTargetPath ?: return null
+    if (file.attributes.isDirectory) return SymbolicLinkNavigation(target, null)
+    val directory = target.parent ?: return null
+    return SymbolicLinkNavigation(directory, target)
 }
 
 // Подпись островка выделения: символическая ссылка считается отдельно, даже на папку и битая

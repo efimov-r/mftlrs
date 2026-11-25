@@ -109,8 +109,41 @@ class FileListViewModel : ViewModel(), FileItemListener {
     var scrollPosition = ScrollPosition(0, 0)
 
     fun navigateTo(path: Path) {
+        revealPath = null
         collapseSearch()
         trailLiveData.navigateTo(scrollPosition, path)
+    }
+
+    // «Перейти к цели» ссылки на файл: после загрузки папки цели прокрутить к файлу и подсветить его
+    private var revealPath: Path? = null
+    private var highlightJob: Job? = null
+
+    override fun navigateToSymbolicLinkTarget(file: FileItem) {
+        val navigation = symbolicLinkNavigation(file) ?: return
+        if (navigation.directory == currentPath && !searchState.isSearching) { // цель в этой же папке: список уже есть
+            revealPath = navigation.revealPath
+            revealPendingPath()
+            return
+        }
+        collapseSearch()
+        revealPath = navigation.revealPath
+        trailLiveData.navigateTo(scrollPosition, navigation.directory)
+    }
+
+    private fun revealPendingPath() {
+        val path = revealPath ?: return
+        if (searchState.isSearching || path.parent != currentPath) return
+        revealPath = null
+        val index = _uiState.value.content.files.indexOfFirst { it.path == path }
+        if (index == -1) return // скрыт или уже удалён — просто открыта папка
+
+        _events.trySend(FileListEvent.ScrollTo(ScrollPosition(index, 0)))
+        highlightJob?.cancel()
+        _uiState.update { it.copy(content = it.content.copy(highlightedPath = path)) }
+        highlightJob = viewModelScope.launch {
+            delay(HIGHLIGHT_MILLIS)
+            _uiState.update { it.copy(content = it.content.copy(highlightedPath = null)) }
+        }
     }
 
     fun navigateToRoot(path: Path) {
@@ -548,6 +581,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
         if (stateful is Success) {
             (pendingState as? ScrollPosition)?.let { _events.trySend(FileListEvent.ScrollTo(it)) }
+            revealPendingPath()
         }
     }
 
@@ -1223,6 +1257,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         private const val SEARCH_DELAY_MILLIS = 1000L
 
         private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
+        private const val HIGHLIGHT_MILLIS = 1500L // подсветка файла после «Перейти к цели»
     }
 
     private class FileListSwitchMapLiveData(
@@ -1291,6 +1326,7 @@ internal data class FileListUiState(
         val selectedPaths: Set<Path> = emptySet(),
         val pickOptions: PickOptions? = null,
         val nameEllipsize: TextUtils.TruncateAt = TextUtils.TruncateAt.END,
+        val highlightedPath: Path? = null, // briefly highlighted after "go to target" of a link
     )
 
     data class TopBar(

@@ -7,7 +7,10 @@ package me.zhanghai.android.files.filelist.ui
 
 import android.os.Parcelable
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,8 +28,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +45,8 @@ import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsFastScrollbar
 
 private val GRID_COLUMN_WIDTH = 180.dp // как FileListFragment.updateSpanCount: ширина / 180 dp, не меньше 2
+private const val HIGHLIGHT_ALPHA = 0.24f
+private const val HIGHLIGHT_ANIMATION_MILLIS = 400
 
 // Позиция прокрутки для TrailData вместо состояния GridLayoutManager
 @Parcelize
@@ -132,6 +139,16 @@ private fun FileGrid(
     ) {
         items(state.files, key = { it.path.toString() }) { file ->
             val isChecked = file.path in state.selectedPaths
+            // Подсветка после «Перейти к цели»: фон плавно загорается и гаснет
+            val highlightColor by animateColorAsState(
+                targetValue = if (file.path == state.highlightedPath) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = HIGHLIGHT_ALPHA)
+                } else {
+                    Color.Transparent
+                },
+                animationSpec = tween(HIGHLIGHT_ANIMATION_MILLIS),
+            )
+            val modifier = Modifier.background(highlightColor)
             when (state.viewType) {
                 FileViewType.LIST -> FileListItem(
                     file = file,
@@ -140,6 +157,7 @@ private fun FileGrid(
                     pickOptions = state.pickOptions,
                     nameEllipsize = state.nameEllipsize,
                     listener = listener,
+                    modifier = modifier,
                 )
                 FileViewType.GRID -> FileGridItem(
                     file = file,
@@ -147,6 +165,7 @@ private fun FileGrid(
                     isSelectionMode = state.isSelectionMode,
                     pickOptions = state.pickOptions,
                     listener = listener,
+                    modifier = modifier,
                 )
             }
         }

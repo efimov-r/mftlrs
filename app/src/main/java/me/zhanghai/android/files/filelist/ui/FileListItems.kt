@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -84,7 +85,9 @@ import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
 import me.zhanghai.android.files.file.supportsThumbnail
+import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
@@ -121,6 +124,7 @@ internal fun FileListItem(
         nameEllipsize = nameEllipsize,
         onClick = actions.onClick,
         menuItems = actions.menuItems,
+        menuHeader = actions.menuHeader,
         modifier = modifier,
     )
 }
@@ -145,6 +149,7 @@ internal fun FileGridItem(
         isEnabled = actions.isEnabled,
         onClick = actions.onClick,
         menuItems = actions.menuItems,
+        menuHeader = actions.menuHeader,
         modifier = modifier,
     )
 }
@@ -196,11 +201,19 @@ private class FileItemMenuItem(
     val onClick: (() -> Unit)?, // null — пункт неактивен
 )
 
+// Первая строка меню у ссылки — полный путь цели, над пунктами
+private class FileItemMenuHeader(
+    val targetPath: String,
+    val isBroken: Boolean, // красным «Цель не найдена», не нажимается
+    val onClick: (() -> Unit)?,
+)
+
 private class FileItemActions(
     val isSelectable: Boolean, // в режиме выбора — с флажком; иначе (папка при выборе файлов) тап — переход
     val isEnabled: Boolean,
     val onClick: () -> Unit,
     val menuItems: List<FileItemMenuItem>, // пустой — меню не открывается
+    val menuHeader: FileItemMenuHeader?,
 )
 
 @Composable
@@ -269,7 +282,15 @@ private fun rememberFileItemActions(
         onClick = if (isSelectionMode && isSelectable) select else open,
         // Меню всегда — этого элемента, на отмеченном — без «Выбрать». Действия над всеми отмеченными — в островке
         menuItems = fileItemMenuItems(file, isSelectable && !isChecked, pickOptions != null, listener, select),
+        menuHeader = symbolicLinkMenuHeader(file, listener),
     )
+}
+
+private fun symbolicLinkMenuHeader(file: FileItem, listener: FileItemListener): FileItemMenuHeader? {
+    val target = file.symbolicLinkTarget ?: return null
+    val targetPath = file.path.resolveSymbolicLinkTarget(target).toUserFriendlyString()
+    if (file.isBrokenSymbolicLink) return FileItemMenuHeader(targetPath, true, null)
+    return FileItemMenuHeader(targetPath, false) { listener.navigateToSymbolicLinkTarget(file) }
 }
 
 // Контекстное меню элемента: «Выбрать», затем пункты и условия видимости из удалённых menu/file_item.xml и
@@ -337,6 +358,7 @@ private fun FileListItemContent(
     menuItems: List<FileItemMenuItem>,
     modifier: Modifier = Modifier,
     isSelectable: Boolean = true,
+    menuHeader: FileItemMenuHeader? = null,
 ) {
     var isThumbnailLoaded by remember(ui.thumbnail) { mutableStateOf(false) }
 
@@ -346,6 +368,7 @@ private fun FileListItemContent(
         isEnabled = isEnabled,
         onClick = onClick,
         menuItems = menuItems,
+        menuHeader = menuHeader,
         modifier = modifier,
     ) {
         Row(
@@ -424,6 +447,7 @@ private fun FileGridItemContent(
     menuItems: List<FileItemMenuItem>,
     modifier: Modifier = Modifier,
     isSelectable: Boolean = true,
+    menuHeader: FileItemMenuHeader? = null,
 ) {
     FileItemContainer(
         isChecked = isChecked,
@@ -431,6 +455,7 @@ private fun FileGridItemContent(
         isEnabled = isEnabled,
         onClick = onClick,
         menuItems = menuItems,
+        menuHeader = menuHeader,
         modifier = modifier,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -518,6 +543,7 @@ private fun FileItemContainer(
     isEnabled: Boolean,
     onClick: () -> Unit,
     menuItems: List<FileItemMenuItem>,
+    menuHeader: FileItemMenuHeader?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -526,11 +552,14 @@ private fun FileItemContainer(
     var isMenuExpanded by remember { mutableStateOf(false) }
     // Пункты на момент открытия: после «Выбрать» пункты меняются, и закрывающееся меню прыгало бы
     var shownMenuItems by remember { mutableStateOf(emptyList<FileItemMenuItem>()) }
+    var shownMenuHeader by remember { mutableStateOf<FileItemMenuHeader?>(null) }
     val currentMenuItems by rememberUpdatedState(menuItems)
+    val currentMenuHeader by rememberUpdatedState(menuHeader)
     val openMenu = remember {
         {
             if (currentMenuItems.isNotEmpty()) {
                 shownMenuItems = currentMenuItems
+                shownMenuHeader = currentMenuHeader
                 menuOffset = pressPosition.round()
                 isMenuExpanded = true
             }
@@ -566,6 +595,18 @@ private fun FileItemContainer(
                 expanded = isMenuExpanded,
                 onDismissRequest = { isMenuExpanded = false },
             ) {
+                shownMenuHeader?.let { header ->
+                    val onHeaderClick = header.onClick
+                    DropdownMenuItem(
+                        text = { SymbolicLinkTargetText(header) },
+                        onClick = {
+                            isMenuExpanded = false
+                            onHeaderClick?.invoke()
+                        },
+                        enabled = onHeaderClick != null,
+                    )
+                    HorizontalDivider()
+                }
                 shownMenuItems.forEach { item ->
                     val formatArg = item.formatArg
                     val onItemClick = item.onClick
@@ -732,6 +773,25 @@ private fun FileItemIcon(
             )
         }
     }
+}
+
+// Строка цели в меню ссылки: мелко, длинный путь обрезан посередине — видно начало и имя цели; у битой — красным.
+// Цвет задан явно: у неактивного пункта меню (битая) иначе был бы бледный
+@Composable
+private fun SymbolicLinkTargetText(header: FileItemMenuHeader) {
+    val formatRes = if (header.isBroken) {
+        R.string.file_item_description_broken_symbolic_link_format
+    } else {
+        R.string.file_item_description_symbolic_link_format
+    }
+    Text(
+        text = stringResource(formatRes, header.targetPath),
+        color = if (header.isBroken) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        overflow = TextOverflow.MiddleEllipsis,
+        softWrap = false,
+        maxLines = 1,
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 // Имя в одну строку с обрезкой по настройке FILE_NAME_ELLIPSIZE; MARQUEE — бегущая строка

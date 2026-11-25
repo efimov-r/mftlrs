@@ -221,6 +221,29 @@ class FileListUiLogicTest {
         assertTrue(isFileSelectable(file("/d/a"), pickOptions(PickOptions.Mode.OPEN_FILE)))
     }
 
+    // «Перейти к цели» ссылки
+
+    @Test
+    fun linkToDirectory_opensTarget() {
+        val navigation = symbolicLinkNavigation(link("/d/test/link", "../other/a/b/dir", isTargetDirectory = true))
+
+        assertEquals(SymbolicLinkNavigation(linuxPath("/d/other/a/b/dir"), null), navigation)
+    }
+
+    @Test
+    fun linkToFile_opensParentAndRevealsFile() {
+        val relative = symbolicLinkNavigation(link("/d/test/link", "target.txt"))
+        val absolute = symbolicLinkNavigation(link("/d/test/link", "/e/photos/picture.png"))
+
+        assertEquals(SymbolicLinkNavigation(linuxPath("/d/test"), linuxPath("/d/test/target.txt")), relative)
+        assertEquals(SymbolicLinkNavigation(linuxPath("/e/photos"), linuxPath("/e/photos/picture.png")), absolute)
+    }
+
+    @Test
+    fun brokenLink_noNavigation() {
+        assertNull(symbolicLinkNavigation(brokenLink("/d/link")))
+    }
+
     @Test
     fun selectionBar_pickModes() {
         val selected = listOf(file("/d/a"))

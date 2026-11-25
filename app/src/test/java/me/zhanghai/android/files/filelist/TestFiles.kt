@@ -64,6 +64,16 @@ internal fun brokenLink(path: String, target: String = "missing"): FileItem {
     return FileItem(linkPath, nameCollationKey, attributes, target, null, false, "inode/symlink".asMimeType())
 }
 
+// Рабочая символическая ссылка: target — строка цели как есть, у цели свои атрибуты
+internal fun link(path: String, target: String, isTargetDirectory: Boolean = false): FileItem {
+    val linkPath = linuxPath(path)
+    val nameCollationKey = Collator.getInstance(Locale.ROOT).getCollationKeyForFileName(linkPath.name)
+    val attributes = TestAttributes(false, target.length.toLong(), 0, isSymbolicLink = true)
+    val targetAttributes = TestAttributes(isTargetDirectory, 0, 0)
+    val mimeType = if (isTargetDirectory) MimeType.DIRECTORY else MimeType.GENERIC
+    return FileItem(linkPath, nameCollationKey, attributes, target, targetAttributes, false, mimeType)
+}
+
 internal fun pickOptions(mode: PickOptions.Mode, allowMultiple: Boolean = false): PickOptions =
     PickOptions(mode, null, false, listOf(MimeType.ANY), false, allowMultiple)
 
