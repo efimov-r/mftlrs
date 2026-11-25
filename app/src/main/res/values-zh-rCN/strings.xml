@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">失效的链接</string>
+    <string name="file_list_broken_link_message_format">链接“%1$s”指向 %2$s，但该文件或文件夹不存在。</string>
+    <string name="file_list_broken_link_delete">删除链接</string>
     <string name="file_list_exit_title">关闭 %1$s？</string>
     <string name="file_list_exit_minimize">最小化</string>
     <string name="file_list_exit_remember">记住我的选择</string>

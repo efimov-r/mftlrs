@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Tautan rusak</string>
+    <string name="file_list_broken_link_message_format">Tautan “%1$s” mengarah ke %2$s, tetapi file atau folder tersebut tidak ada.</string>
+    <string name="file_list_broken_link_delete">Hapus tautan</string>
     <string name="file_list_exit_title">Tutup %1$s?</string>
     <string name="file_list_exit_minimize">Minimalkan</string>
     <string name="file_list_exit_remember">Ingat pilihan saya</string>

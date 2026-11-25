@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Defekter Link</string>
+    <string name="file_list_broken_link_message_format">Der Link „%1$s“ zeigt auf %2$s, aber diese Datei oder dieser Ordner existiert nicht.</string>
+    <string name="file_list_broken_link_delete">Link löschen</string>
     <string name="file_list_exit_title">%1$s schließen?</string>
     <string name="file_list_exit_minimize">Minimieren</string>
     <string name="file_list_exit_remember">Auswahl merken</string>

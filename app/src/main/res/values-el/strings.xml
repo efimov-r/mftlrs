@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Κατεστραμμένος σύνδεσμος</string>
+    <string name="file_list_broken_link_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, αλλά αυτό το αρχείο ή ο φάκελος δεν υπάρχει.</string>
+    <string name="file_list_broken_link_delete">Διαγραφή συνδέσμου</string>
     <string name="file_list_exit_title">Κλείσιμο του %1$s;</string>
     <string name="file_list_exit_minimize">Ελαχιστοποίηση</string>
     <string name="file_list_exit_remember">Απομνημόνευση επιλογής</string>

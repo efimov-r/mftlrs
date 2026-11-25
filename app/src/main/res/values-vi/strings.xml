@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Liên kết hỏng</string>
+    <string name="file_list_broken_link_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng tệp hoặc thư mục này không tồn tại.</string>
+    <string name="file_list_broken_link_delete">Xóa liên kết</string>
     <string name="file_list_exit_title">Đóng %1$s?</string>
     <string name="file_list_exit_minimize">Thu nhỏ</string>
     <string name="file_list_exit_remember">Ghi nhớ lựa chọn</string>

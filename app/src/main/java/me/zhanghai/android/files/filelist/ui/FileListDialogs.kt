@@ -99,6 +99,7 @@ internal fun FileListDialogHost(dialog: FileListDialog, viewModel: FileListViewM
                 )
             is FileListDialog.OpenApk -> OpenApkDialog(dialog.file, viewModel)
             is FileListDialog.Properties -> FilePropertiesDialog(dialog.file, onDismissRequest = dismiss)
+            is FileListDialog.BrokenSymbolicLink -> {} // FileListBrokenLinkModal в FileListRoot: всегда в композиции ради анимации
         }
     }
 }

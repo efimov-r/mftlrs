@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Hibás hivatkozás</string>
+    <string name="file_list_broken_link_message_format">A(z) „%1$s” hivatkozás ide mutat: %2$s, de ilyen fájl vagy mappa nem létezik.</string>
+    <string name="file_list_broken_link_delete">Hivatkozás törlése</string>
     <string name="file_list_exit_title">Bezárja: %1$s?</string>
     <string name="file_list_exit_minimize">Kis méret</string>
     <string name="file_list_exit_remember">Választás megjegyzése</string>

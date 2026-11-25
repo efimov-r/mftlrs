@@ -11,6 +11,9 @@
     tools:ignore="ImpliedQuantity">
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Link quebrado</string>
+    <string name="file_list_broken_link_message_format">O link “%1$s” aponta para %2$s, mas esse arquivo ou pasta não existe.</string>
+    <string name="file_list_broken_link_delete">Excluir link</string>
     <string name="file_list_exit_title">Fechar o %1$s?</string>
     <string name="file_list_exit_minimize">Minimizar</string>
     <string name="file_list_exit_remember">Lembrar minha escolha</string>

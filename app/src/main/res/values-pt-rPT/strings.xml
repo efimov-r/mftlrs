@@ -11,6 +11,9 @@
     tools:ignore="ImpliedQuantity">
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Ligação quebrada</string>
+    <string name="file_list_broken_link_message_format">A ligação “%1$s” aponta para %2$s, mas esse ficheiro ou pasta não existe.</string>
+    <string name="file_list_broken_link_delete">Eliminar ligação</string>
     <string name="file_list_exit_title">Fechar %1$s?</string>
     <string name="file_list_exit_minimize">Minimizar</string>
     <string name="file_list_exit_remember">Memorizar a escolha</string>

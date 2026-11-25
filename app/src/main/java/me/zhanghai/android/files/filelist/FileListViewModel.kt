@@ -45,6 +45,7 @@ import me.zhanghai.android.files.file.createDummyArchiveRoot
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isArchiveFile
+import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.listablePath
 import me.zhanghai.android.files.file.name
@@ -903,6 +904,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
             return
         }
+        if (file.isBrokenSymbolicLink) { // вместо системного «Открыть с» для inode/symlink
+            showDialog(FileListDialog.BrokenSymbolicLink(file))
+            return
+        }
         if (file.mimeType.isApk) {
             openApk(file)
             return
@@ -1395,6 +1400,8 @@ internal sealed interface FileListDialog {
     data class RenameFile(val file: FileItem) : FileListDialog
 
     data class OpenApk(val file: FileItem) : FileListDialog
+
+    data class BrokenSymbolicLink(val file: FileItem) : FileListDialog // FileListBrokenLinkModal
 }
 
 // The rationale dialogs of the permission requests. The

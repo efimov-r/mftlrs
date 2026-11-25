@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Повредена връзка</string>
+    <string name="file_list_broken_link_message_format">Връзката „%1$s“ сочи към %2$s, но такъв файл или папка не съществува.</string>
+    <string name="file_list_broken_link_delete">Изтриване на връзката</string>
     <string name="file_list_exit_title">Затваряне на %1$s?</string>
     <string name="file_list_exit_minimize">Минимизиране</string>
     <string name="file_list_exit_remember">Запомняне на избора</string>

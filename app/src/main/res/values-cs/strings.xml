@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Nefunkční odkaz</string>
+    <string name="file_list_broken_link_message_format">Odkaz „%1$s“ vede na %2$s, ale takový soubor ani složka neexistuje.</string>
+    <string name="file_list_broken_link_delete">Smazat odkaz</string>
     <string name="file_list_exit_title">Zavřít %1$s?</string>
     <string name="file_list_exit_minimize">Minimalizovat</string>
     <string name="file_list_exit_remember">Zapamatovat volbu</string>

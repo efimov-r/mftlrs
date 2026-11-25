@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Bozuk bağlantı</string>
+    <string name="file_list_broken_link_message_format">“%1$s” bağlantısı %2$s konumunu gösteriyor, ancak böyle bir dosya veya klasör yok.</string>
+    <string name="file_list_broken_link_delete">Bağlantıyı sil</string>
     <string name="file_list_exit_title">%1$s kapatılsın mı?</string>
     <string name="file_list_exit_minimize">Küçült</string>
     <string name="file_list_exit_remember">Seçimimi hatırla</string>

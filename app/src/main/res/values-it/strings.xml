@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Collegamento interrotto</string>
+    <string name="file_list_broken_link_message_format">Il collegamento “%1$s” punta a %2$s, ma questo file o cartella non esiste.</string>
+    <string name="file_list_broken_link_delete">Elimina collegamento</string>
     <string name="file_list_exit_title">Chiudere %1$s?</string>
     <string name="file_list_exit_minimize">Riduci a icona</string>
     <string name="file_list_exit_remember">Ricorda la scelta</string>

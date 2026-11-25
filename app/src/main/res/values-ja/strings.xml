@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">リンク切れ</string>
+    <string name="file_list_broken_link_message_format">リンク「%1$s」のリンク先 %2$s は存在しません。</string>
+    <string name="file_list_broken_link_delete">リンクを削除</string>
     <string name="file_list_exit_title">%1$s を閉じますか？</string>
     <string name="file_list_exit_minimize">最小化</string>
     <string name="file_list_exit_remember">選択を記憶する</string>

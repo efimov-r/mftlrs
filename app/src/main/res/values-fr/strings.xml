@@ -11,6 +11,9 @@
     tools:ignore="ImpliedQuantity,MissingQuantity">
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Lien rompu</string>
+    <string name="file_list_broken_link_message_format">Le lien « %1$s » pointe vers %2$s, mais ce fichier ou dossier n\'existe pas.</string>
+    <string name="file_list_broken_link_delete">Supprimer le lien</string>
     <string name="file_list_exit_title">Fermer %1$s ?</string>
     <string name="file_list_exit_minimize">Réduire</string>
     <string name="file_list_exit_remember">Mémoriser mon choix</string>

@@ -24,8 +24,10 @@ import androidx.core.graphics.Insets
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileListDialog
 import me.zhanghai.android.files.filelist.FileListPermissionDialog
 import me.zhanghai.android.files.filelist.FileListViewModel
+import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationItemListLiveData
 import me.zhanghai.android.files.util.valueCompat
@@ -179,6 +181,15 @@ internal fun FileListRoot(
         ),
         onStepChange = { createStep = it },
         onCreate = { name, isDirectory -> viewModel.onCreateOk(name, isDirectory) },
+    )
+    FileListBrokenLinkModal(
+        file = (state.dialog as? FileListDialog.BrokenSymbolicLink)?.file,
+        windowInsets = windowInsets,
+        onDelete = {
+            viewModel.dismissDialog()
+            viewModel.deleteFiles(fileItemSetOf(it))
+        },
+        onDismissRequest = { viewModel.dismissDialog() },
     )
 
     // Каждый в своём окне

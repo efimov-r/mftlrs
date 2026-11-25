@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Link nefuncțional</string>
+    <string name="file_list_broken_link_message_format">Linkul „%1$s” indică spre %2$s, dar acest fișier sau dosar nu există.</string>
+    <string name="file_list_broken_link_delete">Șterge linkul</string>
     <string name="file_list_exit_title">Închizi %1$s?</string>
     <string name="file_list_exit_minimize">Minimizează</string>
     <string name="file_list_exit_remember">Ține minte alegerea</string>

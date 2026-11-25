@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">깨진 링크</string>
+    <string name="file_list_broken_link_message_format">링크 “%1$s”이(가) 가리키는 %2$s이(가) 존재하지 않습니다.</string>
+    <string name="file_list_broken_link_delete">링크 삭제</string>
     <string name="file_list_exit_title">%1$s을(를) 닫으시겠습니까?</string>
     <string name="file_list_exit_minimize">최소화</string>
     <string name="file_list_exit_remember">선택 기억하기</string>

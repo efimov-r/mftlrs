@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Verbroken koppeling</string>
+    <string name="file_list_broken_link_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, maar dat bestand of die map bestaat niet.</string>
+    <string name="file_list_broken_link_delete">Koppeling verwijderen</string>
     <string name="file_list_exit_title">%1$s sluiten?</string>
     <string name="file_list_exit_minimize">Minimaliseren</string>
     <string name="file_list_exit_remember">Keuze onthouden</string>

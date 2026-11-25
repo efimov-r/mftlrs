@@ -96,7 +96,7 @@ FileJobService (копирование, удаление, архивы…) и Ft
 Три уровня:
 
 - `filelist/` — `FileListActivity`, `FileListViewModel` (с `FileListUiState`, `FileListEvent`, `FileListDialog`), `FileListUiLogic.kt` (чистые расчёты), `FileListIntents.kt`, `FileListPermissions.kt`;
-- `filelist/ui/` — всё на Compose: `FileListRoot`, `FileListScreen`, `FileListContent`, `FileListItems`, `FileListTopBar`, `FileListBreadcrumbs`, `FileListBottomBar`, `FileListFab`, `FileListNavigation`, `FileListDialogs`, `ExitConfirmation`, `FileItemListener`;
+- `filelist/ui/` — всё на Compose: `FileListRoot`, `FileListScreen`, `FileListContent`, `FileListItems`, `FileListTopBar`, `FileListBreadcrumbs`, `FileListBottomBar`, `FileListFab`, `FileListNavigation`, `FileListDialogs`, `ExitConfirmation`, `BrokenLinkModal`, `FileItemListener`;
 - `filelist/data/` — данные экрана: `FileListLiveData`, `SearchFileListLiveData`, `TrailData`/`TrailLiveData`, `BreadcrumbData`/`BreadcrumbLiveData`, `FileItemSet`, `PasteState`, `PickOptions`, `SearchState`, `CreateArchiveType`, LiveData вида и сортировки.
 
 Снаружи `filelist/` используют только `FileListActivity` — как экран выбора папки или файла (`settings/`, `storage/`, `viewer/saveas/`). Общее, что раньше лежало в `filelist/`: расширения `Path` и `FileItem` (`name`, `toUserFriendlyString`, `isRemotePath`…), `PathObserver` — в `file/`; `FileSortOptions`, `FileViewType`, `OpenApkDefaultAction` — в `settings/`; `OpenFileActivity`, `EditFileActivity`, «Открыть как» — в `fileaction/`.

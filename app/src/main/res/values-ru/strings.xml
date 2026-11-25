@@ -11,6 +11,9 @@
     tools:ignore="ImpliedQuantity">
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Битая ссылка</string>
+    <string name="file_list_broken_link_message_format">Ссылка «%1$s» ведёт на %2$s, но такого файла или папки нет.</string>
+    <string name="file_list_broken_link_delete">Удалить ссылку</string>
     <string name="file_list_exit_title">Закрыть %1$s?</string>
     <string name="file_list_exit_minimize">Свернуть</string>
     <string name="file_list_exit_remember">Запомнить выбор</string>

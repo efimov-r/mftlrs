@@ -12,6 +12,9 @@
     <string name="app_name" translatable="false">mftlrs</string>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Broken link</string>
+    <string name="file_list_broken_link_message_format">Link “%1$s” points to %2$s, which doesn\'t exist.</string>
+    <string name="file_list_broken_link_delete">Delete link</string>
     <string name="file_list_exit_title">Close %1$s?</string>
     <string name="file_list_exit_minimize">Minimize</string>
     <string name="file_list_exit_remember">Remember my choice</string>

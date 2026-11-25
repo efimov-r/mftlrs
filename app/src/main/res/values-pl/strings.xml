@@ -9,6 +9,9 @@
 <resources>
 
     <!-- Exit confirmation on the main screen. -->
+    <string name="file_list_broken_link_title">Uszkodzony link</string>
+    <string name="file_list_broken_link_message_format">Link „%1$s” wskazuje na %2$s, ale taki plik lub folder nie istnieje.</string>
+    <string name="file_list_broken_link_delete">Usuń link</string>
     <string name="file_list_exit_title">Zamknąć %1$s?</string>
     <string name="file_list_exit_minimize">Minimalizuj</string>
     <string name="file_list_exit_remember">Zapamiętaj wybór</string>
