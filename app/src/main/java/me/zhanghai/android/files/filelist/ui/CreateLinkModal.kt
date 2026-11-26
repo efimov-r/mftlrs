@@ -34,6 +34,7 @@ import me.zhanghai.android.files.file.relativizeSymbolicLinkTarget
 import me.zhanghai.android.files.filelist.CreateSymbolicLinksError
 import me.zhanghai.android.files.filelist.FileListDialog
 import me.zhanghai.android.files.filelist.NameInput
+import me.zhanghai.android.files.ui.compose.MFTLRS_DIALOG_WIDTH
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
@@ -73,13 +74,14 @@ internal fun FileListCreateLinkModal(
         isWide = isWide,
         onDismissRequest = onDismissRequest,
         windowInsets = windowInsets,
-        dialogMinWidth = 560.dp, // широкое окно — широко и низко, как шаг «Ссылка» панели «+»
+        dialogMinWidth = MFTLRS_DIALOG_WIDTH,
     ) {
         if (shownDialog == null) return@MftlrsModal
         val isSingle = shownDialog.targets.size == 1
         val nameText = name.text.toString().trim()
         val nameInput = if (isSingle) checkName(nameText) else null
-        val canCreate = (!isSingle || nameInput is NameInput.Valid) && !shownDialog.isCreating
+        val creation = shownDialog.creation
+        val canCreate = (!isSingle || nameInput is NameInput.Valid) && !creation.isCreating
         val create = {
             onCreate(if (isSingle) nameText else null, isRelative)
         }
@@ -92,7 +94,7 @@ internal fun FileListCreateLinkModal(
             },
             buttons = listOf(
                 MftlrsChoiceButton(
-                    stringResource(if (shownDialog.error != null) R.string.retry else R.string.file_list_action_create),
+                    stringResource(if (creation.error != null) R.string.retry else R.string.file_list_action_create),
                     MftlrsChoiceRole.PRIMARY,
                     if (canCreate) create else null,
                 ),
@@ -121,7 +123,7 @@ internal fun FileListCreateLinkModal(
             }
             SymbolicLinkKindRow(isRelative = isRelative, onIsRelativeChange = { isRelative = it })
             LinkTargetPreview(shownDialog, isRelative)
-            shownDialog.error?.let { CreateLinksErrorText(it) }
+            creation.error?.let { CreateLinksErrorText(it) }
         }
     }
 }

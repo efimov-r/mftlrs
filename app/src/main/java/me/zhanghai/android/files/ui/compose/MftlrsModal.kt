@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.Insets
 
+// Ширина окна по центру с полями и кнопками в ряд (dialogMinWidth) — наибольшая ширина BasicAlertDialog
+val MFTLRS_DIALOG_WIDTH = 560.dp
+
 // Модальное окно по ширине: узкое окно — MftlrsBottomSheet снизу, широкое — диалог по центру (своё окно,
 // затемняет всё). Содержимое одно на оба вида и выглядит одинаково: отступы по бокам и снизу ставит само,
 // сверху — контейнер (ручка панели или 24 dp диалога). Флаг visible — один на оба: при смене ширины окно

@@ -74,6 +74,7 @@ import me.zhanghai.android.files.filelist.data.TrailLiveData
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.ui.FileItemListener
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
+import me.zhanghai.android.files.filelist.ui.FileListCreateStep
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
 import me.zhanghai.android.files.filelist.ui.FileListTopBarAction
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
@@ -946,8 +947,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // dialog stops waiting after CREATE_LINKS_TIMEOUT_MILLIS and the call goes on in the background.
     internal fun onCreateSymbolicLinksOk(name: String?, isRelative: Boolean) {
         val dialog = _uiState.value.dialog as? FileListDialog.CreateSymbolicLinks ?: return
-        if (dialog.isCreating) return
-        showDialog(dialog.copy(isCreating = true, error = null))
+        if (dialog.creation.isCreating) return
+        showDialog(dialog.copy(creation = SymbolicLinkCreation(isCreating = true)))
         viewModelScope.launch {
             val failures = createSymbolicLinksWaiting(dialog.targets, dialog.directory, name, isRelative)
             val current = _uiState.value.dialog as? FileListDialog.CreateSymbolicLinks
@@ -959,31 +960,59 @@ class FileListViewModel : ViewModel(), FileItemListener {
             } else {
                 // «Повторить» — только несозданные
                 val targets = failures?.map { it.target } ?: dialog.targets
-                showDialog(current.copy(targets = targets, isCreating = false, error = error))
+                showDialog(current.copy(targets = targets, creation = SymbolicLinkCreation(error = error)))
             }
         }
+    }
+
+    // FileListCreatePanel: each opening is new — empty fields are the caller's, a link result of the previous opening
+    // is not taken.
+    internal fun openCreatePanel(step: FileListCreateStep) {
+        _uiState.update { it.copy(createPanel = FileListUiState.CreatePanel(step)) }
+    }
+
+    // null — close the panel.
+    internal fun onCreateStepChange(step: FileListCreateStep?) {
+        _uiState.update { state -> state.copy(createPanel = step?.let { state.createPanel?.copy(step = it) }) }
     }
 
     // Result of the "Link" step of FileListCreatePanel: the same creation as above, one target. The panel waits and
     // shows the error itself, and closes when created.
     internal fun onCreateLinkOk(target: Path, name: String, isRelative: Boolean) {
-        if (_uiState.value.createLink.isCreating) return
+        val panel = _uiState.value.createPanel ?: return
+        if (panel.linkCreation.isCreating) return
         val directory = currentPath
         if (target.fileSystem != directory.fileSystem) return // выбор цели не даёт другое хранилище
-        _uiState.update { it.copy(createLink = FileListUiState.CreateLink(isCreating = true)) }
+        updateCreatePanel(panel.id) { it.copy(linkCreation = SymbolicLinkCreation(isCreating = true)) }
         viewModelScope.launch {
             val failures = createSymbolicLinksWaiting(listOf(target), directory, name, isRelative)
             val error = createSymbolicLinksError(failures, 1)
-            _uiState.update {
-                it.copy(createLink = FileListUiState.CreateLink(isCreated = error == null, error = error))
+            updateCreatePanel(panel.id) {
+                // Создана — панель закрывается, если её не увели с шага ссылки
+                if (error == null && it.step == FileListCreateStep.LINK) {
+                    null
+                } else {
+                    it.copy(linkCreation = SymbolicLinkCreation(error = error))
+                }
             }
         }
     }
 
-    // The panel has handled the result, or the input has changed: the error goes away. Not while creating.
-    internal fun clearCreateLink() {
-        _uiState.update {
-            if (it.createLink.isCreating) it else it.copy(createLink = FileListUiState.CreateLink())
+    // The fields of the "Link" step have changed: the previous error goes away.
+    internal fun clearCreateLinkError() {
+        val panel = _uiState.value.createPanel ?: return
+        if (panel.linkCreation.error == null) return
+        updateCreatePanel(panel.id) { it.copy(linkCreation = SymbolicLinkCreation()) }
+    }
+
+    // Only the same opening: the panel has been closed or opened again — leave it alone.
+    private fun updateCreatePanel(
+        id: Long,
+        update: (FileListUiState.CreatePanel) -> FileListUiState.CreatePanel?,
+    ) {
+        _uiState.update { state ->
+            val panel = state.createPanel
+            if (panel != null && panel.id == id) state.copy(createPanel = update(panel)) else state
         }
     }
 
@@ -1154,10 +1183,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
         deselectAfterAction(files)
     }
 
-    // Result of FileListCreatePanel: the error for the field, or null when created.
+    // Result of FileListCreatePanel: the error for the field, or null when created — the panel closes.
     fun onCreateOk(text: String, isDirectory: Boolean): Int? =
         onFileNameOk(text, null) {
             FileJobService.create(currentPath.resolve(it), isDirectory, application)
+            onCreateStepChange(null)
         }
 
     fun onRenameFileOk(file: FileItem, text: String): Int? =
@@ -1425,14 +1455,14 @@ internal data class FileListUiState(
     val dialog: FileListDialog? = null,
     // Separate from dialog: may be shown on resume over another dialog.
     val permissionDialog: FileListPermissionDialog? = null,
-    val createLink: CreateLink = CreateLink(), // the "Link" step of FileListCreatePanel
+    val createPanel: CreatePanel? = null, // FileListCreatePanel; null — закрыта
 ) {
-    // Создание ссылки из панели: isCreating — ждём хранилище, «Создать» неактивна; isCreated — создана, панель
-    // закрывается и сбрасывает это (clearCreateLink); error — что не вышло, панель остаётся
-    data class CreateLink(
-        val isCreating: Boolean = false,
-        val isCreated: Boolean = false,
-        val error: CreateSymbolicLinksError? = null,
+    // Панель «+»: id — открытие (результат создания ссылки из прежнего открытия не принимается), step — шаг,
+    // linkCreation — создание ссылки с шага «Ссылка»
+    data class CreatePanel(
+        val step: FileListCreateStep,
+        val id: Long = System.nanoTime(),
+        val linkCreation: SymbolicLinkCreation = SymbolicLinkCreation(),
     )
 
     data class Content(
@@ -1564,16 +1594,22 @@ internal sealed interface FileListDialog {
     // FileListCopyPathModal: путь ссылки или путь цели
     data class CopyPath(val linkPath: Path, val targetPath: Path) : FileListDialog
 
-    // FileListCreateLinkModal: ссылки на targets в directory. id — новое окно (сброс имени); isCreating — идёт
-    // создание, окно ждёт; error — что не вышло, окно остаётся
+    // FileListCreateLinkModal: ссылки на targets в directory. id — новое окно (сброс имени; результат создания из
+    // прежнего окна не принимается)
     data class CreateSymbolicLinks(
         val targets: List<Path>,
         val directory: Path,
         val id: Long = System.nanoTime(),
-        val isCreating: Boolean = false,
-        val error: CreateSymbolicLinksError? = null,
+        val creation: SymbolicLinkCreation = SymbolicLinkCreation(),
     ) : FileListDialog
 }
+
+// Создание ссылок, которого ждёт окно «Создать ссылки здесь» или шаг «Ссылка» панели «+»: isCreating — ждём
+// хранилище, «Создать» неактивна; error — что не вышло, окно остаётся
+internal data class SymbolicLinkCreation(
+    val isCreating: Boolean = false,
+    val error: CreateSymbolicLinksError? = null,
+)
 
 // failedNames пуст — хранилище не ответило за CREATE_LINKS_TIMEOUT_MILLIS, ссылки могли не создаться
 internal data class CreateSymbolicLinksError(

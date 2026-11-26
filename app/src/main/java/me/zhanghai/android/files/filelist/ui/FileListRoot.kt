@@ -8,8 +8,6 @@ package me.zhanghai.android.files.filelist.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,10 +71,8 @@ internal fun FileListRoot(
     // «Вид и сортировка»: один флаг на нижнюю панель и popover — при смене ширины окна панель переезжает
     var isViewSortOpen by rememberSaveable { mutableStateOf(false) }
     val isWide = LocalConfiguration.current.isPersistentNavigation
-    // Панель создания: шаг и поля — здесь, чтобы пережить поворот и переезд между нижней панелью и окном по центру
-    var createStep by rememberSaveable { mutableStateOf<FileListCreateStep?>(null) }
-    val createName = rememberTextFieldState()
-    val createLink = rememberFileListCreateLinkInput()
+    // Поля панели создания — здесь, чтобы пережить поворот и переезд между нижней панелью и окном по центру
+    val createInput = rememberFileListCreateInput()
     val currentPath = viewModel.currentPathLiveData.observeAsState().value
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
@@ -112,10 +108,8 @@ internal fun FileListRoot(
                     isViewSortOpen = isViewSortOpen,
                     onViewSortOpenChange = { isViewSortOpen = it },
                     onCreate = {
-                        createName.clearText()
-                        createLink.clear()
-                        viewModel.clearCreateLink()
-                        createStep = it
+                        createInput.clear()
+                        viewModel.openCreatePanel(it)
                     },
                     onAction = { viewModel.onTopBarAction(it) },
                 )
@@ -176,20 +170,18 @@ internal fun FileListRoot(
         onDismissRequest = { isViewSortOpen = false },
     )
     FileListCreatePanel(
-        step = createStep,
-        name = createName,
-        link = createLink,
-        linkState = state.createLink,
+        panel = state.createPanel,
+        input = createInput,
         directory = currentPath,
         // Панель растёт вверх над клавиатурой, экран под ней стоит
         windowInsets = Insets.of(
             windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
         ),
-        onStepChange = { createStep = it },
+        onStepChange = { viewModel.onCreateStepChange(it) },
         onCreate = { name, isDirectory -> viewModel.onCreateOk(name, isDirectory) },
         checkLinkName = { viewModel.checkSymbolicLinkName(it) },
         onCreateLink = { target, name, isRelative -> viewModel.onCreateLinkOk(target, name, isRelative) },
-        onClearLinkState = { viewModel.clearCreateLink() },
+        onClearLinkError = { viewModel.clearCreateLinkError() },
     )
     FileListCreateLinkModal(
         dialog = state.dialog as? FileListDialog.CreateSymbolicLinks,

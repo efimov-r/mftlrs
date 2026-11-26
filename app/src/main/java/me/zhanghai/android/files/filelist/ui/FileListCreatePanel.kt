@@ -9,8 +9,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +48,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,10 +59,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -65,11 +70,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import java8.nio.file.Path
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.parseSymbolicLinkTargetInput
@@ -77,22 +80,40 @@ import me.zhanghai.android.files.file.relativizeSymbolicLinkTarget
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.NameInput
+import me.zhanghai.android.files.filelist.SymbolicLinkCreation
 import me.zhanghai.android.files.filelist.canCreateSymbolicLinksIn
 import me.zhanghai.android.files.filelist.followSymbolicLinkName
 import me.zhanghai.android.files.filelist.symbolicLinkTargetName
+import me.zhanghai.android.files.ui.compose.MFTLRS_DIALOG_WIDTH
 import me.zhanghai.android.files.ui.compose.MftlrsModal
 
-// Шаг панели создания. DIRECTORY_ONLY — имя папки без выбора (выбор папки и сохранение для другого приложения):
-// «Назад» закрывает панель
-internal enum class FileListCreateStep(val isName: Boolean) {
-    CHOOSE(false),
-    FILE(true),
-    DIRECTORY(true),
-    DIRECTORY_ONLY(true),
-    LINK(true),
+// Шаг панели создания. isName — шаг 2 (приезжает справа); hasBack — есть «←» и «Назад» к выбору. DIRECTORY_ONLY — имя
+// папки без выбора (выбор папки и сохранение для другого приложения): «Назад» закрывает панель
+internal enum class FileListCreateStep(val isName: Boolean, val hasBack: Boolean) {
+    CHOOSE(false, false),
+    FILE(true, true),
+    DIRECTORY(true, true),
+    DIRECTORY_ONLY(true, false),
+    LINK(true, true),
 }
 
-// Поля шага «Ссылка»: у FileListRoot, переживают поворот и переезд между контейнерами
+// Поля панели: у FileListRoot, переживают поворот и переезд между контейнерами. Новое открытие — clear()
+@Stable
+internal class FileListCreateInput(val name: TextFieldState, val link: FileListCreateLinkInput) {
+    fun clear() {
+        name.clearText()
+        link.clear()
+    }
+}
+
+@Composable
+internal fun rememberFileListCreateInput(): FileListCreateInput {
+    val name = rememberTextFieldState()
+    val link = rememberFileListCreateLinkInput()
+    return remember { FileListCreateInput(name, link) }
+}
+
+// Поля шага «Ссылка»
 @Stable
 internal class FileListCreateLinkInput(
     val target: TextFieldState,
@@ -109,7 +130,7 @@ internal class FileListCreateLinkInput(
 }
 
 @Composable
-internal fun rememberFileListCreateLinkInput(): FileListCreateLinkInput {
+private fun rememberFileListCreateLinkInput(): FileListCreateLinkInput {
     val target = rememberTextFieldState()
     val name = rememberTextFieldState()
     val isRelative = rememberSaveable { mutableStateOf(false) }
@@ -117,48 +138,46 @@ internal fun rememberFileListCreateLinkInput(): FileListCreateLinkInput {
 }
 
 private const val SLIDE_DURATION_MILLIS = 300
-private val DIALOG_WIDTH = 560.dp // окно по центру в широком окне — наибольшая ширина BasicAlertDialog
 
 // Создание файла, папки или ссылки в MftlrsModal (узкое окно — панель снизу, широкое — окно по центру). Шаг 1 —
 // «Файл», «Папка» или «Ссылка» (если в этой папке ссылки можно создавать), шаг 2 приезжает справа на то же место;
-// высота — большая из шага 1 и последнего шага 2 (CreatePages). «Назад» и «←» на шаге 2 — к шагу 1; при открытой
-// клавиатуре первое «Назад» прячет её. Поля (name, link) — от вызывающего: переживают переезд между контейнерами
+// у каждого шага своя высота, при смене она меняется плавно (createStepTransform). «Назад» и «←» на шаге 2 — к шагу 1;
+// при открытой клавиатуре первое «Назад» прячет её. Открытие, шаг и закрытие — во FileListViewModel (panel); поля
+// (input) — от вызывающего: переживают переезд между контейнерами
 @Composable
 internal fun FileListCreatePanel(
-    step: FileListCreateStep?, // null — закрыта
-    name: TextFieldState,
-    link: FileListCreateLinkInput,
-    linkState: FileListUiState.CreateLink,
+    panel: FileListUiState.CreatePanel?, // null — закрыта
+    input: FileListCreateInput,
     directory: Path?, // текущая папка: где создаём ссылку и от чего считать цель
     windowInsets: Insets, // px
-    onStepChange: (FileListCreateStep?) -> Unit,
-    onCreate: (name: String, isDirectory: Boolean) -> Int?, // ошибка для поля или null — создано
+    onStepChange: (FileListCreateStep?) -> Unit, // null — закрыть
+    onCreate: (name: String, isDirectory: Boolean) -> Int?, // ошибка для поля или null — создано, панель закрыта
     checkLinkName: (String) -> NameInput,
     onCreateLink: (target: Path, name: String, isRelative: Boolean) -> Unit,
-    onClearLinkState: () -> Unit, // ссылка создана и панель закрыта или поля изменились — убрать прежнюю ошибку
+    onClearLinkError: () -> Unit,
 ) {
     // Уходящая панель показывает последний шаг
-    var lastStep by remember { mutableStateOf(FileListCreateStep.CHOOSE) }
-    LaunchedEffect(step) { if (step != null) lastStep = step }
-    val shownStep = step ?: lastStep
-    val screenFocusManager = LocalFocusManager.current
+    var lastPanel by remember { mutableStateOf(panel) }
+    LaunchedEffect(panel) { if (panel != null) lastPanel = panel }
+    val shownPanel = panel ?: lastPanel
+    val shownStep = shownPanel?.step ?: FileListCreateStep.CHOOSE
+    val link = input.link
     val canCreateLink = directory != null && canCreateSymbolicLinksIn(directory)
 
-    LinkInputEffects(link, directory, linkState, step, onStepChange, onClearLinkState) { screenFocusManager.clearFocus() }
+    CloseEffect(isOpen = panel != null)
+    LinkInputEffects(link, directory, onClearLinkError)
     val pickTarget = rememberLauncherForActivityResult(FileListActivity.PickLinkTargetContract()) { target ->
         target?.let { link.target.setTextAndPlaceCursorAtEnd(it.toString()) } // путь в своём хранилище
     }
 
     val isWide = LocalConfiguration.current.isPersistentNavigation
     MftlrsModal(
-        visible = step != null,
+        visible = panel != null,
         isWide = isWide,
-        onDismissRequest = {
-            screenFocusManager.clearFocus() // панель уходит с анимацией: клавиатура ушла бы только в конце
-            onStepChange(null)
-        },
+        onDismissRequest = { onStepChange(null) },
         windowInsets = windowInsets,
-        dialogMinWidth = DIALOG_WIDTH, // иначе диалог по минимуму, 280 dp, и шаг ссылки не влезает по высоте
+        // Иначе диалог по ширине содержимого, от 280 dp; и окно во весь экран — плавная высота без дрожания (gotchas.md)
+        dialogMinWidth = MFTLRS_DIALOG_WIDTH,
     ) {
         // Фокус — в окне содержимого: у окна по центру он свой
         val focusManager = LocalFocusManager.current
@@ -167,40 +186,33 @@ internal fun FileListCreatePanel(
             focusManager.clearFocus()
             keyboardController?.hide()
         }
-        val close = {
-            hideKeyboard()
-            onStepChange(null)
-        }
+        val close = { onStepChange(null) }
         val back = {
             hideKeyboard()
             onStepChange(FileListCreateStep.CHOOSE)
         }
 
         // Позже BackHandler панели и диалога — срабатывает первым
-        BackHandler(
-            enabled = step == FileListCreateStep.FILE || step == FileListCreateStep.DIRECTORY ||
-                step == FileListCreateStep.LINK,
-            onBack = back,
-        )
+        BackHandler(enabled = panel?.step?.hasBack == true, onBack = back)
 
-        // Шаг 2 в раскладке и на шаге выбора — с последним выбранным типом
-        var lastNameStep by remember { mutableStateOf(FileListCreateStep.FILE) }
-        val nameStep = if (shownStep.isName) shownStep else lastNameStep
-        SideEffect { lastNameStep = nameStep }
-        val isNameShown = shownStep.isName
-
-        CreatePages(
-            isNameShown = isNameShown,
-            hasChoice = nameStep != FileListCreateStep.DIRECTORY_ONLY,
-            modifier = Modifier.testTag("createPanel"),
-            choice = { CreateChoice(canCreateLink = canCreateLink, onChoose = onStepChange) },
-        ) {
-            if (nameStep == FileListCreateStep.LINK) {
-                CreateLink(
-                    isWide = isWide,
+        AnimatedContent(
+            targetState = shownStep,
+            // Высота шага — только по содержимому, не по месту над клавиатурой: иначе анимация высоты гонится за
+            // выезжающей клавиатурой и окно прыгает. Не влезло (альбомная ориентация с клавиатурой) — прокрутка
+            modifier = Modifier
+                .testTag("createPanel")
+                .verticalScroll(rememberScrollState()),
+            transitionSpec = { createStepTransform() },
+            // Панель снизу растёт вверх (низ на месте), окно по центру — в обе стороны
+            contentAlignment = if (isWide) Alignment.Center else Alignment.BottomCenter,
+            label = "createStep",
+        ) { contentStep ->
+            when (contentStep) {
+                FileListCreateStep.CHOOSE -> CreateChoice(canCreateLink = canCreateLink, onChoose = onStepChange)
+                FileListCreateStep.LINK -> CreateLink(
                     link = link,
                     directory = directory,
-                    state = linkState,
+                    creation = shownPanel?.linkCreation ?: SymbolicLinkCreation(),
                     checkName = checkLinkName,
                     onPickTarget = {
                         hideKeyboard()
@@ -210,37 +222,45 @@ internal fun FileListCreatePanel(
                     onCancel = close,
                     onCreate = onCreateLink,
                 )
-            } else {
-                CreateName(
-                    step = nameStep,
-                    isActive = isNameShown,
-                    name = name,
+                else -> CreateName(
+                    step = contentStep,
+                    name = input.name,
                     onBack = back,
                     onCancel = close,
-                    onConfirm = {
-                        val errorRes = onCreate(name.text.toString(), nameStep != FileListCreateStep.FILE)
-                        if (errorRes == null) close()
-                        errorRes
-                    },
+                    onConfirm = { onCreate(input.name.text.toString(), contentStep != FileListCreateStep.FILE) },
                 )
             }
         }
     }
 }
 
-// Имя ссылки следует за целью, пока его не правили руками; любая правка убирает прежнюю ошибку; создана — панель
-// закрывается. Вне MftlrsModal: работает и при закрытой панели (создание могло закончиться после «Отмены»)
+// К шагу 2 — содержимое уезжает влево, к выбору — вправо, с затуханием. Высота меняется плавно за то же время: размер
+// окна по центру от содержимого не зависит (окно во весь экран, MftlrsModal), петли с клавиатурой нет (gotchas.md)
+private fun AnimatedContentTransitionScope<FileListCreateStep>.createStepTransform(): ContentTransform {
+    val sign = if (targetState.isName) 1 else -1
+    val enter = slideInHorizontally(tween(SLIDE_DURATION_MILLIS)) { sign * it } + fadeIn(tween(SLIDE_DURATION_MILLIS))
+    val exit = slideOutHorizontally(tween(SLIDE_DURATION_MILLIS)) { -sign * it } + fadeOut(tween(SLIDE_DURATION_MILLIS))
+    return enter togetherWith exit using SizeTransform { _, _ -> tween(SLIDE_DURATION_MILLIS) }
+}
+
+// Панель закрыта любым путём (тап мимо, «Отменить», создано): фокус снимается сразу — клавиатура не ждёт конца
+// анимации ухода. Окно по центру уходит сразу, вместе со своим фокусом
 @Composable
-private fun LinkInputEffects(
-    link: FileListCreateLinkInput,
-    directory: Path?,
-    linkState: FileListUiState.CreateLink,
-    step: FileListCreateStep?,
-    onStepChange: (FileListCreateStep?) -> Unit,
-    onClearLinkState: () -> Unit,
-    clearScreenFocus: () -> Unit,
-) {
-    val currentOnClearLinkState by rememberUpdatedState(onClearLinkState)
+private fun CloseEffect(isOpen: Boolean) {
+    val focusManager = LocalFocusManager.current
+    val currentIsOpen by rememberUpdatedState(isOpen)
+
+    LaunchedEffect(Unit) {
+        snapshotFlow { currentIsOpen }
+            .drop(1) // начальное значение — не закрытие
+            .collect { if (!it) focusManager.clearFocus() }
+    }
+}
+
+// Имя ссылки следует за целью, пока его не правили руками; любая правка убирает прежнюю ошибку
+@Composable
+private fun LinkInputEffects(link: FileListCreateLinkInput, directory: Path?, onClearLinkError: () -> Unit) {
+    val currentOnClearLinkError by rememberUpdatedState(onClearLinkError)
 
     if (directory != null) {
         LaunchedEffect(link, directory) {
@@ -257,62 +277,11 @@ private fun LinkInputEffects(
     LaunchedEffect(link) {
         snapshotFlow { Triple(link.target.text.toString(), link.name.text.toString(), link.isRelative) }
             .drop(1)
-            .collect { currentOnClearLinkState() }
-    }
-    LaunchedEffect(linkState.isCreated) {
-        if (!linkState.isCreated) return@LaunchedEffect
-        if (step == FileListCreateStep.LINK) {
-            clearScreenFocus()
-            onStepChange(null)
-        }
-        currentOnClearLinkState()
+            .collect { currentOnClearLinkError() }
     }
 }
 
-// Оба шага всегда в раскладке: высота — большая из двух, окно при сдвиге не меняет размер; другой тип на шаге 2
-// (ссылка выше файла) — высота плавно меняется. Неактивный шаг не размещается: его не видно, в него не попадают
-// касания, фокус, Tab и TalkBack. К имени — сдвиг влево, к выбору — вправо, с затуханием
-@Composable
-private fun CreatePages(
-    isNameShown: Boolean,
-    hasChoice: Boolean, // нет — только имя (DIRECTORY_ONLY)
-    modifier: Modifier = Modifier,
-    choice: @Composable () -> Unit,
-    name: @Composable () -> Unit,
-) {
-    val progress = remember { Animatable(if (isNameShown) 1f else 0f) } // 0 — выбор, 1 — имя
-    val choiceContent: @Composable () -> Unit = if (hasChoice) choice else ({})
-
-    LaunchedEffect(isNameShown) {
-        progress.animateTo(if (isNameShown) 1f else 0f, tween(SLIDE_DURATION_MILLIS))
-    }
-
-    Layout(
-        contents = listOf(choiceContent, name),
-        modifier = modifier.clipToBounds(),
-    ) { (choiceMeasurables, nameMeasurables), constraints ->
-        val pageConstraints = constraints.copy(minHeight = 0)
-        val namePlaceable = nameMeasurables.first().measure(pageConstraints)
-        // Выбор растягивается до высоты имени: его кнопки — внизу, на линии кнопок имени
-        val choicePlaceable = choiceMeasurables.firstOrNull()
-            ?.measure(pageConstraints.copy(minHeight = namePlaceable.height.coerceAtMost(pageConstraints.maxHeight)))
-        val width = maxOf(choicePlaceable?.width ?: 0, namePlaceable.width)
-        val height = maxOf(choicePlaceable?.height ?: 0, namePlaceable.height)
-
-        layout(width, height) {
-            val value = progress.value // читается при размещении: кадр анимации — без новой композиции
-            if (choicePlaceable != null && (value < 1f || !isNameShown)) {
-                choicePlaceable.placeWithLayer(-(value * width).roundToInt(), 0) { alpha = 1f - value }
-            }
-            if (value > 0f || isNameShown) {
-                namePlaceable.placeWithLayer(((1f - value) * width).roundToInt(), 0) { alpha = value }
-            }
-        }
-    }
-}
-
-// Шаг 1: заголовок сверху в строке 48 dp, как у шага 2 (заголовки при сдвиге на одном уровне); большие кнопки —
-// внизу, на линии кнопок шага 2. Свободное место (шаг 2 выше) — между ними
+// Шаг 1: заголовок в строке 48 dp, как у шага 2, под ним большие кнопки; высота — по содержимому
 @Composable
 private fun CreateChoice(canCreateLink: Boolean, onChoose: (FileListCreateStep) -> Unit) {
     Column(
@@ -320,7 +289,6 @@ private fun CreateChoice(canCreateLink: Boolean, onChoose: (FileListCreateStep) 
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
             .padding(bottom = 16.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Box(
             modifier = Modifier
@@ -391,10 +359,10 @@ private fun ChoiceTile(
 
 // Строка 48 dp: «←» (если есть куда) и заголовок шага 2. Высота одна при любом шаге
 @Composable
-private fun CreateStepHeader(title: String, onBack: (() -> Unit)?, bottomPadding: Dp = 16.dp) {
+private fun CreateStepHeader(title: String, onBack: (() -> Unit)?) {
     Row(
         modifier = Modifier
-            .padding(bottom = bottomPadding)
+            .padding(bottom = 16.dp)
             .height(48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -436,12 +404,10 @@ private fun CreateButtons(
 }
 
 // Шаг 2: «←» (если пришли с шага 1) и заголовок, поле имени в фокусе с клавиатурой, «Отмена» и «Создать»; Enter —
-// «Создать». Под полем всегда строка под ошибку — высота не прыгает; ошибка пропадает при изменении текста.
-// В раскладке и на шаге выбора (isActive = false): фокус — только когда шаг показан
+// «Создать». Под полем всегда строка под ошибку — высота не прыгает; ошибка пропадает при изменении текста
 @Composable
 private fun CreateName(
     step: FileListCreateStep,
-    isActive: Boolean,
     name: TextFieldState,
     onBack: () -> Unit,
     onCancel: () -> Unit,
@@ -456,13 +422,9 @@ private fun CreateName(
             .drop(1)
             .collect { errorRes = null }
     }
-    LaunchedEffect(isActive) {
-        if (isActive) {
-            withFrameNanos {} // шаг размещается в этом кадре
-            focusRequester.requestFocus() // клавиатура выезжает вместе со сдвигом
-        } else {
-            errorRes = null
-        }
+    LaunchedEffect(Unit) {
+        withFrameNanos {} // шаг размещается в этом кадре
+        focusRequester.requestFocus() // клавиатура выезжает вместе со сдвигом
     }
 
     Column(
@@ -475,7 +437,7 @@ private fun CreateName(
             title = stringResource(
                 if (step == FileListCreateStep.FILE) R.string.file_create_file_title else R.string.file_create_directory_title
             ),
-            onBack = onBack.takeIf { step != FileListCreateStep.DIRECTORY_ONLY },
+            onBack = onBack.takeIf { step.hasBack },
         )
         OutlinedTextField(
             state = name,
@@ -499,10 +461,9 @@ private fun CreateName(
 // идёт создание
 @Composable
 private fun CreateLink(
-    isWide: Boolean,
     link: FileListCreateLinkInput,
     directory: Path?,
-    state: FileListUiState.CreateLink,
+    creation: SymbolicLinkCreation,
     checkName: (String) -> NameInput,
     onPickTarget: () -> Unit,
     onBack: () -> Unit,
@@ -513,17 +474,34 @@ private fun CreateLink(
     val target = directory?.parseSymbolicLinkTargetInput(targetText)
     val nameText = link.name.text.toString().trim()
     val nameInput = checkName(nameText)
-    val create: (() -> Unit)? = if (target != null && nameInput is NameInput.Valid && !state.isCreating) {
+    val create: (() -> Unit)? = if (target != null && nameInput is NameInput.Valid && !creation.isCreating) {
         ({ onCreate(target, nameInput.name, link.isRelative) })
     } else {
         null
     }
 
     val isTargetInvalid = targetText.isNotBlank() && target == null
-    val targetField = @Composable { modifier: Modifier ->
+    // Пустое — без текста, кнопка неактивна; недопустимое или занятое — текст под полем
+    val nameErrorRes = (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() }
+    // Пустая строка держит высоту: панель не прыгает, когда цель появится
+    val targetString = when {
+        target == null || directory == null -> ""
+        link.isRelative -> directory.relativizeSymbolicLinkTarget(target)
+        else -> target.toString()
+    }
+
+    // Не влезло по высоте — прокрутка всей панели (FileListCreatePanel). Раскладка одна на любую ширину окна
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CreateStepHeader(title = stringResource(R.string.file_create_link_title), onBack = onBack)
         OutlinedTextField(
             state = link.target,
-            modifier = modifier,
+            modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.file_create_link_target)) },
             trailingIcon = {
                 IconButton(onClick = onPickTarget) {
@@ -542,13 +520,9 @@ private fun CreateLink(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             lineLimits = TextFieldLineLimits.SingleLine,
         )
-    }
-    // Пустое — без текста, кнопка неактивна; недопустимое или занятое — текст под полем
-    val nameErrorRes = (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() }
-    val nameField = @Composable { modifier: Modifier ->
         OutlinedTextField(
             state = link.name,
-            modifier = modifier,
+            modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.file_list_create_link_name)) },
             isError = nameErrorRes != null,
             supportingText = nameErrorRes?.let { { Text(stringResource(it)) } },
@@ -556,76 +530,13 @@ private fun CreateLink(
             onKeyboardAction = { create?.invoke() },
             lineLimits = TextFieldLineLimits.SingleLine,
         )
-    }
-    // Пустая строка держит высоту: панель не прыгает, когда цель появится
-    val targetString = when {
-        target == null || directory == null -> ""
-        link.isRelative -> directory.relativizeSymbolicLinkTarget(target)
-        else -> target.toString()
-    }
-    val buttons = @Composable { modifier: Modifier ->
+        SymbolicLinkKindRow(isRelative = link.isRelative, onIsRelativeChange = { link.isRelative = it })
+        SymbolicLinkTargetLine(targetString)
+        creation.error?.let { CreateLinksErrorText(it) }
         CreateButtons(
             onCancel = onCancel,
             onCreate = create,
-            createText = stringResource(if (state.error != null) R.string.retry else R.string.file_list_action_create),
-            modifier = modifier,
+            createText = stringResource(if (creation.error != null) R.string.retry else R.string.file_list_action_create),
         )
-    }
-
-    // Не влезло по высоте (ошибка в окне по центру в альбомной ориентации) — прокрутка, а не обрезанные кнопки
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (isWide) {
-            // Широкое окно (альбомная ориентация телефона — по высоте ~300 dp, планшет) — широко и низко: «Абсолютная |
-            // Относительная» в строке заголовка, поля в ряд, внизу слева от кнопок — строка цели, а при ошибке — ошибка
-            // (цель и так видна в поле, а ошибка уходит при любой правке)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CreateStepHeader(
-                    title = stringResource(R.string.file_create_link_title),
-                    onBack = onBack,
-                    bottomPadding = 0.dp,
-                )
-                Box(modifier = Modifier.weight(1f)) {
-                    SymbolicLinkKindRow(isRelative = link.isRelative, onIsRelativeChange = { link.isRelative = it })
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                targetField(Modifier.weight(1f))
-                nameField(Modifier.weight(1f))
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val error = state.error
-                if (error != null) {
-                    Column(modifier = Modifier.weight(1f)) { CreateLinksErrorText(error) }
-                } else {
-                    SymbolicLinkTargetLine(targetString, Modifier.weight(1f))
-                }
-                buttons(Modifier)
-            }
-        } else {
-            CreateStepHeader(title = stringResource(R.string.file_create_link_title), onBack = onBack)
-            targetField(Modifier.fillMaxWidth())
-            nameField(Modifier.fillMaxWidth())
-            SymbolicLinkKindRow(isRelative = link.isRelative, onIsRelativeChange = { link.isRelative = it })
-            SymbolicLinkTargetLine(targetString)
-            state.error?.let { CreateLinksErrorText(it) }
-            buttons(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-            )
-        }
     }
 }
