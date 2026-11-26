@@ -54,6 +54,7 @@ internal fun FileListCopyPathModal(
         onDismissRequest = onDismissRequest,
         windowInsets = windowInsets,
         dialogMinWidth = DIALOG_MIN_WIDTH,
+        isDialogFullScreen = true, // длинные пути: в альбомной ориентации телефона — во всю высоту экрана
     ) {
         if (shownDialog != null) {
             MftlrsChoice(

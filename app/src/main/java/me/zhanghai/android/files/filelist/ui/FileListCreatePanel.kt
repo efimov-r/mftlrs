@@ -176,8 +176,8 @@ internal fun FileListCreatePanel(
         isWide = isWide,
         onDismissRequest = { onStepChange(null) },
         windowInsets = windowInsets,
-        // Иначе диалог по ширине содержимого, от 280 dp; и окно во весь экран — плавная высота без дрожания (gotchas.md)
         dialogMinWidth = MFTLRS_DIALOG_WIDTH,
+        isDialogFullScreen = true, // поле ввода и плавная высота шагов
     ) {
         // Фокус — в окне содержимого: у окна по центру он свой
         val focusManager = LocalFocusManager.current

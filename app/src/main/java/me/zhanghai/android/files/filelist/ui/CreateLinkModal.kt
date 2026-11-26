@@ -75,6 +75,7 @@ internal fun FileListCreateLinkModal(
         onDismissRequest = onDismissRequest,
         windowInsets = windowInsets,
         dialogMinWidth = MFTLRS_DIALOG_WIDTH,
+        isDialogFullScreen = true, // поле имени
     ) {
         if (shownDialog == null) return@MftlrsModal
         val isSingle = shownDialog.targets.size == 1
