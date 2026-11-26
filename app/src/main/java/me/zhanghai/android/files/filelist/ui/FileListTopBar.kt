@@ -438,7 +438,7 @@ private fun OverflowMenu(
     }
 
     Box {
-        // Описание — как у ⋮ AppCompat: по нему кнопку находят UI-тесты
+        // Описание — как у ⋮ AppCompat
         BarIcon(
             iconRes = R.drawable.more_vertical_icon_white_24dp,
             descriptionRes = androidx.appcompat.R.string.abc_action_menu_overflow_description,

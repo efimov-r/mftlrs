@@ -173,7 +173,7 @@ Coil 2 со своими загрузчиками: `PathAttributesFetcher` (че
 - Сейчас отчётов нет: Firebase upstream вырезан. Замена — ACRA ([decisions.md](decisions.md)). Места под неё помечены `TODO(mftlrs)`:
   - `app/build.gradle` — зависимости;
   - `app/AppInitializers.kt` — инициализация. ACRA нужно запускать как можно раньше, обычно в `Application.attachBaseContext()`, а класса `Application` нет — решить при подключении;
-  - `about/AboutFragment.kt` — пункт «Политика конфиденциальности» закомментирован; `privacyPolicyLayout` в разметке скрыт по умолчанию. Включить со ссылкой на свой `PRIVACY.md`.
+  - `about/AboutScreen.kt` — пункта «Политика конфиденциальности» нет, на его месте `TODO(mftlrs)`. Добавить строку со ссылкой на свой `PRIVACY.md`.
 
 ## Нативный код и hidden API
 

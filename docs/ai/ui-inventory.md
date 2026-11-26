@@ -7,13 +7,13 @@
 | Группа | Кол-во |
 |---|---|
 | Activity | 28 + база `AppActivity` |
-| Fragment полноэкранные | 16 (2 без UI) |
+| Fragment полноэкранные | 15 (2 без UI) |
 | PreferenceFragment | 3 + база |
-| DialogFragment | 15 + 1 база |
+| DialogFragment | 14 + 1 база |
 | Свои Preference | 15 |
 | Адаптеры | 4 + 5 баз в `ui/view/` |
-| Свои View и помощники в `ui/view/` | 34 + 5 на Compose в `ui/compose/` |
-| Разметка `res/` | layout 29, menu 2, XML настроек 2 |
+| Свои View и помощники в `ui/view/` | 33 + 5 на Compose в `ui/compose/` |
+| Разметка `res/` | layout 28, menu 2, XML настроек 2 |
 
 Объём: Kotlin в пакете приложения — ~59 тыс. строк; пакеты с экранами (`filelist`, `storage`, `fileproperties`, `viewer`, `settings`, `navigation`, `ftpserver`, `about`) — ~17,5 тыс. вместе с ViewModel и моделями; `ui/` — ~4,3 тыс.; `layout`, `menu`, `xml` — ~4,6 тыс.
 
@@ -35,7 +35,7 @@
 | `StandardDirectoryListActivity` | `settings` | `StandardDirectoryListFragment` | настройки |
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
 | `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | меню; долгое нажатие на плитку в шторке |
-| `AboutActivity` | `about` | `AboutFragment` | меню |
+| `AboutActivity` | `about` | нет: `setContent`, панель с заголовком и «назад», содержимое — `AboutScreen` (Compose) | меню |
 | `AddLanSmbServerActivity` | `storage` | `AddLanSmbServerFragment` | «Добавить хранилище» → SMB |
 | `EditSmbServerActivity` | `storage` | `EditSmbServerFragment` | добавление и правка SMB |
 | `EditFtpServerActivity` | `storage` | `EditFtpServerFragment` | добавление и правка FTP |
@@ -72,7 +72,7 @@
 
 ## Fragment
 
-### Полноэкранные (16)
+### Полноэкранные (15)
 
 Наследуют `androidx.fragment.app.Fragment`, разметка через ViewBinding.
 
@@ -85,7 +85,6 @@
 | `StandardDirectoryListFragment` | `settings` | `standard_directory_list_fragment` | обёртка над `StandardDirectoryListPreferenceFragment` |
 | `BookmarkDirectoryListFragment` | `settings` | `bookmark_directory_list_fragment` | перетаскивание (`advrecyclerview`) |
 | `FtpServerFragment` | `ftpserver` | `ftp_server_fragment` | обёртка над `FtpServerPreferenceFragment` |
-| `AboutFragment` | `about` | `about_fragment` | |
 | `AddLanSmbServerFragment` | `storage` | `add_lan_smb_server_fragment` | поиск SMB в локальной сети |
 | `EditSmbServerFragment` | `storage` | `edit_smb_server_fragment` | |
 | `EditFtpServerFragment` | `storage` | `edit_ftp_server_fragment` | |
@@ -104,7 +103,7 @@
 | `FtpServerPreferenceFragment` | `ftpserver` | `xml/ftp_server.xml` |
 | `StandardDirectoryListPreferenceFragment` | `settings` | строится в коде |
 
-## Диалоги — DialogFragment (15)
+## Диалоги — DialogFragment (14)
 
 Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`. Диалоги главного экрана и «Свойства» с их диалогами — на Compose ([compose.md](compose.md)).
 
@@ -144,13 +143,12 @@
 | `ConfirmReloadDialogFragment` | `viewer.text` | `TextEditorFragment`: перечитать с потерей правок |
 | `ConfirmDeleteDialogFragment` | `viewer.image` | `ImageViewerFragment`: удалить картинку |
 
-### Настройки и прочее (3)
+### Настройки (2)
 
 | Диалог | Пакет | Где |
 |---|---|---|
 | `MaterialListPreferenceDialogFragmentCompat` | `ui` | диалог выбора у `ListPreference` |
 | `RootStrategyPreference.DialogFragment` | `settings` | выбор режима root (вложенный класс) |
-| `LicensesDialogFragment` | `ui` | «Лицензии» в `AboutFragment` |
 
 ### Абстрактные базы (2)
 
@@ -198,9 +196,8 @@
 | Элементы списка | `CheckableFrameLayout`, `CheckableForegroundLinearLayout`, `AspectRatioImageView`, `DisabledAlphaImageView`, `AutoGoneTextView` |
 | Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` (диалоги хранилищ и закладок), `ScrollingChildEditText`, `FixLayoutSearchView`, `AllowSoftInputHackAlertDialogCustomView` |
 | Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `ViewPagerTransformers` |
-| Лицензии | `LicensesDialogExtensions` |
 
-Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание), `subsampling-scale-image-view` и PhotoView (картинки), `preferencex`, `simplemenu-preference`, `licensesdialog`, `insetter`, `swiperefreshlayout`.
+Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание), `subsampling-scale-image-view` и PhotoView (картинки), `preferencex`, `simplemenu-preference`, `insetter`, `swiperefreshlayout`. `licensesdialog` — только данные лицензий для `AboutScreen` (разбор `raw/licenses.xml`, тексты лицензий).
 
 ## Прочий UI вне экранов
 

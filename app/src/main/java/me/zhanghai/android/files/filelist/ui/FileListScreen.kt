@@ -69,7 +69,7 @@ internal fun FileListScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .semantics { testTagsAsResourceId = true }, // testTag виден UI-тестам как id
+            .semantics { testTagsAsResourceId = true }, // testTag виден в дереве accessibility как id
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Фон панели уходит под строку состояния, как у AppBarLayout с fitsSystemWindows

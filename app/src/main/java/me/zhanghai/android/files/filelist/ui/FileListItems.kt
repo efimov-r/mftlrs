@@ -539,8 +539,8 @@ private fun FileGridCheckbox(
 }
 
 // Элемент целиком: тап, контекстное меню в месте нажатия (долгое нажатие, правая кнопка мыши), фон выделения;
-// недоступный приглушён целиком. В режиме выбора для TalkBack и тестов — отмечен или нет. testTag — контракт
-// UI-тестов (docs/ai/testing.md)
+// недоступный приглушён целиком. В режиме выбора для TalkBack — отмечен или нет. testTag — id элемента в
+// дереве accessibility (mobile-mcp)
 @Composable
 private fun FileItemContainer(
     isChecked: Boolean,

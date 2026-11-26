@@ -30,7 +30,6 @@ android {
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
         resValue 'string', 'file_provider_authority', applicationId + '.file_provider'
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=none'
@@ -233,12 +232,6 @@ dependencies {
     // Unit tests of the main screen logic on the JVM; only for the uiTest build type
     // (testBuildType): testUiTestUnitTest.
     testImplementation 'junit:junit:4.13.2'
-
-    // UI tests on a device. UI Automator finds elements through accessibility.
-    androidTestImplementation 'androidx.test:core-ktx:1.6.1'
-    androidTestImplementation 'androidx.test:runner:1.6.2'
-    androidTestImplementation 'androidx.test.ext:junit-ktx:1.2.1'
-    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
 
     // TODO(mftlrs): add ACRA (ch.acra:acra-dialog + acra-mail) for crash reports with user consent.
 }

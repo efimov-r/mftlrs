@@ -181,7 +181,7 @@ private fun NavigationList(
     LazyColumn(
         modifier = modifier
             .semantics { testTagsAsResourceId = true } // нижняя панель — в своём окне, вне FileListScreen
-            .testTag("navigation"), // контейнер навигации для UI-тестов
+            .testTag("navigation"), // id контейнера навигации в дереве accessibility
         contentPadding = contentPadding,
     ) {
         itemsIndexed(items) { index, item ->

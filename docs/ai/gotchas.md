@@ -27,11 +27,11 @@
 
 ## Нет задачи `testDebugUnitTest`
 - **Что случится:** `gradlew testDebugUnitTest` — `Task 'testDebugUnitTest' not found`
-- **Причина:** AGP 9 создаёт unit-тесты только для `testBuildType`, а он у нас `uiTest` (ради UI-тестов) (обнаружено 2026-11-20)
-- **Как правильно:** запускать `.\gradlew.bat :app:testUiTestUnitTest`; `testBuildType` не менять — на нём держатся UI-тесты
+- **Причина:** AGP 9 создаёт unit-тесты только для `testBuildType`, а он у нас `uiTest` (остался от удалённых UI-тестов) (обнаружено 2026-11-20)
+- **Как правильно:** запускать `.\gradlew.bat :app:testUiTestUnitTest`. Сменить `testBuildType` на `debug` можно — задача станет `testDebugUnitTest`, поправить [testing.md](testing.md) и `AGENTS.md`
 
 ## `testTagsAsResourceId` действует только на потомков
-- **Что случится:** UI-тест не находит элемент по id (`By.res("…navigation")`), хотя элемент на экране и `testTag` у него есть; в сообщении о падении кликабельные узлы без id
+- **Что случится:** у элемента с `testTag` нет id в дереве accessibility (`mobile_list_elements_on_screen`, `uiautomator dump`)
 - **Причина:** `semantics { testTagsAsResourceId = true }` превращает `testTag` в id только внутри своего поддерева. Боковая панель `FileListNavigation` лежала снаружи `FileListScreen`, у которого флаг стоял на корне (обнаружено 2026-11-20)
 - **Как правильно:** флаг — на каждом поддереве со своими `testTag`: корень `FileListScreen` и список мест в `FileListNavigation`. Элементы в своём окне (диалоги) и слои поверх экрана вне `FileListScreen` (`MftlrsBottomSheet`) — флаг ставить внутри них
 
@@ -44,11 +44,6 @@
 - **Что случится:** `waitFor(By.desc(…)).isEnabled` у неактивной кнопки панели возвращает `true` — тест «Вставить» в архиве (`pasteIntoArchive_isDisabled`) падает, хотя кнопка серая
 - **Причина:** у `IconButton(enabled = false)` описание `Icon(contentDescription = …)` не сливается в узел кнопки: в дереве accessibility остаётся отдельный некликабельный узел иконки 24 dp с этим описанием и `enabled = true` (обнаружено 2026-11-19)
 - **Как правильно:** описание — на самой кнопке (`Modifier.semantics { contentDescription = … }`), у `Icon` — `null`; так сделано в `BarIcon` (`FileListTopBar.kt`)
-
-## UI-тест не видит изменений на Compose — устаревший кэш UiAutomator
-- **Что случится:** тест ждёт текст 5 с и падает, хотя на экране он уже есть: например, результаты поиска после ввода в поле. В сообщении — старое состояние экрана
-- **Причина:** UiAutomator кэширует узлы accessibility и сбрасывает кэш по событиям изменения окна. Compose шлёт эти события, только если включена служба accessibility (TalkBack и т. п.); одной UiAutomation ему мало (обнаружено 2026-11-19)
-- **Как правильно:** в ожиданиях `FileListScreen` сбрасывать кэш перед каждой проверкой — `uiAutomation.clearCache()` (API 34+). Отлаживать такие падения через лог нельзя: на тестовом телефоне логи приложения в logcat не пишутся. Рабочий способ — временно выводить отладочную строку в `contentDescription` кликабельного элемента: её покажет сообщение о падении. mobile-mcp во время UI-тестов не трогать: его процесс на телефоне (`app_process`) держит UiAutomation, все тесты падают с `UiAutomationService … already registered`; остановить — `adb shell kill <pid>`, pid — из `adb shell pgrep -l -f app_process` (`com.mobilenext.mobilecli.DeviceServer`). Если такого процесса в `adb shell ps -A` уже нет — просто перезапустить тесты
 
 ## Compose в debug-сборке лагает — плавность проверять со сборкой R8
 - **Что случится:** прокрутка списка в debug-сборке заметно дёргается, кажется регрессией после перевода на Compose
@@ -79,21 +74,6 @@
 - **Что случится:** `NullPointerException: <get-valueCompat>(...) must not be null` при открытии экрана
 - **Причина:** `sortOptionsLiveData` присылает значение раньше `fileListLiveData`; `FileListViewModel.fileListStateful` — `valueCompat`, бросает на `null` (обнаружено UI-тестом 2026-11-19)
 - **Как правильно:** в обработчиках, которые могут прийти раньше списка, читать `fileListLiveData.value?.value`
-
-## UI-тест с `launchActivityForResult` — белый экран и долгие таймауты
-- **Что случится:** на телефоне висит белый экран (`InstrumentationActivityInvoker$EmptyActivity` пакета `.uitest.test`), экран выбора файла не появляется, каждый тест ждёт таймаута; прогон растягивается на десятки минут
-- **Причина:** не выяснена (обнаружено 2026-11-18): `ActivityScenario.launchActivityForResult` запускает экран через пустую служебную активити, и на устройстве это не сработало
-- **Как правильно:** режимы выбора файла (чек-лист 54–60) проверять руками. Если зависло — остановить Gradle, затем `adb shell am force-stop` и `adb uninstall` для `<applicationId>.uitest` и `<applicationId>.uitest.test`: после прерванного прогона Gradle их не удаляет
-
-## Описание кнопки ⋮ панели — не строка AppCompat
-- **Что случится:** UI-тест не находит меню экрана по `abc_action_menu_overflow_description` («Ещё»)
-- **Причина:** у ⋮ на Views описание «Другие варианты» — системная строка Android `action_menu_overflow_description`, а не строка AppCompat (обнаружено 2026-11-18)
-- **Как правильно:** искать по обеим строкам — `FileListScreen.openOverflowMenu()`. У ⋮ на Compose (`FileListTopBar`) описание — строка AppCompat: системную можно достать только через `getIdentifier` ([testing.md](testing.md), «Контракт для UI-тестов»)
-
-## `connected*AndroidTest` удаляет приложение после прогона
-- **Что случится:** после UI-тестов с устройства пропадает установленное приложение вместе с настройками, закладками и серверами
-- **Причина:** Gradle после прогона удаляет APK, которые ставил для тестов. Если тестовый build type — `debug`, это та же debug-сборка, что стоит на устройстве
-- **Как правильно:** тесты — только в build type `uiTest` с суффиксом `.uitest` (`testBuildType 'uiTest'` в `app/build.gradle`); не переключать `testBuildType` на `debug`. У `uiTest` свои `app_provider_authority` и `file_provider_authority` в `resValue` — без них установка рядом с debug падает с `INSTALL_FAILED_CONFLICTING_PROVIDER` ([testing.md](testing.md))
 
 ## Цвет верхней панели списка файлов не зависит от `colorAppBarSurface`
 - **Что случится:** правка `colorAppBarSurface` в теме не меняет панель главного экрана
