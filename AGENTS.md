@@ -4,7 +4,7 @@
 
 ## Стек
 
-- **Языки:** Kotlin 2.4 — почти весь код; Java — 8 классов в чужих пакетах для доступа к package-private API библиотек; C — JNI (`syscall.c`, `hiddenapi.c`); AIDL — IPC с root-процессом.
+- **Языки:** Kotlin 2.4 — почти весь код; Java — 5 классов в чужих пакетах для доступа к package-private API библиотек; C — JNI (`syscall.c`, `hiddenapi.c`); AIDL — IPC с root-процессом.
 - **Сборка:** Gradle 9.6, Groovy DSL (`build.gradle`, не `.kts`), AGP 9.4.1, один модуль `:app`, NDK + CMake (`app/CMakeLists.txt`). Версии библиотек — прямо в `app/build.gradle`, без version catalog.
 - **Android:** minSdk 26 (у upstream — 23), targetSdk 36, compileSdk 37; Java 11 + core library desugaring.
 - **UI:** Android Views + ViewBinding, Fragments, ViewModel + LiveData, Material Components, только Material 3: две фиксированные темы, светлая и тёмная. Compose (BOM, Material 3, `runtime-livedata`, `coil-compose`): на нём главный экран и «Свойства», тема — `ui/theme/MftlrsTheme.kt`, готовые элементы — [docs/ai/compose.md](docs/ai/compose.md); остальные экраны пока на Views.
@@ -54,7 +54,7 @@ app/src/main/
 │   ├── coil/            — миниатюры: картинки, видео, PDF, иконки APK
 │   ├── util/, compat/   — расширения, обёртки над API разных версий Android
 │   └── about/, terminal/, hiddenapi/
-├── java/{androidx,at,com,net}/ — классы в пакетах библиотек: доступ к их package-private API
+├── java/{at,com,net}/   — классы в пакетах библиотек: доступ к их package-private API
 ├── aidl/                — интерфейсы IPC с root-процессом
 ├── jni/                 — syscall.c (Linux syscalls), hiddenapi.c
 └── res/                 — ресурсы; 22 перевода, включая values-ru
