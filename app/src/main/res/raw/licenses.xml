@@ -23,6 +23,48 @@
     </notice>
 
     <notice>
+        <name>Kotlin</name>
+        <url>https://github.com/JetBrains/kotlin</url>
+        <copyright>Copyright 2010 JetBrains s.r.o. and Kotlin Programming Language contributors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>kotlinx.coroutines</name>
+        <url>https://github.com/Kotlin/kotlinx.coroutines</url>
+        <copyright>Copyright 2016 JetBrains s.r.o. and contributors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Android Jetpack (AndroidX, Jetpack Compose)</name>
+        <url>https://github.com/androidx/androidx</url>
+        <copyright>Copyright The Android Open Source Project</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Material Components for Android</name>
+        <url>https://github.com/material-components/material-components-android</url>
+        <copyright>Copyright 2015 The Android Open Source Project</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Accompanist</name>
+        <url>https://github.com/google/accompanist</url>
+        <copyright>Copyright 2020 The Android Open Source Project</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>desugar_jdk_libs</name>
+        <url>https://github.com/google/desugar_jdk_libs</url>
+        <copyright>Copyright Oracle and/or its affiliates</copyright>
+        <license>GNU General Public License 2.0</license>
+    </notice>
+
+    <notice>
         <name>AndroidSVG</name>
         <url>https://github.com/BigBadaboom/androidsvg</url>
         <copyright>Copyright 2013 Paul LeBeau, Cave Rock Software Ltd.</copyright>
@@ -37,17 +79,24 @@
     </notice>
 
     <notice>
-        <name>Stetho</name>
-        <url>https://github.com/facebook/stetho</url>
-        <copyright>Copyright 2015 Facebook Inc.</copyright>
-        <license>BSD 3-Clause License</license>
-    </notice>
-
-    <notice>
         <name>dav4jvm</name>
         <url>https://github.com/bitfireAT/dav4jvm</url>
         <copyright>Copyright 2015 dav4jvm contributors</copyright>
         <license>Mozilla Public License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>OkHttp</name>
+        <url>https://github.com/square/okhttp</url>
+        <copyright>Copyright 2019 Square, Inc.</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Okio</name>
+        <url>https://github.com/square/okio</url>
+        <copyright>Copyright 2013 Square, Inc.</copyright>
+        <license>Apache Software License 2.0</license>
     </notice>
 
     <notice>
@@ -86,10 +135,17 @@
     </notice>
 
     <notice>
-        <name>ThreeTenABP</name>
-        <url>https://github.com/JakeWharton/ThreeTenABP</url>
-        <copyright>Copyright 2015 Jake Wharton</copyright>
+        <name>ASN.1 (asn-one)</name>
+        <url>https://github.com/hierynomus/asn-one</url>
+        <copyright>Copyright 2016 Jeroen van Erp</copyright>
         <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>MBassador</name>
+        <url>https://github.com/bennidi/mbassador</url>
+        <copyright>Copyright 2012 Benjamin Diedrichsen</copyright>
+        <license>MIT License</license>
     </notice>
 
     <notice>
@@ -100,6 +156,27 @@
     </notice>
 
     <notice>
+        <name>sshj</name>
+        <url>https://github.com/hierynomus/sshj</url>
+        <copyright>Copyright 2009 sshj contributors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Bouncy Castle</name>
+        <url>https://www.bouncycastle.org</url>
+        <copyright>Copyright 2000 The Legion of the Bouncy Castle Inc.</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>Guava</name>
+        <url>https://github.com/google/guava</url>
+        <copyright>Copyright 2007 The Guava Authors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
         <name>Apache Commons Net</name>
         <url>https://commons.apache.org/proper/commons-net/</url>
         <copyright>Copyright 2003 The Apache Software Foundation</copyright>
@@ -107,9 +184,30 @@
     </notice>
 
     <notice>
+        <name>Apache Commons IO</name>
+        <url>https://commons.apache.org/proper/commons-io/</url>
+        <copyright>Copyright 2002 The Apache Software Foundation</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Apache Commons Lang</name>
+        <url>https://commons.apache.org/proper/commons-lang/</url>
+        <copyright>Copyright 2001 The Apache Software Foundation</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
         <name>Insetter</name>
         <url>https://github.com/chrisbanes/insetter</url>
         <copyright>Copyright 2019 Google LLC</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>PreferenceX</name>
+        <url>https://github.com/Gericop/Android-Support-Preference-V7-Fix</url>
+        <copyright>Copyright 2018 Takisoft</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
 
@@ -237,5 +335,19 @@
         <url>https://mina.apache.org/ftpserver-project/index.html</url>
         <copyright>Copyright 2003 The Apache Software Foundation</copyright>
         <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Apache MINA</name>
+        <url>https://mina.apache.org</url>
+        <copyright>Copyright 2004 The Apache Software Foundation</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>SLF4J</name>
+        <url>https://www.slf4j.org</url>
+        <copyright>Copyright 2004 QOS.ch Sarl (Switzerland)</copyright>
+        <license>MIT License</license>
     </notice>
 </notices>
