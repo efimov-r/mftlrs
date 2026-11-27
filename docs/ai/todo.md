@@ -155,7 +155,6 @@ filelist/
         ├── CreateNamePage.kt     «+»: имя файла или папки
         ├── CreateLinkPage.kt     «+»: ссылка
         ├── CreateLinksPage.kt    «Создать ссылки здесь»
-        ├── SymbolicLinkParts.kt  общее у двух окон ссылок: «Абсолютная | Относительная», строка цели, ошибка
         ├── CopyPathPage.kt       «Копировать путь»
         ├── BrokenLinkPage.kt     «Битая ссылка»
         ├── ExitPage.kt           «Закрыть mftlrs?»
@@ -299,7 +298,7 @@ adb shell "run-as <applicationId> sh -c 'mkdir -p files/test/target_dir && echo 
   - Compose, компоненты M3 (`Button`, `IconButton`, `FilledTonalButton`, `SegmentedButton`, меню) рисуют волну сами, `LocalIndication` не читают: `LocalRippleConfiguration provides null` выключает волну, но не даёт отклика — подсветку рисовать самим (обёртки `Mftlrs*` или модификатор по `interactionSource`); обработчики нажатий — примерно в 36 файлах;
   - Views (настройки, хранилища, просмотр, FTP, диалоги на фрагментах) — атрибуты темы (`selectableItemBackground`, `colorControlHighlight`) на свой drawable с состоянием «нажато», `rippleColor` у `MaterialButton`, 14 явных `selectableItemBackground` в разметке;
   - системные окна («Поделиться», выбор приложения) — волна останется;
-  - производительность — без разницы; риск — разнобой, пока не пройдены все места. Сегментированные переключатели (`SymbolicLinkKindRow` в `filelist/ui/page/SymbolicLinkParts.kt`, `filelist/ui/page/ViewSortPage.kt`) можно сделать первыми.
+  - производительность — без разницы; риск — разнобой, пока не пройдены все места. Сегментированные переключатели (все — `ui/compose/MftlrsSegmentedRow.kt`) можно сделать первыми.
   - Весь вид iOS (компоненты, листы, размытие фона) не делаем: по сути новый дизайн, размытие (`RenderEffect`) — только Android 12+ и нагружает GPU.
 - [ ] Подумать про шрифт приложения (владелец, 2026-11-26). Сейчас — системный (Roboto или шрифт прошивки) через типографику M3. SF Pro (шрифт iOS) нельзя: по лицензии Apple — только для приложений на платформах Apple. Решить: оставить системный или взять свой (открытая лицензия, совместимая с GPLv3, например OFL), чем он лучше и сколько добавит к APK
 

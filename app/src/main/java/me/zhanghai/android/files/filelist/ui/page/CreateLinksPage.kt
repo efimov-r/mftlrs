@@ -32,7 +32,10 @@ import me.zhanghai.android.files.file.relativizeSymbolicLinkTarget
 import me.zhanghai.android.files.filelist.CreateSymbolicLinksError
 import me.zhanghai.android.files.filelist.NameInput
 import me.zhanghai.android.files.filelist.SymbolicLinkCreationViewModel
+import me.zhanghai.android.files.filelist.ui.CreateLinksErrorText
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
+import me.zhanghai.android.files.filelist.ui.SymbolicLinkKindRow
+import me.zhanghai.android.files.filelist.ui.SymbolicLinkTargetLine
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole

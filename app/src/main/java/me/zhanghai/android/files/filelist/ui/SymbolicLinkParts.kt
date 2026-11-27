@@ -3,14 +3,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package me.zhanghai.android.files.filelist.ui.page
+package me.zhanghai.android.files.filelist.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,27 +15,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.CreateSymbolicLinksError
+import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
 
-// Общее у окна «Создать ссылки здесь» (CreateLinksPage) и «+» → «Ссылка» (CreateLinkPage)
+// Общее у окна «Создать ссылки здесь» (page/CreateLinksPage) и «+» → «Ссылка» (page/CreateLinkPage)
 
 // «Абсолютная | Относительная» — как записать цель в новую ссылку
 @Composable
 internal fun SymbolicLinkKindRow(isRelative: Boolean, onIsRelativeChange: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        listOf(false, true).forEachIndexed { index, relative ->
-            SegmentedButton(
-                selected = isRelative == relative,
-                onClick = { onIsRelativeChange(relative) },
-                shape = SegmentedButtonDefaults.itemShape(index, 2),
-            ) {
-                Text(
-                    stringResource(
-                        if (relative) R.string.file_list_create_link_relative else R.string.file_list_create_link_absolute
-                    )
-                )
-            }
-        }
-    }
+    MftlrsSegmentedRow(
+        options = listOf(false, true),
+        selected = isRelative,
+        label = {
+            stringResource(if (it) R.string.file_list_create_link_relative else R.string.file_list_create_link_absolute)
+        },
+        onSelect = onIsRelativeChange,
+    )
 }
 
 // Что запишется в ссылку: «→ /data/…/target.txt» или «→ ../target.txt». Одной строкой, сокращение посередине:

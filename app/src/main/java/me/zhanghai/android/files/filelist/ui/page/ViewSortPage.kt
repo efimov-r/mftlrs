@@ -14,13 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SingleChoiceSegmentedButtonRowScope
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -43,6 +36,7 @@ import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.settings.FileSortOptions.By
 import me.zhanghai.android.files.settings.FileSortOptions.Order
 import me.zhanghai.android.files.settings.FileViewType
+import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PageFrame
@@ -55,7 +49,6 @@ private const val SCRIM_ALPHA = 0.12f // слабее обычного: спис
 
 private val HORIZONTAL_PADDING = 16.dp
 private val ITEM_MIN_HEIGHT = 48.dp
-private val SEGMENT_MIN_FONT_SIZE = 11.sp
 
 private const val TAG = "viewSortPanel"
 
@@ -89,40 +82,58 @@ private fun ViewSortPageContent(
     val isSearch = state.isSearchExpanded
     val isDirectoriesFirst = if (isSearch) state.isSearchDirectoriesFirst else sortOptions.isDirectoriesFirst
 
-    SingleChoiceSegmentedButtonRow(
+    MftlrsSegmentedRow(
+        options = listOf(FileViewType.LIST, FileViewType.GRID),
+        selected = state.viewType,
+        label = {
+            stringResource(
+                when (it) {
+                    FileViewType.LIST -> R.string.file_list_action_view_list
+                    FileViewType.GRID -> R.string.file_list_action_view_grid
+                }
+            )
+        },
+        onSelect = {
+            onAction(
+                when (it) {
+                    FileViewType.LIST -> FileListTopBarAction.VIEW_LIST
+                    FileViewType.GRID -> FileListTopBarAction.VIEW_GRID
+                }
+            )
+        },
         modifier = Modifier
             .testTag(TAG)
-            .fillMaxWidth()
             .padding(horizontal = HORIZONTAL_PADDING),
-    ) {
-        Segment(0, 2, R.string.file_list_action_view_list, state.viewType == FileViewType.LIST) {
-            onAction(FileListTopBarAction.VIEW_LIST)
-        }
-        Segment(1, 2, R.string.file_list_action_view_grid, state.viewType == FileViewType.GRID) {
-            onAction(FileListTopBarAction.VIEW_GRID)
-        }
-    }
+    )
 
     if (!isSearch) {
-        SingleChoiceSegmentedButtonRow(
+        MftlrsSegmentedRow(
+            options = listOf(By.NAME, By.TYPE, By.SIZE, By.LAST_MODIFIED),
+            selected = sortOptions.by,
+            label = {
+                stringResource(
+                    when (it) {
+                        By.NAME -> R.string.file_list_action_sort_by_name
+                        By.TYPE -> R.string.file_list_action_sort_by_type
+                        By.SIZE -> R.string.file_list_action_sort_by_size
+                        By.LAST_MODIFIED -> R.string.file_list_action_sort_by_last_modified
+                    }
+                )
+            },
+            onSelect = {
+                onAction(
+                    when (it) {
+                        By.NAME -> FileListTopBarAction.SORT_BY_NAME
+                        By.TYPE -> FileListTopBarAction.SORT_BY_TYPE
+                        By.SIZE -> FileListTopBarAction.SORT_BY_SIZE
+                        By.LAST_MODIFIED -> FileListTopBarAction.SORT_BY_LAST_MODIFIED
+                    }
+                )
+            },
             modifier = Modifier
-                .fillMaxWidth()
                 .padding(horizontal = HORIZONTAL_PADDING)
                 .padding(top = 12.dp, bottom = 4.dp),
-        ) {
-            Segment(0, 4, R.string.file_list_action_sort_by_name, sortOptions.by == By.NAME) {
-                onAction(FileListTopBarAction.SORT_BY_NAME)
-            }
-            Segment(1, 4, R.string.file_list_action_sort_by_type, sortOptions.by == By.TYPE) {
-                onAction(FileListTopBarAction.SORT_BY_TYPE)
-            }
-            Segment(2, 4, R.string.file_list_action_sort_by_size, sortOptions.by == By.SIZE) {
-                onAction(FileListTopBarAction.SORT_BY_SIZE)
-            }
-            Segment(3, 4, R.string.file_list_action_sort_by_last_modified, sortOptions.by == By.LAST_MODIFIED) {
-                onAction(FileListTopBarAction.SORT_BY_LAST_MODIFIED)
-            }
-        }
+        )
         SwitchItem(R.string.file_list_action_sort_order_ascending, sortOptions.order == Order.ASCENDING) {
             onAction(FileListTopBarAction.SORT_ORDER_ASCENDING)
         }
@@ -140,39 +151,6 @@ private fun ViewSortPageContent(
     HorizontalDivider(modifier = Modifier.padding(horizontal = HORIZONTAL_PADDING, vertical = 4.dp))
     SwitchItem(R.string.file_list_action_show_hidden_files, state.showHiddenFiles) {
         onAction(FileListTopBarAction.SHOW_HIDDEN_FILES)
-    }
-}
-
-// Галочка — только в ряду из двух (правило владельца, compose.md): из двух без неё не видно, какой выбран; от трёх
-// выбранный виден по заливке, а галочка отняла бы место у текста. Длинный текст уменьшается до SEGMENT_MIN_FONT_SIZE,
-// дальше — многоточие
-@Composable
-private fun SingleChoiceSegmentedButtonRowScope.Segment(
-    index: Int,
-    count: Int,
-    @StringRes textRes: Int,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    SegmentedButton(
-        selected = isSelected,
-        onClick = onClick,
-        shape = SegmentedButtonDefaults.itemShape(index = index, count = count),
-        icon = if (count <= 2) {
-            { SegmentedButtonDefaults.Icon(isSelected) }
-        } else {
-            {}
-        },
-    ) {
-        Text(
-            text = stringResource(textRes),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = SEGMENT_MIN_FONT_SIZE,
-                maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
-            ),
-        )
     }
 }
 
