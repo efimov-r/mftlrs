@@ -77,6 +77,7 @@ import me.zhanghai.android.files.filelist.ui.page.BrokenLinkPage
 import me.zhanghai.android.files.filelist.ui.page.CreateLinksPage
 import me.zhanghai.android.files.filelist.ui.page.CreateNamePage
 import me.zhanghai.android.files.filelist.ui.page.CreatePage
+import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.provider.archive.archiveRefresh
@@ -461,6 +462,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     internal val copyPathStack = MftlrsPageStack("copyPath")
     internal val brokenLinkStack = MftlrsPageStack("brokenLink")
     internal val exitStack = MftlrsPageStack("exit") // «Закрыть mftlrs?», открывает FileListExitConfirmation
+    internal val viewSortStack = MftlrsPageStack("viewSort")
 
     private var lastIsSearching = false
 
@@ -953,6 +955,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Каждое открытие — новые записи стека: поля пустые, результат прежнего открытия не принимается
     internal fun openCreate(directoryOnly: Boolean) {
         createStack.reset(if (directoryOnly) CreateNamePage(isDirectory = true) else CreatePage(currentPath))
+    }
+
+    internal fun openViewSort() {
+        viewSortStack.reset(ViewSortPage)
     }
 
     // The name of a single link: empty — the button is disabled without a message.

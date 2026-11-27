@@ -6,10 +6,12 @@
 package me.zhanghai.android.files.filelist.ui.page
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +28,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java8.nio.file.Path
 import kotlinx.coroutines.flow.drop
@@ -34,6 +37,7 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.parseSymbolicLinkTargetInput
 import me.zhanghai.android.files.file.relativizeSymbolicLinkTarget
+import me.zhanghai.android.files.filelist.CreateSymbolicLinksError
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.NameInput
 import me.zhanghai.android.files.filelist.SymbolicLinkCreationViewModel
@@ -45,6 +49,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.util.ParcelableParceler
@@ -99,58 +104,156 @@ internal data class CreateLinkPage(val directory: @WriteWith<ParcelableParceler>
             else -> target.toString()
         }
 
-        MftlrsChoice(
-            buttons = listOf(
-                MftlrsChoiceButton(
-                    stringResource(if (creation.error != null) R.string.retry else R.string.file_list_action_create),
-                    MftlrsChoiceRole.PRIMARY,
-                    create,
-                ),
-                MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL) { close() },
-            ),
-            buttonsInRow = true,
-        ) {
-            OutlinedTextField(
-                state = targetField,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.file_create_link_target)) },
-                trailingIcon = {
-                    IconButton(
-                        onClick = {
-                            focusManager.clearFocus()
-                            pickTarget.launch(directory)
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.directory_icon_white_24dp),
-                            contentDescription = stringResource(R.string.file_create_link_pick_target),
-                        )
-                    }
-                },
-                isError = isTargetInvalid,
-                supportingText = if (isTargetInvalid) {
-                    { Text(stringResource(R.string.file_list_path_error_invalid)) }
-                } else {
-                    null
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-            OutlinedTextField(
-                state = nameField,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.file_list_create_link_name)) },
-                isError = nameErrorRes != null,
-                supportingText = nameErrorRes?.let { { Text(stringResource(it)) } },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                onKeyboardAction = { create?.invoke() },
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-            SymbolicLinkKindRow(isRelative = isRelative, onIsRelativeChange = { isRelative = it })
-            SymbolicLinkTargetLine(targetString)
-            creation.error?.let { CreateLinksErrorText(it) }
-        }
+        CreateLinkPageContent(
+            targetField = targetField,
+            nameField = nameField,
+            isTargetInvalid = isTargetInvalid,
+            nameErrorRes = nameErrorRes,
+            isRelative = isRelative,
+            onIsRelativeChange = { isRelative = it },
+            targetString = targetString,
+            error = creation.error,
+            onPickTarget = {
+                focusManager.clearFocus()
+                pickTarget.launch(directory)
+            },
+            onCreate = create,
+            onCancel = { close() },
+        )
     }
+}
+
+@Composable
+private fun CreateLinkPageContent(
+    targetField: TextFieldState,
+    nameField: TextFieldState,
+    isTargetInvalid: Boolean,
+    @StringRes nameErrorRes: Int?,
+    isRelative: Boolean,
+    onIsRelativeChange: (Boolean) -> Unit,
+    targetString: String, // что запишется в ссылку; пустая — цели нет
+    error: CreateSymbolicLinksError?,
+    onPickTarget: () -> Unit,
+    onCreate: (() -> Unit)?, // null — «Создать» неактивна
+    onCancel: () -> Unit,
+) {
+    MftlrsChoice(
+        buttons = listOf(
+            MftlrsChoiceButton(
+                stringResource(if (error != null) R.string.retry else R.string.file_list_action_create),
+                MftlrsChoiceRole.PRIMARY,
+                onCreate,
+            ),
+            MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
+        ),
+        buttonsInRow = true,
+    ) {
+        OutlinedTextField(
+            state = targetField,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.file_create_link_target)) },
+            trailingIcon = {
+                IconButton(onClick = onPickTarget) {
+                    Icon(
+                        painter = painterResource(R.drawable.directory_icon_white_24dp),
+                        contentDescription = stringResource(R.string.file_create_link_pick_target),
+                    )
+                }
+            },
+            isError = isTargetInvalid,
+            supportingText = if (isTargetInvalid) {
+                { Text(stringResource(R.string.file_list_path_error_invalid)) }
+            } else {
+                null
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            lineLimits = TextFieldLineLimits.SingleLine,
+        )
+        OutlinedTextField(
+            state = nameField,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.file_list_create_link_name)) },
+            isError = nameErrorRes != null,
+            supportingText = nameErrorRes?.let { { Text(stringResource(it)) } },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            onKeyboardAction = { onCreate?.invoke() },
+            lineLimits = TextFieldLineLimits.SingleLine,
+        )
+        SymbolicLinkKindRow(isRelative = isRelative, onIsRelativeChange = onIsRelativeChange)
+        SymbolicLinkTargetLine(targetString)
+        error?.let { CreateLinksErrorText(it) }
+    }
+}
+
+@Composable
+private fun CreateLinkPagePreview(
+    isDialog: Boolean,
+    target: String,
+    name: String,
+    @StringRes nameErrorRes: Int? = null,
+    isRelative: Boolean = false,
+    targetString: String = target,
+    error: CreateSymbolicLinksError? = null,
+) {
+    PagePreview(title = stringResource(R.string.file_create_link_title), isDialog = isDialog, hasBack = true) {
+        CreateLinkPageContent(
+            targetField = rememberTextFieldState(target),
+            nameField = rememberTextFieldState(name),
+            isTargetInvalid = false,
+            nameErrorRes = nameErrorRes,
+            isRelative = isRelative,
+            onIsRelativeChange = {},
+            targetString = targetString,
+            error = error,
+            onPickTarget = {},
+            onCreate = if (target.isNotEmpty() && name.isNotEmpty() && nameErrorRes == null) ({}) else null,
+            onCancel = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateLinkPageEmptyPreview() {
+    CreateLinkPagePreview(isDialog = false, target = "", name = "")
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateLinkPageFilledPreview() {
+    CreateLinkPagePreview(
+        isDialog = true,
+        target = "/data/local/tmp/notes/target.txt",
+        name = "target.txt",
+        isRelative = true,
+        targetString = "notes/target.txt",
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateLinkPageNameErrorPreview() {
+    CreateLinkPagePreview(
+        isDialog = false,
+        target = "/data/local/tmp/notes/target.txt",
+        name = "target.txt",
+        nameErrorRes = R.string.file_name_error_already_exists,
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateLinkPageCreationErrorPreview() {
+    CreateLinkPagePreview(
+        isDialog = true,
+        target = "/data/local/tmp/notes/target.txt",
+        name = "target.txt",
+        error = CreateSymbolicLinksError(
+            failedNames = listOf("target.txt"),
+            totalCount = 1,
+            reason = "/data/local/tmp/target.txt: Permission denied",
+        ),
+    )
 }
 
 // Имя ссылки следует за целью, пока его не правили руками; любая правка убирает прежнюю ошибку

@@ -44,25 +44,36 @@ private const val WIDE_WINDOW_MIN_WIDTH_DP = 600
 
 private val DIALOG_TOP_PADDING = 24.dp // без шапки
 private val DIALOG_HEADER_TOP_PADDING = 8.dp
-private val SHEET_BOTTOM_PADDING = 16.dp // под страницей CONTENT, в прокрутке
+private val SHEET_BOTTOM_PADDING = 16.dp
 private val DIALOG_BOTTOM_PADDING = 24.dp
+private val POPOVER_TOP_PADDING = 16.dp // без шапки
+private val POPOVER_BOTTOM_PADDING = 8.dp
 
 // Окно шире 600 dp: окна — диалогом по центру, панель мест — слева, всегда видна. Уже — панели снизу. Не только
 // планшет: телефон в альбомной ориентации, DeX, широкое окно в split screen
 val Configuration.isMftlrsWideWindow: Boolean
     get() = screenWidthDp >= WIDE_WINDOW_MIN_WIDTH_DP
 
+// Вид окна стека и куда оно растёт при смене высоты
+internal enum class PageFrame(val growth: PageGrowth) {
+    SHEET(PageGrowth.UP), // панель снизу: узкое окно
+    DIALOG(PageGrowth.BOTH), // диалог по центру: широкое
+    POPOVER(PageGrowth.DOWN), // окно у кнопки: широкое, если у стека есть anchor
+}
+
 // Окно стека страниц. Ширину решает сам: окно уже 600 dp — панель снизу (MftlrsBottomSheet), шире — диалог по центру во
-// весь экран (PageDialog). Шапка («←», заголовок, «✕»), «Назад» (есть куда — назад, иначе закрыть), прокрутка CONTENT,
-// отступы сверху и снизу, смена страниц и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают.
-// Смена страницы и закрытие прячут клавиатуру. Ставить всегда, а не только когда окно открыто: панель уезжает с
-// анимацией. dialogWidth — ширина диалога у этого стека; в узком окне ширину задаёт экран
+// весь экран (PageDialog) или, если задан anchor, окно у этого элемента (PagePopover, без затемнения). Шапка («←»,
+// заголовок, «✕»), «Назад» (есть куда — назад, иначе закрыть), прокрутка CONTENT, отступы сверху и снизу, смена страниц
+// и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
+// клавиатуру. Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. dialogWidth — ширина окна в
+// широком окне у этого стека; в узком ширину задаёт экран
 @Composable
 fun MftlrsPageContainer(
     stack: MftlrsPageStack,
-    windowInsets: Insets, // px, системные панели — для панели снизу
+    windowInsets: Insets, // px, системные панели — для панели снизу и окна у кнопки
     imeInset: Int, // px, клавиатура снизу окна вместе с панелью навигации: панель снизу растёт над ней
     dialogWidth: Dp = MFTLRS_DIALOG_WIDTH,
+    anchor: MftlrsPageAnchor? = null,
 ) {
     val entries by stack.entries.collectAsState()
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
@@ -87,31 +98,44 @@ fun MftlrsPageContainer(
 
     val visible = top != null
     val scrimAlpha = pageScrimAlpha(transition)
-    val content = @Composable { isDialog: Boolean ->
-        PageStackContent(stack, transition, entryState, topId = top?.id, isWide = isWide, isDialog = isDialog)
+    val layerInsets = Insets.of(
+        windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
+    )
+    val content = @Composable { frame: PageFrame ->
+        PageStackContent(stack, transition, entryState, topId = top?.id, isWide = isWide, frame = frame)
     }
-    if (isWide) {
-        PageDialog(
-            visible = visible,
-            width = dialogWidth,
-            scrimAlpha = scrimAlpha,
-            onDismissRequest = { stack.close() },
-            onBack = { stack.back() },
-        ) {
-            content(true)
-        }
-    } else {
-        MftlrsBottomSheet(
-            visible = visible,
-            onDismissRequest = { stack.close() },
-            onBack = { stack.back() },
-            windowInsets = Insets.of(
-                windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
-            ),
-            scrimAlpha = scrimAlpha,
-        ) {
-            content(false)
-        }
+    when {
+        !isWide ->
+            MftlrsBottomSheet(
+                visible = visible,
+                onDismissRequest = { stack.close() },
+                onBack = { stack.back() },
+                windowInsets = layerInsets,
+                scrimAlpha = scrimAlpha,
+            ) {
+                content(PageFrame.SHEET)
+            }
+        anchor != null ->
+            PagePopover(
+                visible = visible,
+                anchor = anchor,
+                width = dialogWidth,
+                windowInsets = layerInsets,
+                onDismissRequest = { stack.close() },
+                onBack = { stack.back() },
+            ) {
+                content(PageFrame.POPOVER)
+            }
+        else ->
+            PageDialog(
+                visible = visible,
+                width = dialogWidth,
+                scrimAlpha = scrimAlpha,
+                onDismissRequest = { stack.close() },
+                onBack = { stack.back() },
+            ) {
+                content(PageFrame.DIALOG)
+            }
     }
 }
 
@@ -131,13 +155,13 @@ private fun PageStackContent(
     entryState: PageEntryState,
     topId: Long?, // null — окно закрывается
     isWide: Boolean,
-    isDialog: Boolean,
+    frame: PageFrame,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val from = transition.from?.takeIf { transition.isRunning }
-    val toHeader = headerState(transition.to, isDialog)
-    val fromHeader = from?.let { headerState(it, isDialog) }
+    val toHeader = headerState(transition.to, frame)
+    val fromHeader = from?.let { headerState(it, frame) }
 
     // Сразу, а не после анимации: поле уходящей страницы не держит клавиатуру. Новая страница с полем просит фокус
     // кадром позже
@@ -148,8 +172,8 @@ private fun PageStackContent(
 
     PageLayout(
         transition = transition,
-        isCentered = isDialog,
-        topArea = { side -> topArea(if (side === from) fromHeader!! else toHeader, isDialog) },
+        growth = frame.growth,
+        topArea = { side -> topArea(if (side === from) fromHeader!! else toHeader, frame) },
         header = {
             PageHeader(
                 from = fromHeader,
@@ -161,36 +185,50 @@ private fun PageStackContent(
         },
         page = { side ->
             entryState.Provide(side.entry) {
-                PageBody(stack, side.entry, isWide = isWide, isDialog = isDialog)
+                PageBody(stack, side.entry, isWide = isWide, frame = frame)
             }
         },
-        // Окно диалога и слой панели — вне FileListScreen: id из testTag страниц — со своим флагом
+        // Окно диалога и слои панели и окна у кнопки — вне FileListScreen: id из testTag страниц — со своим флагом
         modifier = Modifier.semantics { testTagsAsResourceId = true },
     )
 }
 
+// «✕» — у окон, которые не закрыть свайпом: диалог и окно у кнопки
 @Composable
-private fun headerState(side: PageSide, isDialog: Boolean): PageHeaderState {
+private fun headerState(side: PageSide, frame: PageFrame): PageHeaderState {
     val page = side.entry.page
     val title = page.title()
     return PageHeaderState(
         title = title,
         hasBack = side.hasBack,
-        hasClose = isDialog && title != null && !side.hasBack && !page.hasCancel,
+        hasClose = frame != PageFrame.SHEET && title != null && !side.hasBack && !page.hasCancel,
     )
 }
 
-// Место над страницей: шапка с отступом под ней; без шапки — ручка панели (она вне раскладки) или отступ диалога
-private fun topArea(header: PageHeaderState, isDialog: Boolean): Dp =
+// Место над страницей: шапка с отступом под ней; без шапки — ручка панели (она вне раскладки) или отступ окна
+internal fun topArea(header: PageHeaderState, frame: PageFrame): Dp =
     when {
-        header.isShown -> (if (isDialog) DIALOG_HEADER_TOP_PADDING else 0.dp) + PAGE_HEADER_HEIGHT + PAGE_HEADER_GAP
-        isDialog -> DIALOG_TOP_PADDING
-        else -> 0.dp
+        header.isShown ->
+            (if (frame == PageFrame.SHEET) 0.dp else DIALOG_HEADER_TOP_PADDING) + PAGE_HEADER_HEIGHT + PAGE_HEADER_GAP
+        else ->
+            when (frame) {
+                PageFrame.SHEET -> 0.dp
+                PageFrame.DIALOG -> DIALOG_TOP_PADDING
+                PageFrame.POPOVER -> POPOVER_TOP_PADDING
+            }
+    }
+
+// Под страницей CONTENT, в прокрутке
+internal fun contentBottomPadding(frame: PageFrame): Dp =
+    when (frame) {
+        PageFrame.SHEET -> SHEET_BOTTOM_PADDING
+        PageFrame.DIALOG -> DIALOG_BOTTOM_PADDING
+        PageFrame.POPOVER -> POPOVER_BOTTOM_PADDING
     }
 
 // CONTENT — в прокрутке, с отступом снизу внутри неё; FULL — на всё место, отступы снизу — у самой страницы (список)
 @Composable
-private fun PageBody(stack: MftlrsPageStack, entry: MftlrsPageEntry, isWide: Boolean, isDialog: Boolean) {
+private fun PageBody(stack: MftlrsPageStack, entry: MftlrsPageEntry, isWide: Boolean, frame: PageFrame) {
     val page = entry.page
     val scope = remember(isWide, stack, entry.id) { PageScopeImpl(isWide, stack, entry.id) }
     // Ключ — со своим префиксом: у страницы могут быть свои поля
@@ -200,7 +238,7 @@ private fun PageBody(stack: MftlrsPageStack, entry: MftlrsPageEntry, isWide: Boo
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(scrollState)
-                .padding(bottom = if (isDialog) DIALOG_BOTTOM_PADDING else SHEET_BOTTOM_PADDING)
+                .padding(bottom = contentBottomPadding(frame))
         MftlrsPageHeight.FULL -> Modifier.fillMaxSize()
     }
 

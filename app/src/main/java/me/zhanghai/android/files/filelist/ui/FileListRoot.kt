@@ -13,9 +13,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.dimensionResource
@@ -27,11 +24,13 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListPermissionDialog
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.filelist.ui.page.COPY_PATH_DIALOG_WIDTH
+import me.zhanghai.android.files.filelist.ui.page.VIEW_SORT_POPOVER_WIDTH
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationItemListLiveData
 import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
+import me.zhanghai.android.files.ui.page.rememberMftlrsPageAnchor
 import me.zhanghai.android.files.util.valueCompat
 
 // Экран для страниц окон главного экрана (filelist/ui/page/): не через viewModel() — у записи стека своё хранилище
@@ -113,9 +112,8 @@ private fun FileListRootContent(
     }
     // Нижнюю панель мест «Назад» закрывает сама: у неё своё окно
 
-    // «Вид и сортировка»: один флаг на нижнюю панель и popover — при смене ширины окна панель переезжает
-    var isViewSortOpen by rememberSaveable { mutableStateOf(false) }
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
+    val viewSortAnchor = rememberMftlrsPageAnchor() // кнопка «Вид и сортировка»: окно в широком окне — у неё
     val currentPath = viewModel.currentPathLiveData.observeAsState().value
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
@@ -148,8 +146,8 @@ private fun FileListRootContent(
                     onSearchCollapse = { viewModel.collapseSearch() },
                     onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
                     onSearchSubmit = { viewModel.onSearchSubmit(it) },
-                    isViewSortOpen = isViewSortOpen,
-                    onViewSortOpenChange = { isViewSortOpen = it },
+                    viewSortAnchor = viewSortAnchor,
+                    onViewSortOpen = { viewModel.openViewSort() },
                     onCreate = { viewModel.openCreate(directoryOnly = it) },
                     onAction = { viewModel.onTopBarAction(it) },
                 )
@@ -201,15 +199,15 @@ private fun FileListRootContent(
         )
     }
 
-    // После остальных BackHandler: «Назад» закрывает панель первой
-    FileListViewSortSheet(
-        visible = isViewSortOpen && !isWide,
-        state = state.topBar,
-        windowInsets = windowInsets,
-        onAction = { viewModel.onTopBarAction(it) },
-        onDismissRequest = { isViewSortOpen = false },
+    // Окна — стеки страниц FileListViewModel; после остальных BackHandler: «Назад» закрывает окно первым. Панель снизу
+    // растёт над клавиатурой, экран под ней стоит
+    MftlrsPageContainer(
+        viewModel.viewSortStack,
+        windowInsets,
+        imeInset,
+        dialogWidth = VIEW_SORT_POPOVER_WIDTH,
+        anchor = viewSortAnchor,
     )
-    // Окна — стеки страниц FileListViewModel; панель снизу растёт над клавиатурой, экран под ней стоит
     MftlrsPageContainer(viewModel.createStack, windowInsets, imeInset)
     MftlrsPageContainer(viewModel.createLinksStack, windowInsets, imeInset)
     MftlrsPageContainer(viewModel.copyPathStack, windowInsets, imeInset, dialogWidth = COPY_PATH_DIALOG_WIDTH)

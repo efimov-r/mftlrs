@@ -76,13 +76,21 @@ internal class PageTransitions {
     }
 }
 
+// Куда растёт окно при смене высоты: панель снизу — вверх (страницы прижаты к низу), диалог — в обе стороны (по
+// центру), окно у кнопки — вниз (к верху)
+internal enum class PageGrowth {
+    UP,
+    BOTH,
+    DOWN,
+}
+
 // Раскладка окна: шапка сверху и под ней страницы. CONTENT меряется по содержимому, FULL — по месту; высота окна —
-// между высотами двух страниц по доле перехода. Панель снизу растёт вверх (страницы прижаты к низу), диалог — в обе
-// стороны (страницы по центру). topArea — место над страницей: шапка с отступом или отступ без шапки
+// между высотами двух страниц по доле перехода, растёт по growth. topArea — место над страницей: шапка с отступом или
+// отступ без шапки
 @Composable
 internal fun PageLayout(
     transition: PageTransition,
-    isCentered: Boolean,
+    growth: PageGrowth,
     topArea: (PageSide) -> Dp,
     header: @Composable () -> Unit,
     page: @Composable (PageSide) -> Unit,
@@ -129,7 +137,11 @@ internal fun PageLayout(
 
         layout(width, height) {
             fun placePage(placeable: Placeable, x: Float, alpha: Float) {
-                val y = if (isCentered) top + (height - top - placeable.height) / 2 else height - placeable.height
+                val y = when (growth) {
+                    PageGrowth.UP -> height - placeable.height
+                    PageGrowth.BOTH -> top + (height - top - placeable.height) / 2
+                    PageGrowth.DOWN -> top
+                }
                 placeable.placeWithLayer(x.roundToInt(), y) { this.alpha = alpha }
             }
 

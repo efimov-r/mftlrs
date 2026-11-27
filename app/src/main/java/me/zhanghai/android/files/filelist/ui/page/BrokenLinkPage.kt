@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -23,8 +24,10 @@ import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
+import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.PagePreview
 
 // Тап по битой ссылке: что не так и «Удалить ссылку» — вместо системного «Открыть с» для inode/symlink. Внутри архива
 // удалить нельзя — одна «Закрыть»
@@ -40,25 +43,77 @@ internal data class BrokenLinkPage(val file: FileItem) : MftlrsPage {
     override fun MftlrsPageScope.Content() {
         val screen = LocalFileListViewModel.current
         val target = file.path.resolveSymbolicLinkTarget(file.symbolicLinkTarget.orEmpty()).toUserFriendlyString()
-        val buttons = if (file.path.fileSystem.isReadOnly) {
-            listOf(MftlrsChoiceButton(stringResource(R.string.close), MftlrsChoiceRole.CANCEL) { close() })
-        } else {
-            listOf(
-                MftlrsChoiceButton(stringResource(R.string.file_list_broken_link_delete), MftlrsChoiceRole.PRIMARY) {
-                    screen.deleteFiles(fileItemSetOf(file))
-                    close()
-                },
-                MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL) { close() },
-            )
-        }
 
-        MftlrsChoice(buttons = buttons) {
-            Text(
-                text = stringResource(R.string.file_list_broken_link_message_format, file.name, target),
-                modifier = Modifier.padding(bottom = 8.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        BrokenLinkPageContent(
+            name = file.name,
+            target = target,
+            canDelete = !file.path.fileSystem.isReadOnly,
+            onDelete = {
+                screen.deleteFiles(fileItemSetOf(file))
+                close()
+            },
+            onCancel = { close() },
+        )
+    }
+}
+
+@Composable
+private fun BrokenLinkPageContent(
+    name: String,
+    target: String, // полный путь цели
+    canDelete: Boolean, // false — ФС только для чтения: одна «Закрыть»
+    onDelete: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val buttons = if (canDelete) {
+        listOf(
+            MftlrsChoiceButton(stringResource(R.string.file_list_broken_link_delete), MftlrsChoiceRole.PRIMARY, onDelete),
+            MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
+        )
+    } else {
+        listOf(MftlrsChoiceButton(stringResource(R.string.close), MftlrsChoiceRole.CANCEL, onCancel))
+    }
+
+    MftlrsChoice(buttons = buttons) {
+        Text(
+            text = stringResource(R.string.file_list_broken_link_message_format, name, target),
+            modifier = Modifier.padding(bottom = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BrokenLinkPageSheetPreview() {
+    PagePreview(title = stringResource(R.string.file_list_broken_link_title), isDialog = false, hasCancel = true) {
+        BrokenLinkPageContent(
+            name = "link_broken",
+            target = "/data/local/tmp/test/missing",
+            canDelete = true,
+            onDelete = {},
+            onCancel = {},
+        )
+    }
+}
+
+// Внутри архива: удалить нельзя
+@PreviewLightDark
+@Composable
+private fun BrokenLinkPageReadOnlyPreview() {
+    PagePreview(
+        title = stringResource(R.string.file_list_broken_link_title),
+        isDialog = true,
+        width = MFTLRS_QUESTION_DIALOG_WIDTH,
+        hasCancel = true,
+    ) {
+        BrokenLinkPageContent(
+            name = "link_broken",
+            target = "/data/local/tmp/links.tar/missing",
+            canDelete = false,
+            onDelete = {},
+            onCancel = {},
+        )
     }
 }

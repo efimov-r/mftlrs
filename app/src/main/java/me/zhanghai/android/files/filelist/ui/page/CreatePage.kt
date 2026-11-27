@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -34,6 +35,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.canCreateSymbolicLinksIn
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.util.ParcelableParceler
 
 // «+»: что создать в directory — «Файл», «Папка» или «Ссылка» (если здесь ссылки можно создавать). Следующая страница
@@ -45,32 +47,47 @@ internal data class CreatePage(val directory: @WriteWith<ParcelableParceler> Pat
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .testTag("createPanel"),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        CreatePageContent(
+            canCreateLink = canCreateSymbolicLinksIn(directory),
+            onCreateFile = { open(CreateNamePage(isDirectory = false)) },
+            onCreateDirectory = { open(CreateNamePage(isDirectory = true)) },
+            onCreateLink = { open(CreateLinkPage(directory)) },
+        )
+    }
+}
+
+@Composable
+private fun CreatePageContent(
+    canCreateLink: Boolean,
+    onCreateFile: () -> Unit,
+    onCreateDirectory: () -> Unit,
+    onCreateLink: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 24.dp)
+            .testTag("createPanel"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ChoiceTile(
+            titleRes = R.string.file_list_action_create_file,
+            iconRes = R.drawable.file_icon_white_24dp,
+            modifier = Modifier.weight(1f),
+            onClick = onCreateFile,
+        )
+        ChoiceTile(
+            titleRes = R.string.file_list_action_create_directory,
+            iconRes = R.drawable.directory_icon_white_24dp,
+            modifier = Modifier.weight(1f),
+            onClick = onCreateDirectory,
+        )
+        if (canCreateLink) {
             ChoiceTile(
-                titleRes = R.string.file_list_action_create_file,
-                iconRes = R.drawable.file_icon_white_24dp,
+                titleRes = R.string.file_list_action_create_link,
+                iconRes = R.drawable.link_icon_control_normal_24dp,
                 modifier = Modifier.weight(1f),
-                onClick = { open(CreateNamePage(isDirectory = false)) },
+                onClick = onCreateLink,
             )
-            ChoiceTile(
-                titleRes = R.string.file_list_action_create_directory,
-                iconRes = R.drawable.directory_icon_white_24dp,
-                modifier = Modifier.weight(1f),
-                onClick = { open(CreateNamePage(isDirectory = true)) },
-            )
-            if (canCreateSymbolicLinksIn(directory)) {
-                ChoiceTile(
-                    titleRes = R.string.file_list_action_create_link,
-                    iconRes = R.drawable.link_icon_control_normal_24dp,
-                    modifier = Modifier.weight(1f),
-                    onClick = { open(CreateLinkPage(directory)) },
-                )
-            }
         }
     }
 }
@@ -103,5 +120,22 @@ private fun ChoiceTile(
                 style = MaterialTheme.typography.titleMedium,
             )
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CreatePageSheetPreview() {
+    PagePreview(title = stringResource(R.string.file_list_action_create), isDialog = false) {
+        CreatePageContent(canCreateLink = true, onCreateFile = {}, onCreateDirectory = {}, onCreateLink = {})
+    }
+}
+
+// Ссылки здесь создавать нельзя (папка пользователя)
+@PreviewLightDark
+@Composable
+private fun CreatePageDialogPreview() {
+    PagePreview(title = stringResource(R.string.file_list_action_create), isDialog = true) {
+        CreatePageContent(canCreateLink = false, onCreateFile = {}, onCreateDirectory = {}, onCreateLink = {})
     }
 }

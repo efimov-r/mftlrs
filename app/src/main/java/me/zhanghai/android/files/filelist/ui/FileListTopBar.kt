@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.integerResource
@@ -58,7 +57,8 @@ import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
-import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
+import me.zhanghai.android.files.ui.page.MftlrsPageAnchor
+import me.zhanghai.android.files.ui.page.mftlrsPageAnchor
 
 // Верхняя панель главного экрана — перенос CrossfadeSubtitleToolbar и menu/file_list.xml; поверх неё —
 // панель выделения, перенос OverlayToolbarActionMode с menu/file_list_select.xml и file_list_pick.xml
@@ -158,22 +158,23 @@ internal fun FileListTopBar(
     onSearchCollapse: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onSearchSubmit: (String) -> Unit,
-    isViewSortOpen: Boolean,
-    onViewSortOpenChange: (Boolean) -> Unit,
+    viewSortAnchor: MftlrsPageAnchor, // в широком окне «Вид и сортировка» — у кнопки
+    onViewSortOpen: () -> Unit, // окно «Вид и сортировка» (filelist/ui/page/ViewSortPage)
     onCreate: (directoryOnly: Boolean) -> Unit, // «+» или «Новая папка» при выборе папки и сохранении
     onAction: (FileListTopBarAction) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val viewSortButton = @Composable {
-        ViewSortButton(
-            state = state,
-            isPanelOpen = isViewSortOpen,
-            onPanelOpenChange = {
-                if (it) focusManager.clearFocus() // клавиатура поиска закрыла бы панель
-                onViewSortOpenChange(it)
-            },
-            onAction = onAction,
-        )
+        Box(modifier = Modifier.mftlrsPageAnchor(viewSortAnchor)) {
+            BarIcon(
+                iconRes = R.drawable.sort_icon_control_normal_24dp,
+                descriptionRes = R.string.file_list_action_view_sort,
+                onClick = {
+                    focusManager.clearFocus() // клавиатура поиска закрыла бы панель
+                    onViewSortOpen()
+                },
+            )
+        }
     }
     // При выборе нескольких файлов для другого приложения режим выбора включён всегда — кнопка не нужна
     val isSelectionToggleVisible =
@@ -394,32 +395,6 @@ private fun CreateButton(
                 onClick = { onCreate(true) },
             )
         PickOptions.Mode.OPEN_FILE, PickOptions.Mode.OPEN_ANY -> {}
-    }
-}
-
-// «Вид и сортировка»: кнопка и, в широком окне, всплывающая панель у неё. Нижнюю панель узкого окна ставит
-// FileListRoot — FileListViewSortPanel.kt
-@Composable
-private fun ViewSortButton(
-    state: FileListUiState.TopBar,
-    isPanelOpen: Boolean,
-    onPanelOpenChange: (Boolean) -> Unit,
-    onAction: (FileListTopBarAction) -> Unit,
-) {
-    Box {
-        BarIcon(
-            iconRes = R.drawable.sort_icon_control_normal_24dp,
-            descriptionRes = R.string.file_list_action_view_sort,
-            onClick = { onPanelOpenChange(true) },
-        )
-        if (LocalConfiguration.current.isMftlrsWideWindow) {
-            FileListViewSortPopover(
-                expanded = isPanelOpen,
-                state = state,
-                onAction = onAction,
-                onDismissRequest = { onPanelOpenChange(false) },
-            )
-        }
     }
 }
 

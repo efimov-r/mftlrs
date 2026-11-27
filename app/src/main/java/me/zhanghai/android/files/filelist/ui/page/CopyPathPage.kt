@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -30,6 +31,8 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_SHEET_WIDTH
+import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.util.ParcelableParceler
 
 // Ширина диалога «Копировать путь»: длинные пути — в широком окне диалог не сжимается по тексту
@@ -56,25 +59,42 @@ internal data class CopyPathPage(
             close()
         }
 
-        MftlrsChoice(
-            buttons = listOf(
-                MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL) { close() },
-            ),
-        ) {
-            CopyPathButton(
-                label = stringResource(R.string.file_list_copy_path_link_path),
-                clickLabel = stringResource(R.string.file_list_copy_path_action_link_path),
-                path = linkPath,
-                onCopy = copy,
-            )
-            CopyPathButton(
-                label = stringResource(R.string.file_list_copy_path_target_path),
-                clickLabel = stringResource(R.string.file_list_copy_path_action_target_path),
-                path = targetPath,
-                onCopy = copy,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
+        CopyPathPageContent(
+            linkPath = linkPath.toUserFriendlyString(),
+            targetPath = targetPath.toUserFriendlyString(),
+            onCopyLinkPath = { copy(linkPath) },
+            onCopyTargetPath = { copy(targetPath) },
+            onCancel = { close() },
+        )
+    }
+}
+
+@Composable
+private fun CopyPathPageContent(
+    linkPath: String,
+    targetPath: String,
+    onCopyLinkPath: () -> Unit,
+    onCopyTargetPath: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    MftlrsChoice(
+        buttons = listOf(
+            MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
+        ),
+    ) {
+        CopyPathButton(
+            label = stringResource(R.string.file_list_copy_path_link_path),
+            clickLabel = stringResource(R.string.file_list_copy_path_action_link_path),
+            path = linkPath,
+            onClick = onCopyLinkPath,
+        )
+        CopyPathButton(
+            label = stringResource(R.string.file_list_copy_path_target_path),
+            clickLabel = stringResource(R.string.file_list_copy_path_action_target_path),
+            path = targetPath,
+            onClick = onCopyTargetPath,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
     }
 }
 
@@ -83,12 +103,12 @@ internal data class CopyPathPage(
 private fun CopyPathButton(
     label: String,
     clickLabel: String, // «Скопировать путь ссылки» — описание значка
-    path: Path,
-    onCopy: (Path) -> Unit,
+    path: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OutlinedCard(
-        onClick = { onCopy(path) },
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
@@ -102,7 +122,7 @@ private fun CopyPathButton(
                     style = MaterialTheme.typography.labelMedium,
                 )
                 Text(
-                    text = path.toUserFriendlyString(),
+                    text = path,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -114,4 +134,34 @@ private fun CopyPathButton(
             )
         }
     }
+}
+
+@Composable
+private fun CopyPathPagePreview(isDialog: Boolean) {
+    PagePreview(
+        title = stringResource(R.string.file_list_copy_path_title),
+        isDialog = isDialog,
+        width = if (isDialog) COPY_PATH_DIALOG_WIDTH else PAGE_PREVIEW_SHEET_WIDTH,
+        hasCancel = true,
+    ) {
+        CopyPathPageContent(
+            linkPath = "/data/local/tmp/links/very_long_link_name_to_the_project_documents",
+            targetPath = "/data/local/tmp/projects/2026/november/documents/drafts/final_version_with_comments",
+            onCopyLinkPath = {},
+            onCopyTargetPath = {},
+            onCancel = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CopyPathPageSheetPreview() {
+    CopyPathPagePreview(isDialog = false)
+}
+
+@PreviewLightDark
+@Composable
+private fun CopyPathPageDialogPreview() {
+    CopyPathPagePreview(isDialog = true)
 }

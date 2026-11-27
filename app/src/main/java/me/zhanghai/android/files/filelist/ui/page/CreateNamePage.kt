@@ -5,9 +5,12 @@
 
 package me.zhanghai.android.files.filelist.ui.page
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +25,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.coroutines.flow.drop
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -31,6 +35,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 
@@ -72,24 +77,69 @@ internal data class CreateNamePage(val isDirectory: Boolean) : MftlrsPage {
             focusRequester.requestFocus() // клавиатура выезжает вместе со сдвигом
         }
 
-        MftlrsChoice(
-            buttons = listOf(
-                MftlrsChoiceButton(stringResource(R.string.file_list_action_create), MftlrsChoiceRole.PRIMARY, confirm),
-                MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL) { close() },
-            ),
-            buttonsInRow = true,
-        ) {
-            OutlinedTextField(
-                state = name,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester),
-                isError = errorRes != null,
-                supportingText = { Text(errorRes?.let { stringResource(it) }.orEmpty()) }, // пустая строка держит место
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                onKeyboardAction = { confirm() },
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-        }
+        CreateNamePageContent(
+            name = name,
+            errorRes = errorRes,
+            focusRequester = focusRequester,
+            onConfirm = confirm,
+            onCancel = { close() },
+        )
+    }
+}
+
+@Composable
+private fun CreateNamePageContent(
+    name: TextFieldState,
+    @StringRes errorRes: Int?,
+    focusRequester: FocusRequester,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    MftlrsChoice(
+        buttons = listOf(
+            MftlrsChoiceButton(stringResource(R.string.file_list_action_create), MftlrsChoiceRole.PRIMARY, onConfirm),
+            MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
+        ),
+        buttonsInRow = true,
+    ) {
+        OutlinedTextField(
+            state = name,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
+            isError = errorRes != null,
+            supportingText = { Text(errorRes?.let { stringResource(it) }.orEmpty()) }, // пустая строка держит место
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            onKeyboardAction = { onConfirm() },
+            lineLimits = TextFieldLineLimits.SingleLine,
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateNamePageSheetPreview() {
+    PagePreview(title = stringResource(R.string.file_create_directory_title), isDialog = false, hasBack = true) {
+        CreateNamePageContent(
+            name = rememberTextFieldState("Documents"),
+            errorRes = null,
+            focusRequester = remember { FocusRequester() },
+            onConfirm = {},
+            onCancel = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateNamePageErrorPreview() {
+    PagePreview(title = stringResource(R.string.file_create_file_title), isDialog = true, hasBack = true) {
+        CreateNamePageContent(
+            name = rememberTextFieldState("notes.txt"),
+            errorRes = R.string.file_name_error_already_exists,
+            focusRequester = remember { FocusRequester() },
+            onConfirm = {},
+            onCancel = {},
+        )
     }
 }
