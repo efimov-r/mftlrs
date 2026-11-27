@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
+import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 
 // Верхняя панель главного экрана — перенос CrossfadeSubtitleToolbar и menu/file_list.xml; поверх неё —
 // панель выделения, перенос OverlayToolbarActionMode с menu/file_list_select.xml и file_list_pick.xml
@@ -159,7 +160,7 @@ internal fun FileListTopBar(
     onSearchSubmit: (String) -> Unit,
     isViewSortOpen: Boolean,
     onViewSortOpenChange: (Boolean) -> Unit,
-    onCreate: (FileListCreateStep) -> Unit,
+    onCreate: (directoryOnly: Boolean) -> Unit, // «+» или «Новая папка» при выборе папки и сохранении
     onAction: (FileListTopBarAction) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
@@ -370,27 +371,27 @@ private fun SearchField(
     }
 }
 
-// Создание в текущей папке — панель FileListCreatePanel. Обычно — «+», панель с выбором «Файл», «Папка». При выборе
+// Создание в текущей папке — окно «+» (filelist/ui/page/CreatePage). Обычно — «+», выбор «Файл», «Папка». При выборе
 // папки и сохранении файла для другого приложения — сразу «Новая папка»: новая папка бывает нужна, пустой файл — нет
 // (имя сохраняемого вводится внизу). При выборе файлов и цели ссылки — ничего: новый пустой файл или папку другому
 // приложению не отдать, а новый пустой файл как цель ссылки не нужен
 @Composable
 private fun CreateButton(
     pickOptions: PickOptions?,
-    onCreate: (FileListCreateStep) -> Unit,
+    onCreate: (directoryOnly: Boolean) -> Unit,
 ) {
     when (pickOptions?.mode) {
         null ->
             BarIcon(
                 iconRes = R.drawable.add_icon_white_24dp,
                 descriptionRes = R.string.file_list_action_create,
-                onClick = { onCreate(FileListCreateStep.CHOOSE) },
+                onClick = { onCreate(false) },
             )
         PickOptions.Mode.OPEN_DIRECTORY, PickOptions.Mode.CREATE_FILE ->
             BarIcon(
                 iconRes = R.drawable.create_new_folder_icon_control_normal_24dp,
                 descriptionRes = R.string.file_create_directory_title,
-                onClick = { onCreate(FileListCreateStep.DIRECTORY_ONLY) },
+                onClick = { onCreate(true) },
             )
         PickOptions.Mode.OPEN_FILE, PickOptions.Mode.OPEN_ANY -> {}
     }
@@ -411,7 +412,7 @@ private fun ViewSortButton(
             descriptionRes = R.string.file_list_action_view_sort,
             onClick = { onPanelOpenChange(true) },
         )
-        if (LocalConfiguration.current.isPersistentNavigation) {
+        if (LocalConfiguration.current.isMftlrsWideWindow) {
             FileListViewSortPopover(
                 expanded = isPanelOpen,
                 state = state,

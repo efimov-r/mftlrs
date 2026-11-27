@@ -103,9 +103,6 @@ internal fun FileListDialogHost(dialog: FileListDialog, viewModel: FileListViewM
                 onDismissRequest = dismiss,
                 onNavigateToSymbolicLinkTarget = { viewModel.navigateToSymbolicLinkTarget(it) },
             )
-            // В FileListRoot: всегда в композиции ради анимации нижней панели
-            is FileListDialog.BrokenSymbolicLink, is FileListDialog.CopyPath,
-            is FileListDialog.CreateSymbolicLinks -> {}
         }
     }
 }

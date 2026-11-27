@@ -43,11 +43,11 @@ import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.ui.FileListRoot
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
-import me.zhanghai.android.files.filelist.ui.isPersistentNavigation
 import me.zhanghai.android.files.filelist.ui.scrollPosition
 import me.zhanghai.android.files.filelist.ui.scrollTo
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.terminal.Terminal
+import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.copyText
@@ -205,7 +205,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
 
     // The bottom sheet of places; the persistent panel in a wide window is always shown.
     private fun setNavigationOpen(open: Boolean) {
-        viewModel.setNavigationOpen(open && !resources.configuration.isPersistentNavigation)
+        viewModel.setNavigationOpen(open && !resources.configuration.isMftlrsWideWindow)
     }
 
     private fun copyPath(path: Path) {

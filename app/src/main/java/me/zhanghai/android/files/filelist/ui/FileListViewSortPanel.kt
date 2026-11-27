@@ -67,7 +67,7 @@ import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsBottomSheet
 
 // «Вид и сортировка»: панель, которая не закрывается при выборе — изменения видны в списке сразу. Окно уже
-// 600 dp (isPersistentNavigation) — нижняя панель, шире — всплывающая панель у кнопки. Флаг «открыто» один
+// 600 dp (isMftlrsWideWindow) — нижняя панель, шире — всплывающая панель у кнопки. Флаг «открыто» один
 // на оба вида (FileListRoot): при смене ширины окна панель переезжает, а не закрывается
 
 private const val SHEET_SCRIM_ALPHA = 0.12f // слабее обычного: список за панелью должен быть виден

@@ -14,6 +14,7 @@ import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
+import me.zhanghai.android.files.filelist.ui.page.CopyPathPage
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.ARCHIVE
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY_EXTRACT
@@ -249,15 +250,15 @@ class FileListUiLogicTest {
 
     @Test
     fun copyPath_fileOrBrokenLink_copiesAtOnce() {
-        assertNull(copyPathDialog(file("/d/test/a.txt")))
-        assertNull(copyPathDialog(brokenLink("/d/test/link")))
+        assertNull(copyPathPage(file("/d/test/a.txt")))
+        assertNull(copyPathPage(brokenLink("/d/test/link")))
     }
 
     @Test
     fun copyPath_workingLink_asksLinkOrTarget() {
-        val dialog = copyPathDialog(link("/d/test/link", "../other/dir", isTargetDirectory = true))
+        val page = copyPathPage(link("/d/test/link", "../other/dir", isTargetDirectory = true))
 
-        assertEquals(FileListDialog.CopyPath(linuxPath("/d/test/link"), linuxPath("/d/other/dir")), dialog)
+        assertEquals(CopyPathPage(linuxPath("/d/test/link"), linuxPath("/d/other/dir")), page)
     }
 
     @Test

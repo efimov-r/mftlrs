@@ -56,8 +56,9 @@ import kotlinx.coroutines.launch
 
 // Панель снизу поверх экрана, в окне экрана, а не в своём (как ModalBottomSheet): затемнение растёт вместе с
 // выездом панели, панель останавливается под строкой состояния, строка остаётся затемнённой. Свайп вниз
-// (по ручке, по содержимому или по списку, прокрученному к началу), «Назад» и тап по фону вызывают
-// onDismissRequest; visible = false убирает панель с анимацией. Поверх соседей — через zIndex
+// (по ручке, по содержимому или по списку, прокрученному к началу) и тап по фону вызывают onDismissRequest,
+// «Назад» — onBack (по умолчанию тоже закрыть); visible = false убирает панель с анимацией. Поверх соседей — через
+// zIndex
 
 private const val SHOW_DURATION_MILLIS = 400
 private const val HIDE_DURATION_MILLIS = 300
@@ -77,11 +78,13 @@ fun MftlrsBottomSheet(
     windowInsets: Insets, // px: сверху — строка состояния, снизу — панель навигации
     isFullHeight: Boolean = false, // иначе — по содержимому, но не выше строки состояния
     scrimAlpha: Float = SCRIM_ALPHA,
+    onBack: () -> Unit = onDismissRequest, // стек страниц: «Назад» — на страницу назад
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val motion = remember { SheetMotion(scope) }
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
+    val currentOnBack by rememberUpdatedState(onBack)
     var isShown by remember { mutableStateOf(false) }
 
     LaunchedEffect(visible) {
@@ -96,7 +99,7 @@ fun MftlrsBottomSheet(
     if (!isShown) return
 
     // Появляется в композиции позже остальных — срабатывает первым
-    BackHandler(enabled = visible) { currentOnDismissRequest() }
+    BackHandler(enabled = visible) { currentOnBack() }
 
     val density = LocalDensity.current
     val flingVelocity = with(density) { FLING_VELOCITY.toPx() }

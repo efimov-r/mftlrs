@@ -1,0 +1,57 @@
+/*
+ * Copyright (c) 2026 mftlrs contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.ui.page
+
+import android.os.Parcelable
+import androidx.compose.runtime.Composable
+
+private const val DEFAULT_SCRIM_ALPHA = 0.32f // BottomSheetDefaults.ScrimColor
+
+// Страница окна: класс — одновременно ключ в стеке (MftlrsPageStack) и содержимое. Параметры — поля data class, в Parcel
+// уходят только они: id и пути; крупное (списки, FileItemSet) — через ViewModel. Шапку, «Назад», прокрутку и отступы
+// сверху и снизу даёт контейнер (MftlrsPageContainer), по бокам — сама страница. О контейнере страница знает только
+// isWide; закрывается только через close(), назад — через back()
+interface MftlrsPage : Parcelable {
+    // Заголовок в шапке; null — без заголовка: без «←» шапки нет совсем
+    @Composable
+    fun title(): String? = null
+
+    val height: MftlrsPageHeight
+        get() = MftlrsPageHeight.CONTENT
+
+    // Затемнение под окном: у «Вид и сортировка» меньше — список за окном должен быть виден
+    val scrimAlpha: Float
+        get() = DEFAULT_SCRIM_ALPHA
+
+    // Своя «Отмена» на странице: «✕» в шапке диалога не нужен
+    val hasCancel: Boolean
+        get() = false
+
+    @Composable
+    fun MftlrsPageScope.Content()
+}
+
+enum class MftlrsPageHeight {
+    // По содержимому: контейнер оборачивает страницу в verticalScroll, своего у страницы нет. Не влезло (клавиатура) —
+    // прокручивается под шапкой
+    CONTENT,
+
+    // Всё место: панель — до строки состояния, диалог — до краёв экрана. Страница с LazyColumn — только FULL: в
+    // verticalScroll ленивый список падает
+    FULL,
+}
+
+// Что страница может у своего контейнера. Не ColumnScope, хотя страница стоит в Column контейнера: у ColumnScope
+// DSL-маркер, и open() из вложенного Row без явного получателя не вызвать. Нужны weight и align — свой Column
+interface MftlrsPageScope {
+    val isWide: Boolean // окно шире 600 dp; читать, только если от этого зависит раскладка (флажок, кнопки в ряд)
+
+    fun open(page: MftlrsPage) // новая страница сбоку
+
+    fun back() // на страницу назад; с первой — закрыть
+
+    fun close() // закрыть окно целиком
+}

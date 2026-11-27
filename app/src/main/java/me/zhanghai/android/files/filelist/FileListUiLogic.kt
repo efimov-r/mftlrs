@@ -24,6 +24,7 @@ import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
+import me.zhanghai.android.files.filelist.ui.page.CopyPathPage
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.settings.FileSortOptions
 import me.zhanghai.android.files.storage.createOrLog
@@ -185,9 +186,9 @@ internal fun symbolicLinkNavigation(file: FileItem): SymbolicLinkNavigation? {
 
 // «Копировать путь» элемента: у рабочей ссылки — выбор «путь ссылки / путь цели», иначе — копировать сразу (null).
 // ⋮ и крошки копируют сразу: системные ссылки Android (/sdcard, /data/user/0) давали бы выбор почти везде
-internal fun copyPathDialog(file: FileItem): FileListDialog.CopyPath? {
+internal fun copyPathPage(file: FileItem): CopyPathPage? {
     val targetPath = file.symbolicLinkTargetPath ?: return null
-    return FileListDialog.CopyPath(file.path, targetPath)
+    return CopyPathPage(file.path, targetPath)
 }
 
 // Подпись островка выделения: символическая ссылка считается отдельно, даже на папку и битая

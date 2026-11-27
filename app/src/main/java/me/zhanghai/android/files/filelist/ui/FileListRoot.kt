@@ -9,12 +9,14 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
@@ -22,21 +24,62 @@ import androidx.core.graphics.Insets
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.filelist.FileListDialog
 import me.zhanghai.android.files.filelist.FileListPermissionDialog
 import me.zhanghai.android.files.filelist.FileListViewModel
-import me.zhanghai.android.files.filelist.data.fileItemSetOf
+import me.zhanghai.android.files.filelist.ui.page.COPY_PATH_DIALOG_WIDTH
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationItemListLiveData
+import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
+import me.zhanghai.android.files.ui.page.MftlrsPageContainer
+import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.util.valueCompat
 
-// Главный экран целиком: «Назад», панель мест, FileListScreen, диалоги. Состояния элементов
-// Compose (прокрутка, поле имени) и отступы под системные панели хранит FileListActivity
+// Экран для страниц окон главного экрана (filelist/ui/page/): не через viewModel() — у записи стека своё хранилище
+// ViewModel, в нём был бы новый FileListViewModel. Колбэки в поля страницы не положить: она Parcelable
+internal val LocalFileListViewModel = staticCompositionLocalOf<FileListViewModel> {
+    error("LocalFileListViewModel не задан: страница вне FileListRoot")
+}
+
+// Главный экран целиком: «Назад», панель мест, FileListScreen, окна (стеки страниц FileListViewModel), диалоги.
+// Состояния элементов Compose (прокрутка, поле имени) и отступы под системные панели хранит FileListActivity
 @Composable
 internal fun FileListRoot(
     viewModel: FileListViewModel,
     windowInsets: Insets, // px, системные панели
     imeInset: Int, // px, клавиатура снизу окна вместе с панелью навигации; только панелям с полем ввода
+    gridState: LazyGridState,
+    createFileName: TextFieldState,
+    isCreateFileNameFocusRequested: Boolean,
+    onCreateFileNameFocused: () -> Unit,
+    navigationListener: NavigationItem.Listener,
+    onTitleChange: (String) -> Unit,
+    onNavigationOpenChange: (Boolean) -> Unit,
+    onOpenInNewTask: (Path) -> Unit,
+    onPermissionDialogResult: (FileListPermissionDialog, shouldRequest: Boolean) -> Unit,
+) {
+    CompositionLocalProvider(LocalFileListViewModel provides viewModel) {
+        FileListRootContent(
+            viewModel = viewModel,
+            windowInsets = windowInsets,
+            imeInset = imeInset,
+            gridState = gridState,
+            createFileName = createFileName,
+            isCreateFileNameFocusRequested = isCreateFileNameFocusRequested,
+            onCreateFileNameFocused = onCreateFileNameFocused,
+            navigationListener = navigationListener,
+            onTitleChange = onTitleChange,
+            onNavigationOpenChange = onNavigationOpenChange,
+            onOpenInNewTask = onOpenInNewTask,
+            onPermissionDialogResult = onPermissionDialogResult,
+        )
+    }
+}
+
+@Composable
+private fun FileListRootContent(
+    viewModel: FileListViewModel,
+    windowInsets: Insets,
+    imeInset: Int,
     gridState: LazyGridState,
     createFileName: TextFieldState,
     isCreateFileNameFocusRequested: Boolean,
@@ -57,7 +100,9 @@ internal fun FileListRoot(
     // через enabled: BackHandler, появившийся в композиции позже, встал бы в начало очереди
     FileListExitConfirmation(
         enabled = state.topBar.pickOptions == null,
+        stack = viewModel.exitStack,
         windowInsets = windowInsets,
+        imeInset = imeInset,
     )
     BackHandler(enabled = breadcrumbData != null && breadcrumbData.selectedIndex > 0) { viewModel.navigateUp() }
     BackHandler(enabled = state.topBar.isSearchExpanded) { viewModel.collapseSearch() }
@@ -70,9 +115,7 @@ internal fun FileListRoot(
 
     // «Вид и сортировка»: один флаг на нижнюю панель и popover — при смене ширины окна панель переезжает
     var isViewSortOpen by rememberSaveable { mutableStateOf(false) }
-    val isWide = LocalConfiguration.current.isPersistentNavigation
-    // Поля панели создания — здесь, чтобы пережить поворот и переезд между нижней панелью и окном по центру
-    val createInput = rememberFileListCreateInput()
+    val isWide = LocalConfiguration.current.isMftlrsWideWindow
     val currentPath = viewModel.currentPathLiveData.observeAsState().value
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
@@ -107,10 +150,7 @@ internal fun FileListRoot(
                     onSearchSubmit = { viewModel.onSearchSubmit(it) },
                     isViewSortOpen = isViewSortOpen,
                     onViewSortOpenChange = { isViewSortOpen = it },
-                    onCreate = {
-                        createInput.clear()
-                        viewModel.openCreatePanel(it)
-                    },
+                    onCreate = { viewModel.openCreate(directoryOnly = it) },
                     onAction = { viewModel.onTopBarAction(it) },
                 )
             },
@@ -169,48 +209,11 @@ internal fun FileListRoot(
         onAction = { viewModel.onTopBarAction(it) },
         onDismissRequest = { isViewSortOpen = false },
     )
-    FileListCreatePanel(
-        panel = state.createPanel,
-        input = createInput,
-        directory = currentPath,
-        // Панель растёт вверх над клавиатурой, экран под ней стоит
-        windowInsets = Insets.of(
-            windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
-        ),
-        onStepChange = { viewModel.onCreateStepChange(it) },
-        onCreate = { name, isDirectory -> viewModel.onCreateOk(name, isDirectory) },
-        checkLinkName = { viewModel.checkSymbolicLinkName(it) },
-        onCreateLink = { target, name, isRelative -> viewModel.onCreateLinkOk(target, name, isRelative) },
-        onClearLinkError = { viewModel.clearCreateLinkError() },
-    )
-    FileListCreateLinkModal(
-        dialog = state.dialog as? FileListDialog.CreateSymbolicLinks,
-        // Поле имени: панель растёт вверх над клавиатурой, как панель создания
-        windowInsets = Insets.of(
-            windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
-        ),
-        checkName = { viewModel.checkSymbolicLinkName(it) },
-        onCreate = { name, isRelative -> viewModel.onCreateSymbolicLinksOk(name, isRelative) },
-        onDismissRequest = { viewModel.dismissDialog() },
-    )
-    FileListCopyPathModal(
-        dialog = state.dialog as? FileListDialog.CopyPath,
-        windowInsets = windowInsets,
-        onCopy = {
-            viewModel.dismissDialog()
-            viewModel.copyPathToClipboard(it)
-        },
-        onDismissRequest = { viewModel.dismissDialog() },
-    )
-    FileListBrokenLinkModal(
-        file = (state.dialog as? FileListDialog.BrokenSymbolicLink)?.file,
-        windowInsets = windowInsets,
-        onDelete = {
-            viewModel.dismissDialog()
-            viewModel.deleteFiles(fileItemSetOf(it))
-        },
-        onDismissRequest = { viewModel.dismissDialog() },
-    )
+    // Окна — стеки страниц FileListViewModel; панель снизу растёт над клавиатурой, экран под ней стоит
+    MftlrsPageContainer(viewModel.createStack, windowInsets, imeInset)
+    MftlrsPageContainer(viewModel.createLinksStack, windowInsets, imeInset)
+    MftlrsPageContainer(viewModel.copyPathStack, windowInsets, imeInset, dialogWidth = COPY_PATH_DIALOG_WIDTH)
+    MftlrsPageContainer(viewModel.brokenLinkStack, windowInsets, imeInset, dialogWidth = MFTLRS_QUESTION_DIALOG_WIDTH)
 
     // Каждый в своём окне
     state.dialog?.let { FileListDialogHost(it, viewModel) }

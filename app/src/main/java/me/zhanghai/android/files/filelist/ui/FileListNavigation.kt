@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filelist.ui
 
-import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -56,13 +55,12 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.ui.compose.MftlrsBottomSheet
+import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 
 // Места главного экрана (хранилища, папки, закладки, пункты): в узком окне — нижняя панель на всю высоту
 // экрана, её открывает FAB; в широком — панель слева, видна всегда. Размеры строк сняты со старой боковой панели
 // (Widget.MaterialFiles.Material3.NavigationView)
-
-private const val PERSISTENT_MIN_WIDTH_DP = 600
 
 private val VERTICAL_PADDING = 8.dp // design_navigation_padding_bottom
 private val ITEM_HEIGHT = 48.dp // ?listPreferredItemHeightSmall
@@ -74,10 +72,7 @@ private val DIVIDER_VERTICAL_PADDING = 8.dp // design_navigation_separator_verti
 private val SUBTITLE_TEXT_SIZE = 10.sp // itemSubtitleTextSize
 private val SUBTITLE_LINE_HEIGHT = 14.sp // у TextView высота строки шла от шрифта 10sp, а не от bodyMedium
 
-// Панель слева вместо нижней: телефон в ландшафте, планшет, раскладной
-internal val Configuration.isPersistentNavigation: Boolean
-    get() = screenWidthDp >= PERSISTENT_MIN_WIDTH_DP
-
+// Панель слева вместо нижней — в широком окне (isMftlrsWideWindow): телефон в ландшафте, планшет, раскладной
 @Composable
 internal fun FileListNavigation(
     isOpen: Boolean, // нижняя панель; хранит FileListViewModel
@@ -99,7 +94,7 @@ internal fun FileListNavigation(
         )
     }
 
-    if (LocalConfiguration.current.isPersistentNavigation) {
+    if (LocalConfiguration.current.isMftlrsWideWindow) {
         PersistentNavigation(
             windowInsets = windowInsets,
             list = list,

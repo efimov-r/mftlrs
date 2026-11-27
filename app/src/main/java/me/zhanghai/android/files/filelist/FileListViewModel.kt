@@ -22,9 +22,7 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
 import java8.nio.file.Paths
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -38,15 +36,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.SymbolicLinkFailure
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.createDummyArchiveRoot
-import me.zhanghai.android.files.file.createSymbolicLinks
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isArchiveFile
@@ -74,11 +69,14 @@ import me.zhanghai.android.files.filelist.data.TrailLiveData
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.ui.FileItemListener
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
-import me.zhanghai.android.files.filelist.ui.FileListCreateStep
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
 import me.zhanghai.android.files.filelist.ui.FileListTopBarAction
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
+import me.zhanghai.android.files.filelist.ui.page.BrokenLinkPage
+import me.zhanghai.android.files.filelist.ui.page.CreateLinksPage
+import me.zhanghai.android.files.filelist.ui.page.CreateNamePage
+import me.zhanghai.android.files.filelist.ui.page.CreatePage
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.provider.archive.archiveRefresh
@@ -91,6 +89,7 @@ import me.zhanghai.android.files.settings.FileSortOptions.Order
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.settings.OpenApkDefaultAction
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.page.MftlrsPageStack
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
@@ -454,6 +453,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // One-time events for FileListActivity.
     private val _events = Channel<FileListEvent>(Channel.BUFFERED)
     internal val events: Flow<FileListEvent> = _events.receiveAsFlow()
+
+    // Окна главного экрана — стеки страниц (ui/page/), показывает FileListRoot. Переживают пересоздание Activity, но не
+    // выгрузку процесса — как диалоги экрана
+    internal val createStack = MftlrsPageStack("create") // «+»
+    internal val createLinksStack = MftlrsPageStack("createLinks") // «Создать ссылки здесь»
+    internal val copyPathStack = MftlrsPageStack("copyPath")
+    internal val brokenLinkStack = MftlrsPageStack("brokenLink")
+    internal val exitStack = MftlrsPageStack("exit") // «Закрыть mftlrs?», открывает FileListExitConfirmation
 
     private var lastIsSearching = false
 
@@ -936,107 +943,17 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
             FileListBottomBarAction.PASTE, FileListBottomBarAction.EXTRACT_HERE ->
                 pasteFiles(currentPath)
-            // Окно: абсолютная или относительная, имя — при одной цели
+            // Окно: абсолютная или относительная, имя — при одной цели. Цели окно берёт из буфера само
             FileListBottomBarAction.CREATE_LINKS ->
-                showDialog(FileListDialog.CreateSymbolicLinks(pasteState.files.map { it.path }, currentPath))
+                createLinksStack.reset(CreateLinksPage(currentPath, pasteState.files.size))
         }
     }
 
-    // Result of FileListCreateLinkModal. A link is a single system call, so no background job: the dialog waits and
-    // shows the error itself; the "links" mode stays until all are created. A network call can't be stopped, so the
-    // dialog stops waiting after CREATE_LINKS_TIMEOUT_MILLIS and the call goes on in the background.
-    internal fun onCreateSymbolicLinksOk(name: String?, isRelative: Boolean) {
-        val dialog = _uiState.value.dialog as? FileListDialog.CreateSymbolicLinks ?: return
-        if (dialog.creation.isCreating) return
-        showDialog(dialog.copy(creation = SymbolicLinkCreation(isCreating = true)))
-        viewModelScope.launch {
-            val failures = createSymbolicLinksWaiting(dialog.targets, dialog.directory, name, isRelative)
-            val current = _uiState.value.dialog as? FileListDialog.CreateSymbolicLinks
-            if (current?.id != dialog.id) return@launch // окно уже закрыли
-            val error = createSymbolicLinksError(failures, dialog.targets.size)
-            if (error == null) {
-                dismissDialog()
-                clearPasteState()
-            } else {
-                // «Повторить» — только несозданные
-                val targets = failures?.map { it.target } ?: dialog.targets
-                showDialog(current.copy(targets = targets, creation = SymbolicLinkCreation(error = error)))
-            }
-        }
+    // «+»: выбор «Файл / Папка / Ссылка»; при выборе папки и сохранении для другого приложения — сразу «Новая папка».
+    // Каждое открытие — новые записи стека: поля пустые, результат прежнего открытия не принимается
+    internal fun openCreate(directoryOnly: Boolean) {
+        createStack.reset(if (directoryOnly) CreateNamePage(isDirectory = true) else CreatePage(currentPath))
     }
-
-    // FileListCreatePanel: each opening is new — empty fields are the caller's, a link result of the previous opening
-    // is not taken.
-    internal fun openCreatePanel(step: FileListCreateStep) {
-        _uiState.update { it.copy(createPanel = FileListUiState.CreatePanel(step)) }
-    }
-
-    // null — close the panel.
-    internal fun onCreateStepChange(step: FileListCreateStep?) {
-        _uiState.update { state -> state.copy(createPanel = step?.let { state.createPanel?.copy(step = it) }) }
-    }
-
-    // Result of the "Link" step of FileListCreatePanel: the same creation as above, one target. The panel waits and
-    // shows the error itself, and closes when created.
-    internal fun onCreateLinkOk(target: Path, name: String, isRelative: Boolean) {
-        val panel = _uiState.value.createPanel ?: return
-        if (panel.linkCreation.isCreating) return
-        val directory = currentPath
-        if (target.fileSystem != directory.fileSystem) return // выбор цели не даёт другое хранилище
-        updateCreatePanel(panel.id) { it.copy(linkCreation = SymbolicLinkCreation(isCreating = true)) }
-        viewModelScope.launch {
-            val failures = createSymbolicLinksWaiting(listOf(target), directory, name, isRelative)
-            val error = createSymbolicLinksError(failures, 1)
-            updateCreatePanel(panel.id) {
-                // Создана — панель закрывается, если её не увели с шага ссылки
-                if (error == null && it.step == FileListCreateStep.LINK) {
-                    null
-                } else {
-                    it.copy(linkCreation = SymbolicLinkCreation(error = error))
-                }
-            }
-        }
-    }
-
-    // The fields of the "Link" step have changed: the previous error goes away.
-    internal fun clearCreateLinkError() {
-        val panel = _uiState.value.createPanel ?: return
-        if (panel.linkCreation.error == null) return
-        updateCreatePanel(panel.id) { it.copy(linkCreation = SymbolicLinkCreation()) }
-    }
-
-    // Only the same opening: the panel has been closed or opened again — leave it alone.
-    private fun updateCreatePanel(
-        id: Long,
-        update: (FileListUiState.CreatePanel) -> FileListUiState.CreatePanel?,
-    ) {
-        _uiState.update { state ->
-            val panel = state.createPanel
-            if (panel != null && panel.id == id) state.copy(createPanel = update(panel)) else state
-        }
-    }
-
-    // null — the storage hasn't answered in CREATE_LINKS_TIMEOUT_MILLIS; a network call can't be stopped, so it goes
-    // on in the background.
-    private suspend fun createSymbolicLinksWaiting(
-        targets: List<Path>,
-        directory: Path,
-        name: String?,
-        isRelative: Boolean,
-    ): List<SymbolicLinkFailure>? {
-        val creation = viewModelScope.async(Dispatchers.IO) {
-            createSymbolicLinks(targets, directory, name, isRelative)
-        }
-        return withTimeoutOrNull(CREATE_LINKS_TIMEOUT_MILLIS) { creation.await() }
-    }
-
-    // null — all created.
-    private fun createSymbolicLinksError(failures: List<SymbolicLinkFailure>?, totalCount: Int): CreateSymbolicLinksError? =
-        when {
-            failures == null -> CreateSymbolicLinksError(emptyList(), 0, null)
-            failures.isEmpty() -> null
-            else -> CreateSymbolicLinksError(failures.map { it.name }, totalCount, failures.first().reason)
-        }
 
     // The name of a single link: empty — the button is disabled without a message.
     internal fun checkSymbolicLinkName(name: String): NameInput =
@@ -1059,7 +976,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             return
         }
         if (file.isBrokenSymbolicLink) { // вместо системного «Открыть с» для inode/symlink
-            showDialog(FileListDialog.BrokenSymbolicLink(file))
+            brokenLinkStack.reset(BrokenLinkPage(file))
             return
         }
         if (file.mimeType.isApk) {
@@ -1147,8 +1064,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // Рабочая ссылка — выбор «путь ссылки / путь цели»; цель уже известна, без обращения к ФС
     override fun copyPath(file: FileItem) {
-        val dialog = copyPathDialog(file)
-        if (dialog != null) showDialog(dialog) else copyPathToClipboard(file.path)
+        val page = copyPathPage(file)
+        if (page != null) copyPathStack.reset(page) else copyPathToClipboard(file.path)
     }
 
     fun copyPathToClipboard(path: Path) {
@@ -1183,11 +1100,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
         deselectAfterAction(files)
     }
 
-    // Result of FileListCreatePanel: the error for the field, or null when created — the panel closes.
+    // Result of CreateNamePage: the error for the field, or null when created — the page closes the window.
     fun onCreateOk(text: String, isDirectory: Boolean): Int? =
         onFileNameOk(text, null) {
             FileJobService.create(currentPath.resolve(it), isDirectory, application)
-            onCreateStepChange(null)
         }
 
     fun onRenameFileOk(file: FileItem, text: String): Int? =
@@ -1398,7 +1314,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
         private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
         private const val HIGHLIGHT_MILLIS = 1500L // подсветка файла после «Перейти к цели»
-        private const val CREATE_LINKS_TIMEOUT_MILLIS = 15_000L // окно создания ссылок больше не ждёт хранилище
     }
 
     private class FileListSwitchMapLiveData(
@@ -1455,16 +1370,7 @@ internal data class FileListUiState(
     val dialog: FileListDialog? = null,
     // Separate from dialog: may be shown on resume over another dialog.
     val permissionDialog: FileListPermissionDialog? = null,
-    val createPanel: CreatePanel? = null, // FileListCreatePanel; null — закрыта
 ) {
-    // Панель «+»: id — открытие (результат создания ссылки из прежнего открытия не принимается), step — шаг,
-    // linkCreation — создание ссылки с шага «Ссылка»
-    data class CreatePanel(
-        val step: FileListCreateStep,
-        val id: Long = System.nanoTime(),
-        val linkCreation: SymbolicLinkCreation = SymbolicLinkCreation(),
-    )
-
     data class Content(
         val files: List<FileItem> = emptyList(), // filtered and sorted
         val isRefreshing: Boolean = false, // loading when there are files already
@@ -1572,10 +1478,9 @@ internal sealed interface FileListEvent {
     data object Finish : FileListEvent
 }
 
-// The dialogs of the main screen (FileListDialogs.kt).
+// The dialogs of the main screen (FileListDialogs.kt). The windows on pages — the page stacks of FileListViewModel.
 internal sealed interface FileListDialog {
     data class Properties(val file: FileItem) : FileListDialog // FilePropertiesDialog
-
 
     data class NavigateToPath(val path: Path) : FileListDialog
 
@@ -1588,35 +1493,7 @@ internal sealed interface FileListDialog {
     data class RenameFile(val file: FileItem) : FileListDialog
 
     data class OpenApk(val file: FileItem) : FileListDialog
-
-    data class BrokenSymbolicLink(val file: FileItem) : FileListDialog // FileListBrokenLinkModal
-
-    // FileListCopyPathModal: путь ссылки или путь цели
-    data class CopyPath(val linkPath: Path, val targetPath: Path) : FileListDialog
-
-    // FileListCreateLinkModal: ссылки на targets в directory. id — новое окно (сброс имени; результат создания из
-    // прежнего окна не принимается)
-    data class CreateSymbolicLinks(
-        val targets: List<Path>,
-        val directory: Path,
-        val id: Long = System.nanoTime(),
-        val creation: SymbolicLinkCreation = SymbolicLinkCreation(),
-    ) : FileListDialog
 }
-
-// Создание ссылок, которого ждёт окно «Создать ссылки здесь» или шаг «Ссылка» панели «+»: isCreating — ждём
-// хранилище, «Создать» неактивна; error — что не вышло, окно остаётся
-internal data class SymbolicLinkCreation(
-    val isCreating: Boolean = false,
-    val error: CreateSymbolicLinksError? = null,
-)
-
-// failedNames пуст — хранилище не ответило за CREATE_LINKS_TIMEOUT_MILLIS, ссылки могли не создаться
-internal data class CreateSymbolicLinksError(
-    val failedNames: List<String>,
-    val totalCount: Int,
-    val reason: String?,
-)
 
 // The rationale dialogs of the permission requests. The
 // result goes to FileListPermissions, which has the permission launchers.
