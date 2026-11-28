@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ui.page
 
 import android.os.Parcelable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 
 private const val DEFAULT_SCRIM_ALPHA = 0.32f // BottomSheetDefaults.ScrimColor
@@ -40,7 +41,7 @@ enum class MftlrsPageHeight {
     CONTENT,
 
     // Всё место: панель — до строки состояния, диалог — до краёв экрана. Страница с LazyColumn — только FULL: в
-    // verticalScroll ленивый список падает
+    // verticalScroll ленивый список падает. Прокрутка своя; низ окна под панелью навигации — MftlrsPageScope.contentPadding
     FULL,
 }
 
@@ -48,6 +49,11 @@ enum class MftlrsPageHeight {
 // DSL-маркер, и open() из вложенного Row без явного получателя не вызвать. Нужны weight и align — свой Column
 interface MftlrsPageScope {
     val isWide: Boolean // окно шире 600 dp; читать, только если от этого зависит раскладка (флажок, кнопки в ряд)
+
+    // Только для FULL: часть страницы под системными панелями (снизу — панель навигации, если окно до низа экрана).
+    // Прокрутка страницы уходит под них: прибавить к contentPadding списка или к отступу внутри verticalScroll. У CONTENT
+    // и в диалоге — нули
+    val contentPadding: PaddingValues
 
     fun open(page: MftlrsPage) // новая страница сбоку
 

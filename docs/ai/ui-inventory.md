@@ -6,7 +6,7 @@
 
 | Группа | Кол-во |
 |---|---|
-| Activity | 28 + база `AppActivity` |
+| Activity | 27 + база `AppActivity` (`AboutActivity` удалена 2026-11-28: «О программе» — страница стека мест) |
 | Fragment полноэкранные | 15 (2 без UI) |
 | PreferenceFragment | 3 + база |
 | DialogFragment | 14 + 1 база |
@@ -21,7 +21,7 @@
 
 Все наследуют `app/AppActivity` (`AppCompatActivity`). Объявлены в `AndroidManifest.xml`.
 
-### Экраны (14)
+### Экраны (13)
 
 Тема `Theme.MaterialFiles.Material3`, у просмотра картинок — `.Immersive`.
 
@@ -35,7 +35,6 @@
 | `StandardDirectoryListActivity` | `settings` | `StandardDirectoryListFragment` | настройки |
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
 | `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | меню; долгое нажатие на плитку в шторке |
-| `AboutActivity` | `about` | нет: `setContent`, панель с заголовком и «назад», содержимое — `AboutScreen` (Compose) | меню |
 | `AddLanSmbServerActivity` | `storage` | `AddLanSmbServerFragment` | «Добавить хранилище» → SMB |
 | `EditSmbServerActivity` | `storage` | `EditSmbServerFragment` | добавление и правка SMB |
 | `EditFtpServerActivity` | `storage` | `EditFtpServerFragment` | добавление и правка FTP |
@@ -197,7 +196,7 @@
 | Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` (диалоги хранилищ и закладок), `ScrollingChildEditText`, `FixLayoutSearchView`, `AllowSoftInputHackAlertDialogCustomView` |
 | Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `ViewPagerTransformers` |
 
-Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание), `subsampling-scale-image-view` и PhotoView (картинки), `preferencex`, `simplemenu-preference`, `insetter`, `swiperefreshlayout`. `licensesdialog` — только данные лицензий для `AboutScreen` (разбор `raw/licenses.xml`, тексты лицензий).
+Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание), `subsampling-scale-image-view` и PhotoView (картинки), `preferencex`, `simplemenu-preference`, `insetter`, `swiperefreshlayout`. `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
 
 ## Прочий UI вне экранов
 

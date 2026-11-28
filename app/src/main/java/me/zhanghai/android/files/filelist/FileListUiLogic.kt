@@ -24,7 +24,7 @@ import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
-import me.zhanghai.android.files.filelist.ui.page.CopyPathPage
+import me.zhanghai.android.files.filelist.ui.page.linkkontext.CopyPathPage
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.settings.FileSortOptions
 import me.zhanghai.android.files.storage.createOrLog

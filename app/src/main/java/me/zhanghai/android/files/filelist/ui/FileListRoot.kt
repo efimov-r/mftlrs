@@ -23,20 +23,24 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListPermissionDialog
 import me.zhanghai.android.files.filelist.FileListViewModel
-import me.zhanghai.android.files.filelist.ui.page.COPY_PATH_DIALOG_WIDTH
+import me.zhanghai.android.files.filelist.ui.page.linkkontext.COPY_PATH_DIALOG_WIDTH
 import me.zhanghai.android.files.filelist.ui.page.VIEW_SORT_POPOVER_WIDTH
 import me.zhanghai.android.files.navigation.NavigationItem
-import me.zhanghai.android.files.navigation.NavigationItemListLiveData
 import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
+import me.zhanghai.android.files.ui.page.MftlrsRootPageContainer
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageAnchor
-import me.zhanghai.android.files.util.valueCompat
 
 // Экран для страниц окон главного экрана (filelist/ui/page/): не через viewModel() — у записи стека своё хранилище
 // ViewModel, в нём был бы новый FileListViewModel. Колбэки в поля страницы не положить: она Parcelable
 internal val LocalFileListViewModel = staticCompositionLocalOf<FileListViewModel> {
     error("LocalFileListViewModel не задан: страница вне FileListRoot")
+}
+
+// Действия пунктов мест (NavigationPage): их выполняет FileListActivity
+internal val LocalNavigationItemListener = staticCompositionLocalOf<NavigationItem.Listener> {
+    error("LocalNavigationItemListener не задан: страница вне FileListRoot")
 }
 
 // Главный экран целиком: «Назад», панель мест, FileListScreen, окна (стеки страниц FileListViewModel), диалоги.
@@ -56,7 +60,10 @@ internal fun FileListRoot(
     onOpenInNewTask: (Path) -> Unit,
     onPermissionDialogResult: (FileListPermissionDialog, shouldRequest: Boolean) -> Unit,
 ) {
-    CompositionLocalProvider(LocalFileListViewModel provides viewModel) {
+    CompositionLocalProvider(
+        LocalFileListViewModel provides viewModel,
+        LocalNavigationItemListener provides navigationListener,
+    ) {
         FileListRootContent(
             viewModel = viewModel,
             windowInsets = windowInsets,
@@ -65,7 +72,6 @@ internal fun FileListRoot(
             createFileName = createFileName,
             isCreateFileNameFocusRequested = isCreateFileNameFocusRequested,
             onCreateFileNameFocused = onCreateFileNameFocused,
-            navigationListener = navigationListener,
             onTitleChange = onTitleChange,
             onNavigationOpenChange = onNavigationOpenChange,
             onOpenInNewTask = onOpenInNewTask,
@@ -83,7 +89,6 @@ private fun FileListRootContent(
     createFileName: TextFieldState,
     isCreateFileNameFocusRequested: Boolean,
     onCreateFileNameFocused: () -> Unit,
-    navigationListener: NavigationItem.Listener,
     onTitleChange: (String) -> Unit,
     onNavigationOpenChange: (Boolean) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
@@ -110,11 +115,10 @@ private fun FileListRootContent(
     BackHandler(enabled = state.selectionBar.isVisible && !state.selectionBar.isPersistent) {
         viewModel.stopSelectionMode()
     }
-    // Нижнюю панель мест «Назад» закрывает сама: у неё своё окно
+    // Окна (и панель мест в узком окне) «Назад» закрывают сами: их BackHandler появляется позже
 
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
     val viewSortAnchor = rememberMftlrsPageAnchor() // кнопка «Вид и сортировка»: окно в широком окне — у неё
-    val currentPath = viewModel.currentPathLiveData.observeAsState().value
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
     // приложения) отметки при переходе остаются — FAB видна, над островком
@@ -128,12 +132,8 @@ private fun FileListRootContent(
     }
 
     FileListNavigation(
-        isOpen = state.isNavigationOpen,
+        stack = viewModel.navigationStack,
         windowInsets = windowInsets,
-        items = NavigationItemListLiveData.observeAsState(NavigationItemListLiveData.valueCompat).value,
-        currentPath = currentPath,
-        listener = navigationListener,
-        onOpenChange = onNavigationOpenChange,
     ) { screenInsets ->
         FileListScreen(
             windowInsets = screenInsets,
@@ -200,7 +200,15 @@ private fun FileListRootContent(
     }
 
     // Окна — стеки страниц FileListViewModel; после остальных BackHandler: «Назад» закрывает окно первым. Панель снизу
-    // растёт над клавиатурой, экран под ней стоит
+    // растёт над клавиатурой, экран под ней стоит. Места: в узком окне — панель снизу (открывает FAB), в широком — окно
+    // для страниц глубже корня (корень — в постоянной панели FileListNavigation)
+    MftlrsRootPageContainer(
+        stack = viewModel.navigationStack,
+        isRootOpen = state.isNavigationOpen,
+        onRootOpenChange = onNavigationOpenChange,
+        windowInsets = windowInsets,
+        imeInset = imeInset,
+    )
     MftlrsPageContainer(
         viewModel.viewSortStack,
         windowInsets,

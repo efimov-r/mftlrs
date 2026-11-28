@@ -8,22 +8,26 @@ package me.zhanghai.android.files.ui.page
 import android.content.res.Configuration
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.semantics
@@ -32,7 +36,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.core.graphics.Insets
-import me.zhanghai.android.files.ui.compose.MftlrsBottomSheet
 
 // Ширина диалога по умолчанию — наибольшая у BasicAlertDialog: окна с полями и кнопками в ряд
 val MFTLRS_DIALOG_WIDTH = 560.dp
@@ -61,8 +64,8 @@ internal enum class PageFrame(val growth: PageGrowth) {
     POPOVER(PageGrowth.DOWN), // окно у кнопки: широкое, если у стека есть anchor
 }
 
-// Окно стека страниц. Ширину решает сам: окно уже 600 dp — панель снизу (MftlrsBottomSheet), шире — диалог по центру во
-// весь экран (PageDialog) или, если задан anchor, окно у этого элемента (PagePopover, без затемнения). Шапка («←»,
+// Окно стека страниц. Ширину решает сам: окно уже 600 dp — панель снизу (PageSheet), шире — диалог по центру во весь
+// экран (PageDialog) или, если задан anchor, окно у этого элемента (PagePopover, без затемнения). Шапка («←»,
 // заголовок, «✕»), «Назад» (есть куда — назад, иначе закрыть), прокрутка CONTENT, отступы сверху и снизу, смена страниц
 // и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
 // клавиатуру. Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. dialogWidth — ширина окна в
@@ -75,12 +78,126 @@ fun MftlrsPageContainer(
     dialogWidth: Dp = MFTLRS_DIALOG_WIDTH,
     anchor: MftlrsPageAnchor? = null,
 ) {
+    PageContainer(
+        stack = stack,
+        windowInsets = windowInsets,
+        imeInset = imeInset,
+        dialogWidth = dialogWidth,
+        anchor = anchor,
+        shownEntries = { entries, _ -> entries },
+        onClose = { stack.close() },
+    )
+}
+
+// Окно стека с постоянным корнем (панель мест): первая страница стека не снимается. В широком окне корень стоит на
+// экране (MftlrsPageRoot в постоянной панели), а окно — диалог со страницами глубже; закрыть его — вернуться к корню. В
+// узком окне — панель снизу со всем стеком: видна, если её открыли (isRootOpen) или в стеке есть страницы глубже
+// корня — окно сузилось с открытым диалогом; тогда панель считается открытой (onRootOpenChange(true)), и «←» ведёт к
+// корню, а не закрывает. Закрыть панель — onRootOpenChange(false) и вернуться к корню: при следующем открытии снова
+// корень
+@Composable
+fun MftlrsRootPageContainer(
+    stack: MftlrsPageStack,
+    isRootOpen: Boolean,
+    onRootOpenChange: (Boolean) -> Unit,
+    windowInsets: Insets, // px
+    imeInset: Int, // px
+    dialogWidth: Dp = MFTLRS_DIALOG_WIDTH,
+) {
     val entries by stack.entries.collectAsState()
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
+    val isDeepInSheet = !isWide && entries.size > 1
+    val currentOnRootOpenChange by rememberUpdatedState(onRootOpenChange)
+
+    LaunchedEffect(isDeepInSheet, isRootOpen) {
+        if (isDeepInSheet && !isRootOpen) currentOnRootOpenChange(true)
+    }
+
+    PageContainer(
+        stack = stack,
+        windowInsets = windowInsets,
+        imeInset = imeInset,
+        dialogWidth = dialogWidth,
+        anchor = null,
+        shownEntries = { entries, isWide ->
+            when {
+                isWide -> entries.drop(1)
+                isRootOpen || entries.size > 1 -> entries
+                else -> emptyList()
+            }
+        },
+        onClose = {
+            stack.backToRoot()
+            currentOnRootOpenChange(false)
+        },
+    )
+}
+
+// Корень стека на экране — в постоянной панели широкого окна (панель мест слева): без шапки, «Назад» и закрытия, на всё
+// место modifier. contentPadding — часть места под системными панелями: страница (FULL) прокручивается под них, как в
+// панели снизу. Страницы глубже открываются в окне MftlrsRootPageContainer; состояние корня (прокрутка) — то же, что в
+// панели снизу узкого окна. Корня нет — пусто
+@Composable
+fun MftlrsPageRoot(
+    stack: MftlrsPageStack,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    val entries by stack.entries.collectAsState()
+    val entryState = rememberPageEntryState(stack.id)
+    val root = entries.firstOrNull()
+
+    SideEffect { entryState.onStackChanged(entries) }
+
+    // Окно стало широким без пересоздания Activity: в этом кадре корень ещё в панели снизу — его хранилище (прокрутку
+    // списка) двум местам сразу не давать
+    var isReady by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos {}
+        isReady = true
+    }
+
+    if (root == null || !isReady) return
+
+    val currentContentPadding by rememberUpdatedState(contentPadding)
+    val scope = remember(stack, root.id) {
+        PageScopeImpl(
+            isWide = true,
+            actions = PageActions(stack, root.id, onBack = {}, onClose = {}),
+            readContentPadding = { currentContentPadding },
+        )
+    }
+    entryState.Provide(root) {
+        Column(modifier = modifier) {
+            with(root.page) { scope.Content() }
+        }
+    }
+}
+
+// Общее у окон стека. shownEntries — какие записи стека в этом окне (у стека с корнем в широком окне — без корня),
+// onClose — закрыть окно целиком
+@Composable
+private fun PageContainer(
+    stack: MftlrsPageStack,
+    windowInsets: Insets,
+    imeInset: Int,
+    dialogWidth: Dp,
+    anchor: MftlrsPageAnchor?,
+    shownEntries: (entries: List<MftlrsPageEntry>, isWide: Boolean) -> List<MftlrsPageEntry>,
+    onClose: () -> Unit,
+) {
+    val entries by stack.entries.collectAsState()
+    val isWide = LocalConfiguration.current.isMftlrsWideWindow
+    val shown = shownEntries(entries, isWide)
     val entryState = rememberPageEntryState(stack.id)
     val transitions = remember { PageTransitions() }
-    val top = entries.lastOrNull()
-    val transition = remember(top) { transitions.next(top, entries.size > 1) }
+    val top = shown.lastOrNull()
+    val hasBack = shown.size > 1
+    val transition = remember(top, hasBack) { transitions.next(top, hasBack) }
+    val currentHasBack by rememberUpdatedState(hasBack)
+    val currentOnClose by rememberUpdatedState(onClose)
+    val back = { if (currentHasBack) stack.back() else currentOnClose() }
+    val close = { currentOnClose() }
 
     SideEffect { entryState.onStackChanged(entries) }
     LaunchedEffect(transition) { transition?.run() }
@@ -101,15 +218,29 @@ fun MftlrsPageContainer(
     val layerInsets = Insets.of(
         windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
     )
+    // Низ панели снизу: она до низа экрана, место под панелью навигации и клавиатурой отступает каждая страница
+    val sheetBottomInsets = with(LocalDensity.current) {
+        PageBottomInsets(total = layerInsets.bottom.toDp(), navigation = windowInsets.bottom.toDp())
+    }
     val content = @Composable { frame: PageFrame ->
-        PageStackContent(stack, transition, entryState, topId = top?.id, isWide = isWide, frame = frame)
+        PageStackContent(
+            stack = stack,
+            transition = transition,
+            entryState = entryState,
+            topId = top?.id,
+            isWide = isWide,
+            frame = frame,
+            bottomInsets = if (frame == PageFrame.SHEET) sheetBottomInsets else PageBottomInsets.NONE,
+            back = back,
+            close = close,
+        )
     }
     when {
         !isWide ->
-            MftlrsBottomSheet(
+            PageSheet(
                 visible = visible,
-                onDismissRequest = { stack.close() },
-                onBack = { stack.back() },
+                onDismissRequest = close,
+                onBack = back,
                 windowInsets = layerInsets,
                 scrimAlpha = scrimAlpha,
             ) {
@@ -121,8 +252,8 @@ fun MftlrsPageContainer(
                 anchor = anchor,
                 width = dialogWidth,
                 windowInsets = layerInsets,
-                onDismissRequest = { stack.close() },
-                onBack = { stack.back() },
+                onDismissRequest = close,
+                onBack = back,
             ) {
                 content(PageFrame.POPOVER)
             }
@@ -131,8 +262,8 @@ fun MftlrsPageContainer(
                 visible = visible,
                 width = dialogWidth,
                 scrimAlpha = scrimAlpha,
-                onDismissRequest = { stack.close() },
-                onBack = { stack.back() },
+                onDismissRequest = close,
+                onBack = back,
             ) {
                 content(PageFrame.DIALOG)
             }
@@ -156,6 +287,9 @@ private fun PageStackContent(
     topId: Long?, // null — окно закрывается
     isWide: Boolean,
     frame: PageFrame,
+    bottomInsets: PageBottomInsets,
+    back: () -> Unit,
+    close: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -179,13 +313,21 @@ private fun PageStackContent(
                 from = fromHeader,
                 to = toHeader,
                 fraction = { transition.fraction },
-                onBack = { if (stack.top?.id == transition.to.entry.id) stack.back() },
-                onClose = { stack.close() },
+                onBack = { if (stack.top?.id == transition.to.entry.id) back() },
+                onClose = close,
             )
         },
         page = { side ->
             entryState.Provide(side.entry) {
-                PageBody(stack, side.entry, isWide = isWide, frame = frame)
+                PageBody(
+                    stack = stack,
+                    entry = side.entry,
+                    isWide = isWide,
+                    frame = frame,
+                    bottomInsets = bottomInsets,
+                    back = back,
+                    close = close,
+                )
             }
         },
         // Окно диалога и слои панели и окна у кнопки — вне FileListScreen: id из testTag страниц — со своим флагом
@@ -226,20 +368,55 @@ internal fun contentBottomPadding(frame: PageFrame): Dp =
         PageFrame.POPOVER -> POPOVER_BOTTOM_PADDING
     }
 
-// CONTENT — в прокрутке, с отступом снизу внутри неё; FULL — на всё место, отступы снизу — у самой страницы (список)
+// Низ окна под системными панелями (панель снизу; у диалога и окна у кнопки — нули): total — панель навигации или
+// клавиатура, что выше; navigation — только панель навигации
+@Immutable
+internal class PageBottomInsets(val total: Dp, val navigation: Dp) {
+    companion object {
+        val NONE = PageBottomInsets(0.dp, 0.dp)
+    }
+}
+
+// CONTENT — в прокрутке над панелью навигации и клавиатурой, с отступом снизу внутри неё. FULL — на всё место над
+// клавиатурой; под панель навигации прокручивается сама страница (MftlrsPageScope.contentPadding)
 @Composable
-private fun PageBody(stack: MftlrsPageStack, entry: MftlrsPageEntry, isWide: Boolean, frame: PageFrame) {
+private fun PageBody(
+    stack: MftlrsPageStack,
+    entry: MftlrsPageEntry,
+    isWide: Boolean,
+    frame: PageFrame,
+    bottomInsets: PageBottomInsets,
+    back: () -> Unit,
+    close: () -> Unit,
+) {
     val page = entry.page
-    val scope = remember(isWide, stack, entry.id) { PageScopeImpl(isWide, stack, entry.id) }
+    val currentBack by rememberUpdatedState(back)
+    val currentClose by rememberUpdatedState(close)
+    val contentPadding = when (page.height) {
+        MftlrsPageHeight.CONTENT -> PaddingValues()
+        MftlrsPageHeight.FULL -> PaddingValues(bottom = bottomInsets.navigation)
+    }
+    val currentContentPadding by rememberUpdatedState(contentPadding)
+    val scope = remember(isWide, stack, entry.id) {
+        PageScopeImpl(
+            isWide = isWide,
+            actions = PageActions(stack, entry.id, onBack = { currentBack() }, onClose = { currentClose() }),
+            readContentPadding = { currentContentPadding },
+        )
+    }
     // Ключ — со своим префиксом: у страницы могут быть свои поля
     val scrollState = rememberMftlrsPageObject("container:scroll") { ScrollState(0) } // переживает переезд панель ↔ диалог
     val modifier = when (page.height) {
         MftlrsPageHeight.CONTENT ->
             Modifier
                 .fillMaxWidth()
+                .padding(bottom = bottomInsets.total)
                 .verticalScroll(scrollState)
                 .padding(bottom = contentBottomPadding(frame))
-        MftlrsPageHeight.FULL -> Modifier.fillMaxSize()
+        MftlrsPageHeight.FULL ->
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = (bottomInsets.total - bottomInsets.navigation).coerceAtLeast(0.dp))
     }
 
     Column(modifier = modifier) {
@@ -247,21 +424,39 @@ private fun PageBody(stack: MftlrsPageStack, entry: MftlrsPageEntry, isWide: Boo
     }
 }
 
-// Кнопку уходящей страницы могли нажать во время сдвига: она стек не трогает
-private class PageScopeImpl(
-    override val isWide: Boolean,
+// Действия страницы записи entryId; back и close — окна, в котором она показана. Кнопку уходящей страницы могли
+// нажать во время сдвига: она стек не трогает
+private class PageActions(
     private val stack: MftlrsPageStack,
     private val entryId: Long,
-) : MftlrsPageScope {
-    override fun open(page: MftlrsPage) {
+    private val onBack: () -> Unit,
+    private val onClose: () -> Unit,
+) {
+    fun open(page: MftlrsPage) {
         if (stack.top?.id == entryId) stack.open(page)
     }
 
-    override fun back() {
-        if (stack.top?.id == entryId) stack.back()
+    fun back() {
+        if (stack.top?.id == entryId) onBack()
     }
 
-    override fun close() {
-        if (stack.entries.value.any { it.id == entryId }) stack.close()
+    fun close() {
+        if (stack.entries.value.any { it.id == entryId }) onClose()
     }
+}
+
+// contentPadding — лямбда над State: меняется с клавиатурой и шириной, страница перерисуется сама
+private class PageScopeImpl(
+    override val isWide: Boolean,
+    private val actions: PageActions,
+    private val readContentPadding: () -> PaddingValues,
+) : MftlrsPageScope {
+    override val contentPadding: PaddingValues
+        get() = readContentPadding()
+
+    override fun open(page: MftlrsPage) = actions.open(page)
+
+    override fun back() = actions.back()
+
+    override fun close() = actions.close()
 }

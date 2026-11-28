@@ -45,6 +45,11 @@ class MftlrsPageStack(val id: String) {
         _entries.value = emptyList()
     }
 
+    // Снять всё выше первой страницы: окно стека с постоянным корнем (MftlrsRootPageContainer) закрывается
+    fun backToRoot() {
+        _entries.update { it.take(1) }
+    }
+
     private fun newEntry(page: MftlrsPage) = MftlrsPageEntry(nextEntryId++, page)
 }
 

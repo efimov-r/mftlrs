@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package me.zhanghai.android.files.filelist.ui.page
+package me.zhanghai.android.files.filelist.ui.page.linkkontext
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme

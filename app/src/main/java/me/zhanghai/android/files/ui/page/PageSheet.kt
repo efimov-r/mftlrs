@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package me.zhanghai.android.files.ui.compose
+package me.zhanghai.android.files.ui.page
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -16,7 +16,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -54,15 +53,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-// Панель снизу поверх экрана, в окне экрана, а не в своём (как ModalBottomSheet): затемнение растёт вместе с
-// выездом панели, панель останавливается под строкой состояния, строка остаётся затемнённой. Свайп вниз
-// (по ручке, по содержимому или по списку, прокрученному к началу) и тап по фону вызывают onDismissRequest,
-// «Назад» — onBack (по умолчанию тоже закрыть); visible = false убирает панель с анимацией. Поверх соседей — через
-// zIndex
-
 private const val SHOW_DURATION_MILLIS = 400
 private const val HIDE_DURATION_MILLIS = 300
-private const val SCRIM_ALPHA = 0.32f // BottomSheetDefaults.ScrimColor
 private const val DISMISS_PROGRESS = 0.5f // отпустили ниже середины — панель закрывается
 private const val Z_INDEX = 1f
 
@@ -70,15 +62,20 @@ private val SHEET_MAX_WIDTH = 640.dp // BottomSheetDefaults.SheetMaxWidth
 private val CORNER_RADIUS = 28.dp // shapes.extraLarge сверху
 private val FLING_VELOCITY = 125.dp // в секунду, как у SheetState
 
+// Панель снизу — контейнер стека в узком окне. Слой в окне экрана, а не своё окно (как ModalBottomSheet): затемнение
+// растёт вместе с выездом панели, панель останавливается под строкой состояния, строка остаётся затемнённой. Высота —
+// по содержимому (страница FULL — до строки состояния). Фон — до низа экрана, под панелью навигации; отступ снизу
+// (панель навигации, клавиатура) ставит содержимое: у каждой страницы свой. Свайп вниз (по ручке, по содержимому или по списку,
+// прокрученному к началу) и тап по фону вызывают onDismissRequest, «Назад» — onBack; visible = false убирает панель с
+// анимацией. Поверх соседей — через zIndex
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MftlrsBottomSheet(
+internal fun PageSheet(
     visible: Boolean,
     onDismissRequest: () -> Unit,
-    windowInsets: Insets, // px: сверху — строка состояния, снизу — панель навигации
-    isFullHeight: Boolean = false, // иначе — по содержимому, но не выше строки состояния
-    scrimAlpha: Float = SCRIM_ALPHA,
-    onBack: () -> Unit = onDismissRequest, // стек страниц: «Назад» — на страницу назад
+    onBack: () -> Unit,
+    windowInsets: Insets, // px: сверху — строка состояния, по бокам — панели; низ — у содержимого
+    scrimAlpha: Float,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -119,8 +116,8 @@ fun MftlrsBottomSheet(
     val nestedScroll = remember(motion) {
         SheetNestedScroll(motion, isEnabled = { currentVisible }) { currentSettle(it) }
     }
-    val (left, top, right, bottom) = with(density) {
-        listOf(windowInsets.left.toDp(), windowInsets.top.toDp(), windowInsets.right.toDp(), windowInsets.bottom.toDp())
+    val (left, top, right) = with(density) {
+        listOf(windowInsets.left.toDp(), windowInsets.top.toDp(), windowInsets.right.toDp())
     }
     val scrimColor = MaterialTheme.colorScheme.scrim
 
@@ -146,7 +143,6 @@ fun MftlrsBottomSheet(
                 modifier = Modifier
                     .widthIn(max = SHEET_MAX_WIDTH)
                     .fillMaxWidth()
-                    .then(if (isFullHeight) Modifier.fillMaxHeight() else Modifier)
                     .onSizeChanged { motion.height = it.height }
                     .graphicsLayer { translationY = (1f - motion.progress) * size.height }
                     .nestedScroll(nestedScroll)
@@ -159,7 +155,7 @@ fun MftlrsBottomSheet(
                 shape = RoundedCornerShape(topStart = CORNER_RADIUS, topEnd = CORNER_RADIUS),
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
-                Column(modifier = Modifier.padding(bottom = bottom)) {
+                Column {
                     BottomSheetDefaults.DragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
                     content()
                 }

@@ -279,12 +279,6 @@
             android:theme="@style/Theme.MaterialFiles.Material3" />
 
         <activity
-            android:name="me.zhanghai.android.files.about.AboutActivity"
-            android:label="@string/about_title"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.MaterialFiles.Material3" />
-
-        <activity
             android:name="me.zhanghai.android.files.fileaction.ArchivePasswordDialogActivity"
             android:autoRemoveFromRecents="true"
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />

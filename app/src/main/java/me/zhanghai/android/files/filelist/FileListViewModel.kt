@@ -73,10 +73,11 @@ import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
 import me.zhanghai.android.files.filelist.ui.FileListTopBarAction
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
-import me.zhanghai.android.files.filelist.ui.page.BrokenLinkPage
-import me.zhanghai.android.files.filelist.ui.page.CreateLinksPage
-import me.zhanghai.android.files.filelist.ui.page.CreateNamePage
-import me.zhanghai.android.files.filelist.ui.page.CreatePage
+import me.zhanghai.android.files.filelist.ui.page.linkkontext.BrokenLinkPage
+import me.zhanghai.android.files.filelist.ui.page.linkkontext.CreateLinksPage
+import me.zhanghai.android.files.filelist.ui.page.crate.CreateNamePage
+import me.zhanghai.android.files.filelist.ui.page.crate.CreatePage
+import me.zhanghai.android.files.filelist.ui.page.NavigationPage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -463,6 +464,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
     internal val brokenLinkStack = MftlrsPageStack("brokenLink")
     internal val exitStack = MftlrsPageStack("exit") // «Закрыть mftlrs?», открывает FileListExitConfirmation
     internal val viewSortStack = MftlrsPageStack("viewSort")
+
+    // Места: корень — NavigationPage, не снимается; глубже — страницы пунктов («О программе»). Открыта ли панель снизу
+    // в узком окне — isNavigationOpen
+    internal val navigationStack = MftlrsPageStack("navigation").apply { reset(NavigationPage) }
 
     private var lastIsSearching = false
 

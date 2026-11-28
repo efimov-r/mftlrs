@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.annotation.DrawableRes
 import java8.nio.file.Path
+import me.zhanghai.android.files.ui.page.MftlrsPage
 
 abstract class NavigationItem {
     abstract val id: Long
@@ -36,6 +37,8 @@ abstract class NavigationItem {
         fun navigateTo(path: Path)
         fun navigateToRoot(path: Path)
         fun launchIntent(intent: Intent)
+        // Opens the page in the stack of places, on top of the list of places.
+        fun openPage(page: MftlrsPage)
         fun closeNavigationDrawer()
     }
 }

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-package me.zhanghai.android.files.filelist.ui.page
+package me.zhanghai.android.files.filelist.ui.page.crate
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes

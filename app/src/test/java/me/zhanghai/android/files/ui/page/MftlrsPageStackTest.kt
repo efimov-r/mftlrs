@@ -83,6 +83,28 @@ class MftlrsPageStackTest {
     }
 
     @Test
+    fun backToRoot_keepsFirstEntry() {
+        val stack = MftlrsPageStack("test")
+        stack.reset(TestPage("a"))
+        val root = stack.top!!
+        stack.open(TestPage("b"))
+        stack.open(TestPage("c"))
+
+        stack.backToRoot()
+
+        assertEquals(listOf(root), stack.entries.value) // та же запись: состояние корня на месте
+    }
+
+    @Test
+    fun backToRoot_onClosedStaysClosed() {
+        val stack = MftlrsPageStack("test")
+
+        stack.backToRoot()
+
+        assertFalse(stack.isOpen)
+    }
+
+    @Test
     fun resetAfterClose_newerId() {
         val stack = MftlrsPageStack("test")
         stack.reset(TestPage("a"))

@@ -47,6 +47,7 @@ import me.zhanghai.android.files.filelist.ui.scrollPosition
 import me.zhanghai.android.files.filelist.ui.scrollTo
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.terminal.Terminal
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
 import me.zhanghai.android.files.util.asFileName
@@ -248,6 +249,10 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
 
     override fun launchIntent(intent: Intent) {
         startActivitySafe(intent)
+    }
+
+    override fun openPage(page: MftlrsPage) {
+        viewModel.navigationStack.open(page)
     }
 
     override fun closeNavigationDrawer() {

@@ -17,7 +17,7 @@ import androidx.annotation.StringRes
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.about.AboutActivity
+import me.zhanghai.android.files.filelist.ui.page.about.AboutPage
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
@@ -32,6 +32,7 @@ import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.putArgs
@@ -367,10 +368,7 @@ private val menuItems: List<NavigationItem>
             R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
             SettingsActivity::class.createIntent()
         ),
-        IntentMenuItem(
-            R.drawable.about_icon_white_24dp, R.string.navigation_about,
-            AboutActivity::class.createIntent()
-        )
+        PageMenuItem(R.drawable.about_icon_white_24dp, R.string.navigation_about, AboutPage)
     )
 
 private abstract class MenuItem(
@@ -391,5 +389,20 @@ private class IntentMenuItem(
     override fun onClick(listener: Listener) {
         listener.launchIntent(intent)
         listener.closeNavigationDrawer()
+    }
+}
+
+// Opens its page next to the list of places: slides in the same bottom sheet, or a dialog over
+// the persistent panel.
+private class PageMenuItem(
+    @DrawableRes iconRes: Int,
+    @StringRes titleRes: Int,
+    private val page: MftlrsPage
+) : MenuItem(iconRes, titleRes) {
+    override val id: Long
+        get() = titleRes.toLong()
+
+    override fun onClick(listener: Listener) {
+        listener.openPage(page)
     }
 }

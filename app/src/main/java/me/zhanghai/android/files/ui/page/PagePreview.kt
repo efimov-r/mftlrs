@@ -26,6 +26,9 @@ import me.zhanghai.android.files.ui.theme.MftlrsTheme
 // Панель снизу — телефон в вертикальной ориентации
 internal val PAGE_PREVIEW_SHEET_WIDTH = 360.dp
 
+// Место страницы FULL в превью: у превью высота не ограничена, а список и fillMaxSize без неё падают
+internal val PAGE_PREVIEW_FULL_HEIGHT = 640.dp
+
 // Превью страницы в панели снизу или в диалоге
 @Composable
 internal fun PagePreview(

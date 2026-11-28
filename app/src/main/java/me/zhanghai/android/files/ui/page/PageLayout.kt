@@ -56,7 +56,8 @@ internal class PageTransition(val from: PageSide?, val to: PageSide, val isForwa
     }
 }
 
-// Последний переход стека: сменилась верхняя запись — следующий; окно закрывается — последний, с уходящей страницей
+// Последний переход стека: сменилась верхняя запись — следующий; окно закрывается — последний, с уходящей страницей.
+// hasBack — есть ли под верхней страницей другая в этом же контейнере
 internal class PageTransitions {
     private var last: PageTransition? = null
     private var isClosed = true
@@ -66,7 +67,9 @@ internal class PageTransitions {
         val next = when {
             top == null -> last
             last == null || isClosed -> PageTransition(null, PageSide(top, hasBack), isForward = true)
-            last.to.entry.id == top.id -> last
+            last.to.entry.id == top.id && last.to.hasBack == hasBack -> last
+            // Та же страница, но под ней теперь другое (корень стека переехал между панелью и окном) — без сдвига
+            last.to.entry.id == top.id -> PageTransition(null, PageSide(top, hasBack), isForward = true)
             // Новые записи — с большим id: вперёд — уезжает влево
             else -> PageTransition(last.to, PageSide(top, hasBack), isForward = top.id > last.to.entry.id)
         }
