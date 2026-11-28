@@ -7,8 +7,6 @@ package me.zhanghai.android.files.filelist.ui.page.crate
 
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.parcelize.Parcelize
@@ -52,7 +50,6 @@ private fun CreateNamePageSheetPreview() {
         MftlrsPageInputContent(
             state = rememberTextFieldState("Documents"),
             errorRes = null,
-            focusRequester = remember { FocusRequester() },
             confirmText = stringResource(R.string.file_list_action_create),
             onConfirm = {},
             onCancel = {},
@@ -67,7 +64,6 @@ private fun CreateNamePageErrorPreview() {
         MftlrsPageInputContent(
             state = rememberTextFieldState("notes.txt"),
             errorRes = R.string.file_name_error_already_exists,
-            focusRequester = remember { FocusRequester() },
             confirmText = stringResource(R.string.file_list_action_create),
             onConfirm = {},
             onCancel = {},

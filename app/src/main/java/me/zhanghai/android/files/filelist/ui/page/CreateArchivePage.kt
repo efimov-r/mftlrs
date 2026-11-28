@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,6 +42,8 @@ import me.zhanghai.android.files.ui.page.MftlrsPageInput
 import me.zhanghai.android.files.ui.page.MftlrsPageInputContent
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
+import me.zhanghai.android.files.ui.page.mftlrsPageFocus
+import me.zhanghai.android.files.ui.page.rememberMftlrsPageInputFocus
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
@@ -67,11 +68,13 @@ internal data object CreateArchivePage : MftlrsPage {
         val password = rememberMftlrsPageTextFieldState("password")
         var type by rememberMftlrsPageState("type") { screen.createArchiveType }
         var isPasswordVisible by rememberMftlrsPageState("isPasswordVisible") { false }
+        val focus = rememberMftlrsPageInputFocus()
 
         MftlrsPageInput(
             state = name,
             confirmText = stringResource(R.string.file_list_action_create),
             onConfirm = { screen.onCreateArchiveOk(files, name.text.toString(), type, password.text.toString()) },
+            focus = focus,
         ) {
             CreateArchiveOptions(
                 type = type,
@@ -82,6 +85,7 @@ internal data object CreateArchivePage : MftlrsPage {
                 password = password,
                 isPasswordVisible = isPasswordVisible,
                 onPasswordVisibleChange = { isPasswordVisible = it },
+                passwordModifier = Modifier.mftlrsPageFocus(focus, "password"),
             )
         }
     }
@@ -94,6 +98,7 @@ private fun CreateArchiveOptions(
     password: TextFieldState,
     isPasswordVisible: Boolean,
     onPasswordVisibleChange: (Boolean) -> Unit,
+    passwordModifier: Modifier = Modifier,
 ) {
     Row(modifier = Modifier.fillMaxWidth().selectableGroup()) {
         for (option in CreateArchiveType.entries) {
@@ -114,15 +119,20 @@ private fun CreateArchiveOptions(
         }
     }
     if (type.isPasswordSupported) {
-        PasswordField(password, isPasswordVisible, onPasswordVisibleChange)
+        PasswordField(password, isPasswordVisible, onPasswordVisibleChange, passwordModifier)
     }
 }
 
 @Composable
-private fun PasswordField(state: TextFieldState, isVisible: Boolean, onVisibleChange: (Boolean) -> Unit) {
+private fun PasswordField(
+    state: TextFieldState,
+    isVisible: Boolean,
+    onVisibleChange: (Boolean) -> Unit,
+    modifier: Modifier,
+) {
     OutlinedSecureTextField(
         state = state,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.file_create_archive_password)) },
         textObfuscationMode = if (isVisible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
         trailingIcon = {
@@ -151,7 +161,6 @@ private fun CreateArchivePagePreview() {
         MftlrsPageInputContent(
             state = rememberTextFieldState("Documents"),
             errorRes = null,
-            focusRequester = remember { FocusRequester() },
             confirmText = stringResource(R.string.file_list_action_create),
             onConfirm = {},
             onCancel = {},
