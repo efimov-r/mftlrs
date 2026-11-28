@@ -77,7 +77,10 @@ import me.zhanghai.android.files.filelist.ui.page.linkkontext.BrokenLinkPage
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CreateLinksPage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreateNamePage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreatePage
+import me.zhanghai.android.files.filelist.ui.page.CreateArchivePage
+import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
 import me.zhanghai.android.files.filelist.ui.page.NavigationPage
+import me.zhanghai.android.files.filelist.ui.page.RenamePage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -830,8 +833,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC ->
                 isViewSortPathSpecific = !isViewSortPathSpecific
             FileListTopBarAction.NEW_TASK -> sendEvent(FileListEvent.OpenInNewTask(currentPath))
-            FileListTopBarAction.NAVIGATE_TO ->
-                showDialog(FileListDialog.NavigateToPath(currentPath))
+            FileListTopBarAction.NAVIGATE_TO -> windowStack.reset(NavigateToPage(currentPath))
             FileListTopBarAction.REFRESH -> refresh()
             FileListTopBarAction.SELECT ->
                 if (isSelectionMode) stopSelectionMode() else startSelectionMode()
@@ -911,8 +913,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListSelectionAction.DELETE ->
                 showDialog(FileListDialog.ConfirmDeleteFiles(files.toFileItemSet()))
             FileListSelectionAction.EXTRACT -> extractFiles(files)
-            FileListSelectionAction.ARCHIVE ->
-                showDialog(FileListDialog.CreateArchive(files.toFileItemSet()))
+            FileListSelectionAction.ARCHIVE -> openCreateArchive(files.toFileItemSet())
             FileListSelectionAction.SHARE -> shareFiles(files)
             FileListSelectionAction.SELECT_ALL -> toggleSelectAll()
             FileListSelectionAction.CREATE_LINK -> linkFiles(files)
@@ -1058,7 +1059,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     override fun showRenameFileDialog(file: FileItem) {
-        showDialog(FileListDialog.RenameFile(file))
+        windowStack.reset(RenamePage(file))
     }
 
     override fun extractFile(file: FileItem) {
@@ -1066,7 +1067,16 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     override fun showCreateArchiveDialog(file: FileItem) {
-        showDialog(FileListDialog.CreateArchive(fileItemSetOf(file)))
+        openCreateArchive(fileItemSetOf(file))
+    }
+
+    // Files of CreateArchivePage: a FileItemSet doesn't go into the Parcel of the page.
+    internal var archiveFiles: FileItemSet = fileItemSetOf()
+        private set
+
+    private fun openCreateArchive(files: FileItemSet) {
+        archiveFiles = files
+        windowStack.reset(CreateArchivePage)
     }
 
     override fun shareFile(file: FileItem) {
@@ -1095,8 +1105,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
         showDialog(FileListDialog.Properties(file))
     }
 
-    // Results of the dialogs in FileListDialogs.kt. The confirmations close the dialog
-    // themselves; the name dialogs return the error for the field, or null when closed.
+    // Results of the dialogs in FileListDialogs.kt and of the pages with a name field. The
+    // confirmations close the dialog themselves; the name pages get the error for the field, or
+    // null — then the page closes the window.
 
     fun dismissDialog() {
         _uiState.update { it.copy(dialog = null) }
@@ -1156,12 +1167,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     private fun onNameInput(input: NameInput, onValid: (String) -> Unit): Int? {
         when (input) {
-            NameInput.Unchanged -> dismissDialog()
+            NameInput.Unchanged -> {}
             is NameInput.Invalid -> return input.errorRes
-            is NameInput.Valid -> {
-                dismissDialog()
-                onValid(input.name)
-            }
+            is NameInput.Valid -> onValid(input.name)
         }
         return null
     }
@@ -1493,15 +1501,9 @@ internal sealed interface FileListEvent {
 internal sealed interface FileListDialog {
     data class Properties(val file: FileItem) : FileListDialog // FilePropertiesDialog
 
-    data class NavigateToPath(val path: Path) : FileListDialog
-
     data class ConfirmReplaceFile(val file: FileItem) : FileListDialog
 
     data class ConfirmDeleteFiles(val files: FileItemSet) : FileListDialog
-
-    data class CreateArchive(val files: FileItemSet) : FileListDialog
-
-    data class RenameFile(val file: FileItem) : FileListDialog
 
     data class OpenApk(val file: FileItem) : FileListDialog
 }
