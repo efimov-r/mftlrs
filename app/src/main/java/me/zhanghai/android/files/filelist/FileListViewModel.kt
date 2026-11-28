@@ -457,12 +457,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
     internal val events: Flow<FileListEvent> = _events.receiveAsFlow()
 
     // Окна главного экрана — стеки страниц (ui/page/), показывает FileListRoot. Переживают пересоздание Activity, но не
-    // выгрузку процесса — как диалоги экрана
-    internal val createStack = MftlrsPageStack("create") // «+»
-    internal val createLinksStack = MftlrsPageStack("createLinks") // «Создать ссылки здесь»
-    internal val copyPathStack = MftlrsPageStack("copyPath")
-    internal val brokenLinkStack = MftlrsPageStack("brokenLink")
-    internal val exitStack = MftlrsPageStack("exit") // «Закрыть mftlrs?», открывает FileListExitConfirmation
+    // выгрузку процесса — как диалоги экрана. Модальное окно на экране одно: все — в одном стеке, открываются reset();
+    // ширину окна задаёт страница. Результат из фона страница принимает, только пока её запись в стеке (id записей не
+    // повторяются)
+    internal val windowStack = MftlrsPageStack("window")
+
+    // Окно у кнопки «Вид и сортировка»: якорь — у стека
     internal val viewSortStack = MftlrsPageStack("viewSort")
 
     // Места: корень — NavigationPage, не снимается; глубже — страницы пунктов («О программе»). Открыта ли панель снизу
@@ -952,14 +952,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 pasteFiles(currentPath)
             // Окно: абсолютная или относительная, имя — при одной цели. Цели окно берёт из буфера само
             FileListBottomBarAction.CREATE_LINKS ->
-                createLinksStack.reset(CreateLinksPage(currentPath, pasteState.files.size))
+                windowStack.reset(CreateLinksPage(currentPath, pasteState.files.size))
         }
     }
 
     // «+»: выбор «Файл / Папка / Ссылка»; при выборе папки и сохранении для другого приложения — сразу «Новая папка».
     // Каждое открытие — новые записи стека: поля пустые, результат прежнего открытия не принимается
     internal fun openCreate(directoryOnly: Boolean) {
-        createStack.reset(if (directoryOnly) CreateNamePage(isDirectory = true) else CreatePage(currentPath))
+        windowStack.reset(if (directoryOnly) CreateNamePage(isDirectory = true) else CreatePage(currentPath))
     }
 
     internal fun openViewSort() {
@@ -987,7 +987,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             return
         }
         if (file.isBrokenSymbolicLink) { // вместо системного «Открыть с» для inode/symlink
-            brokenLinkStack.reset(BrokenLinkPage(file))
+            windowStack.reset(BrokenLinkPage(file))
             return
         }
         if (file.mimeType.isApk) {
@@ -1076,7 +1076,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Рабочая ссылка — выбор «путь ссылки / путь цели»; цель уже известна, без обращения к ФС
     override fun copyPath(file: FileItem) {
         val page = copyPathPage(file)
-        if (page != null) copyPathStack.reset(page) else copyPathToClipboard(file.path)
+        if (page != null) windowStack.reset(page) else copyPathToClipboard(file.path)
     }
 
     fun copyPathToClipboard(path: Path) {

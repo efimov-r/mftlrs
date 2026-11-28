@@ -8,6 +8,14 @@ package me.zhanghai.android.files.ui.page
 import android.os.Parcelable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+// Ширина окна по умолчанию — наибольшая у BasicAlertDialog: окна с полями и кнопками в ряд
+val MFTLRS_DIALOG_WIDTH = 560.dp
+
+// Вопросы с кнопками столбцом: на 560 dp кнопки слишком длинные
+val MFTLRS_QUESTION_DIALOG_WIDTH = 400.dp
 
 private const val DEFAULT_SCRIM_ALPHA = 0.32f // BottomSheetDefaults.ScrimColor
 
@@ -22,6 +30,11 @@ interface MftlrsPage : Parcelable {
 
     val height: MftlrsPageHeight
         get() = MftlrsPageHeight.CONTENT
+
+    // Ширина окна в широком окне — диалога и окна у кнопки; не влезает — сколько есть места. В узком окне панель снизу
+    // на всю ширину, это свойство не читается. У соседних страниц стека разная — окно меняет ширину вместе с высотой
+    val dialogWidth: Dp
+        get() = MFTLRS_DIALOG_WIDTH
 
     // Затемнение под окном: у «Вид и сортировка» меньше — список за окном должен быть виден
     val scrimAlpha: Float

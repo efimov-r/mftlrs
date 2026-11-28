@@ -14,7 +14,7 @@ import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
-import me.zhanghai.android.files.filelist.ui.page.CopyPathPage
+import me.zhanghai.android.files.filelist.ui.page.linkkontext.CopyPathPage
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.ARCHIVE
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY_EXTRACT

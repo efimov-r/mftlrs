@@ -34,7 +34,7 @@ internal val PAGE_PREVIEW_FULL_HEIGHT = 640.dp
 internal fun PagePreview(
     title: String?,
     isDialog: Boolean,
-    width: Dp = if (isDialog) MFTLRS_DIALOG_WIDTH else PAGE_PREVIEW_SHEET_WIDTH, // диалог — ширина у стека
+    width: Dp = if (isDialog) MFTLRS_DIALOG_WIDTH else PAGE_PREVIEW_SHEET_WIDTH, // диалог — MftlrsPage.dialogWidth
     hasBack: Boolean = false,
     hasCancel: Boolean = false, // MftlrsPage.hasCancel
     content: @Composable () -> Unit,
@@ -57,7 +57,7 @@ internal fun PagePreview(
 internal fun PagePreview(
     title: String?,
     frame: PageFrame,
-    width: Dp, // панель — PAGE_PREVIEW_SHEET_WIDTH, остальные — ширина у стека
+    width: Dp, // панель — PAGE_PREVIEW_SHEET_WIDTH, остальные — MftlrsPage.dialogWidth
     hasBack: Boolean = false,
     hasCancel: Boolean = false, // MftlrsPage.hasCancel
     content: @Composable () -> Unit,

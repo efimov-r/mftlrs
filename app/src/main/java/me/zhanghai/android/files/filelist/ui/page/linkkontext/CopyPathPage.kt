@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -36,7 +37,7 @@ import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.util.ParcelableParceler
 
 // Ширина диалога «Копировать путь»: длинные пути — в широком окне диалог не сжимается по тексту
-internal val COPY_PATH_DIALOG_WIDTH = 480.dp
+private val DIALOG_WIDTH = 480.dp
 
 // «Копировать путь» у рабочей ссылки: путь ссылки и путь цели — каждый на своей кнопке-блоке во всю ширину, нажатие
 // копирует его и закрывает окно
@@ -45,6 +46,9 @@ internal data class CopyPathPage(
     val linkPath: @WriteWith<ParcelableParceler> Path,
     val targetPath: @WriteWith<ParcelableParceler> Path,
 ) : MftlrsPage {
+    override val dialogWidth: Dp
+        get() = DIALOG_WIDTH
+
     override val hasCancel: Boolean
         get() = true
 
@@ -141,7 +145,7 @@ private fun CopyPathPagePreview(isDialog: Boolean) {
     PagePreview(
         title = stringResource(R.string.file_list_copy_path_title),
         isDialog = isDialog,
-        width = if (isDialog) COPY_PATH_DIALOG_WIDTH else PAGE_PREVIEW_SHEET_WIDTH,
+        width = if (isDialog) DIALOG_WIDTH else PAGE_PREVIEW_SHEET_WIDTH,
         hasCancel = true,
     ) {
         CopyPathPageContent(

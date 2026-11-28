@@ -36,7 +36,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
@@ -54,12 +53,12 @@ private val ELEVATION = 3.dp // как у меню M3
 // Окно у кнопки (anchor) — слой в окне экрана, как PageSheet, а не своё окно (Popup, Dialog): координаты кнопки —
 // те же, «Назад» — BackHandler, клавиатура и смена высоты — как у панели. Под кнопкой, правым краем к ней, не выходит за
 // окно; растёт вниз. Без затемнения, с тенью; тап мимо — onDismissRequest (касание экрану не уходит), «Назад» и Esc —
-// onBack. Появление и уход — масштаб из угла у кнопки. visible = false — уходит с анимацией
+// onBack. Появление и уход — масштаб из угла у кнопки. Ширина — по содержимому (PageLayout: по странице, не больше
+// места). visible = false — уходит с анимацией
 @Composable
 internal fun PagePopover(
     visible: Boolean,
     anchor: MftlrsPageAnchor,
-    width: Dp,
     windowInsets: Insets, // px: системные панели и клавиатура
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
@@ -99,7 +98,7 @@ internal fun PagePopover(
                 .fillMaxSize()
                 .pointerInput(Unit) { detectTapGestures { if (currentVisible) currentOnDismissRequest() } },
         )
-        PopoverLayout(anchor = anchor, width = width, windowInsets = windowInsets) {
+        PopoverLayout(anchor = anchor, windowInsets = windowInsets) {
             Surface(
                 modifier = Modifier
                     .graphicsLayer {
@@ -130,7 +129,6 @@ internal fun PagePopover(
 @Composable
 private fun PopoverLayout(
     anchor: MftlrsPageAnchor,
-    width: Dp,
     windowInsets: Insets,
     content: @Composable () -> Unit,
 ) {
@@ -143,11 +141,9 @@ private fun PopoverLayout(
         val top = windowInsets.top + margin
         val right = constraints.maxWidth - windowInsets.right - margin
         val bottom = constraints.maxHeight - windowInsets.bottom - margin
-        val popoverWidth = width.roundToPx().coerceAtMost(right - left).coerceAtLeast(0)
         val placeable = measurables.single().measure(
             Constraints(
-                minWidth = popoverWidth,
-                maxWidth = popoverWidth,
+                maxWidth = (right - left).coerceAtLeast(0),
                 maxHeight = (bottom - top).coerceAtLeast(0),
             ),
         )

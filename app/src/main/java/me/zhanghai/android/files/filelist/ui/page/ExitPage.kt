@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -31,6 +32,9 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 // системе: она сворачивает только задачу, открытую из лаунчера, а окно из «Открыть в новом окне» и ярлыка закрыла бы
 @Parcelize
 internal data object ExitPage : MftlrsPage {
+    override val dialogWidth: Dp
+        get() = MFTLRS_QUESTION_DIALOG_WIDTH
+
     override val hasCancel: Boolean
         get() = true
 
@@ -112,7 +116,7 @@ private fun ExitPageDialogPreview() {
     PagePreview(
         title = ExitPage.title(),
         isDialog = true,
-        width = MFTLRS_QUESTION_DIALOG_WIDTH,
+        width = ExitPage.dialogWidth,
         hasCancel = ExitPage.hasCancel,
     ) {
         ExitPageContent(

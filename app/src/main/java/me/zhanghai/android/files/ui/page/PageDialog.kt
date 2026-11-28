@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,7 +33,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.Dialog
@@ -52,11 +49,11 @@ private val MARGIN = 16.dp // от краёв экрана, системных �
 // внутри можно анимировать высоту (gotchas.md, «Окно по центру дрожит с клавиатурой»). Окно над клавиатурой
 // (safeDrawing). Затемнение рисует сам: затемнение окна Dialog — свойство окна, по странице его не задать; появление и
 // уход — тоже свои, системная анимация окна выключена. «Назад» — onBack (у окна свой диспетчер), тап мимо —
-// onDismissRequest. visible = false — уходит с анимацией
+// onDismissRequest. Ширина — по содержимому (PageLayout: по странице, не больше места). visible = false — уходит с
+// анимацией
 @Composable
 internal fun PageDialog(
     visible: Boolean,
-    width: Dp,
     scrimAlpha: Float,
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
@@ -103,15 +100,12 @@ internal fun PageDialog(
                 contentAlignment = Alignment.Center,
             ) {
                 Surface(
-                    modifier = Modifier
-                        .widthIn(max = width)
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            alpha = progress.value
-                            val scale = lerp(HIDDEN_SCALE, 1f, progress.value)
-                            scaleX = scale
-                            scaleY = scale
-                        },
+                    modifier = Modifier.graphicsLayer {
+                        alpha = progress.value
+                        val scale = lerp(HIDDEN_SCALE, 1f, progress.value)
+                        scaleX = scale
+                        scaleY = scale
+                    },
                     shape = MaterialTheme.shapes.extraLarge,
                     color = MaterialTheme.colorScheme.surfaceContainer, // как у панели снизу
                     content = content,

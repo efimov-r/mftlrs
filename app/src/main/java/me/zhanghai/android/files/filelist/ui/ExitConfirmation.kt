@@ -11,24 +11,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.core.graphics.Insets
 import me.zhanghai.android.files.filelist.ui.page.ExitPage
 import me.zhanghai.android.files.settings.RootBackAction
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
-import me.zhanghai.android.files.ui.page.MftlrsPageContainer
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.util.valueCompat
 
-// «Назад» в корне — по настройке своей ширины окна: спросить (ExitPage в stack), свернуть или закрыть. Ставить раньше
-// остальных BackHandler экрана: позже добавленный срабатывает первым
+// «Назад» в корне — по настройке своей ширины окна: спросить (ExitPage в stack — окно экрана, контейнер у FileListRoot),
+// свернуть или закрыть. Ставить раньше остальных BackHandler экрана: позже добавленный срабатывает первым
 @Composable
 internal fun FileListExitConfirmation(
     enabled: Boolean,
     stack: MftlrsPageStack,
-    windowInsets: Insets, // px
-    imeInset: Int, // px
 ) {
     val activity = requireNotNull(LocalActivity.current)
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
@@ -44,11 +39,4 @@ internal fun FileListExitConfirmation(
             RootBackAction.CLOSE -> activity.finishAndRemoveTask() // и убрать из недавних
         }
     }
-
-    MftlrsPageContainer(
-        stack = stack,
-        windowInsets = windowInsets,
-        imeInset = imeInset,
-        dialogWidth = MFTLRS_QUESTION_DIALOG_WIDTH,
-    )
 }

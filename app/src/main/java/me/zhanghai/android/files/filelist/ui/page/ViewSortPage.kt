@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.parcelize.Parcelize
@@ -43,7 +44,7 @@ import me.zhanghai.android.files.ui.page.PageFrame
 import me.zhanghai.android.files.ui.page.PagePreview
 
 // Ширина «Вид и сортировка» в широком окне — окно у кнопки (PagePopover)
-internal val VIEW_SORT_POPOVER_WIDTH = 360.dp
+private val POPOVER_WIDTH = 360.dp
 
 private const val SCRIM_ALPHA = 0.12f // слабее обычного: список за окном должен быть виден
 
@@ -56,6 +57,9 @@ private const val TAG = "viewSortPanel"
 // «Назад» и свайпом панели вниз. В широком окне — у кнопки (anchor стека в FileListRoot)
 @Parcelize
 internal data object ViewSortPage : MftlrsPage {
+    override val dialogWidth: Dp
+        get() = POPOVER_WIDTH
+
     override val scrimAlpha: Float
         get() = SCRIM_ALPHA
 
@@ -194,7 +198,7 @@ private fun ViewSortPageSheetPreview() {
 @PreviewLightDark
 @Composable
 private fun ViewSortPageSearchPopoverPreview() {
-    PagePreview(title = null, frame = PageFrame.POPOVER, width = VIEW_SORT_POPOVER_WIDTH) {
+    PagePreview(title = null, frame = PageFrame.POPOVER, width = POPOVER_WIDTH) {
         ViewSortPageContent(
             state = FileListUiState.TopBar(isSearchExpanded = true, viewType = FileViewType.GRID),
             onAction = {},

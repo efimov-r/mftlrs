@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -33,6 +34,9 @@ import me.zhanghai.android.files.ui.page.PagePreview
 // удалить нельзя — одна «Закрыть»
 @Parcelize
 internal data class BrokenLinkPage(val file: FileItem) : MftlrsPage {
+    override val dialogWidth: Dp
+        get() = MFTLRS_QUESTION_DIALOG_WIDTH
+
     override val hasCancel: Boolean
         get() = true
 

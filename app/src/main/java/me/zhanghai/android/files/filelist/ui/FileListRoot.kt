@@ -23,10 +23,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListPermissionDialog
 import me.zhanghai.android.files.filelist.FileListViewModel
-import me.zhanghai.android.files.filelist.ui.page.linkkontext.COPY_PATH_DIALOG_WIDTH
-import me.zhanghai.android.files.filelist.ui.page.VIEW_SORT_POPOVER_WIDTH
 import me.zhanghai.android.files.navigation.NavigationItem
-import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
 import me.zhanghai.android.files.ui.page.MftlrsRootPageContainer
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
@@ -104,9 +101,7 @@ private fun FileListRootContent(
     // через enabled: BackHandler, появившийся в композиции позже, встал бы в начало очереди
     FileListExitConfirmation(
         enabled = state.topBar.pickOptions == null,
-        stack = viewModel.exitStack,
-        windowInsets = windowInsets,
-        imeInset = imeInset,
+        stack = viewModel.windowStack,
     )
     BackHandler(enabled = breadcrumbData != null && breadcrumbData.selectedIndex > 0) { viewModel.navigateUp() }
     BackHandler(enabled = state.topBar.isSearchExpanded) { viewModel.collapseSearch() }
@@ -209,17 +204,8 @@ private fun FileListRootContent(
         windowInsets = windowInsets,
         imeInset = imeInset,
     )
-    MftlrsPageContainer(
-        viewModel.viewSortStack,
-        windowInsets,
-        imeInset,
-        dialogWidth = VIEW_SORT_POPOVER_WIDTH,
-        anchor = viewSortAnchor,
-    )
-    MftlrsPageContainer(viewModel.createStack, windowInsets, imeInset)
-    MftlrsPageContainer(viewModel.createLinksStack, windowInsets, imeInset)
-    MftlrsPageContainer(viewModel.copyPathStack, windowInsets, imeInset, dialogWidth = COPY_PATH_DIALOG_WIDTH)
-    MftlrsPageContainer(viewModel.brokenLinkStack, windowInsets, imeInset, dialogWidth = MFTLRS_QUESTION_DIALOG_WIDTH)
+    MftlrsPageContainer(viewModel.viewSortStack, windowInsets, imeInset, anchor = viewSortAnchor)
+    MftlrsPageContainer(viewModel.windowStack, windowInsets, imeInset) // «+», вопросы, «Копировать путь» и др.
 
     // Каждый в своём окне
     state.dialog?.let { FileListDialogHost(it, viewModel) }

@@ -37,12 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.core.graphics.Insets
 
-// Ширина диалога по умолчанию — наибольшая у BasicAlertDialog: окна с полями и кнопками в ряд
-val MFTLRS_DIALOG_WIDTH = 560.dp
-
-// Вопросы с кнопками столбцом: на 560 dp кнопки слишком длинные
-val MFTLRS_QUESTION_DIALOG_WIDTH = 400.dp
-
 private const val WIDE_WINDOW_MIN_WIDTH_DP = 600
 
 private val DIALOG_TOP_PADDING = 24.dp // без шапки
@@ -68,21 +62,19 @@ internal enum class PageFrame(val growth: PageGrowth) {
 // экран (PageDialog) или, если задан anchor, окно у этого элемента (PagePopover, без затемнения). Шапка («←»,
 // заголовок, «✕»), «Назад» (есть куда — назад, иначе закрыть), прокрутка CONTENT, отступы сверху и снизу, смена страниц
 // и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
-// клавиатуру. Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. dialogWidth — ширина окна в
-// широком окне у этого стека; в узком ширину задаёт экран
+// клавиатуру. Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. Ширина окна в широком окне —
+// у страницы (MftlrsPage.dialogWidth); в узком панель на всю ширину
 @Composable
 fun MftlrsPageContainer(
     stack: MftlrsPageStack,
     windowInsets: Insets, // px, системные панели — для панели снизу и окна у кнопки
     imeInset: Int, // px, клавиатура снизу окна вместе с панелью навигации: панель снизу растёт над ней
-    dialogWidth: Dp = MFTLRS_DIALOG_WIDTH,
     anchor: MftlrsPageAnchor? = null,
 ) {
     PageContainer(
         stack = stack,
         windowInsets = windowInsets,
         imeInset = imeInset,
-        dialogWidth = dialogWidth,
         anchor = anchor,
         shownEntries = { entries, _ -> entries },
         onClose = { stack.close() },
@@ -102,7 +94,6 @@ fun MftlrsRootPageContainer(
     onRootOpenChange: (Boolean) -> Unit,
     windowInsets: Insets, // px
     imeInset: Int, // px
-    dialogWidth: Dp = MFTLRS_DIALOG_WIDTH,
 ) {
     val entries by stack.entries.collectAsState()
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
@@ -117,7 +108,6 @@ fun MftlrsRootPageContainer(
         stack = stack,
         windowInsets = windowInsets,
         imeInset = imeInset,
-        dialogWidth = dialogWidth,
         anchor = null,
         shownEntries = { entries, isWide ->
             when {
@@ -181,7 +171,6 @@ private fun PageContainer(
     stack: MftlrsPageStack,
     windowInsets: Insets,
     imeInset: Int,
-    dialogWidth: Dp,
     anchor: MftlrsPageAnchor?,
     shownEntries: (entries: List<MftlrsPageEntry>, isWide: Boolean) -> List<MftlrsPageEntry>,
     onClose: () -> Unit,
@@ -250,7 +239,6 @@ private fun PageContainer(
             PagePopover(
                 visible = visible,
                 anchor = anchor,
-                width = dialogWidth,
                 windowInsets = layerInsets,
                 onDismissRequest = close,
                 onBack = back,
@@ -260,7 +248,6 @@ private fun PageContainer(
         else ->
             PageDialog(
                 visible = visible,
-                width = dialogWidth,
                 scrimAlpha = scrimAlpha,
                 onDismissRequest = close,
                 onBack = back,
@@ -307,6 +294,7 @@ private fun PageStackContent(
     PageLayout(
         transition = transition,
         growth = frame.growth,
+        hasPageWidth = frame != PageFrame.SHEET,
         topArea = { side -> topArea(if (side === from) fromHeader!! else toHeader, frame) },
         header = {
             PageHeader(
