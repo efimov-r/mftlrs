@@ -19,8 +19,8 @@ android {
     defaultConfig {
         // Keep in sync with android:targetPackage in res/xml/shortcuts.xml.
         applicationId 'io.github.efimov_r.mftlrs'
-        // Adaptive icons everywhere, no baked PNG icons.
-        minSdk 26
+        // Android 11+: one storage model ("All files access"), see docs/ai/decisions.md.
+        minSdk 30
         // Not supporting the ACCESS_LOCAL_NETWORK runtime permission yet.
         //noinspection OldTargetApi
         targetSdk 36

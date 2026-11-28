@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties.permission
 
+import android.icu.text.ListFormatter
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.imageLoader
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.compat.ListFormatterCompat
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
@@ -347,7 +347,7 @@ private fun ModeBitsField(
     Box {
         FilePropertyItem(
             label = stringResource(labelRes),
-            text = if (checkedNames.isEmpty()) stringResource(R.string.none) else ListFormatterCompat.format(checkedNames),
+            text = if (checkedNames.isEmpty()) stringResource(R.string.none) else ListFormatter.getInstance().format(checkedNames),
         ) { isExpanded = true }
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             bits.forEachIndexed { index, bit ->

@@ -18,7 +18,6 @@ import androidx.annotation.RequiresApi
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.checkSelfPermissionCompat
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
-import me.zhanghai.android.files.util.supportsExternalStorageManager
 
 // Запросы доступа к файлам и уведомлениям главного экрана — перенос из FileListFragment.
 // Создавать вместе с Activity: лаунчеры регистрируются до onStart
@@ -29,15 +28,9 @@ internal class FileListPermissions(
     private val viewModel: FileListViewModel
         get() = viewModelProducer()
 
+    // minSdk 30: доступ к файлам — только «Доступ ко всем файлам» (MANAGE_EXTERNAL_STORAGE)
     private val requestAllFilesAccessLauncher = activity.registerForActivityResult(
         RequestAllFilesAccessContract(), ::onRequestAllFilesAccessResult
-    )
-    private val requestStoragePermissionLauncher = activity.registerForActivityResult(
-        ActivityResultContracts.RequestPermission(), ::onRequestStoragePermissionResult
-    )
-    private val requestStoragePermissionInSettingsLauncher = activity.registerForActivityResult(
-        RequestPermissionInSettingsContract(android.Manifest.permission.WRITE_EXTERNAL_STORAGE),
-        ::onRequestStoragePermissionInSettingsResult
     )
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private val requestNotificationPermissionLauncher = activity.registerForActivityResult(
@@ -64,10 +57,6 @@ internal class FileListPermissions(
         when (dialog) {
             FileListPermissionDialog.ALL_FILES_ACCESS ->
                 onShowRequestAllFilesAccessRationaleResult(shouldRequest)
-            FileListPermissionDialog.STORAGE ->
-                onShowRequestStoragePermissionRationaleResult(shouldRequest)
-            FileListPermissionDialog.STORAGE_IN_SETTINGS ->
-                onShowRequestStoragePermissionInSettingsRationaleResult(shouldRequest)
             FileListPermissionDialog.NOTIFICATION ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     onShowRequestNotificationPermissionRationaleResult(shouldRequest)
@@ -82,19 +71,8 @@ internal class FileListPermissions(
     private fun ensureStorageAccess() {
         if (viewModel.isStorageAccessRequested) return
 
-        if (Environment::class.supportsExternalStorageManager()) {
-            if (!Environment.isExternalStorageManager()) {
-                viewModel.showPermissionDialog(FileListPermissionDialog.ALL_FILES_ACCESS)
-                viewModel.isStorageAccessRequested = true
-            }
-        } else if (activity.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            if (activity.shouldShowRequestPermissionRationale(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                viewModel.showPermissionDialog(FileListPermissionDialog.STORAGE)
-            } else {
-                requestStoragePermission()
-            }
+        if (!Environment.isExternalStorageManager()) {
+            viewModel.showPermissionDialog(FileListPermissionDialog.ALL_FILES_ACCESS)
             viewModel.isStorageAccessRequested = true
         }
     }
@@ -109,44 +87,6 @@ internal class FileListPermissions(
     }
 
     private fun onRequestAllFilesAccessResult(isGranted: Boolean) {
-        viewModel.isStorageAccessRequested = false
-        if (isGranted) {
-            viewModel.reload()
-        }
-    }
-
-    private fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) {
-        if (shouldRequest) {
-            requestStoragePermission()
-        } else {
-            viewModel.isStorageAccessRequested = false
-        }
-    }
-
-    private fun requestStoragePermission() {
-        requestStoragePermissionLauncher.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-    }
-
-    private fun onRequestStoragePermissionResult(isGranted: Boolean) {
-        if (isGranted) {
-            viewModel.isStorageAccessRequested = false
-            viewModel.reload()
-        } else if (activity.shouldShowRequestPermissionRationale(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-            viewModel.showPermissionDialog(FileListPermissionDialog.STORAGE)
-        } else {
-            viewModel.showPermissionDialog(FileListPermissionDialog.STORAGE_IN_SETTINGS)
-        }
-    }
-
-    private fun onShowRequestStoragePermissionInSettingsRationaleResult(shouldRequest: Boolean) {
-        if (shouldRequest) {
-            requestStoragePermissionInSettingsLauncher.launch(Unit)
-        } else {
-            viewModel.isStorageAccessRequested = false
-        }
-    }
-
-    private fun onRequestStoragePermissionInSettingsResult(isGranted: Boolean) {
         viewModel.isStorageAccessRequested = false
         if (isGranted) {
             viewModel.reload()
@@ -211,11 +151,9 @@ internal class FileListPermissions(
     }
 
     private class RequestAllFilesAccessContract : ActivityResultContract<Unit, Boolean>() {
-        @RequiresApi(Build.VERSION_CODES.R)
         override fun createIntent(context: Context, input: Unit): Intent =
             Environment::class.createManageAppAllFilesAccessPermissionIntent(context.packageName)
 
-        @RequiresApi(Build.VERSION_CODES.R)
         override fun parseResult(resultCode: Int, intent: Intent?): Boolean =
             Environment.isExternalStorageManager()
     }

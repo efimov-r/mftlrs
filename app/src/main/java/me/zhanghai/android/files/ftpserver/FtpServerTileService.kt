@@ -1,18 +1,16 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.ftpserver
 
-import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.Observer
 import me.zhanghai.android.files.compat.doWithStartForegroundServiceAllowed
 
-@RequiresApi(Build.VERSION_CODES.N)
 class FtpServerTileService : TileService() {
     private val observer = Observer<FtpServerService.State> { onFtpServerStateChanged(it) }
 

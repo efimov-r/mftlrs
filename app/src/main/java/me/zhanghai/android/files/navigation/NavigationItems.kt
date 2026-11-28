@@ -8,7 +8,6 @@ package me.zhanghai.android.files.navigation
 
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageVolume
 import androidx.annotation.DrawableRes
@@ -18,8 +17,6 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.ui.page.about.AboutPage
-import me.zhanghai.android.files.compat.getDescriptionCompat
-import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
 import me.zhanghai.android.files.file.asFileSize
@@ -36,20 +33,13 @@ import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.putArgs
-import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
             addAll(storageItems)
-            if (Environment::class.supportsExternalStorageManager()) {
-                // Starting with R, we can get read/write access to non-primary storage volumes with
-                // MANAGE_EXTERNAL_STORAGE. However before R, we only have read-only access to them
-                // and need to use the Storage Access Framework instead, so hide them in this case
-                // to avoid confusion.
-                addAll(storageVolumeItems)
-            }
+            addAll(storageVolumeItems) // SD и USB: с MANAGE_EXTERNAL_STORAGE — чтение и запись
             add(AddStorageItem())
             val standardDirectoryItems = standardDirectoryItems
             if (standardDirectoryItems.isNotEmpty()) {
@@ -146,7 +136,7 @@ private class IntentStorageItem(
 private val storageVolumeItems: List<NavigationItem>
     @Size(min = 0)
     get() =
-        StorageVolumeListLiveData.valueCompat.filter { !it.isPrimaryCompat && it.isMounted }
+        StorageVolumeListLiveData.valueCompat.filter { !it.isPrimary && it.isMounted }
             .map { StorageVolumeItem(it) }
 
 private class StorageVolumeItem(
@@ -159,7 +149,7 @@ private class StorageVolumeItem(
         @DrawableRes
         get() = R.drawable.sd_card_icon_white_24dp
 
-    override fun getTitle(context: Context): String = storageVolume.getDescriptionCompat(context)
+    override fun getTitle(context: Context): String = storageVolume.getDescription(context)
 
     override fun getSubtitle(context: Context): String? =
         getStorageSubtitle(storageVolume.pathCompat, context)
@@ -234,39 +224,15 @@ private class StandardDirectoryItem(
 val standardDirectories: List<StandardDirectory>
     get() {
         val settingsMap = Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.associateBy { it.id }
-        return defaultStandardDirectories.map {
+        return DEFAULT_STANDARD_DIRECTORIES.map {
             val settings = settingsMap[it.key]
             if (settings != null) it.withSettings(settings) else it
         }
     }
 
-private const val relativePathSeparator = ":"
+// @see android.os.Environment#STANDARD_DIRECTORIES. Папки QQ, TIM и WeChat (в Android/data) убраны: на Android 11+ туда
+// напрямую не попасть
 
-private val defaultStandardDirectories: List<StandardDirectory>
-    // HACK: Show QQ, TIM and WeChat standard directories based on whether the directory exists.
-    get() =
-        DEFAULT_STANDARD_DIRECTORIES.mapNotNull {
-            when (it.iconRes) {
-                R.drawable.qq_icon_white_24dp, R.drawable.tim_icon_white_24dp,
-                R.drawable.wechat_icon_white_24dp -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        // Direct access to Android/data is blocked since Android 11.
-                        null
-                    } else {
-                        for (relativePath in it.relativePath.split(relativePathSeparator)) {
-                            val path = getExternalStorageDirectory(relativePath)
-                            if (JavaFile.isDirectory(path)) {
-                                return@mapNotNull it.copy(relativePath = relativePath)
-                            }
-                        }
-                        null
-                    }
-                }
-                else -> it
-            }
-        }
-
-// @see android.os.Environment#STANDARD_DIRECTORIES
 private val DEFAULT_STANDARD_DIRECTORIES = listOf(
     StandardDirectory(
         R.drawable.alarm_icon_white_24dp, R.string.navigation_standard_directory_alarms,
@@ -308,21 +274,6 @@ private val DEFAULT_STANDARD_DIRECTORIES = listOf(
         R.drawable.ringtone_icon_white_24dp, R.string.navigation_standard_directory_ringtones,
         Environment.DIRECTORY_RINGTONES, false
     ),
-    StandardDirectory(
-        R.drawable.qq_icon_white_24dp, R.string.navigation_standard_directory_qq,
-        listOf("Android/data/com.tencent.mobileqq/Tencent/QQfile_recv", "Tencent/QQfile_recv")
-            .joinToString(relativePathSeparator), true
-    ),
-    StandardDirectory(
-        R.drawable.tim_icon_white_24dp, R.string.navigation_standard_directory_tim,
-        listOf("Android/data/com.tencent.tim/Tencent/TIMfile_recv", "Tencent/TIMfile_recv")
-            .joinToString(relativePathSeparator), true
-    ),
-    StandardDirectory(
-        R.drawable.wechat_icon_white_24dp, R.string.navigation_standard_directory_wechat,
-        listOf("Android/data/com.tencent.mm/MicroMsg/Download", "Tencent/MicroMsg/Download")
-            .joinToString(relativePathSeparator), true
-    )
 )
 
 internal fun getExternalStorageDirectory(relativePath: String): String =

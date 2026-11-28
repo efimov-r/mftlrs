@@ -95,8 +95,6 @@
     </plurals>
 
     <string name="all_files_access_rationale_message">应用需要管理所有文件的权限。请在接下来的系统设置中授予权限。</string>
-    <string name="storage_permission_rationale_message">应用需要访问文件的权限。请在接下来的系统对话框中点击“允许”。</string>
-    <string name="storage_permission_permanently_denied_message">应用需要访问文件的权限。请在系统设置中授予“存储空间”权限。</string>
     <string name="notification_permission_rationale_message">应用需要发布文件操作相关通知的权限。请在接下来的系统对话框中点击“允许”。</string>
     <string name="notification_permission_permanently_denied_message">应用需要发布文件操作相关通知的权限。请在系统设置中授予“通知”权限。</string>
 
@@ -593,9 +591,6 @@
     <string name="navigation_standard_directory_pictures">图片</string>
     <string name="navigation_standard_directory_podcasts">播客</string>
     <string name="navigation_standard_directory_ringtones">铃声</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">微信</string>
     <string name="navigation_edit_bookmark_directory_title">书签文件夹</string>
     <string name="navigation_edit_bookmark_directory_name">名称</string>
     <string name="navigation_edit_bookmark_directory_path">路径</string>
@@ -677,8 +672,6 @@
         <item>查看内容</item>
         <item>询问操作</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">显示 PDF 文档缩略图</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">可能导致应用在旧版 Android 上不稳定</string>
     <string name="settings_read_remote_files_for_thumbnail_title">读取远程文件以显示缩略图</string>
 
     <string name="about_title">关于</string>

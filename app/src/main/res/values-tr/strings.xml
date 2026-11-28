@@ -95,8 +95,6 @@
 
     <string name="all_files_access_rationale_message">Uygulamanın tüm dosyaları yönetmek için erişime ihtiyacı var. Lütfen açılan sistem ayarından erişime izin verin.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Uygulamanın dosyalara erişmek için izne ihtiyacı var. Lütfen açılan sistem iletişim kutusunda “İZİN VER” seçeneğini tıklayın.</string>
-    <string name="storage_permission_permanently_denied_message">Uygulamanın dosyalara erişmek için izne ihtiyacı var. Lütfen sistem ayarlarında “Depolama” iznini verin.</string>
     <string name="notification_channel_background_activity_start_name">Arka plandaki eylemler</string>
     <string name="notification_channel_background_activity_start_description">Uygulama arka plandayken işlem yapın</string>
     <string name="notification_channel_file_job_name">Dosya işlemleri</string>
@@ -512,9 +510,6 @@
     <string name="navigation_standard_directory_pictures">Resimler</string>
     <string name="navigation_standard_directory_podcasts">Podcast\'ler</string>
     <string name="navigation_standard_directory_ringtones">Zil sesleri</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Yer işareti klasörü</string>
     <string name="navigation_edit_bookmark_directory_name">İsim</string>
     <string name="navigation_edit_bookmark_directory_path">Yol</string>
@@ -586,7 +581,6 @@
         <item>İçeriği görüntüle</item>
         <item>Ne yapılacağını sor</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Uygulamayı Android\'in eski versiyonlarında kararsız yapabilir</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Küçük resim için uzak dosyaları okuyun</string>
 
     <string name="about_title">Hakkında</string>

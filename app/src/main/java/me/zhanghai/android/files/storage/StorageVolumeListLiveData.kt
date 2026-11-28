@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -16,7 +17,6 @@ import androidx.lifecycle.LiveData
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.storageManager
 import me.zhanghai.android.files.compat.registerReceiverCompat
-import me.zhanghai.android.files.compat.storageVolumesCompat
 
 object StorageVolumeListLiveData : LiveData<List<StorageVolume>>() {
     init {
@@ -43,6 +43,6 @@ object StorageVolumeListLiveData : LiveData<List<StorageVolume>>() {
     }
 
     private fun loadValue() {
-        value = storageManager.storageVolumesCompat
+        value = storageManager.storageVolumes
     }
 }

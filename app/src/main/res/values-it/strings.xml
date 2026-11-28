@@ -98,8 +98,6 @@
 
     <string name="all_files_access_rationale_message">L\'app richiede l\'autorizzazione di gestire i file. Consenti l\'accesso nella prossima impostazione di sistema.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">L\'app richiede l\'autorizzazione di accedere ai file. Clicca “CONSENTI” nella prossima finestra.</string>
-    <string name="storage_permission_permanently_denied_message">L\'app richiede l\'autorizzazione di accedere ai file. Consenti l\'autorizzazione “Archiviazione” nelle impostazioni di sistema.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">L\'app richiede l\'autorizzazione di mostrare notifiche sulle operazioni sui file. Clicca “CONSENTI” nella prossima finestra.</string>
     <string name="notification_permission_permanently_denied_message">L\'app richiede l\'autorizzazione di mostrare notifiche sulle operazioni sui file. Concedi l\'autorizzazione “Notifiche” nelle impostazioni di sistema.</string>
@@ -649,9 +647,6 @@
     <string name="navigation_standard_directory_pictures">Immagini</string>
     <string name="navigation_standard_directory_podcasts">Podcast</string>
     <string name="navigation_standard_directory_ringtones">Suonerie</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Cartella segnalibri</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Percorso</string>
@@ -733,8 +728,6 @@
         <item>Vedi contenuti</item>
         <item>Chiedi cosa fare</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Mostra miniature per i documenti PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Può rendere l\'app instabile su versioni vecchie di Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Leggi file remoti per miniatura</string>
 
     <string name="about_title">Al riguardo</string>

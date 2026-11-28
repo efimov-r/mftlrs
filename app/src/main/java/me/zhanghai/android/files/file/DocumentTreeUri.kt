@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.file
@@ -14,7 +15,6 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
-import me.zhanghai.android.files.compat.createOpenDocumentTreeIntentCompat
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.StableUriParceler
 import me.zhanghai.android.files.util.getParcelableExtraSafe
@@ -47,7 +47,7 @@ fun Uri.asDocumentTreeUri(): DocumentTreeUri {
 }
 
 private val Uri.isDocumentTreeUri: Boolean
-    get() = DocumentsContractCompat.isTreeUri(this)
+    get() = DocumentsContract.isTreeUri(this)
 
 fun DocumentTreeUri.buildDocumentUri(documentId: String): DocumentUri =
     DocumentsContract.buildDocumentUriUsingTree(value, documentId).asDocumentUri()
@@ -67,7 +67,7 @@ fun DocumentTreeUri.releasePersistablePermission(): Boolean =
 
 val StorageVolume.documentTreeUri: DocumentTreeUri
     get() {
-        val intent = createOpenDocumentTreeIntentCompat()
+        val intent = createOpenDocumentTreeIntent()
         val rootUri = intent.getParcelableExtraSafe<Uri>(
             DocumentsContractCompat.EXTRA_INITIAL_URI
         )!!

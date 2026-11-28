@@ -96,8 +96,6 @@
 
     <string name="all_files_access_rationale_message">Ứng dụng cần quyền quản lý tất cả tệp. Vui lòng cấp quyền ở cài đặt hệ thống tiếp theo.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Ứng dụng cần quyền truy cập tệp. Hãy nhấn “Cho phép” trong hộp thoại hệ thống sắp hiện ra sau đây.</string>
-    <string name="storage_permission_permanently_denied_message">Ứng dụng cần quyền truy cập tệp. Hãy cấp quyền “Bộ nhớ” trong cài đặt hệ thống.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Ứng dụng cần quyền để gửi thông báo về các thao tác với tệp. Vui lòng chọn “Cho phép” trong hộp thoại hệ thống sẽ xuất hiện.</string>
     <string name="notification_permission_permanently_denied_message">Ứng dụng cần quyền để gửi thông báo về các thao tác với tệp. Vui lòng cấp quyền “Thông báo” trong phần cài đặt hệ thống.</string>
@@ -503,9 +501,6 @@
     <string name="navigation_standard_directory_pictures">Hình ảnh</string>
     <string name="navigation_standard_directory_podcasts">Podcast</string>
     <string name="navigation_standard_directory_ringtones">Nhạc chuông</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Đánh dấu thư mục</string>
     <string name="navigation_edit_bookmark_directory_name">Tên</string>
     <string name="navigation_edit_bookmark_directory_path">Đường dẫn</string>
@@ -576,7 +571,6 @@
         <item>Xem nội dung</item>
         <item>Hỏi xem sẽ làm gì</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Có thể làm ứng dụng không ổn định trên các phiên bản Android thấp hơn</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Đọc tệp từ xa để lấy ảnh xem trước</string>
 
     <string name="about_title">Giới thiệu</string>

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 #include <errno.h>
@@ -432,34 +433,6 @@ Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_endmntent(
     }
 }
 
-#define AID_APP_START 10000
-
-#if __ANDROID_API__ < __ANDROID_API_O__
-
-static __thread gid_t getgrentGid = AID_APP_START;
-
-void setgrent() {
-    getgrentGid = 0;
-}
-
-struct group *getgrent() {
-    while (getgrentGid < AID_APP_START) {
-        struct group *group = getgrgid(getgrentGid);
-        ++getgrentGid;
-        errno = 0;
-        if (group) {
-            return group;
-        }
-    }
-    return NULL;
-}
-
-void endgrent() {
-    setgrent();
-}
-
-#endif
-
 JNIEXPORT void JNICALL
 Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_endgrent(JNIEnv *env, jclass clazz) {
     TEMP_FAILURE_RETRY_V(endgrent());
@@ -467,32 +440,6 @@ Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_endgrent(JNIEnv *e
         throwSyscallException(env, "endgrent");
     }
 }
-
-#if __ANDROID_API__ < __ANDROID_API_O__
-
-static __thread uid_t getpwentUid = AID_APP_START;
-
-void setpwent() {
-    getpwentUid = 0;
-}
-
-struct passwd *getpwent() {
-    while (getpwentUid < AID_APP_START) {
-        struct passwd *passwd = getpwuid(getpwentUid);
-        ++getpwentUid;
-        errno = 0;
-        if (passwd) {
-            return passwd;
-        }
-    }
-    return NULL;
-}
-
-void endpwent() {
-    setpwent();
-}
-
-#endif
 
 JNIEXPORT void JNICALL
 Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_endpwent(JNIEnv *env, jclass clazz) {
@@ -620,7 +567,6 @@ Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_getgrent(JNIEnv *e
 JNIEXPORT jobject JNICALL
 Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_getgrgid(
         JNIEnv *env, jclass clazz, jint javaGid) {
-#if __ANDROID_API__ >= __ANDROID_API_N__
     gid_t gid = (gid_t) javaGid;
     size_t bufferSize = (size_t) sysconf(_SC_GETGR_R_SIZE_MAX);
     if (bufferSize == -1) {
@@ -640,24 +586,11 @@ Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_getgrgid(
         return NULL;
     }
     return newStructGroup(env, result);
-#else
-    gid_t gid = (gid_t) javaGid;
-    struct group *result = TEMP_FAILURE_RETRY_N(getgrgid(gid));
-    if (errno) {
-        throwSyscallException(env, "getgrgid");
-        return NULL;
-    }
-    if (!result) {
-        return NULL;
-    }
-    return newStructGroup(env, result);
-#endif
 }
 
 JNIEXPORT jobject JNICALL
 Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_getgrnam(
         JNIEnv *env, jclass clazz, jobject javaName) {
-#if __ANDROID_API__ >= __ANDROID_API_N__
     char *name = mallocStringFromByteString(env, javaName);
     size_t bufferSize = (size_t) sysconf(_SC_GETGR_R_SIZE_MAX);
     if (bufferSize == -1) {
@@ -678,46 +611,7 @@ Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_getgrnam(
         return NULL;
     }
     return newStructGroup(env, result);
-#else
-    char *name = mallocStringFromByteString(env, javaName);
-    struct group *result = TEMP_FAILURE_RETRY_N(getgrnam(name));
-    free(name);
-    if (errno) {
-        throwSyscallException(env, "getgrnam");
-        return NULL;
-    }
-    if (!result) {
-        return NULL;
-    }
-    return newStructGroup(env, result);
-#endif
 }
-
-#if __ANDROID_API__ < __ANDROID_API_L_MR1__
-// https://android.googlesource.com/platform/bionic/+/master/libc/bionic/mntent.cpp
-static struct mntent* _getmntent_r(FILE* fp, struct mntent* e, char* buf, int buf_len) {
-    memset(e, 0, sizeof(*e));
-    while (fgets(buf, buf_len, fp) != NULL) {
-        // Entries look like "proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0".
-        // That is: mnt_fsname mnt_dir mnt_type mnt_opts 0 0.
-        int fsname0, fsname1, dir0, dir1, type0, type1, opts0, opts1;
-        if (sscanf(buf, " %n%*s%n %n%*s%n %n%*s%n %n%*s%n %d %d",
-                   &fsname0, &fsname1, &dir0, &dir1, &type0, &type1, &opts0, &opts1,
-                   &e->mnt_freq, &e->mnt_passno) == 2) {
-            e->mnt_fsname = &buf[fsname0];
-            buf[fsname1] = '\0';
-            e->mnt_dir = &buf[dir0];
-            buf[dir1] = '\0';
-            e->mnt_type = &buf[type0];
-            buf[type1] = '\0';
-            e->mnt_opts = &buf[opts0];
-            buf[opts1] = '\0';
-            return e;
-        }
-    }
-    return NULL;
-}
-#endif
 
 static jobject newStructMntent(JNIEnv *env, const struct mntent *mntent) {
     static jmethodID constructor = NULL;
@@ -754,16 +648,8 @@ JNIEXPORT jobject JNICALL
 Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_getmntent(
         JNIEnv *env, jclass clazz, jlong javaFile) {
     FILE *file = (FILE *) javaFile;
-#if __ANDROID_API__ >= __ANDROID_API_L_MR1__
     // getmntent() in bionic is thread safe.
     struct mntent *mntent = TEMP_FAILURE_RETRY_N(getmntent(file));
-#else
-    // getmntent() in bionic is a stub until API 22.
-    struct mntent entryBuffer = {};
-    char stringsBuffer[BUFSIZ] = {};
-    struct mntent *mntent = TEMP_FAILURE_RETRY_N(_getmntent_r(file, &entryBuffer, stringsBuffer,
-            sizeof(stringsBuffer)));
-#endif
     if (errno) {
         throwSyscallException(env, "getmntent");
         return NULL;
@@ -906,36 +792,13 @@ static char *mallocMntOptsFromStructMntent(JNIEnv *env, jobject javaMntent) {
     return mallocStringFromByteString(env, javaOpts);
 }
 
-#if __ANDROID_API__ < __ANDROID_API_O__
-static char* _hasmntopt(const struct mntent* mnt, const char* opt) {
-    char* token = mnt->mnt_opts;
-    char* const end = mnt->mnt_opts + strlen(mnt->mnt_opts);
-    const size_t optLen = strlen(opt);
-    while (token) {
-        char* const tokenEnd = token + optLen;
-        if (tokenEnd > end) break;
-        if (memcmp(token, opt, optLen) == 0 &&
-            (*tokenEnd == '\0' || *tokenEnd == ',' || *tokenEnd == '=')) {
-            return token;
-        }
-        token = strchr(token, ',');
-        if (token) token++;
-    }
-    return NULL;
-}
-#endif
-
 JNIEXPORT jboolean JNICALL
 Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_hasmntopt(
         JNIEnv *env, jclass clazz, jobject javaMntent, jobject javaOption) {
     struct mntent mntent = {};
     mntent.mnt_opts = mallocMntOptsFromStructMntent(env, javaMntent);
     char *option = mallocStringFromByteString(env, javaOption);
-#if __ANDROID_API__ >= __ANDROID_API_O__
     char *match = hasmntopt(&mntent, option);
-#else
-    char *match = _hasmntopt(&mntent, option);
-#endif
     free(mntent.mnt_opts);
     free(option);
     bool hasOption = match != NULL;

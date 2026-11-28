@@ -1,12 +1,11 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.compat
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import me.zhanghai.android.files.hiddenapi.RestrictedHiddenApi
 import me.zhanghai.android.files.util.lazyReflectedClass
 import me.zhanghai.android.files.util.lazyReflectedMethod
@@ -39,7 +38,6 @@ object SELinuxCompat {
     private val getPeerContextMethod by lazyReflectedMethod(
         seLinuxClass, "getPeerContext", FileDescriptor::class.java
     )
-    @get:RequiresApi(Build.VERSION_CODES.Q)
     @RestrictedHiddenApi
     private val getFileContextFileDescriptorMethod by lazyReflectedMethod(
         seLinuxClass, "getFileContext", FileDescriptor::class.java
@@ -86,7 +84,6 @@ object SELinuxCompat {
     fun getPeerContext(fd: FileDescriptor): String? =
         getPeerContextMethod.invoke(null, fd) as String?
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     fun getFileContext(fd: FileDescriptor): String? =
         getFileContextFileDescriptorMethod.invoke(null, fd) as String?
 

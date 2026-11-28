@@ -8,14 +8,12 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsAnimation
 import androidx.activity.compose.setContent
-import androidx.annotation.RequiresApi
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.viewModels
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -116,9 +114,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
             // is drawn under the status bar.
             layoutInStatusBar = true
             // Was set by CoordinatorScrollingFrameLayout: the list is drawn under the navigation bar.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                layoutInNavigation = true
-            }
+            layoutInNavigation = true
             // adjustResize: the window is neither panned nor resized, the keyboard comes in the insets.
             // The screen gets only the system bars, the keyboard goes separately to the panels with text fields.
             setOnApplyWindowInsetsListener { view, insets ->
@@ -131,10 +127,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
                 }
                 insets
             }
-            // Below R, the compat callback would replace the listener above: the keyboard height jumps.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                setWindowInsetsAnimationCallback(ImeAnimationCallback())
-            }
+            setWindowInsetsAnimationCallback(ImeAnimationCallback())
         }
 
         savedInstanceState?.getString(STATE_CREATE_FILE_NAME)
@@ -260,7 +253,6 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
     }
 
     // Keyboard height frame by frame: the panels with text fields grow together with the keyboard.
-    @RequiresApi(Build.VERSION_CODES.R)
     private inner class ImeAnimationCallback :
         WindowInsetsAnimation.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
         override fun onPrepare(animation: WindowInsetsAnimation) {

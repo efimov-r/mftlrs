@@ -10,7 +10,6 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.graphics.drawable.IconCompat
 import java8.nio.file.Path
@@ -26,7 +25,6 @@ import me.zhanghai.android.files.fileaction.OpenFileAsDialogActivity
 import me.zhanghai.android.files.fileaction.OpenFileAsDialogFragment
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.provider.archive.isArchivePath
-import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.create
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createSendStreamIntent
@@ -110,13 +108,8 @@ private fun putImageViewerExtras(intent: Intent, path: Path, mimeType: MimeType,
     ImageViewerActivity.putExtras(intent, paths, position)
 }
 
-// Uri для установщика пакетов; null — ставить через FileJobService (файл в архиве, до N — не локальный файл)
-internal fun Path.installPackageUriOrNull(): Uri? =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-        if (!isArchivePath) fileProviderUri else null
-    } else {
-        if (isLinuxPath) Uri.fromFile(toFile()) else null // до N установщик понимает только file://
-    }
+// Uri для установщика пакетов; null — ставить через FileJobService (файл в архиве)
+internal fun Path.installPackageUriOrNull(): Uri? = if (!isArchivePath) fileProviderUri else null
 
 internal fun createShareIntent(paths: List<Path>, mimeTypes: List<MimeType>): Intent =
     paths.map { it.fileProviderUri }

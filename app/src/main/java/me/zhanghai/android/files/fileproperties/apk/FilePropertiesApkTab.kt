@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.compat.longVersionCodeCompat
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.fileproperties.FilePropertiesTab
@@ -41,11 +40,10 @@ internal fun FilePropertiesApkTab(file: FileItem) {
             stringResource(
                 R.string.file_properties_apk_version_format,
                 packageInfo.versionName.toString(),
-                packageInfo.longVersionCodeCompat,
+                packageInfo.longVersionCode,
             ),
         )
         val applicationInfo = packageInfo.applicationInfo!!
-        // minSdk 26: minSdkVersion есть всегда (было условие для Android до 7.0)
         FilePropertyItem(
             stringResource(R.string.file_properties_apk_min_sdk_version),
             sdkVersionText(applicationInfo.minSdkVersion),

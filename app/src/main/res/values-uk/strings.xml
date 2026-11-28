@@ -101,8 +101,6 @@
 
     <string name="all_files_access_rationale_message">Програмі потрібен дозвіл на керування файлами. Будь ласка, надайте дозвіл у майбутніх налаштуваннях системи.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Застосунку потрібен дозвіл на керування файлами. Будь ласка, натисніть «Дозволити» у діалозі.</string>
-    <string name="storage_permission_permanently_denied_message">Програма потребує дозволу на доступ до файлів. Будь ласка, надайте доступ до «Cховища» в налаштуваннях системи.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Додатку потрібен дозвіл на відправку сповіщень про операції з файлами. Будь ласка, натисніть \"Дозволити\" у діалоговому вікні, що з\'явиться.</string>
     <string name="notification_permission_permanently_denied_message">Додатку потрібен дозвіл на відправку сповіщень про операції з файлами. Будь ласка, надайте дозвіл \"Сповіщення\" у налаштуваннях системи.</string>
@@ -680,9 +678,6 @@
     <string name="navigation_standard_directory_pictures">Фотографії</string>
     <string name="navigation_standard_directory_podcasts">Подкасти</string>
     <string name="navigation_standard_directory_ringtones">Рінгтони</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Тека закладки</string>
     <string name="navigation_edit_bookmark_directory_name">Назва</string>
     <string name="navigation_edit_bookmark_directory_path">Шлях</string>
@@ -765,8 +760,6 @@
         <item>Переглянути вміст</item>
         <item>Запитати що робити</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Показувати прев\'ю для PDF-документів</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Може зробити застосунок нестабільним на старих версіях Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Зчитувати віддалені файли для ескізів</string>
 
     <string name="about_title">Про застосунок</string>

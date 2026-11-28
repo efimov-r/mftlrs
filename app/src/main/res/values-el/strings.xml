@@ -97,8 +97,6 @@
 
     <string name="all_files_access_rationale_message">Η εφαρμογή χρειάζεται πρόσβαση για τη διαχείριση όλων των αρχείων. Παρακαλούμε επιτρέψτε την πρόσβαση στην ρύθμιση συστήματος που ακολουθεί.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Η εφαρμογή χρειάζεται άδεια πρόσβασης στα αρχεία. Παρακαλούμε πατήστε “Αποδοχή” στον διάλογο συστήματος που ακολουθεί.</string>
-    <string name="storage_permission_permanently_denied_message">Η εφαρμογή χρειάζεται άδεια πρόσβασης στα αρχεία. Παρακαλούμε παραχωρήστε την άδεια “Αποθηκευτικός Χώρος” στις ρυθμίσεις συστήματος.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Η εφαρμογή χρειάζεται άδεια εμφάνισης ειδοποιήσεων για λειτουργίες αρχείων. Παρακαλούμε πατήστε “Αποδοχή” στον διάλογο συστήματος που ακολουθεί.</string>
     <string name="notification_permission_permanently_denied_message">Η εφαρμογή χρειάζεται άδεια εμφάνισης ειδοποιήσεων για λειτουργίες αρχείων. Παρακαλούμε παραχωρήστε την άδεια “Ειδοποιήσεις” στις ρυθμίσεις συστήματος.</string>
@@ -622,9 +620,6 @@
     <string name="navigation_standard_directory_pictures">Εικόνες</string>
     <string name="navigation_standard_directory_podcasts">Podcast</string>
     <string name="navigation_standard_directory_ringtones">Ήχοι κλήσεων</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Φάκελος σελιδοδείκτης</string>
     <string name="navigation_edit_bookmark_directory_name">Όνομα</string>
     <string name="navigation_edit_bookmark_directory_path">Διαδρομή</string>
@@ -705,8 +700,6 @@
         <item>Προβολή περιεχομένων</item>
         <item>Ερώτηση για ενέργεια</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Εμφάνιση μικρογραφίας για έγγραφα PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Μπορεί να κάνει την εφαρμογή ασταθή σε παλαιότερες εκδόσεις Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Ανάγνωση απόμακρων αρχείων για μικρογραφία</string>
 
     <string name="about_title">Σχετικά</string>

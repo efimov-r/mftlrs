@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -13,8 +14,6 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.compat.getDescriptionCompat
-import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
@@ -79,11 +78,11 @@ data class PrimaryStorageVolume(
         get() = R.drawable.sd_card_icon_white_24dp
 
     override fun getDefaultName(context: Context): String =
-        storageVolume.getDescriptionCompat(context)
+        storageVolume.getDescription(context)
 
     override val linuxPath: String
         get() = storageVolume.pathCompat
 
     private val storageVolume: StorageVolume
-        get() = StorageVolumeListLiveData.valueCompat.find { it.isPrimaryCompat }!!
+        get() = StorageVolumeListLiveData.valueCompat.find { it.isPrimary }!!
 }

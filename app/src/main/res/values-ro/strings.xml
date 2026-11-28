@@ -98,8 +98,6 @@
 
     <string name="all_files_access_rationale_message">Aplicația are nevoie de acces pentru a gestiona toate fișierele. Permite accesul în setarea de sistem viitoare.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Aplicația necesită permisiunea de accesare a fișierelor. Apasă pe \"PERMITE\" în căsuța următoare.</string>
-    <string name="storage_permission_permanently_denied_message">Aplicația are nevoie de permisiunea de a accesa fișierele. Acordă permisiunea „Stocare” în setările sistemului.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Aplicația necesită permisiunea de a afișa notificări legate de operațiunile cu fișiere. Vă rugăm să apăsați pe \"Permite\" în fereastra următoare.</string>
     <string name="notification_permission_permanently_denied_message">Aplicația necesită permisiunea de a afișa notificări legate de operațiunile cu fișiere. Vă rugăm să permiteți afișarea notificărilor în setări.</string>
@@ -565,9 +563,6 @@
     <string name="navigation_standard_directory_pictures">Imagini</string>
     <string name="navigation_standard_directory_podcasts">Podcasturi</string>
     <string name="navigation_standard_directory_ringtones">Tonuri de apel</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Dosar cu marcaje</string>
     <string name="navigation_edit_bookmark_directory_name">Nume</string>
     <string name="navigation_edit_bookmark_directory_path">Cale</string>
@@ -643,7 +638,6 @@
         <item>Vizualizează conținutul</item>
         <item>Întreabă ce să fac</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Ar putea face aplicația instabilă pe versiunile vechi de Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Citește fișiere la distanță pentru miniaturi</string>
 
     <string name="about_title">Despre</string>

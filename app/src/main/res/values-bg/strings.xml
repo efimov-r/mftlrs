@@ -97,8 +97,6 @@
 
     <string name="all_files_access_rationale_message">Необходими са права за управление на всички файлове. Дайте достъп в последващите системни настройки.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Необходими са права за достъп до файлове. Докоснете „Разрешаване“ в следващия системен прозорец</string>
-    <string name="storage_permission_permanently_denied_message">Необходими са права за достъпа до файлове. Разрешете правото „ХРАНИЛИЩЕ“ в системните настройки.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Необходими са права за изпращане на известия относно действия с файлове. Докоснете „Разрешаване“ в следващия системен прозорец</string>
     <string name="notification_permission_permanently_denied_message">Необходими са права за изпращане на известия относно действия с файлове. Дайте правото „Известия“ в следващия системен прозорец</string>
@@ -622,9 +620,6 @@
     <string name="navigation_standard_directory_pictures">Картини</string>
     <string name="navigation_standard_directory_podcasts">Podcasts</string>
     <string name="navigation_standard_directory_ringtones">Тонове за звънене</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Отмятане на папка</string>
     <string name="navigation_edit_bookmark_directory_name">Име</string>
     <string name="navigation_edit_bookmark_directory_path">Път</string>
@@ -705,8 +700,6 @@
         <item>Преглед на съдържанието</item>
         <item>Питане за действие</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Миниатюра на документите на PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Има опасност да направи приложението нестабилно под по-ранни издания на Андроид</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Четене на отдалечени файлове за миниатюри</string>
 
     <string name="about_title">Относно</string>

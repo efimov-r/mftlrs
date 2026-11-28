@@ -96,8 +96,6 @@
 
     <string name="all_files_access_rationale_message">すべてのファイルを管理するには、アプリにアクセス権が必要です。次に表示されるシステム設定でアクセスを許可してください。</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">ファイルにアクセスするには、アプリに権限が必要です。次に表示されるシステムダイアログで「許可」を選択してください。</string>
-    <string name="storage_permission_permanently_denied_message">ファイルにアクセスするには、アプリに権限が必要です。システム設定で「ストレージ」の権限を付与してください。</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">ファイル操作に関する通知を表示するには、アプリに権限が必要です。次に表示されるシステムダイアログで「許可」を選択してください。</string>
     <string name="notification_permission_permanently_denied_message">ファイル操作に関する通知を表示するには、アプリに権限が必要です。システム設定で「通知」の権限を付与してください。</string>
@@ -594,9 +592,6 @@
     <string name="navigation_standard_directory_pictures">画像</string>
     <string name="navigation_standard_directory_podcasts">ポッドキャスト</string>
     <string name="navigation_standard_directory_ringtones">着信音</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">ブックマークフォルダ</string>
     <string name="navigation_edit_bookmark_directory_name">名前</string>
     <string name="navigation_edit_bookmark_directory_path">パス</string>
@@ -676,8 +671,6 @@
         <item>内容を表示</item>
         <item>何をするか確認する</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">PDF ドキュメントのサムネイルを表示する</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">古いバージョンの Android ではアプリが不安定になる可能性があります</string>
     <string name="settings_read_remote_files_for_thumbnail_title">リモートファイルのサムネイルを読み込む</string>
 
     <string name="about_title">このアプリについて</string>

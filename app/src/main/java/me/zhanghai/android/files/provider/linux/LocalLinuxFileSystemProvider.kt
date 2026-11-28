@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.linux
@@ -188,7 +189,7 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
         } catch (e: SyscallException) {
             throw e.toFileSystemException(pathBytes.toString())
         }
-        MediaScanner.scan(path.toFile(), true)
+        MediaScanner.scan(path.toFile())
     }
 
     @Throws(IOException::class)

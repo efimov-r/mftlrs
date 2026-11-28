@@ -97,8 +97,6 @@
 
     <string name="all_files_access_rationale_message">Deze app heeft toegang nodig tot je bestanden. Sta de toegang toe op het volgende scherm.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Deze app heeft toegang nodig tot je bestanden. Druk op het volgende schermpje op ‘TOESTAAN’.</string>
-    <string name="storage_permission_permanently_denied_message">Deze app heeft toegang nodig tot je bestanden. Verleen het recht ‘Opslag’ in de systeeminstellingen.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Deze app heeft toegang nodig tot je meldingen. Druk op het volgende schermpje op ‘TOESTAAN’.</string>
     <string name="notification_permission_permanently_denied_message">Deze app heeft toegang nodig tot je meldingen. Verleen het recht ‘Meldingen’ in de systeeminstellingen.</string>
@@ -622,9 +620,6 @@
     <string name="navigation_standard_directory_pictures">Afbeeldingen</string>
     <string name="navigation_standard_directory_podcasts">Podcasts</string>
     <string name="navigation_standard_directory_ringtones">Beltonen</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Toevoegen aan bladwijzers</string>
     <string name="navigation_edit_bookmark_directory_name">Naam</string>
     <string name="navigation_edit_bookmark_directory_path">Locatie</string>
@@ -705,8 +700,6 @@
         <item>Inhoud bekijken</item>
         <item>Vragen om een actie</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Miniaturen van pdf-bestanden tonen</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Dit kan leiden tot instabiliteit op oudere Android-versies</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Miniaturen laden van externe bestanden</string>
 
     <string name="about_title">Over</string>

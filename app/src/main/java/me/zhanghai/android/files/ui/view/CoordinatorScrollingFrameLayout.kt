@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.ui.view
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -46,9 +46,7 @@ class CoordinatorScrollingFrameLayout : FrameLayout, AttachedBehavior {
 
     init {
         fitsSystemWindows = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            layoutInNavigation = true
-        }
+        layoutInNavigation = true
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {

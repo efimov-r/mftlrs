@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.settings
@@ -8,13 +9,13 @@ package me.zhanghai.android.files.settings
 import android.content.Context
 import android.content.res.TypedArray
 import android.os.Parcelable
+import android.text.method.DigitsKeyListener
 import android.util.AttributeSet
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.preference.EditTextPreference.OnBindEditTextListener
 import com.takisoft.preferencex.EditTextPreference
 import kotlinx.parcelize.Parcelize
-import me.zhanghai.android.files.compat.DigitsKeyListenerCompat
 import me.zhanghai.android.files.util.ParcelableState
 
 class NonNegativeIntegerPreference : EditTextPreference {
@@ -52,7 +53,7 @@ class NonNegativeIntegerPreference : EditTextPreference {
 
     init {
         onBindEditTextListener = OnBindEditTextListener {
-            it.keyListener = DigitsKeyListenerCompat.getInstance(null, false, false)
+            it.keyListener = DigitsKeyListener.getInstance(null as java.util.Locale?, false, false)
         }
     }
 

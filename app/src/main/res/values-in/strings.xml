@@ -96,8 +96,6 @@
 
     <string name="all_files_access_rationale_message">Aplikasi membutuhkan izin untuk mengelola semua berkas. Silakan izinkan akses di dalam pengaturan sistem berikut.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Apl membutuhkan izin untuk mengakses berkas. Silakan klik \"IZINKAN\" pada dialog berikutnya</string>
-    <string name="storage_permission_permanently_denied_message">Apl membutuhkan izin untuk mengakses berkas. Aktifkan izin \"Penyimpanan\" di dalam pengaturan sistem.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Aplikasi membutuhkan izin untuk mengirimkan notifikasi tentang pemrosesan berkas. Silakan klik \"Izinkan\" pada jendela sistem berikut ini.</string>
     <string name="notification_permission_permanently_denied_message">Aplikasi membutuhkan izin untuk mengirimkan notifikasi tentang pemrosesan berkas. Izinkan akses \"Notifikasi\" pada pengaturan sistem.</string>
@@ -592,9 +590,6 @@
     <string name="navigation_standard_directory_pictures">Gambar</string>
     <string name="navigation_standard_directory_podcasts">Podcast</string>
     <string name="navigation_standard_directory_ringtones">Nada dering</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Folder markah</string>
     <string name="navigation_edit_bookmark_directory_name">Nama</string>
     <string name="navigation_edit_bookmark_directory_path">Jalur</string>
@@ -674,8 +669,6 @@
         <item>Lihat konten</item>
         <item>Tanyakan yang ingin dilakukan</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Tampilkan thumbnail untuk dokumen PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Mungkin membuat apl tidak stabil pada versi Android lama</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Baca berkas remote untuk thumbnail</string>
 
     <string name="about_title">Tentang</string>

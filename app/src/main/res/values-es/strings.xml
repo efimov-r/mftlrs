@@ -98,8 +98,6 @@
 
     <string name="all_files_access_rationale_message">La aplicación necesita poder administrar todos los archivos. Permite el acceso en el siguiente ajuste del sistema.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">La aplicación necesita permiso para acceder a los archivos. Presiona “PERMITIR” en el diálogo del sistema.</string>
-    <string name="storage_permission_permanently_denied_message">La aplicación necesita permiso para acceder a los archivos. Concede el permiso de “Almacenamiento” en los ajustes del sistema.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">La aplicación necesita permiso para mostrar notificaciones sobre las operaciones en archivos. Presiona “Permitir” en el diálogo del sistema a continuación.</string>
     <string name="notification_permission_permanently_denied_message">La aplicación necesita permiso para mostrar notificaciones sobre las operaciones en archivos. Concede el permiso de “Notificaciones” en los ajustes del sistema.</string>
@@ -649,9 +647,6 @@
     <string name="navigation_standard_directory_pictures">Imágenes</string>
     <string name="navigation_standard_directory_podcasts">Podcasts</string>
     <string name="navigation_standard_directory_ringtones">Tonos de llamada</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Carpeta favorita</string>
     <string name="navigation_edit_bookmark_directory_name">Nombre</string>
     <string name="navigation_edit_bookmark_directory_path">Ruta</string>
@@ -733,8 +728,6 @@
         <item>Ver contenido</item>
         <item>Preguntar qué hacer</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Mostrar miniaturas de documentos PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Podría hacer que la aplicación se vuelva inestable en versiones antiguas de Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Leer archivos remotos para obtener miniatura</string>
 
     <string name="about_title">Información</string>

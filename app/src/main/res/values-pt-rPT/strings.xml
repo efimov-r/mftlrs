@@ -100,8 +100,6 @@
 
     <string name="all_files_access_rationale_message">A aplicação necessita do acesso para gerir os ficheiros/pastas. Conceda esse acesso na definição seguinte.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">A aplicação precisa da permissão para aceder aos ficheiros. Clique em “PERMITIR” na próxima caixa de diálogo.</string>
-    <string name="storage_permission_permanently_denied_message">A aplicação precisa da permissão para aceder aos ficheiros. Por favor, conceda a permissão de “Armazenamento” nas definições de sistema.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">A aplicação precisa de aceder às notificações para poder mostrar as operações de ficheiros. Toque em \"Permitir\" no próximo ecrã.</string>
     <string name="notification_permission_permanently_denied_message">A aplicação precisa de aceder às notificações para poder mostrar as operações de ficheiros. Deve conceder a permissão \"Notificação\" nas definições do sistema.</string>
@@ -644,9 +642,6 @@
     <string name="navigation_standard_directory_pictures">Imagens</string>
     <string name="navigation_standard_directory_podcasts">Podcasts</string>
     <string name="navigation_standard_directory_ringtones">Toques</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Pasta de marcadores</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Caminho</string>
@@ -728,8 +723,6 @@
         <item>Ver conteúdo</item>
         <item>Perguntar o que fazer</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Mostrar miniatura para ficheiros PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Pode tornar-se instável nas versões mais antigas do Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Ler ficheiros remotos das miniaturas</string>
 
     <string name="about_title">Acerca</string>

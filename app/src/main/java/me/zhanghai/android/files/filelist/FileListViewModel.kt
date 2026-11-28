@@ -1517,8 +1517,6 @@ internal sealed interface FileListDialog {
 // result goes to FileListPermissions, which has the permission launchers.
 internal enum class FileListPermissionDialog(@StringRes val messageRes: Int, @StringRes val confirmRes: Int) {
     ALL_FILES_ACCESS(R.string.all_files_access_rationale_message, android.R.string.ok),
-    STORAGE(R.string.storage_permission_rationale_message, android.R.string.ok),
-    STORAGE_IN_SETTINGS(R.string.storage_permission_permanently_denied_message, R.string.open_settings),
     NOTIFICATION(R.string.notification_permission_rationale_message, android.R.string.ok),
     NOTIFICATION_IN_SETTINGS(R.string.notification_permission_permanently_denied_message, R.string.open_settings),
 }

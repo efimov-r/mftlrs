@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.fileproperties.video
@@ -10,7 +11,6 @@ import android.os.AsyncTask
 import android.util.Size
 import java.time.Duration
 import java8.nio.file.Path
-import me.zhanghai.android.files.compat.use
 import me.zhanghai.android.files.fileproperties.PathObserverLiveData
 import me.zhanghai.android.files.fileproperties.date
 import me.zhanghai.android.files.fileproperties.extractMetadataNotBlank

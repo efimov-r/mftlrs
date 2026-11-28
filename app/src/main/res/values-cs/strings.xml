@@ -99,8 +99,6 @@
 
     <string name="all_files_access_rationale_message">Aplikace potřebuje přístup k práci se soubory. Povolte přístup v dalším systémovém dialogu, prosím.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Aplikace vyžaduje povolení přístupu k souborům. V dalším dialogu klikněte na \"POVOLIT\", prosím.</string>
-    <string name="storage_permission_permanently_denied_message">Aplikace potřebuje povolení přístupu k souborům. Prosím udělte povolení \"Úložiště\" v nastavení.</string>
     <!-- The allow button is in sentence case now. -->
     <string name="notification_permission_rationale_message">Aplikace potřebuje oprávnění pro posílání oznámení o operacích se soubory. Prosíme vyberte \"Povolit\" v následující výzvě systému.</string>
     <string name="notification_permission_permanently_denied_message">Aplikace potřebuje oprávnění pro posílání oznámení o operacích se soubory. Prosíme udělte oprávnění \"Oznámení\" v nastavení systému.</string>
@@ -672,9 +670,6 @@
     <string name="navigation_standard_directory_pictures">Obrázky</string>
     <string name="navigation_standard_directory_podcasts">Podcasty</string>
     <string name="navigation_standard_directory_ringtones">Vyzvánění</string>
-    <string name="navigation_standard_directory_qq">QQ</string>
-    <string name="navigation_standard_directory_tim">TIM</string>
-    <string name="navigation_standard_directory_wechat">WeChat</string>
     <string name="navigation_edit_bookmark_directory_title">Založená složka</string>
     <string name="navigation_edit_bookmark_directory_name">Název</string>
     <string name="navigation_edit_bookmark_directory_path">Cesta</string>
@@ -757,8 +752,6 @@
         <item>Zobrazit obsah</item>
         <item>Zeptat se, co udělat</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Zobrazit náhled pro PDF soubory</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Aplikace může být nestabilní na starších verzích systému Android.</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Přečíst vzdálené soubory pro náhled</string>
 
     <string name="about_title">O aplikaci</string>
