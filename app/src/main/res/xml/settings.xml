@@ -10,6 +10,13 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- Видна, только пока уведомления не разрешены (Android 13+): SettingsPreferenceFragment.onResume -->
+    <Preference
+        android:key="@string/pref_key_notification_permission"
+        android:title="@string/settings_notification_permission_title"
+        android:persistent="false"
+        app:isPreferenceVisible="false" />
+
     <PreferenceCategory android:title="@string/settings_interface_title">
 
         <me.zhanghai.android.files.settings.LocalePreference

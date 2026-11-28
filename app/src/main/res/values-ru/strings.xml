@@ -99,11 +99,15 @@
         <item quantity="other">%1$,d байт</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Приложению требуется доступ для управления всеми файлами. Пожалуйста, разрешите доступ в появившемся окне настроек системы.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Приложению требуется разрешение на отправку уведомлений об операциях с файлами. Пожалуйста, нажмите “Разрешить” в появившемся диалоговом окне.</string>
-    <string name="notification_permission_permanently_denied_message">Приложению требуется разрешение на отправку уведомлений о файловых операциях. Пожалуйста, предоставьте разрешение на “Уведомления” в настройках системы.</string>
+    <string name="permission_all_files_access_title">Доступ к файлам</string>
+    <string name="permission_all_files_access_message">Чтобы работать с файлами, mftlrs нужен «Доступ ко всем файлам» — включите его на следующем экране.</string>
+    <string name="permission_notification_title">Уведомления</string>
+    <string name="permission_notification_message">Копирование, перенос, удаление и архивация идут в фоне. Уведомление показывает их ход и итог и позволяет отменить операцию. Если mftlrs свёрнут, вопросы операции (например, «файл уже существует») и ошибки тоже приходят уведомлением — без разрешения вы их не увидите.</string>
+    <string name="permission_allow">Разрешить</string>
+    <string name="permission_not_now">Не сейчас</string>
+    <string name="file_list_storage_access_missing">Нет доступа к файлам</string>
+    <string name="settings_notification_permission_title">Уведомления выключены</string>
+    <string name="settings_notification_permission_summary">Нажмите, чтобы разрешить их в настройках системы</string>
 
     <string name="notification_channel_background_activity_start_name">Действия в фоновом режиме</string>
     <string name="notification_channel_background_activity_start_description">Разрешить действия, пока приложение находится в фоновом режиме</string>

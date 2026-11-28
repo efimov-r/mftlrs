@@ -94,11 +94,15 @@
         <item quantity="other">%1$,d byte</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Ứng dụng cần quyền quản lý tất cả tệp. Vui lòng cấp quyền ở cài đặt hệ thống tiếp theo.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Ứng dụng cần quyền để gửi thông báo về các thao tác với tệp. Vui lòng chọn “Cho phép” trong hộp thoại hệ thống sẽ xuất hiện.</string>
-    <string name="notification_permission_permanently_denied_message">Ứng dụng cần quyền để gửi thông báo về các thao tác với tệp. Vui lòng cấp quyền “Thông báo” trong phần cài đặt hệ thống.</string>
+    <string name="permission_all_files_access_title">Quyền truy cập tệp</string>
+    <string name="permission_all_files_access_message">Để làm việc với tệp, mftlrs cần quyền “Truy cập mọi tệp” — hãy bật quyền này ở màn hình tiếp theo.</string>
+    <string name="permission_notification_title">Thông báo</string>
+    <string name="permission_notification_message">Sao chép, di chuyển, xoá và nén chạy ở chế độ nền. Thông báo cho thấy tiến trình, kết quả và cho phép huỷ thao tác. Khi mftlrs đang thu nhỏ, các câu hỏi của thao tác (ví dụ “tệp đã tồn tại”) và lỗi cũng đến dưới dạng thông báo — không có quyền thì bạn sẽ không thấy chúng.</string>
+    <string name="permission_allow">Cho phép</string>
+    <string name="permission_not_now">Để sau</string>
+    <string name="file_list_storage_access_missing">Không có quyền truy cập tệp</string>
+    <string name="settings_notification_permission_title">Thông báo đang tắt</string>
+    <string name="settings_notification_permission_summary">Nhấn để cho phép trong cài đặt hệ thống</string>
 
     <string name="notification_channel_background_activity_start_name">Hành động khi chạy nền</string>
     <string name="notification_channel_background_activity_start_description">Thực hiện các hành động khi ứng dụng chạy nền</string>

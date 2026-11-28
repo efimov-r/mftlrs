@@ -40,6 +40,11 @@ fun CharSequence.createSendTextIntent(htmlText: String? = null): Intent =
 fun KClass<Intent>.createLaunchApp(packageName: String): Intent? =
     packageManager.getLaunchIntentForPackage(packageName)
 
+// Уведомления mftlrs в настройках системы: переключатель там же выдаёт разрешение POST_NOTIFICATIONS
+fun KClass<Intent>.createAppNotificationSettings(): Intent =
+    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, application.packageName)
+
 fun KClass<Intent>.createPickImage(allowMultiple: Boolean = false): Intent =
     MimeType.IMAGE_ANY.createPickFileIntent(allowMultiple)
 

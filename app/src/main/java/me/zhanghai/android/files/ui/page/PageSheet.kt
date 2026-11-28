@@ -67,11 +67,12 @@ private val FLING_VELOCITY = 125.dp // в секунду, как у SheetState
 // по содержимому (страница FULL — до строки состояния). Фон — до низа экрана, под панелью навигации; отступ снизу
 // (панель навигации, клавиатура) ставит содержимое: у каждой страницы свой. Свайп вниз (по ручке, по содержимому или по списку,
 // прокрученному к началу) и тап по фону вызывают onDismissRequest, «Назад» — onBack; visible = false убирает панель с
-// анимацией. Поверх соседей — через zIndex
+// анимацией. isDismissible = false — панель не тянется вниз, тап по фону ничего не делает. Поверх соседей — через zIndex
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PageSheet(
     visible: Boolean,
+    isDismissible: Boolean,
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
     windowInsets: Insets, // px: сверху — строка состояния, по бокам — панели; низ — у содержимого
@@ -112,9 +113,10 @@ internal fun PageSheet(
     }
     val currentSettle by rememberUpdatedState(settle)
     val currentVisible by rememberUpdatedState(visible)
+    val currentIsDismissible by rememberUpdatedState(isDismissible)
     // Уходящую панель не подхватить: иначе палец останавливает анимацию ухода
     val nestedScroll = remember(motion) {
-        SheetNestedScroll(motion, isEnabled = { currentVisible }) { currentSettle(it) }
+        SheetNestedScroll(motion, isEnabled = { currentVisible && currentIsDismissible }) { currentSettle(it) }
     }
     val (left, top, right) = with(density) {
         listOf(windowInsets.left.toDp(), windowInsets.top.toDp(), windowInsets.right.toDp())
@@ -149,7 +151,7 @@ internal fun PageSheet(
                     .draggable(
                         state = rememberDraggableState { motion.dragBy(it) },
                         orientation = Orientation.Vertical,
-                        enabled = visible,
+                        enabled = visible && isDismissible,
                         onDragStopped = { currentSettle(it) },
                     ),
                 shape = RoundedCornerShape(topStart = CORNER_RADIUS, topEnd = CORNER_RADIUS),

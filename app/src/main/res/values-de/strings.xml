@@ -95,11 +95,15 @@
         <item quantity="other">%1$,d Bytes</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">App benötigt Berechtigungen für den Zugriff auf Dateien. Bitte den Zugriff in den Systemeinstellungen erlauben.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Die App benötigt für Benachrichtigungen über Dateivorgänge die erforderlichen Berechtigungen. Bitte klicken Sie im kommenden Systemdialog auf „Zulassen“.</string>
-    <string name="notification_permission_permanently_denied_message">Die App benötigt für Benachrichtigungen über Dateivorgänge die erforderlichen Berechtigungen. Bitte erteilen Sie in den Systemeinstellungen die Berechtigung „Benachrichtigung“.</string>
+    <string name="permission_all_files_access_title">Dateizugriff</string>
+    <string name="permission_all_files_access_message">Um mit Dateien zu arbeiten, benötigt mftlrs „Zugriff auf alle Dateien“ – aktivieren Sie ihn auf dem nächsten Bildschirm.</string>
+    <string name="permission_notification_title">Benachrichtigungen</string>
+    <string name="permission_notification_message">Kopieren, Verschieben, Löschen und Archivieren laufen im Hintergrund. Eine Benachrichtigung zeigt Fortschritt und Ergebnis an und ermöglicht das Abbrechen. Solange mftlrs minimiert ist, kommen Rückfragen eines Vorgangs (zum Beispiel „Datei existiert bereits“) und Fehler ebenfalls als Benachrichtigung – ohne die Berechtigung sehen Sie sie nicht.</string>
+    <string name="permission_allow">Zulassen</string>
+    <string name="permission_not_now">Nicht jetzt</string>
+    <string name="file_list_storage_access_missing">Kein Zugriff auf Dateien</string>
+    <string name="settings_notification_permission_title">Benachrichtigungen sind deaktiviert</string>
+    <string name="settings_notification_permission_summary">Tippen, um sie in den Systemeinstellungen zuzulassen</string>
 
     <string name="notification_channel_background_activity_start_name">Aktionen im Hintergrund</string>
     <string name="notification_channel_background_activity_start_description">Aktionen ausführen während die App im Hintergrund läuft</string>

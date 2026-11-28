@@ -95,11 +95,15 @@
         <item quantity="other">%1$,d bájt</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Az alkalmazásnak hozzáférésre van szüksége az összes fájl kezeléséhez. Engedélyezze a hozzáférést a következő rendszer beállításban.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Az alkalmazásnak engedélyre van szüksége ahhoz, hogy a fájlműveletekről értesítéseket küldjön. Kérjük, kattints az \"Engedélyezés\" gombra a következő rendszer-párbeszédpanelen.</string>
-    <string name="notification_permission_permanently_denied_message">Az alkalmazásnak engedélyre van szüksége ahhoz, hogy a fájlműveletekről értesítéseket küldjön. Kérjük, add meg az \"Értesítés\" engedélyt a rendszerbeállításokban.</string>
+    <string name="permission_all_files_access_title">Fájlhozzáférés</string>
+    <string name="permission_all_files_access_message">A fájlok kezeléséhez az mftlrs-nek „Hozzáférés az összes fájlhoz” engedély kell — kapcsolja be a következő képernyőn.</string>
+    <string name="permission_notification_title">Értesítések</string>
+    <string name="permission_notification_message">A másolás, áthelyezés, törlés és archiválás a háttérben fut. Az értesítés mutatja az előrehaladást és az eredményt, és lehetővé teszi a művelet megszakítását. Amíg az mftlrs kis méretre van csukva, a művelet kérdései (például „a fájl már létezik”) és a hibák is értesítésként érkeznek — engedély nélkül nem fogja látni őket.</string>
+    <string name="permission_allow">Engedélyezés</string>
+    <string name="permission_not_now">Most nem</string>
+    <string name="file_list_storage_access_missing">Nincs hozzáférés a fájlokhoz</string>
+    <string name="settings_notification_permission_title">Az értesítések ki vannak kapcsolva</string>
+    <string name="settings_notification_permission_summary">Koppintson, hogy engedélyezze őket a rendszerbeállításokban</string>
 
     <string name="notification_channel_background_activity_start_name">Műveletek a háttérben</string>
     <string name="notification_channel_background_activity_start_description">Műveletek elvégzése, míg az alkalmazás a háttérben van</string>

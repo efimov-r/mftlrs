@@ -95,11 +95,15 @@
         <item quantity="other">%1$,d bytes</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Deze app heeft toegang nodig tot je bestanden. Sta de toegang toe op het volgende scherm.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Deze app heeft toegang nodig tot je meldingen. Druk op het volgende schermpje op ‘TOESTAAN’.</string>
-    <string name="notification_permission_permanently_denied_message">Deze app heeft toegang nodig tot je meldingen. Verleen het recht ‘Meldingen’ in de systeeminstellingen.</string>
+    <string name="permission_all_files_access_title">Toegang tot bestanden</string>
+    <string name="permission_all_files_access_message">Om met bestanden te werken, heeft mftlrs ‘Toegang tot alle bestanden’ nodig — zet dit aan op het volgende scherm.</string>
+    <string name="permission_notification_title">Meldingen</string>
+    <string name="permission_notification_message">Kopiëren, verplaatsen, verwijderen en archiveren gebeuren op de achtergrond. Een melding toont de voortgang en het resultaat en laat je de bewerking annuleren. Terwijl mftlrs geminimaliseerd is, komen vragen van een bewerking (bijvoorbeeld ‘bestand bestaat al’) en fouten ook als melding — zonder toestemming zie je ze niet.</string>
+    <string name="permission_allow">Toestaan</string>
+    <string name="permission_not_now">Niet nu</string>
+    <string name="file_list_storage_access_missing">Geen toegang tot bestanden</string>
+    <string name="settings_notification_permission_title">Meldingen staan uit</string>
+    <string name="settings_notification_permission_summary">Tik om ze toe te staan in de systeeminstellingen</string>
 
     <string name="notification_channel_background_activity_start_name">Achtergrondtaken</string>
     <string name="notification_channel_background_activity_start_description">Neem taken aan terwijl de app op de achtergrond draait</string>

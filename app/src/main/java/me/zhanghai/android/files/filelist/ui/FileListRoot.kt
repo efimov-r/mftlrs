@@ -21,7 +21,6 @@ import androidx.core.graphics.Insets
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.filelist.FileListPermissionDialog
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
@@ -55,7 +54,6 @@ internal fun FileListRoot(
     onTitleChange: (String) -> Unit,
     onNavigationOpenChange: (Boolean) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
-    onPermissionDialogResult: (FileListPermissionDialog, shouldRequest: Boolean) -> Unit,
 ) {
     CompositionLocalProvider(
         LocalFileListViewModel provides viewModel,
@@ -72,7 +70,6 @@ internal fun FileListRoot(
             onTitleChange = onTitleChange,
             onNavigationOpenChange = onNavigationOpenChange,
             onOpenInNewTask = onOpenInNewTask,
-            onPermissionDialogResult = onPermissionDialogResult,
         )
     }
 }
@@ -89,7 +86,6 @@ private fun FileListRootContent(
     onTitleChange: (String) -> Unit,
     onNavigationOpenChange: (Boolean) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
-    onPermissionDialogResult: (FileListPermissionDialog, shouldRequest: Boolean) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle() // только пока экран виден: иначе папка перечитывается в фоне
     val breadcrumbData = viewModel.breadcrumbLiveData.observeAsState().value
@@ -162,6 +158,7 @@ private fun FileListRootContent(
                     listener = viewModel,
                     bottomInset = bottomInset,
                     onRefresh = { viewModel.refresh() },
+                    onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
                 )
             },
             bottomBar = {
@@ -206,10 +203,9 @@ private fun FileListRootContent(
     )
     MftlrsPageContainer(viewModel.viewSortStack, windowInsets, imeInset, anchor = viewSortAnchor)
     MftlrsPageContainer(viewModel.windowStack, windowInsets, imeInset) // «+», вопросы, «Копировать путь» и др.
+    // Последним: объяснение перед запросом разрешения — поверх другого окна, «Назад» сначала ему
+    MftlrsPageContainer(viewModel.permissionStack, windowInsets, imeInset)
 
-    // Каждый в своём окне
+    // В своём окне
     state.dialog?.let { FileListDialogHost(it, viewModel) }
-    state.permissionDialog?.let { dialog ->
-        FileListPermissionDialogHost(dialog) { onPermissionDialogResult(dialog, it) }
-    }
 }

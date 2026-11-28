@@ -44,6 +44,11 @@ interface MftlrsPage : Parcelable {
     val hasCancel: Boolean
         get() = false
 
+    // Тап мимо окна и свайп панели вниз закрывают окно. false — только кнопки страницы и «Назад»: вопрос, случайный
+    // ответ на который дорог (объяснение перед запросом разрешения)
+    val isDismissibleOutside: Boolean
+        get() = true
+
     @Composable
     fun MftlrsPageScope.Content()
 }

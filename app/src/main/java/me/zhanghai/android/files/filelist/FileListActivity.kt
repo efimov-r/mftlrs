@@ -101,9 +101,6 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
                     onTitleChange = { title = it },
                     onNavigationOpenChange = { setNavigationOpen(it) },
                     onOpenInNewTask = { startActivitySafe(createOpenInNewTaskIntent(it)) },
-                    onPermissionDialogResult = { dialog, shouldRequest ->
-                        permissions.onPermissionDialogResult(dialog, shouldRequest)
-                    },
                 )
             }
         }
@@ -194,6 +191,10 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
                 )
             is FileListEvent.Pick -> finishWithPickResult(event.paths, event.pickOptions)
             FileListEvent.Finish -> finish()
+            is FileListEvent.PermissionRationaleResult ->
+                permissions.onPermissionRationaleResult(event.rationale, event.shouldRequest)
+            FileListEvent.RequestAllFilesAccess -> permissions.requestAllFilesAccess()
+            FileListEvent.FileJobStarted -> permissions.onFileJobStarted()
         }
     }
 

@@ -99,11 +99,15 @@
         <item quantity="other">%1$,d байтів</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Програмі потрібен дозвіл на керування файлами. Будь ласка, надайте дозвіл у майбутніх налаштуваннях системи.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Додатку потрібен дозвіл на відправку сповіщень про операції з файлами. Будь ласка, натисніть \"Дозволити\" у діалоговому вікні, що з\'явиться.</string>
-    <string name="notification_permission_permanently_denied_message">Додатку потрібен дозвіл на відправку сповіщень про операції з файлами. Будь ласка, надайте дозвіл \"Сповіщення\" у налаштуваннях системи.</string>
+    <string name="permission_all_files_access_title">Доступ до файлів</string>
+    <string name="permission_all_files_access_message">Щоб працювати з файлами, mftlrs потрібен «Доступ до всіх файлів» — увімкніть його на наступному екрані.</string>
+    <string name="permission_notification_title">Сповіщення</string>
+    <string name="permission_notification_message">Копіювання, переміщення, видалення й архівування виконуються у фоні. Сповіщення показує їхній перебіг і результат і дає змогу скасувати операцію. Поки mftlrs згорнуто, запитання операції (наприклад, «файл уже існує») і помилки теж надходять сповіщеннями — без дозволу ви їх не побачите.</string>
+    <string name="permission_allow">Дозволити</string>
+    <string name="permission_not_now">Не зараз</string>
+    <string name="file_list_storage_access_missing">Немає доступу до файлів</string>
+    <string name="settings_notification_permission_title">Сповіщення вимкнено</string>
+    <string name="settings_notification_permission_summary">Натисніть, щоб дозволити їх у налаштуваннях системи</string>
 
     <string name="notification_channel_background_activity_start_name">Фонові дії</string>
     <string name="notification_channel_background_activity_start_description">Робити дії, коли програма у фоновому режимі</string>

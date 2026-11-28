@@ -95,11 +95,15 @@
         <item quantity="other">%1$,d байта</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Необходими са права за управление на всички файлове. Дайте достъп в последващите системни настройки.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Необходими са права за изпращане на известия относно действия с файлове. Докоснете „Разрешаване“ в следващия системен прозорец</string>
-    <string name="notification_permission_permanently_denied_message">Необходими са права за изпращане на известия относно действия с файлове. Дайте правото „Известия“ в следващия системен прозорец</string>
+    <string name="permission_all_files_access_title">Достъп до файловете</string>
+    <string name="permission_all_files_access_message">За да работи с файлове, mftlrs се нуждае от „Достъп до всички файлове“ — включете го на следващия екран.</string>
+    <string name="permission_notification_title">Известия</string>
+    <string name="permission_notification_message">Копирането, преместването, изтриването и архивирането се изпълняват във фонов режим. Известието показва напредъка и резултата им и позволява операцията да бъде отменена. Докато mftlrs е минимизирано, въпросите на операцията (например „файлът вече съществува“) и грешките също идват като известия — без разрешение няма да ги видите.</string>
+    <string name="permission_allow">Разрешаване</string>
+    <string name="permission_not_now">Не сега</string>
+    <string name="file_list_storage_access_missing">Няма достъп до файловете</string>
+    <string name="settings_notification_permission_title">Известията са изключени</string>
+    <string name="settings_notification_permission_summary">Докоснете, за да ги разрешите в системните настройки</string>
 
     <string name="notification_channel_background_activity_start_name">Действия на заден план</string>
     <string name="notification_channel_background_activity_start_description">Изпълняване на действия докато приложението е на заден план</string>

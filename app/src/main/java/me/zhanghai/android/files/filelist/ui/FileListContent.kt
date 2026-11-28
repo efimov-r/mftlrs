@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -67,8 +70,22 @@ internal fun FileListContent(
     listener: FileItemListener,
     bottomInset: Dp, // под панелью навигации: список уходит под неё, последний элемент — над ней
     onRefresh: () -> Unit,
+    onRequestStorageAccess: () -> Unit, // «Разрешить» на «Нет доступа к файлам»
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
+        // Без «Доступа ко всем файлам» Android показывает в общей памяти лишь часть файлов — вместо списка сообщение
+        if (state.isStorageAccessMissing) {
+            StatusMessage(
+                iconRes = R.drawable.error_icon_240dp,
+                text = stringResource(R.string.file_list_storage_access_missing),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(bottom = bottomInset),
+            ) {
+                Button(onClick = onRequestStorageAccess) { Text(stringResource(R.string.permission_allow)) }
+            }
+            return@Box
+        }
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = onRefresh,
@@ -172,12 +189,13 @@ private fun FileGrid(
     }
 }
 
-// Ошибка или «Пусто»: значок 240 dp и текст под ним
+// Ошибка, «Пусто» или «Нет доступа к файлам»: значок 240 dp, текст под ним, ниже — кнопка (action)
 @Composable
 private fun StatusMessage(
     @DrawableRes iconRes: Int,
     text: String,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier.padding(top = 12.dp, bottom = 32.dp),
@@ -190,5 +208,9 @@ private fun StatusMessage(
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
         )
+        action?.let {
+            Spacer(modifier = Modifier.height(8.dp))
+            it()
+        }
     }
 }

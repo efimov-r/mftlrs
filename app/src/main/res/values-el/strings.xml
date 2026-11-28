@@ -95,11 +95,15 @@
         <item quantity="other">%1$,d byte</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Η εφαρμογή χρειάζεται πρόσβαση για τη διαχείριση όλων των αρχείων. Παρακαλούμε επιτρέψτε την πρόσβαση στην ρύθμιση συστήματος που ακολουθεί.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Η εφαρμογή χρειάζεται άδεια εμφάνισης ειδοποιήσεων για λειτουργίες αρχείων. Παρακαλούμε πατήστε “Αποδοχή” στον διάλογο συστήματος που ακολουθεί.</string>
-    <string name="notification_permission_permanently_denied_message">Η εφαρμογή χρειάζεται άδεια εμφάνισης ειδοποιήσεων για λειτουργίες αρχείων. Παρακαλούμε παραχωρήστε την άδεια “Ειδοποιήσεις” στις ρυθμίσεις συστήματος.</string>
+    <string name="permission_all_files_access_title">Πρόσβαση σε αρχεία</string>
+    <string name="permission_all_files_access_message">Για να διαχειρίζεται αρχεία, το mftlrs χρειάζεται «Πρόσβαση σε όλα τα αρχεία» — ενεργοποιήστε τη στην επόμενη οθόνη.</string>
+    <string name="permission_notification_title">Ειδοποιήσεις</string>
+    <string name="permission_notification_message">Η αντιγραφή, η μετακίνηση, η διαγραφή και η αρχειοθέτηση εκτελούνται στο παρασκήνιο. Η ειδοποίηση δείχνει την πρόοδο και το αποτέλεσμα και επιτρέπει την ακύρωση της λειτουργίας. Όσο το mftlrs είναι ελαχιστοποιημένο, οι ερωτήσεις μιας λειτουργίας (για παράδειγμα «το αρχείο υπάρχει ήδη») και τα σφάλματα έρχονται επίσης ως ειδοποιήσεις — χωρίς την άδεια δεν θα τα βλέπετε.</string>
+    <string name="permission_allow">Αποδοχή</string>
+    <string name="permission_not_now">Όχι τώρα</string>
+    <string name="file_list_storage_access_missing">Δεν υπάρχει πρόσβαση στα αρχεία</string>
+    <string name="settings_notification_permission_title">Οι ειδοποιήσεις είναι απενεργοποιημένες</string>
+    <string name="settings_notification_permission_summary">Πατήστε για να τις επιτρέψετε στις ρυθμίσεις συστήματος</string>
 
     <string name="notification_channel_background_activity_start_name">Ενέργειες στο παρασκήνιο</string>
     <string name="notification_channel_background_activity_start_description">Να προβαίνει σε ενέργειες ενώ η εφαρμογή βρίσκεται στο παρασκήνιο</string>

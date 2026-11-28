@@ -67,6 +67,14 @@ object Settings {
             R.bool.pref_default_value_file_list_search_directories_first
         )
 
+    // Сколько раз mftlrs сам спросил про уведомления: 1 — системное окно при первом запуске, 2 — объяснение при первой
+    // фоновой операции; дальше не спрашивает (FileListPermissions). В экране настроек не показывается
+    val NOTIFICATION_PERMISSION_REQUEST_COUNT: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_notification_permission_request_count,
+            R.integer.pref_default_value_notification_permission_request_count
+        )
+
     val CREATE_ARCHIVE_TYPE: SettingLiveData<Int> =
         ResourceIdSettingLiveData(R.string.pref_key_create_archive_type, R.id.zipRadio)
 

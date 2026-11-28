@@ -96,11 +96,15 @@
         <item quantity="other">%1$,d bytes</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">L\'app richiede l\'autorizzazione di gestire i file. Consenti l\'accesso nella prossima impostazione di sistema.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">L\'app richiede l\'autorizzazione di mostrare notifiche sulle operazioni sui file. Clicca “CONSENTI” nella prossima finestra.</string>
-    <string name="notification_permission_permanently_denied_message">L\'app richiede l\'autorizzazione di mostrare notifiche sulle operazioni sui file. Concedi l\'autorizzazione “Notifiche” nelle impostazioni di sistema.</string>
+    <string name="permission_all_files_access_title">Accesso ai file</string>
+    <string name="permission_all_files_access_message">Per lavorare con i file, mftlrs ha bisogno di “Accesso a tutti i file”: attivalo nella schermata successiva.</string>
+    <string name="permission_notification_title">Notifiche</string>
+    <string name="permission_notification_message">Copia, spostamento, eliminazione e archiviazione vengono eseguiti in background. Una notifica mostra l’avanzamento e il risultato e permette di annullare l’operazione. Mentre mftlrs è ridotto a icona, le domande di un’operazione (ad esempio “il file esiste già”) e gli errori arrivano anch’essi come notifiche: senza l’autorizzazione non li vedrai.</string>
+    <string name="permission_allow">Consenti</string>
+    <string name="permission_not_now">Non ora</string>
+    <string name="file_list_storage_access_missing">Nessun accesso ai file</string>
+    <string name="settings_notification_permission_title">Le notifiche sono disattivate</string>
+    <string name="settings_notification_permission_summary">Tocca per consentirle nelle impostazioni di sistema</string>
 
     <string name="notification_channel_background_activity_start_name">Azioni in secondo piano</string>
     <string name="notification_channel_background_activity_start_description">Esegui azioni mentre l\'app è in secondo piano</string>

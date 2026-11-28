@@ -94,9 +94,15 @@
         <item quantity="other">%1$,d 字节</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">应用需要管理所有文件的权限。请在接下来的系统设置中授予权限。</string>
-    <string name="notification_permission_rationale_message">应用需要发布文件操作相关通知的权限。请在接下来的系统对话框中点击“允许”。</string>
-    <string name="notification_permission_permanently_denied_message">应用需要发布文件操作相关通知的权限。请在系统设置中授予“通知”权限。</string>
+    <string name="permission_all_files_access_title">文件访问</string>
+    <string name="permission_all_files_access_message">mftlrs 需要“所有文件访问权限”才能处理文件，请在下一个界面中开启。</string>
+    <string name="permission_notification_title">通知</string>
+    <string name="permission_notification_message">复制、移动、删除和压缩在后台运行。通知会显示其进度和结果，并可取消操作。mftlrs 最小化时，操作中的询问（例如“文件已存在”）和错误也会以通知形式出现——没有权限就看不到它们。</string>
+    <string name="permission_allow">允许</string>
+    <string name="permission_not_now">以后再说</string>
+    <string name="file_list_storage_access_missing">无法访问文件</string>
+    <string name="settings_notification_permission_title">通知已关闭</string>
+    <string name="settings_notification_permission_summary">点按以在系统设置中允许通知</string>
 
     <string name="notification_channel_background_activity_start_name">后台期间动作</string>
     <string name="notification_channel_background_activity_start_description">在应用处于后台期间采取动作</string>

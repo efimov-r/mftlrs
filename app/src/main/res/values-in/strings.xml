@@ -94,11 +94,15 @@
         <item quantity="other">%1$,d byte</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Aplikasi membutuhkan izin untuk mengelola semua berkas. Silakan izinkan akses di dalam pengaturan sistem berikut.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Aplikasi membutuhkan izin untuk mengirimkan notifikasi tentang pemrosesan berkas. Silakan klik \"Izinkan\" pada jendela sistem berikut ini.</string>
-    <string name="notification_permission_permanently_denied_message">Aplikasi membutuhkan izin untuk mengirimkan notifikasi tentang pemrosesan berkas. Izinkan akses \"Notifikasi\" pada pengaturan sistem.</string>
+    <string name="permission_all_files_access_title">Akses berkas</string>
+    <string name="permission_all_files_access_message">Untuk mengelola berkas, mftlrs memerlukan “Akses semua berkas” — aktifkan di layar berikutnya.</string>
+    <string name="permission_notification_title">Notifikasi</string>
+    <string name="permission_notification_message">Menyalin, memindahkan, menghapus, dan mengarsipkan berjalan di latar belakang. Notifikasi menampilkan kemajuan dan hasilnya serta memungkinkan membatalkan operasi. Saat mftlrs diminimalkan, pertanyaan dari operasi (misalnya “berkas sudah ada”) dan galat juga muncul sebagai notifikasi — tanpa izin Anda tidak akan melihatnya.</string>
+    <string name="permission_allow">Izinkan</string>
+    <string name="permission_not_now">Nanti saja</string>
+    <string name="file_list_storage_access_missing">Tidak ada akses ke berkas</string>
+    <string name="settings_notification_permission_title">Notifikasi nonaktif</string>
+    <string name="settings_notification_permission_summary">Ketuk untuk mengizinkannya di pengaturan sistem</string>
 
     <string name="notification_channel_background_activity_start_name">Tindakan saat di latar belakang</string>
     <string name="notification_channel_background_activity_start_description">Ambil tindakan saat apl berada di latar belakang</string>

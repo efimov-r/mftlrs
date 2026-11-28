@@ -97,11 +97,15 @@
         <item quantity="other">%1$,d bytů</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Aplikace potřebuje přístup k práci se soubory. Povolte přístup v dalším systémovém dialogu, prosím.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Aplikace potřebuje oprávnění pro posílání oznámení o operacích se soubory. Prosíme vyberte \"Povolit\" v následující výzvě systému.</string>
-    <string name="notification_permission_permanently_denied_message">Aplikace potřebuje oprávnění pro posílání oznámení o operacích se soubory. Prosíme udělte oprávnění \"Oznámení\" v nastavení systému.</string>
+    <string name="permission_all_files_access_title">Přístup k souborům</string>
+    <string name="permission_all_files_access_message">Pro práci se soubory potřebuje mftlrs „Přístup ke všem souborům“ — zapněte ho na další obrazovce.</string>
+    <string name="permission_notification_title">Oznámení</string>
+    <string name="permission_notification_message">Kopírování, přesun, mazání a archivace běží na pozadí. Oznámení ukazuje jejich průběh a výsledek a umožňuje operaci zrušit. Když je mftlrs minimalizovaný, otázky operace (například „soubor již existuje“) a chyby také přicházejí jako oznámení — bez oprávnění je neuvidíte.</string>
+    <string name="permission_allow">Povolit</string>
+    <string name="permission_not_now">Teď ne</string>
+    <string name="file_list_storage_access_missing">Žádný přístup k souborům</string>
+    <string name="settings_notification_permission_title">Oznámení jsou vypnutá</string>
+    <string name="settings_notification_permission_summary">Klepnutím je povolíte v nastavení systému</string>
 
     <string name="notification_channel_background_activity_start_name">Akce probíhají v pozadí</string>
     <string name="notification_channel_background_activity_start_description">Podnikněte kroky, když aplikace běžela na pozadí</string>

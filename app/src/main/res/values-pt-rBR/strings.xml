@@ -98,11 +98,15 @@
         <item quantity="other">%1$,d bytes</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">O app precisa de acesso para gerenciar todos os arquivos. Por favor permita este acesso na configuração do sistema seguinte.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">O app precisa de permissão para enviar notificações sobre operações de arquivos. Clique em \"Permitir\" no diálogo de sistema a seguir.</string>
-    <string name="notification_permission_permanently_denied_message">O app precisa de permissão para enviar notificações sobre operações de arquivo. Por favor, conceda a permissão de \"Notificações\" nas configurações do sistema.</string>
+    <string name="permission_all_files_access_title">Acesso aos arquivos</string>
+    <string name="permission_all_files_access_message">Para trabalhar com arquivos, o mftlrs precisa do “Acesso a todos os arquivos” — ative-o na próxima tela.</string>
+    <string name="permission_notification_title">Notificações</string>
+    <string name="permission_notification_message">Copiar, mover, excluir e arquivar são executados em segundo plano. Uma notificação mostra o progresso e o resultado e permite cancelar a operação. Enquanto o mftlrs está minimizado, as perguntas de uma operação (por exemplo, “o arquivo já existe”) e os erros também chegam como notificações — sem a permissão você não os verá.</string>
+    <string name="permission_allow">Permitir</string>
+    <string name="permission_not_now">Agora não</string>
+    <string name="file_list_storage_access_missing">Sem acesso aos arquivos</string>
+    <string name="settings_notification_permission_title">As notificações estão desativadas</string>
+    <string name="settings_notification_permission_summary">Toque para permiti-las nas configurações do sistema</string>
 
     <string name="notification_channel_background_activity_start_name">Ações em segundo plano</string>
     <string name="notification_channel_background_activity_start_description">Realize ações enquanto o app estiver em segundo plano</string>

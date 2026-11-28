@@ -224,11 +224,15 @@ private fun PageContainer(
             close = close,
         )
     }
+    // Тап мимо и свайп вниз — по верхней странице (MftlrsPage.isDismissibleOutside)
+    val isDismissible = top?.page?.isDismissibleOutside ?: true
+    val dismiss = if (isDismissible) close else ({})
     when {
         !isWide ->
             PageSheet(
                 visible = visible,
-                onDismissRequest = close,
+                isDismissible = isDismissible,
+                onDismissRequest = dismiss,
                 onBack = back,
                 windowInsets = layerInsets,
                 scrimAlpha = scrimAlpha,
@@ -240,7 +244,7 @@ private fun PageContainer(
                 visible = visible,
                 anchor = anchor,
                 windowInsets = layerInsets,
-                onDismissRequest = close,
+                onDismissRequest = dismiss,
                 onBack = back,
             ) {
                 content(PageFrame.POPOVER)
@@ -249,7 +253,7 @@ private fun PageContainer(
             PageDialog(
                 visible = visible,
                 scrimAlpha = scrimAlpha,
-                onDismissRequest = close,
+                onDismissRequest = dismiss,
                 onBack = back,
             ) {
                 content(PageFrame.DIALOG)

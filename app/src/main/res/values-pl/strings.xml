@@ -97,11 +97,15 @@
         <item quantity="other">%1$,d bajtów</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Aplikacja potrzebuje dostępu do zarządzania wszystkimi plikami. Zezwól na dostęp w następnym ustawieniu systemu.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Aplikacja potrzebuje uprawnień do publikowania powiadomień o operacjach na plikach. Kliknij „Zezwalaj” w następnym oknie dialogowym systemu.</string>
-    <string name="notification_permission_permanently_denied_message">Aplikacja potrzebuje uprawnień do publikowania powiadomień o operacjach na plikach. Należy przyznać uprawnienia „Powiadomienia” w ustawieniach systemu.</string>
+    <string name="permission_all_files_access_title">Dostęp do plików</string>
+    <string name="permission_all_files_access_message">Aby pracować z plikami, mftlrs potrzebuje „Dostępu do wszystkich plików” — włącz go na następnym ekranie.</string>
+    <string name="permission_notification_title">Powiadomienia</string>
+    <string name="permission_notification_message">Kopiowanie, przenoszenie, usuwanie i archiwizowanie odbywają się w tle. Powiadomienie pokazuje ich postęp i wynik oraz pozwala anulować operację. Gdy mftlrs jest zminimalizowany, pytania operacji (na przykład „plik już istnieje”) i błędy również przychodzą jako powiadomienia — bez uprawnienia ich nie zobaczysz.</string>
+    <string name="permission_allow">Zezwól</string>
+    <string name="permission_not_now">Nie teraz</string>
+    <string name="file_list_storage_access_missing">Brak dostępu do plików</string>
+    <string name="settings_notification_permission_title">Powiadomienia są wyłączone</string>
+    <string name="settings_notification_permission_summary">Dotknij, aby zezwolić na nie w ustawieniach systemu</string>
 
     <string name="notification_channel_background_activity_start_name">Działania w tle</string>
     <string name="notification_channel_background_activity_start_description">Podejmuj działania, gdy aplikacja działa w tle</string>

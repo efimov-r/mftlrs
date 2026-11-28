@@ -85,6 +85,9 @@ import me.zhanghai.android.files.filelist.ui.page.OpenApkPage
 import me.zhanghai.android.files.filelist.ui.page.RenamePage
 import me.zhanghai.android.files.filelist.ui.page.ReplacePage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
+import me.zhanghai.android.files.filelist.ui.page.PermissionRationalePage
+import me.zhanghai.android.files.compat.pathFileCompat
+import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.provider.archive.archiveRefresh
@@ -471,6 +474,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Окно у кнопки «Вид и сортировка»: якорь — у стека
     internal val viewSortStack = MftlrsPageStack("viewSort")
 
+    // Объяснение перед запросом разрешения: появляется при возврате на экран, в том числе поверх другого окна — поэтому
+    // свой стек, не windowStack (reset закрыл бы окно пользователя)
+    internal val permissionStack = MftlrsPageStack("permission")
+
+    init {
+        viewModelScope.launch { observePermissionStack() }
+    }
+
     // Места: корень — NavigationPage, не снимается; глубже — страницы пунктов («О программе»). Открыта ли панель снизу
     // в узком окне — isNavigationOpen
     internal val navigationStack = MftlrsPageStack("navigation").apply { reset(NavigationPage) }
@@ -593,9 +604,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 _events.trySend(FileListEvent.ShowError(throwable.toString()))
             }
         }
+        val isStorageAccessMissing = isStorageAccessMissing(currentPath)
         _uiState.update {
             it.copy(
-                content = it.content.withStatus(stateful, isSearching, isRefreshHeld),
+                content = it.content.withStatus(stateful, isSearching, isRefreshHeld)
+                    .copy(isStorageAccessMissing = isStorageAccessMissing),
                 topBar = it.topBar.copy(subtitle = fileListSubtitle(stateful, isSearching)),
             )
         }
@@ -1130,6 +1143,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     fun deleteFiles(files: FileItemSet) {
         FileJobService.delete(makePathListForJob(files), application)
+        sendEvent(FileListEvent.FileJobStarted)
         deselectAfterAction(files)
     }
 
@@ -1159,6 +1173,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 makePathListForJob(files), archiveFile, type.format, type.filter, archivePassword,
                 application
             )
+            sendEvent(FileListEvent.FileJobStarted)
             deselectAfterAction(files)
         }
 
@@ -1185,12 +1200,48 @@ class FileListViewModel : ViewModel(), FileItemListener {
         return null
     }
 
-    internal fun showPermissionDialog(dialog: FileListPermissionDialog) {
-        _uiState.update { it.copy(permissionDialog = dialog) }
+    // Объяснение, ответа на которое ждём; null — окна нет или ответ уже отправлен
+    private var pendingPermissionRationale: PermissionRationale? = null
+
+    internal fun showPermissionRationale(rationale: PermissionRationale) {
+        pendingPermissionRationale = rationale
+        permissionStack.reset(PermissionRationalePage(rationale))
     }
 
-    fun dismissPermissionDialog() {
-        _uiState.update { it.copy(permissionDialog = null) }
+    // Кнопки PermissionRationalePage. Ответ — один раз: окно закрывается следом и отказа уже не пошлёт
+    internal fun onPermissionRationaleResult(rationale: PermissionRationale, shouldRequest: Boolean) {
+        if (pendingPermissionRationale != rationale) return
+        pendingPermissionRationale = null
+        sendEvent(FileListEvent.PermissionRationaleResult(rationale, shouldRequest))
+        permissionStack.close()
+    }
+
+    // Окно закрыто без ответа («Назад») — отказ
+    private suspend fun observePermissionStack() {
+        permissionStack.entries.collect { entries ->
+            val rationale = pendingPermissionRationale
+            if (entries.isEmpty() && rationale != null) {
+                onPermissionRationaleResult(rationale, false)
+            }
+        }
+    }
+
+    internal fun requestAllFilesAccess() {
+        sendEvent(FileListEvent.RequestAllFilesAccess)
+    }
+
+    // Нет «Доступа ко всем файлам», а папка — на томе хранилища (общая память, SD, USB)
+    private fun isStorageAccessMissing(path: Path): Boolean {
+        if (Environment.isExternalStorageManager() || !path.isLinuxPath) return false
+        val file = path.toFile()
+        return StorageVolumeListLiveData.valueCompat.any { file.startsWith(it.pathFileCompat) }
+    }
+
+    // Права выдали в системе (возврат на экран): список перечитать
+    internal fun onStorageAccessMaybeChanged() {
+        if (_uiState.value.content.isStorageAccessMissing && Environment.isExternalStorageManager()) {
+            reload()
+        }
     }
 
     fun getFileWithName(name: String): FileItem? {
@@ -1307,6 +1358,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         } else {
             FileJobService.move(sources, targetDirectory, application)
         }
+        sendEvent(FileListEvent.FileJobStarted)
         clearPasteState()
     }
 
@@ -1398,8 +1450,6 @@ internal data class FileListUiState(
     val bottomBar: BottomBar = BottomBar(),
     val isNavigationOpen: Boolean = false, // the modal navigation drawer
     val dialog: FileListDialog? = null,
-    // Separate from dialog: may be shown on resume over another dialog.
-    val permissionDialog: FileListPermissionDialog? = null,
 ) {
     data class Content(
         val files: List<FileItem> = emptyList(), // filtered and sorted
@@ -1413,6 +1463,8 @@ internal data class FileListUiState(
         val pickOptions: PickOptions? = null,
         val nameEllipsize: TextUtils.TruncateAt = TextUtils.TruncateAt.END,
         val highlightedPath: Path? = null, // briefly highlighted after "go to target" of a link
+        // Папка в общей памяти, SD или USB, а «Доступа ко всем файлам» нет: вместо списка — «Нет доступа к файлам»
+        val isStorageAccessMissing: Boolean = false,
     )
 
     data class TopBar(
@@ -1506,6 +1558,18 @@ internal sealed interface FileListEvent {
     data class Pick(val paths: LinkedHashSet<Path>, val pickOptions: PickOptions) : FileListEvent
 
     data object Finish : FileListEvent
+
+    // Ответ на объяснение перед запросом разрешения: «Не сейчас», «Назад» — shouldRequest = false
+    data class PermissionRationaleResult(
+        val rationale: PermissionRationale,
+        val shouldRequest: Boolean,
+    ) : FileListEvent
+
+    // «Разрешить» на экране «Нет доступа к файлам» — сразу экран системы
+    data object RequestAllFilesAccess : FileListEvent
+
+    // Запущена фоновая операция: повод второй раз спросить про уведомления
+    data object FileJobStarted : FileListEvent
 }
 
 // The dialogs of the main screen (FileListDialogs.kt). The windows on pages — the page stacks of FileListViewModel.
@@ -1513,10 +1577,18 @@ internal sealed interface FileListDialog {
     data class Properties(val file: FileItem) : FileListDialog // FilePropertiesDialog
 }
 
-// The rationale dialogs of the permission requests. The
-// result goes to FileListPermissions, which has the permission launchers.
-internal enum class FileListPermissionDialog(@StringRes val messageRes: Int, @StringRes val confirmRes: Int) {
-    ALL_FILES_ACCESS(R.string.all_files_access_rationale_message, android.R.string.ok),
-    NOTIFICATION(R.string.notification_permission_rationale_message, android.R.string.ok),
-    NOTIFICATION_IN_SETTINGS(R.string.notification_permission_permanently_denied_message, R.string.open_settings),
+// Объяснение перед запросом разрешения — PermissionRationalePage в permissionStack. Ответ — FileListEvent
+// PermissionRationaleResult для FileListPermissions: у неё лаунчеры
+internal enum class PermissionRationale(
+    @StringRes val titleRes: Int,
+    @StringRes val messageRes: Int,
+    @StringRes val confirmRes: Int,
+) {
+    ALL_FILES_ACCESS(
+        R.string.permission_all_files_access_title, R.string.permission_all_files_access_message,
+        R.string.open_settings,
+    ),
+    NOTIFICATION(
+        R.string.permission_notification_title, R.string.permission_notification_message, R.string.permission_allow,
+    ),
 }

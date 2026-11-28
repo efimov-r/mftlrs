@@ -98,11 +98,15 @@
         <item quantity="other">%1$,d octets</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">L\'application a besoin d\'un accès pour gérer tous les fichiers. Veuillez autoriser cet accès dans les paramètres du système.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">L’application a besoin la permission pour envoyer des notifications pour les opérations sur les fichiers. Veuillez cliquer sur “AUTORISER” dans la boîte de dialogue suivante.</string>
-    <string name="notification_permission_permanently_denied_message">L’application a besoin de permission pour envoyer des notifications sur les opérations sur les fichiers. Veuillez accorder la permission \"Notification\" dans les paramètres systèmes</string>
+    <string name="permission_all_files_access_title">Accès aux fichiers</string>
+    <string name="permission_all_files_access_message">Pour gérer les fichiers, mftlrs a besoin de l’« Accès à tous les fichiers » — activez-le sur l’écran suivant.</string>
+    <string name="permission_notification_title">Notifications</string>
+    <string name="permission_notification_message">La copie, le déplacement, la suppression et l’archivage s’exécutent en arrière-plan. Une notification affiche leur progression et leur résultat et permet d’annuler l’opération. Lorsque mftlrs est réduit, les questions d’une opération (par exemple « le fichier existe déjà ») et les erreurs arrivent aussi sous forme de notification — sans l’autorisation, vous ne les verrez pas.</string>
+    <string name="permission_allow">Autoriser</string>
+    <string name="permission_not_now">Pas maintenant</string>
+    <string name="file_list_storage_access_missing">Aucun accès aux fichiers</string>
+    <string name="settings_notification_permission_title">Les notifications sont désactivées</string>
+    <string name="settings_notification_permission_summary">Appuyez pour les autoriser dans les paramètres du système</string>
 
     <string name="notification_channel_background_activity_start_name">Actions en arrière-plan</string>
     <string name="notification_channel_background_activity_start_description">Maintenir les actions lorsque l’application est en arrière-plan</string>

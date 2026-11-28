@@ -94,11 +94,15 @@
         <item quantity="other">%1$,d バイト</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">すべてのファイルを管理するには、アプリにアクセス権が必要です。次に表示されるシステム設定でアクセスを許可してください。</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">ファイル操作に関する通知を表示するには、アプリに権限が必要です。次に表示されるシステムダイアログで「許可」を選択してください。</string>
-    <string name="notification_permission_permanently_denied_message">ファイル操作に関する通知を表示するには、アプリに権限が必要です。システム設定で「通知」の権限を付与してください。</string>
+    <string name="permission_all_files_access_title">ファイルへのアクセス</string>
+    <string name="permission_all_files_access_message">ファイルを扱うには、mftlrs に「すべてのファイルへのアクセス」が必要です。次の画面でオンにしてください。</string>
+    <string name="permission_notification_title">通知</string>
+    <string name="permission_notification_message">コピー、移動、削除、アーカイブはバックグラウンドで実行されます。通知には進行状況と結果が表示され、操作をキャンセルできます。mftlrs を最小化している間は、操作からの質問（例:「ファイルは既に存在します」）やエラーも通知で届きます。権限がないとそれらは表示されません。</string>
+    <string name="permission_allow">許可</string>
+    <string name="permission_not_now">後で</string>
+    <string name="file_list_storage_access_missing">ファイルにアクセスできません</string>
+    <string name="settings_notification_permission_title">通知がオフです</string>
+    <string name="settings_notification_permission_summary">タップしてシステム設定で許可します</string>
 
     <string name="notification_channel_background_activity_start_name">バックグラウンド処理</string>
     <string name="notification_channel_background_activity_start_description">バックグラウンドでのアプリの実行です</string>

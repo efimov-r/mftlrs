@@ -96,11 +96,15 @@
         <item quantity="other">%1$,d de octeți</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Aplicația are nevoie de acces pentru a gestiona toate fișierele. Permite accesul în setarea de sistem viitoare.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Aplicația necesită permisiunea de a afișa notificări legate de operațiunile cu fișiere. Vă rugăm să apăsați pe \"Permite\" în fereastra următoare.</string>
-    <string name="notification_permission_permanently_denied_message">Aplicația necesită permisiunea de a afișa notificări legate de operațiunile cu fișiere. Vă rugăm să permiteți afișarea notificărilor în setări.</string>
+    <string name="permission_all_files_access_title">Acces la fișiere</string>
+    <string name="permission_all_files_access_message">Pentru a lucra cu fișiere, mftlrs are nevoie de „Acces la toate fișierele” — activează-l pe ecranul următor.</string>
+    <string name="permission_notification_title">Notificări</string>
+    <string name="permission_notification_message">Copierea, mutarea, ștergerea și arhivarea rulează în fundal. O notificare arată progresul și rezultatul și permite anularea operațiunii. Cât timp mftlrs este minimizat, întrebările unei operațiuni (de exemplu „fișierul există deja”) și erorile vin tot ca notificări — fără permisiune nu le vei vedea.</string>
+    <string name="permission_allow">Permite</string>
+    <string name="permission_not_now">Nu acum</string>
+    <string name="file_list_storage_access_missing">Fără acces la fișiere</string>
+    <string name="settings_notification_permission_title">Notificările sunt dezactivate</string>
+    <string name="settings_notification_permission_summary">Atinge pentru a le permite în setările sistemului</string>
 
     <string name="notification_channel_background_activity_start_name">Acțiuni în fundal</string>
     <string name="notification_channel_background_activity_start_description">Efectuează acțiuni în timp ce aplicația este în fundal</string>

@@ -94,9 +94,15 @@
         <item quantity="other">%1$,d 位元組</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">程式需要管理所有檔案的權限。請在接下來的系統設定中授予權限。</string>
-    <string name="notification_permission_rationale_message">程式需要發布檔案作業相關通知的權限。請在接下來的系統對話框中點擊「允許」。</string>
-    <string name="notification_permission_permanently_denied_message">程式需要發布檔案作業相關通知的權限。請在系統設定中授予「通知」權限。</string>
+    <string name="permission_all_files_access_title">檔案存取</string>
+    <string name="permission_all_files_access_message">mftlrs 需要「所有檔案存取權」才能處理檔案，請在下一個畫面中開啟。</string>
+    <string name="permission_notification_title">通知</string>
+    <string name="permission_notification_message">複製、移動、刪除和壓縮會在背景執行。通知會顯示進度和結果，並可取消作業。mftlrs 縮到最小時，作業中的詢問（例如「檔案已存在」）和錯誤也會以通知顯示——沒有權限就看不到。</string>
+    <string name="permission_allow">允許</string>
+    <string name="permission_not_now">以後再說</string>
+    <string name="file_list_storage_access_missing">無法存取檔案</string>
+    <string name="settings_notification_permission_title">通知已關閉</string>
+    <string name="settings_notification_permission_summary">輕觸即可在系統設定中允許通知</string>
 
     <string name="notification_channel_background_activity_start_name">背景期間動作</string>
     <string name="notification_channel_background_activity_start_description">在應用程式處於背景期間採取動作</string>

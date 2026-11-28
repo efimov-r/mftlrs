@@ -99,11 +99,15 @@
         <item quantity="other">%1$,d bytes</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">App needs access to manage all files. Please allow the access in the upcoming system setting.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
-    <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">App needs permission to post notifications about file operations. Please click “Allow” in the upcoming system dialog.</string>
-    <string name="notification_permission_permanently_denied_message">App needs permission to post notifications about file operations. Please grant the “Notification” permission in system settings.</string>
+    <string name="permission_all_files_access_title">File access</string>
+    <string name="permission_all_files_access_message">To work with files, mftlrs needs “All files access” — turn it on on the next screen.</string>
+    <string name="permission_notification_title">Notifications</string>
+    <string name="permission_notification_message">Copying, moving, deleting and archiving run in the background. A notification shows their progress and result and lets you cancel the operation. While mftlrs is minimized, questions from an operation (for example, “file already exists”) and errors also come as notifications — without the permission you won’t see them.</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_not_now">Not now</string>
+    <string name="file_list_storage_access_missing">No access to files</string>
+    <string name="settings_notification_permission_title">Notifications are off</string>
+    <string name="settings_notification_permission_summary">Tap to allow them in system settings</string>
 
     <string name="notification_channel_background_activity_start_name">Actions while background</string>
     <string name="notification_channel_background_activity_start_description">Take actions while app is in the background</string>

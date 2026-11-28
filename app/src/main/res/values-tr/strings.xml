@@ -93,8 +93,15 @@
         <item quantity="other">%1$,d bayt</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Uygulamanın tüm dosyaları yönetmek için erişime ihtiyacı var. Lütfen açılan sistem ayarından erişime izin verin.</string>
-    <!-- The allow button before Android 10 was in all-caps. -->
+    <string name="permission_all_files_access_title">Dosya erişimi</string>
+    <string name="permission_all_files_access_message">mftlrs’in dosyalarla çalışabilmesi için “Tüm dosyalara erişim” izni gerekir — bir sonraki ekranda açın.</string>
+    <string name="permission_notification_title">Bildirimler</string>
+    <string name="permission_notification_message">Kopyalama, taşıma, silme ve arşivleme arka planda çalışır. Bildirim, ilerlemeyi ve sonucu gösterir ve işlemi iptal etmenizi sağlar. mftlrs simge durumundayken bir işlemin soruları (örneğin “dosya zaten var”) ve hatalar da bildirim olarak gelir — izin olmadan bunları göremezsiniz.</string>
+    <string name="permission_allow">İzin ver</string>
+    <string name="permission_not_now">Şimdi değil</string>
+    <string name="file_list_storage_access_missing">Dosyalara erişim yok</string>
+    <string name="settings_notification_permission_title">Bildirimler kapalı</string>
+    <string name="settings_notification_permission_summary">Sistem ayarlarında izin vermek için dokunun</string>
     <string name="notification_channel_background_activity_start_name">Arka plandaki eylemler</string>
     <string name="notification_channel_background_activity_start_description">Uygulama arka plandayken işlem yapın</string>
     <string name="notification_channel_file_job_name">Dosya işlemleri</string>
