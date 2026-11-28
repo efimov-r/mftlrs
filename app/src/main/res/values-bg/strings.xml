@@ -104,6 +104,18 @@
     <string name="file_list_storage_access_missing">Няма достъп до файловете</string>
     <string name="settings_notification_permission_title">Известията са изключени</string>
     <string name="settings_notification_permission_summary">Докоснете, за да ги разрешите в системните настройки</string>
+    <string name="settings_recommendations_title">Препоръки</string>
+    <string name="settings_termux_install_title">Инсталиране на Termux</string>
+    <string name="settings_termux_install_summary">Терминал за Android. С него в менюто ще се появи „Отваряне в Termux“ — терминалът ще се отвори направо в текущата папка.\n\nДокоснете, за да отворите Termux във F-Droid</string>
+    <string name="settings_termux_permission_title">Разрешаване на mftlrs да отваря Termux</string>
+    <string name="settings_termux_permission_summary">Без това разрешение Termux ще се отвори в домашната си папка и командата за преминаване ще трябва да поставите сами.\n\nДокоснете, за да разрешите</string>
+    <string name="settings_termux_storage_title">Достъп до файловете за Termux</string>
+    <string name="settings_termux_storage_summary">Без него Termux няма да може да преминава в папки от вътрешната памет.\n\nДокоснете — командата termux-setup-storage ще се копира и Termux ще се отвори. Поставете я, натиснете Enter и разрешете достъпа</string>
+    <string name="settings_termux_external_apps_title">Разрешаване в Termux на команди от други приложения</string>
+    <string name="settings_termux_external_apps_summary">По подразбиране Termux не приема команди от други приложения — без това няма да се отвори направо в папката. Ще могат да ги изпълняват само приложенията, на които сте дали разрешение.\n\nДокоснете — командата ще се копира и Termux ще се отвори. Поставете я и натиснете Enter. Елементът ще изчезне, когато Termux за първи път се отвори от mftlrs направо в папката</string>
+    <string name="termux_cd_command_copied">Командата за преминаване е копирана. Настройване: Настройки → Препоръки</string>
+    <string name="termux_cannot_open_folder">Termux не може да отвори тази папка</string>
+    <string name="termux_command_copied">Командата е копирана — поставете я в Termux</string>
 
     <string name="notification_channel_background_activity_start_name">Действия на заден план</string>
     <string name="notification_channel_background_activity_start_description">Изпълняване на действия докато приложението е на заден план</string>
@@ -336,7 +348,7 @@
     <string name="file_list_copy_path_target_path">Път на целта</string>
     <string name="file_list_copy_path_action_link_path">Копиране на пътя на препратката</string>
     <string name="file_list_copy_path_action_target_path">Копиране на пътя на целта</string>
-    <string name="file_list_action_open_in_terminal">Отваряне в терминал</string>
+    <string name="file_list_action_open_in_termux">Отваряне в Termux</string>
     <string name="file_list_action_add_bookmark">Добавяне на отметка</string>
     <string name="file_list_action_create_shortcut">Създаване на пряк път</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Отваряне в нов прозорез</string>

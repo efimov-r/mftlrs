@@ -14,6 +14,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.util.createAppNotificationSettings
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.util.startActivitySafe
@@ -23,7 +24,8 @@ import me.zhanghai.android.files.util.valueCompat
 // Файлы (minSdk 30 — только «Доступ ко всем файлам»): без доступа — объяснение при каждом возврате на экран, отказ —
 // до следующего возврата; в папке хранилища вместо списка — «Нет доступа к файлам» с кнопкой. Уведомления (Android 13+)
 // необязательны — спрашиваем два раза и хватит (Settings.NOTIFICATION_PERMISSION_REQUEST_COUNT): системное окно при
-// первом запуске, потом объяснение при первой фоновой операции. Дальше — только пункт в настройках mftlrs
+// первом запуске, потом объяснение при первой фоновой операции. Дальше — только пункт в настройках mftlrs. Termux
+// (RUN_COMMAND) — системное окно при нажатии «Открыть в Termux»
 internal class FileListPermissions(
     private val activity: ComponentActivity,
     private val viewModelProducer: () -> FileListViewModel,
@@ -36,6 +38,9 @@ internal class FileListPermissions(
     )
     private val requestNotificationPermissionLauncher = activity.registerForActivityResult(
         ActivityResultContracts.RequestPermission(), ::onRequestNotificationPermissionResult
+    )
+    private val requestTermuxPermissionLauncher = activity.registerForActivityResult(
+        ActivityResultContracts.RequestPermission(), ::onRequestTermuxPermissionResult
     )
 
     fun onResume() {
@@ -83,6 +88,23 @@ internal class FileListPermissions(
                 viewModel.showPermissionRationale(PermissionRationale.NOTIFICATION)
             }
         }
+    }
+
+    // «Открыть в Termux»: без разрешения RUN_COMMAND — сначала системное окно. После двух отказов Android его не
+    // показывает и сразу отвечает отказом — тогда команда перехода в буфер (Termux.open)
+    fun openInTermux(path: String) {
+        if (Termux.hasRunCommandPermission(activity)) {
+            Termux.open(path, activity)
+            return
+        }
+        viewModel.termuxPendingPath = path
+        requestTermuxPermissionLauncher.launch(Termux.PERMISSION_RUN_COMMAND)
+    }
+
+    private fun onRequestTermuxPermissionResult(isGranted: Boolean) {
+        val path = viewModel.termuxPendingPath ?: return
+        viewModel.termuxPendingPath = null
+        Termux.open(path, activity)
     }
 
     private fun ensureStorageAccess() {

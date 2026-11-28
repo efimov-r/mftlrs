@@ -107,6 +107,18 @@
     <string name="file_list_storage_access_missing">Aucun accès aux fichiers</string>
     <string name="settings_notification_permission_title">Les notifications sont désactivées</string>
     <string name="settings_notification_permission_summary">Appuyez pour les autoriser dans les paramètres du système</string>
+    <string name="settings_recommendations_title">Recommandations</string>
+    <string name="settings_termux_install_title">Installer Termux</string>
+    <string name="settings_termux_install_summary">Un terminal pour Android. Avec lui, le menu propose « Ouvrir dans Termux » : le terminal s’ouvre directement dans le dossier actuel.\n\nAppuyez pour ouvrir Termux dans F-Droid</string>
+    <string name="settings_termux_permission_title">Autoriser mftlrs à ouvrir Termux</string>
+    <string name="settings_termux_permission_summary">Sans cette autorisation, Termux s’ouvre dans son dossier personnel et vous devez coller vous-même la commande pour aller dans le dossier.\n\nAppuyez pour l’autoriser</string>
+    <string name="settings_termux_storage_title">Donner à Termux l’accès aux fichiers</string>
+    <string name="settings_termux_storage_summary">Sans cet accès, Termux ne peut pas aller dans les dossiers de la mémoire interne.\n\nAppuyez : la commande termux-setup-storage est copiée et Termux s’ouvre. Collez-la, appuyez sur Entrée et autorisez l’accès</string>
+    <string name="settings_termux_external_apps_title">Autoriser dans Termux les commandes d’autres applis</string>
+    <string name="settings_termux_external_apps_summary">Par défaut, Termux n’accepte pas les commandes d’autres applis : sans cela, il ne s’ouvre pas directement dans le dossier. Seules les applis auxquelles vous avez donné l’autorisation pourront les lancer.\n\nAppuyez : la commande est copiée et Termux s’ouvre. Collez-la et appuyez sur Entrée. Cet élément disparaîtra quand Termux s’ouvrira pour la première fois depuis mftlrs directement dans le dossier</string>
+    <string name="termux_cd_command_copied">Commande pour aller au dossier copiée. Configurer : Paramètres → Recommandations</string>
+    <string name="termux_cannot_open_folder">Termux ne peut pas ouvrir ce dossier</string>
+    <string name="termux_command_copied">Commande copiée — collez-la dans Termux</string>
 
     <string name="notification_channel_background_activity_start_name">Actions en arrière-plan</string>
     <string name="notification_channel_background_activity_start_description">Maintenir les actions lorsque l’application est en arrière-plan</string>
@@ -363,7 +375,7 @@
     <string name="file_list_copy_path_target_path">Chemin de la cible</string>
     <string name="file_list_copy_path_action_link_path">Copier le chemin du lien</string>
     <string name="file_list_copy_path_action_target_path">Copier le chemin de la cible</string>
-    <string name="file_list_action_open_in_terminal">Ouvrir dans le terminal</string>
+    <string name="file_list_action_open_in_termux">Ouvrir dans Termux</string>
     <string name="file_list_action_add_bookmark">Ajouter un marque-page</string>
     <string name="file_list_action_create_shortcut">Créer un raccourci</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Ouvrir dans une nouvelle fenêtre</string>

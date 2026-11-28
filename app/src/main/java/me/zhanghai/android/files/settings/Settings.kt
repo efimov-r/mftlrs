@@ -75,6 +75,14 @@ object Settings {
             R.integer.pref_default_value_notification_permission_request_count
         )
 
+    // Termux принял RUN_COMMAND (allow-external-apps включён): true — после отправки без отказа, false — до первой
+    // отправки и после отказа (terminal/Termux). Пока false — пункт «Рекомендаций»: заранее allow-external-apps не узнать
+    val TERMUX_EXTERNAL_APPS_ACCEPTED: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_termux_external_apps_accepted,
+            R.bool.pref_default_value_termux_external_apps_accepted
+        )
+
     val CREATE_ARCHIVE_TYPE: SettingLiveData<Int> =
         ResourceIdSettingLiveData(R.string.pref_key_create_archive_type, R.id.zipRadio)
 

@@ -420,6 +420,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _isRequestingStorageAccessLiveData.value = value
         }
 
+    // Папка для «Открыть в Termux», пока на экране системное окно разрешения RUN_COMMAND: переживает поворот
+    var termuxPendingPath: String? = null
+
     private val _isRequestingNotificationPermissionLiveData = MutableLiveData(false)
     var isNotificationPermissionRequested: Boolean
         get() = _isRequestingNotificationPermissionLiveData.valueCompat
@@ -858,10 +861,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     !Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
                 )
             FileListTopBarAction.COPY_PATH -> copyPathToClipboard(currentPath)
-            FileListTopBarAction.OPEN_IN_TERMINAL -> {
+            FileListTopBarAction.OPEN_IN_TERMUX -> {
                 val path = currentPath
                 if (path.isLinuxPath) {
-                    sendEvent(FileListEvent.OpenInTerminal(path))
+                    sendEvent(FileListEvent.OpenInTermux(path))
                 }
             }
             FileListTopBarAction.ADD_BOOKMARK -> addBookmark(currentPath)
@@ -1550,7 +1553,7 @@ internal sealed interface FileListEvent {
 
     data class CopyPath(val path: Path) : FileListEvent
 
-    data class OpenInTerminal(val path: Path) : FileListEvent
+    data class OpenInTermux(val path: Path) : FileListEvent
 
     data class CreateShortcut(val path: Path, val mimeType: MimeType) : FileListEvent
 

@@ -108,6 +108,20 @@
     <string name="file_list_storage_access_missing">No access to files</string>
     <string name="settings_notification_permission_title">Notifications are off</string>
     <string name="settings_notification_permission_summary">Tap to allow them in system settings</string>
+    <!-- Settings section with what is worth setting up: notifications, Termux -->
+    <string name="settings_recommendations_title">Recommendations</string>
+    <string name="settings_termux_install_title">Install Termux</string>
+    <string name="settings_termux_install_summary">A terminal for Android. With it, the menu gets “Open in Termux”: the terminal opens right in the current folder.\n\nTap to open Termux in F-Droid</string>
+    <string name="settings_termux_permission_title">Allow mftlrs to open Termux</string>
+    <string name="settings_termux_permission_summary">Without this permission Termux opens in its home folder, and you have to paste the command to go to the folder yourself.\n\nTap to allow</string>
+    <string name="settings_termux_storage_title">Give Termux access to files</string>
+    <string name="settings_termux_storage_summary">Without it Termux cannot go to folders in internal storage.\n\nTap: the termux-setup-storage command is copied and Termux opens. Paste it, press Enter and allow access</string>
+    <string name="settings_termux_external_apps_title">Allow commands from other apps in Termux</string>
+    <string name="settings_termux_external_apps_summary">By default Termux does not accept commands from other apps, and without them it cannot open right in the folder. Only apps you have given permission to will be able to run them.\n\nTap: the command is copied and Termux opens. Paste it and press Enter. This item disappears once Termux first opens right in the folder from mftlrs</string>
+    <!-- Toasts over Termux; at most two lines -->
+    <string name="termux_cd_command_copied">The command to go to the folder is copied. Set up: Settings → Recommendations</string>
+    <string name="termux_cannot_open_folder">Termux cannot open this folder</string>
+    <string name="termux_command_copied">The command is copied — paste it in Termux</string>
 
     <string name="notification_channel_background_activity_start_name">Actions while background</string>
     <string name="notification_channel_background_activity_start_description">Take actions while app is in the background</string>
@@ -342,7 +356,7 @@
     <string name="file_list_copy_path_target_path">Target path</string>
     <string name="file_list_copy_path_action_link_path">Copy link path</string>
     <string name="file_list_copy_path_action_target_path">Copy target path</string>
-    <string name="file_list_action_open_in_terminal">Open in terminal</string>
+    <string name="file_list_action_open_in_termux">Open in Termux</string>
     <string name="file_list_action_add_bookmark">Add bookmark</string>
     <string name="file_list_action_create_shortcut">Create shortcut</string>
     <string name="file_list_breadcrumb_action_copy_path" translatable="false">@string/file_list_action_copy_path</string>

@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
+import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.page.MftlrsPageAnchor
 import me.zhanghai.android.files.ui.page.mftlrsPageAnchor
 
@@ -101,7 +102,7 @@ internal enum class FileListTopBarAction {
     SELECT, // включить режим выбора
     SHOW_HIDDEN_FILES,
     COPY_PATH,
-    OPEN_IN_TERMINAL,
+    OPEN_IN_TERMUX,
     ADD_BOOKMARK,
 }
 
@@ -407,6 +408,8 @@ private fun OverflowMenu(
     onAction: (FileListTopBarAction) -> Unit,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
+    // Проверка при каждом открытии меню: Termux могли поставить или удалить, пока mftlrs открыт
+    var isTermuxInstalled by remember { mutableStateOf(false) }
 
     fun select(action: FileListTopBarAction) {
         isExpanded = false
@@ -418,7 +421,10 @@ private fun OverflowMenu(
         BarIcon(
             iconRes = R.drawable.more_vertical_icon_white_24dp,
             descriptionRes = androidx.appcompat.R.string.abc_action_menu_overflow_description,
-            onClick = { isExpanded = true },
+            onClick = {
+                isTermuxInstalled = Termux.isInstalled
+                isExpanded = true
+            },
         )
         DropdownMenu(
             expanded = isExpanded,
@@ -437,9 +443,10 @@ private fun OverflowMenu(
             MenuItem(R.string.file_list_action_copy_path, R.drawable.link_icon_control_normal_24dp) {
                 select(FileListTopBarAction.COPY_PATH)
             }
-            if (state.isLinuxPath) { // архив, сеть, SAF терминал не откроет
-                MenuItem(R.string.file_list_action_open_in_terminal, R.drawable.terminal_icon_control_normal_24dp) {
-                    select(FileListTopBarAction.OPEN_IN_TERMINAL)
+            // Архив, сеть, SAF Termux не откроет; папки только для root — откроет с ошибкой, её покажет Termux
+            if (state.isLinuxPath && isTermuxInstalled) {
+                MenuItem(R.string.file_list_action_open_in_termux, R.drawable.terminal_icon_control_normal_24dp) {
+                    select(FileListTopBarAction.OPEN_IN_TERMUX)
                 }
             }
             MenuItem(R.string.file_list_action_add_bookmark, R.drawable.bookmark_add_icon_control_normal_24dp) {

@@ -10,12 +10,42 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Видна, только пока уведомления не разрешены (Android 13+): SettingsPreferenceFragment.onResume -->
-    <Preference
-        android:key="@string/pref_key_notification_permission"
-        android:title="@string/settings_notification_permission_title"
-        android:persistent="false"
-        app:isPreferenceVisible="false" />
+    <!-- Что стоит настроить. Каждый пункт виден, только пока его шаг не сделан, раздел — пока есть хоть один пункт:
+      ~ SettingsPreferenceFragment.onResume. Пояснения пунктов — тоже там -->
+    <PreferenceCategory
+        android:key="@string/pref_key_recommendations"
+        android:title="@string/settings_recommendations_title"
+        app:isPreferenceVisible="false">
+
+        <Preference
+            android:key="@string/pref_key_notification_permission"
+            android:title="@string/settings_notification_permission_title"
+            android:persistent="false" />
+
+        <Preference
+            android:key="@string/pref_key_termux_install"
+            android:title="@string/settings_termux_install_title"
+            android:summary="@string/settings_termux_install_summary"
+            android:persistent="false" />
+
+        <Preference
+            android:key="@string/pref_key_termux_permission"
+            android:title="@string/settings_termux_permission_title"
+            android:summary="@string/settings_termux_permission_summary"
+            android:persistent="false" />
+
+        <Preference
+            android:key="@string/pref_key_termux_storage"
+            android:title="@string/settings_termux_storage_title"
+            android:summary="@string/settings_termux_storage_summary"
+            android:persistent="false" />
+
+        <Preference
+            android:key="@string/pref_key_termux_external_apps"
+            android:title="@string/settings_termux_external_apps_title"
+            android:summary="@string/settings_termux_external_apps_summary"
+            android:persistent="false" />
+    </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_interface_title">
 

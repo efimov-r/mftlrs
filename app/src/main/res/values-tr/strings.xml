@@ -102,6 +102,18 @@
     <string name="file_list_storage_access_missing">Dosyalara erişim yok</string>
     <string name="settings_notification_permission_title">Bildirimler kapalı</string>
     <string name="settings_notification_permission_summary">Sistem ayarlarında izin vermek için dokunun</string>
+    <string name="settings_recommendations_title">Öneriler</string>
+    <string name="settings_termux_install_title">Termux\'u yükle</string>
+    <string name="settings_termux_install_summary">Android için bir terminal. Onunla menüde “Termux\'ta aç” görünür: terminal doğrudan geçerli klasörde açılır.\n\nTermux\'u F-Droid\'de açmak için dokunun</string>
+    <string name="settings_termux_permission_title">mftlrs\'in Termux\'u açmasına izin ver</string>
+    <string name="settings_termux_permission_summary">Bu izin olmadan Termux kendi ana klasöründe açılır ve klasöre geçme komutunu kendiniz yapıştırmanız gerekir.\n\nİzin vermek için dokunun</string>
+    <string name="settings_termux_storage_title">Termux\'a dosya erişimi ver</string>
+    <string name="settings_termux_storage_summary">Bu erişim olmadan Termux dahili depolamadaki klasörlere geçemez.\n\nDokunun: termux-setup-storage komutu kopyalanır ve Termux açılır. Yapıştırın, Enter\'a basın ve erişime izin verin</string>
+    <string name="settings_termux_external_apps_title">Termux\'ta diğer uygulamalardan gelen komutlara izin ver</string>
+    <string name="settings_termux_external_apps_summary">Termux varsayılan olarak diğer uygulamalardan gelen komutları kabul etmez; bu olmadan doğrudan klasörde açılmaz. Bunları yalnızca izin verdiğiniz uygulamalar çalıştırabilir.\n\nDokunun: komut kopyalanır ve Termux açılır. Yapıştırın ve Enter\'a basın. Termux, mftlrs\'ten ilk kez doğrudan klasörde açıldığında bu öğe kaybolur</string>
+    <string name="termux_cd_command_copied">Klasöre geçme komutu kopyalandı. Ayarlamak için: Ayarlar → Öneriler</string>
+    <string name="termux_cannot_open_folder">Termux bu klasörü açamıyor</string>
+    <string name="termux_command_copied">Komut kopyalandı — Termux\'a yapıştırın</string>
     <string name="notification_channel_background_activity_start_name">Arka plandaki eylemler</string>
     <string name="notification_channel_background_activity_start_description">Uygulama arka plandayken işlem yapın</string>
     <string name="notification_channel_file_job_name">Dosya işlemleri</string>
@@ -311,7 +323,7 @@
     <string name="file_list_copy_path_target_path">Hedef yolu</string>
     <string name="file_list_copy_path_action_link_path">Bağlantı yolunu kopyala</string>
     <string name="file_list_copy_path_action_target_path">Hedef yolunu kopyala</string>
-    <string name="file_list_action_open_in_terminal">Terminalde aç</string>
+    <string name="file_list_action_open_in_termux">Termux\'ta aç</string>
     <string name="file_list_action_add_bookmark">Yer işareti ekle</string>
     <string name="file_list_action_create_shortcut">Kısayol oluştur</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Yeni pencerede aç</string>

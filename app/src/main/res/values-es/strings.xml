@@ -105,6 +105,18 @@
     <string name="file_list_storage_access_missing">Sin acceso a los archivos</string>
     <string name="settings_notification_permission_title">Las notificaciones están desactivadas</string>
     <string name="settings_notification_permission_summary">Toca para permitirlas en los ajustes del sistema</string>
+    <string name="settings_recommendations_title">Recomendaciones</string>
+    <string name="settings_termux_install_title">Instalar Termux</string>
+    <string name="settings_termux_install_summary">Un terminal para Android. Con él, en el menú aparece «Abrir en Termux»: el terminal se abre directamente en la carpeta actual.\n\nToca para abrir Termux en F-Droid</string>
+    <string name="settings_termux_permission_title">Permitir que mftlrs abra Termux</string>
+    <string name="settings_termux_permission_summary">Sin este permiso, Termux se abre en su carpeta personal y tendrás que pegar tú mismo el comando para ir a la carpeta.\n\nToca para permitirlo</string>
+    <string name="settings_termux_storage_title">Dar a Termux acceso a los archivos</string>
+    <string name="settings_termux_storage_summary">Sin él, Termux no puede ir a carpetas del almacenamiento interno.\n\nToca: se copia el comando termux-setup-storage y se abre Termux. Pégalo, pulsa Intro y permite el acceso</string>
+    <string name="settings_termux_external_apps_title">Permitir en Termux comandos de otras aplicaciones</string>
+    <string name="settings_termux_external_apps_summary">De forma predeterminada, Termux no acepta comandos de otras aplicaciones y sin ellos no se abre directamente en la carpeta. Solo podrán ejecutarlos las aplicaciones a las que hayas dado permiso.\n\nToca: se copia el comando y se abre Termux. Pégalo y pulsa Intro. Este elemento desaparecerá cuando Termux se abra por primera vez desde mftlrs directamente en la carpeta</string>
+    <string name="termux_cd_command_copied">Comando para ir a la carpeta copiado. Configurar: Ajustes → Recomendaciones</string>
+    <string name="termux_cannot_open_folder">Termux no puede abrir esta carpeta</string>
+    <string name="termux_command_copied">Se ha copiado el comando: pégalo en Termux</string>
 
     <string name="notification_channel_background_activity_start_name">Acciones en segundo plano</string>
     <string name="notification_channel_background_activity_start_description">Realiza acciones mientras la aplicación está en segundo plano</string>
@@ -361,7 +373,7 @@
     <string name="file_list_copy_path_target_path">Ruta del destino</string>
     <string name="file_list_copy_path_action_link_path">Copiar ruta del enlace</string>
     <string name="file_list_copy_path_action_target_path">Copiar ruta del destino</string>
-    <string name="file_list_action_open_in_terminal">Abrir en terminal</string>
+    <string name="file_list_action_open_in_termux">Abrir en Termux</string>
     <string name="file_list_action_add_bookmark">Añadir a favoritos</string>
     <string name="file_list_action_create_shortcut">Crear acceso directo</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Abrir en una nueva ventana</string>

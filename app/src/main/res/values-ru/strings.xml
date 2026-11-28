@@ -108,6 +108,18 @@
     <string name="file_list_storage_access_missing">Нет доступа к файлам</string>
     <string name="settings_notification_permission_title">Уведомления выключены</string>
     <string name="settings_notification_permission_summary">Нажмите, чтобы разрешить их в настройках системы</string>
+    <string name="settings_recommendations_title">Рекомендации</string>
+    <string name="settings_termux_install_title">Установить Termux</string>
+    <string name="settings_termux_install_summary">Терминал для Android. С ним в меню появится «Открыть в Termux» — терминал откроется сразу в текущей папке.\n\nНажмите, чтобы открыть Termux в F-Droid</string>
+    <string name="settings_termux_permission_title">Разрешить mftlrs открывать Termux</string>
+    <string name="settings_termux_permission_summary">Без этого разрешения Termux откроется в домашней папке, а команду перехода придётся вставлять самому.\n\nНажмите, чтобы разрешить</string>
+    <string name="settings_termux_storage_title">Дать Termux доступ к файлам</string>
+    <string name="settings_termux_storage_summary">Без него Termux не перейдёт в папки внутренней памяти.\n\nНажмите — команда termux-setup-storage скопируется и откроется Termux. Вставьте её, нажмите Enter и разрешите доступ</string>
+    <string name="settings_termux_external_apps_title">Разрешить в Termux команды от других приложений</string>
+    <string name="settings_termux_external_apps_summary">Termux по умолчанию не принимает команды от других приложений — без этого он не откроется сразу в папке. Запускать их смогут только приложения, которым вы дали разрешение.\n\nНажмите — команда скопируется и откроется Termux. Вставьте её и нажмите Enter. Пункт пропадёт, когда Termux впервые откроется из mftlrs сразу в папке</string>
+    <string name="termux_cd_command_copied">Команда перехода скопирована. Настроить: Настройки → Рекомендации</string>
+    <string name="termux_cannot_open_folder">Termux не может открыть эту папку</string>
+    <string name="termux_command_copied">Команда скопирована — вставьте её в Termux</string>
 
     <string name="notification_channel_background_activity_start_name">Действия в фоновом режиме</string>
     <string name="notification_channel_background_activity_start_description">Разрешить действия, пока приложение находится в фоновом режиме</string>
@@ -388,7 +400,7 @@
     <string name="file_list_copy_path_target_path">Путь цели</string>
     <string name="file_list_copy_path_action_link_path">Скопировать путь ссылки</string>
     <string name="file_list_copy_path_action_target_path">Скопировать путь цели</string>
-    <string name="file_list_action_open_in_terminal">Открыть в терминале</string>
+    <string name="file_list_action_open_in_termux">Открыть в Termux</string>
     <string name="file_list_action_add_bookmark">Добавить закладку</string>
     <string name="file_list_action_create_shortcut">Создать ярлык</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Открыть в новом окне</string>

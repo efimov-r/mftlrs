@@ -103,6 +103,18 @@
     <string name="file_list_storage_access_missing">ファイルにアクセスできません</string>
     <string name="settings_notification_permission_title">通知がオフです</string>
     <string name="settings_notification_permission_summary">タップしてシステム設定で許可します</string>
+    <string name="settings_recommendations_title">おすすめ</string>
+    <string name="settings_termux_install_title">Termux をインストール</string>
+    <string name="settings_termux_install_summary">Android 用のターミナルです。インストールするとメニューに「Termux で開く」が表示され、現在のフォルダでターミナルが直接開きます。\n\nタップして F-Droid で Termux を開きます</string>
+    <string name="settings_termux_permission_title">mftlrs による Termux の起動を許可</string>
+    <string name="settings_termux_permission_summary">この権限がないと Termux はホームフォルダで開き、フォルダへ移動するコマンドを自分で貼り付ける必要があります。\n\nタップして許可します</string>
+    <string name="settings_termux_storage_title">Termux にファイルへのアクセスを許可</string>
+    <string name="settings_termux_storage_summary">これがないと Termux は内部ストレージのフォルダに移動できません。\n\nタップすると termux-setup-storage コマンドがコピーされ、Termux が開きます。貼り付けて Enter を押し、アクセスを許可してください</string>
+    <string name="settings_termux_external_apps_title">Termux で他のアプリからのコマンドを許可</string>
+    <string name="settings_termux_external_apps_summary">Termux は初期設定では他のアプリからのコマンドを受け付けないため、フォルダで直接開けません。実行できるのは、権限を付与したアプリだけです。\n\nタップするとコマンドがコピーされ、Termux が開きます。貼り付けて Enter を押してください。mftlrs から Termux が初めてフォルダで直接開くと、この項目は消えます</string>
+    <string name="termux_cd_command_copied">フォルダへ移動するコマンドをコピーしました。設定: 設定 → おすすめ</string>
+    <string name="termux_cannot_open_folder">Termux はこのフォルダを開けません</string>
+    <string name="termux_command_copied">コマンドをコピーしました。Termux に貼り付けてください</string>
 
     <string name="notification_channel_background_activity_start_name">バックグラウンド処理</string>
     <string name="notification_channel_background_activity_start_description">バックグラウンドでのアプリの実行です</string>
@@ -311,7 +323,7 @@
     <string name="file_list_copy_path_target_path">リンク先のパス</string>
     <string name="file_list_copy_path_action_link_path">リンクのパスをコピー</string>
     <string name="file_list_copy_path_action_target_path">リンク先のパスをコピー</string>
-    <string name="file_list_action_open_in_terminal">ターミナルで開く</string>
+    <string name="file_list_action_open_in_termux">Termux で開く</string>
     <string name="file_list_action_add_bookmark">ブックマークに追加</string>
     <string name="file_list_action_create_shortcut">ショートカットを作成</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">新しいウィンドウで開く</string>

@@ -105,6 +105,18 @@
     <string name="file_list_storage_access_missing">Fără acces la fișiere</string>
     <string name="settings_notification_permission_title">Notificările sunt dezactivate</string>
     <string name="settings_notification_permission_summary">Atinge pentru a le permite în setările sistemului</string>
+    <string name="settings_recommendations_title">Recomandări</string>
+    <string name="settings_termux_install_title">Instalează Termux</string>
+    <string name="settings_termux_install_summary">Un terminal pentru Android. Cu el, în meniu apare „Deschide în Termux” — terminalul se deschide direct în dosarul curent.\n\nAtinge pentru a deschide Termux în F-Droid</string>
+    <string name="settings_termux_permission_title">Permite mftlrs să deschidă Termux</string>
+    <string name="settings_termux_permission_summary">Fără această permisiune, Termux se deschide în dosarul său principal, iar comanda de trecere în dosar va trebui lipită manual.\n\nAtinge pentru a permite</string>
+    <string name="settings_termux_storage_title">Acordă Termux acces la fișiere</string>
+    <string name="settings_termux_storage_summary">Fără el, Termux nu poate trece în dosarele din memoria internă.\n\nAtinge: comanda termux-setup-storage este copiată și se deschide Termux. Lipește-o, apasă Enter și permite accesul</string>
+    <string name="settings_termux_external_apps_title">Permite în Termux comenzi de la alte aplicații</string>
+    <string name="settings_termux_external_apps_summary">Implicit, Termux nu acceptă comenzi de la alte aplicații — fără asta nu se deschide direct în dosar. Le vor putea rula doar aplicațiile cărora le-ai acordat permisiunea.\n\nAtinge: comanda este copiată și se deschide Termux. Lipește-o și apasă Enter. Elementul dispare când Termux se deschide prima dată din mftlrs direct în dosar</string>
+    <string name="termux_cd_command_copied">Comanda de trecere în dosar a fost copiată. Configurare: Setări → Recomandări</string>
+    <string name="termux_cannot_open_folder">Termux nu poate deschide acest dosar</string>
+    <string name="termux_command_copied">Comanda a fost copiată — lipește-o în Termux</string>
 
     <string name="notification_channel_background_activity_start_name">Acțiuni în fundal</string>
     <string name="notification_channel_background_activity_start_description">Efectuează acțiuni în timp ce aplicația este în fundal</string>
@@ -349,7 +361,7 @@
     <string name="file_list_copy_path_target_path">Calea țintei</string>
     <string name="file_list_copy_path_action_link_path">Copiază calea linkului</string>
     <string name="file_list_copy_path_action_target_path">Copiază calea țintei</string>
-    <string name="file_list_action_open_in_terminal">Deschide în terminal</string>
+    <string name="file_list_action_open_in_termux">Deschide în Termux</string>
     <string name="file_list_action_add_bookmark">Adaugă marcaj</string>
     <string name="file_list_action_create_shortcut">Creează scurtătură</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Deschide într-o fereastră nouă</string>

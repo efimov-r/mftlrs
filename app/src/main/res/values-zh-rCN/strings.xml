@@ -103,6 +103,18 @@
     <string name="file_list_storage_access_missing">无法访问文件</string>
     <string name="settings_notification_permission_title">通知已关闭</string>
     <string name="settings_notification_permission_summary">点按以在系统设置中允许通知</string>
+    <string name="settings_recommendations_title">建议</string>
+    <string name="settings_termux_install_title">安装 Termux</string>
+    <string name="settings_termux_install_summary">Android 终端。安装后菜单中会出现“在 Termux 中打开”，终端会直接在当前文件夹中打开。\n\n点按以在 F-Droid 中打开 Termux</string>
+    <string name="settings_termux_permission_title">允许 mftlrs 打开 Termux</string>
+    <string name="settings_termux_permission_summary">没有此权限时，Termux 会在其主目录中打开，需要你自己粘贴进入文件夹的命令。\n\n点按以允许</string>
+    <string name="settings_termux_storage_title">授予 Termux 文件访问权限</string>
+    <string name="settings_termux_storage_summary">没有此权限时，Termux 无法进入内部存储中的文件夹。\n\n点按后会复制 termux-setup-storage 命令并打开 Termux。粘贴命令，按 Enter 并允许访问</string>
+    <string name="settings_termux_external_apps_title">在 Termux 中允许来自其他应用的命令</string>
+    <string name="settings_termux_external_apps_summary">Termux 默认不接受来自其他应用的命令，因此无法直接在文件夹中打开。只有你授予了权限的应用才能运行命令。\n\n点按后会复制命令并打开 Termux。粘贴命令并按 Enter。当 Termux 首次从 mftlrs 直接在文件夹中打开后，此项会消失</string>
+    <string name="termux_cd_command_copied">已复制进入文件夹的命令。设置：设置 → 建议</string>
+    <string name="termux_cannot_open_folder">Termux 无法打开此文件夹</string>
+    <string name="termux_command_copied">已复制命令，请粘贴到 Termux</string>
 
     <string name="notification_channel_background_activity_start_name">后台期间动作</string>
     <string name="notification_channel_background_activity_start_description">在应用处于后台期间采取动作</string>
@@ -311,7 +323,7 @@
     <string name="file_list_copy_path_target_path">目标路径</string>
     <string name="file_list_copy_path_action_link_path">复制链接路径</string>
     <string name="file_list_copy_path_action_target_path">复制目标路径</string>
-    <string name="file_list_action_open_in_terminal">在终端中打开</string>
+    <string name="file_list_action_open_in_termux">在 Termux 中打开</string>
     <string name="file_list_action_add_bookmark">添加书签</string>
     <string name="file_list_action_create_shortcut">创建快捷方式</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">在新窗口中打开</string>

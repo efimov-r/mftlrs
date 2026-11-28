@@ -104,6 +104,18 @@
     <string name="file_list_storage_access_missing">Nincs hozzáférés a fájlokhoz</string>
     <string name="settings_notification_permission_title">Az értesítések ki vannak kapcsolva</string>
     <string name="settings_notification_permission_summary">Koppintson, hogy engedélyezze őket a rendszerbeállításokban</string>
+    <string name="settings_recommendations_title">Javaslatok</string>
+    <string name="settings_termux_install_title">Termux telepítése</string>
+    <string name="settings_termux_install_summary">Terminál Androidra. Vele a menüben megjelenik a „Megnyitás Termuxban” — a terminál rögtön az aktuális mappában nyílik meg.\n\nKoppintson a Termux megnyitásához az F-Droidban</string>
+    <string name="settings_termux_permission_title">Termux megnyitásának engedélyezése az mftlrs számára</string>
+    <string name="settings_termux_permission_summary">Ezen engedély nélkül a Termux a saját mappájában nyílik meg, és a mappába lépés parancsát magának kell beillesztenie.\n\nKoppintson az engedélyezéshez</string>
+    <string name="settings_termux_storage_title">Fájlhozzáférés a Termuxnak</string>
+    <string name="settings_termux_storage_summary">Enélkül a Termux nem tud a belső tárhely mappáiba lépni.\n\nKoppintson: a termux-setup-storage parancs a vágólapra kerül, és megnyílik a Termux. Illessze be, nyomja meg az Entert, és engedélyezze a hozzáférést</string>
+    <string name="settings_termux_external_apps_title">Más alkalmazások parancsainak engedélyezése a Termuxban</string>
+    <string name="settings_termux_external_apps_summary">A Termux alapértelmezés szerint nem fogad parancsot más alkalmazásoktól, ezért nem nyílik meg rögtön a mappában. Csak azok az alkalmazások futtathatják őket, amelyeknek engedélyt adott.\n\nKoppintson: a parancs a vágólapra kerül, és megnyílik a Termux. Illessze be, és nyomja meg az Entert. Ez az elem eltűnik, amikor a Termux először nyílik meg az mftlrs-ből rögtön a mappában</string>
+    <string name="termux_cd_command_copied">A mappába lépés parancsa a vágólapra került. Beállítás: Beállítások → Javaslatok</string>
+    <string name="termux_cannot_open_folder">A Termux nem tudja megnyitni ezt a mappát</string>
+    <string name="termux_command_copied">A parancs a vágólapra került — illessze be a Termuxba</string>
 
     <string name="notification_channel_background_activity_start_name">Műveletek a háttérben</string>
     <string name="notification_channel_background_activity_start_description">Műveletek elvégzése, míg az alkalmazás a háttérben van</string>
@@ -336,7 +348,7 @@
     <string name="file_list_copy_path_target_path">Cél útvonala</string>
     <string name="file_list_copy_path_action_link_path">Link útvonalának másolása</string>
     <string name="file_list_copy_path_action_target_path">Cél útvonalának másolása</string>
-    <string name="file_list_action_open_in_terminal">Megnyitás terminálban</string>
+    <string name="file_list_action_open_in_termux">Megnyitás Termuxban</string>
     <string name="file_list_action_add_bookmark">Könyvjelző hozzáadása</string>
     <string name="file_list_action_create_shortcut">Parancsikon létrehozása</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Megnyitás új ablakban</string>

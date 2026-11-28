@@ -39,7 +39,7 @@
 | Hidden API | 80 (0,1%) | 0 | `hiddenapi/`, `jni/hiddenapi.c` | **Оставить** — нужен `compat/` |
 | «Сохранить как» | 46 (0,1%) | 0 | `viewer/saveas/` | **Оставить** |
 | Папки QQ, TIM, WeChat | ~40 (<0,1%) | 0 | `navigation/NavigationItems.kt`, входят в боковую панель | **Убрано 2026-11-28** вместе с `minSdk` 30 |
-| Терминал | 25 (<0,1%) | 0 | `terminal/` | **Проверить** — зовёт заброшенный Android Terminal Emulator, с Termux, вероятно, не работает; поддержка Termux — [ideas.md](ideas.md), «„Открыть в терминале“ через Termux» |
+| «Открыть в Termux» | ~200 (0,3%) | 0 | `terminal/Termux.kt`, «Рекомендации» в `settings/SettingsPreferenceFragment.kt` | **Переделано 2026-11-28** — только Termux, через `RUN_COMMAND`; Android Terminal Emulator (`TermHere`) убран — [decisions.md](decisions.md), «„Открыть в Termux“…» |
 | Samsung DeX, оконный режим | — | 0 | манифест: `resizeableActivity`, `touchscreen required=false` | **Оставить** |
 | Переводы (22) | — | 0 | `res/values-*` | **Оставить**; новые строки — сразу во все локали ([style.md](style.md), «Тексты») |
 

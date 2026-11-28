@@ -104,6 +104,18 @@
     <string name="file_list_storage_access_missing">Geen toegang tot bestanden</string>
     <string name="settings_notification_permission_title">Meldingen staan uit</string>
     <string name="settings_notification_permission_summary">Tik om ze toe te staan in de systeeminstellingen</string>
+    <string name="settings_recommendations_title">Aanbevelingen</string>
+    <string name="settings_termux_install_title">Termux installeren</string>
+    <string name="settings_termux_install_summary">Een terminal voor Android. Hiermee verschijnt in het menu ‘Openen in Termux’: de terminal opent direct in de huidige map.\n\nTik om Termux in F-Droid te openen</string>
+    <string name="settings_termux_permission_title">mftlrs toestaan Termux te openen</string>
+    <string name="settings_termux_permission_summary">Zonder deze toestemming opent Termux in zijn thuismap en moet u de opdracht om naar de map te gaan zelf plakken.\n\nTik om toe te staan</string>
+    <string name="settings_termux_storage_title">Termux toegang tot bestanden geven</string>
+    <string name="settings_termux_storage_summary">Zonder deze toegang kan Termux niet naar mappen in de interne opslag gaan.\n\nTik: de opdracht termux-setup-storage wordt gekopieerd en Termux opent. Plak deze, druk op Enter en sta toegang toe</string>
+    <string name="settings_termux_external_apps_title">Opdrachten van andere apps toestaan in Termux</string>
+    <string name="settings_termux_external_apps_summary">Termux accepteert standaard geen opdrachten van andere apps — zonder dit opent het niet direct in de map. Alleen apps waaraan u toestemming hebt gegeven, kunnen ze uitvoeren.\n\nTik: de opdracht wordt gekopieerd en Termux opent. Plak deze en druk op Enter. Dit item verdwijnt zodra Termux voor het eerst vanuit mftlrs direct in de map opent</string>
+    <string name="termux_cd_command_copied">Opdracht om naar de map te gaan gekopieerd. Instellen: Instellingen → Aanbevelingen</string>
+    <string name="termux_cannot_open_folder">Termux kan deze map niet openen</string>
+    <string name="termux_command_copied">Opdracht gekopieerd — plak deze in Termux</string>
 
     <string name="notification_channel_background_activity_start_name">Achtergrondtaken</string>
     <string name="notification_channel_background_activity_start_description">Neem taken aan terwijl de app op de achtergrond draait</string>
@@ -336,7 +348,7 @@
     <string name="file_list_copy_path_target_path">Locatie van doel</string>
     <string name="file_list_copy_path_action_link_path">Locatie van koppeling kopiëren</string>
     <string name="file_list_copy_path_action_target_path">Locatie van doel kopiëren</string>
-    <string name="file_list_action_open_in_terminal">Openen in terminalvenster</string>
+    <string name="file_list_action_open_in_termux">Openen in Termux</string>
     <string name="file_list_action_add_bookmark">Bladwijzer toevoegen</string>
     <string name="file_list_action_create_shortcut">Snelkoppeling maken</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Openen in nieuw venster</string>

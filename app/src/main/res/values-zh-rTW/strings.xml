@@ -103,6 +103,18 @@
     <string name="file_list_storage_access_missing">無法存取檔案</string>
     <string name="settings_notification_permission_title">通知已關閉</string>
     <string name="settings_notification_permission_summary">輕觸即可在系統設定中允許通知</string>
+    <string name="settings_recommendations_title">建議</string>
+    <string name="settings_termux_install_title">安裝 Termux</string>
+    <string name="settings_termux_install_summary">Android 終端機。安裝後選單中會出現「在 Termux 中開啟」，終端機會直接在目前的資料夾中開啟。\n\n輕觸即可在 F-Droid 中開啟 Termux</string>
+    <string name="settings_termux_permission_title">允許 mftlrs 開啟 Termux</string>
+    <string name="settings_termux_permission_summary">沒有此權限時，Termux 會在其主目錄中開啟，需要你自行貼上進入資料夾的指令。\n\n輕觸即可允許</string>
+    <string name="settings_termux_storage_title">授予 Termux 檔案存取權</string>
+    <string name="settings_termux_storage_summary">沒有此權限時，Termux 無法進入內部儲存空間中的資料夾。\n\n輕觸後會複製 termux-setup-storage 指令並開啟 Termux。貼上指令，按下 Enter 並允許存取</string>
+    <string name="settings_termux_external_apps_title">在 Termux 中允許來自其他應用程式的指令</string>
+    <string name="settings_termux_external_apps_summary">Termux 預設不接受來自其他應用程式的指令，因此無法直接在資料夾中開啟。只有你授予權限的應用程式才能執行指令。\n\n輕觸後會複製指令並開啟 Termux。貼上指令並按下 Enter。當 Termux 首次從 mftlrs 直接在資料夾中開啟後，此項目會消失</string>
+    <string name="termux_cd_command_copied">已複製進入資料夾的指令。設定：設定 → 建議</string>
+    <string name="termux_cannot_open_folder">Termux 無法開啟此資料夾</string>
+    <string name="termux_command_copied">已複製指令，請貼到 Termux</string>
 
     <string name="notification_channel_background_activity_start_name">背景期間動作</string>
     <string name="notification_channel_background_activity_start_description">在應用程式處於背景期間採取動作</string>
@@ -311,7 +323,7 @@
     <string name="file_list_copy_path_target_path">目標路徑</string>
     <string name="file_list_copy_path_action_link_path">複製連結路徑</string>
     <string name="file_list_copy_path_action_target_path">複製目標路徑</string>
-    <string name="file_list_action_open_in_terminal">在終端中開啟</string>
+    <string name="file_list_action_open_in_termux">在 Termux 中開啟</string>
     <string name="file_list_action_add_bookmark">加入書籤</string>
     <string name="file_list_action_create_shortcut">建立捷徑</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">在新視窗中開啟</string>
