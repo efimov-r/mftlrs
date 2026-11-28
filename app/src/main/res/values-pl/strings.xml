@@ -324,25 +324,9 @@
     <string name="file_name_error_already_exists">Plik o tej nazwie już istnieje</string>
     <string name="file_replace_message_format">Zastąpić „%1$s”?</string>
     <string name="file_delete_message_file_format">Usunąć „%1$s”?</string>
-    <string name="file_delete_message_directory_format">Usunąć katalog „%1$s” i jego zawartość?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Usunąć %1$,d plik?</item>
-        <item quantity="few">Usunąć %1$,d pliki?</item>
-        <item quantity="many">Usunąć %1$,d plików?</item>
-        <item quantity="other">Usunąć %1$,d plików?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Usunąć %1$,d katalog i jego zawartość?</item>
-        <item quantity="few">Usunąć %1$,d katalogi i ich zawartość?</item>
-        <item quantity="many">Usunąć %1$,d katalogów i ich zawartość?</item>
-        <item quantity="other">Usunąć %1$,d katalogów i ich zawartość?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Usunąć %1$,d pozycję?</item>
-        <item quantity="few">Usunąć %1$,d pozycje?</item>
-        <item quantity="many">Usunąć %1$,d pozycji?</item>
-        <item quantity="other">Usunąć %1$,d pozycji?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Katalogi są usuwane razem z całą zawartością.</string>
+    <string name="file_delete_links_note">Usuwane są tylko linki, ich cele pozostają.</string>
+    <string name="file_delete_irreversible_note">Usuniętych elementów nie można przywrócić.</string>
     <string name="file_create_archive_title">Utwórz archiwum</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

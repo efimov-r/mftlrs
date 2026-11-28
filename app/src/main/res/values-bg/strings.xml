@@ -282,19 +282,9 @@
     <string name="file_name_error_already_exists">Файл с това име вече съществува</string>
     <string name="file_replace_message_format">Заменяне на „%1$s“?</string>
     <string name="file_delete_message_file_format">Изтриване на “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Изтриване на папката „%1$s“ и нейното съдържание?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Премахване на %1$,d файл?</item>
-        <item quantity="other">Премахване на %1$,d файла?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Премахване на %1$,d папка и съдържанието ѝ?</item>
-        <item quantity="other">Премахване на %1$,d папки и съдържанието им?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Премахване на %1$,d елемент?</item>
-        <item quantity="other">Премахване на %1$,d елемента?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Папките се изтриват заедно с цялото си съдържание.</string>
+    <string name="file_delete_links_note">Изтриват се само препратките, целите им остават.</string>
+    <string name="file_delete_irreversible_note">Изтритото не може да бъде възстановено.</string>
     <string name="file_create_archive_title">Създаване на архив</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

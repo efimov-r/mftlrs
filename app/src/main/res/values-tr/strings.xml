@@ -271,7 +271,9 @@
     <string name="file_name_error_invalid">Geçersiz dosya adı</string>
     <string name="file_name_error_already_exists">Bu isimde bir dosya zaten mevcut</string>
     <string name="file_delete_message_file_format">“%1$s” silinsin mi?</string>
-    <string name="file_delete_message_directory_format">“%1$s” klasörü ve içeriği silinsin mi?</string>
+    <string name="file_delete_directories_note">Klasörler tüm içerikleriyle birlikte silinir.</string>
+    <string name="file_delete_links_note">Yalnızca bağlantılar silinir, hedefleri kalır.</string>
+    <string name="file_delete_irreversible_note">Silinenler geri yüklenemez.</string>
     <string name="file_create_archive_title">Arşiv oluştur</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

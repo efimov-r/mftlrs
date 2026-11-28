@@ -365,7 +365,8 @@ internal class PageBottomInsets(val total: Dp, val navigation: Dp) {
     }
 }
 
-// CONTENT — в прокрутке над панелью навигации и клавиатурой, с отступом снизу внутри неё. FULL — на всё место над
+// CONTENT — в прокрутке над панелью навигации и клавиатурой, с отступом снизу внутри неё. BOUNDED — так же, но без
+// прокрутки: не выше места, прокручивается часть страницы. FULL — на всё место над
 // клавиатурой; под панель навигации прокручивается сама страница (MftlrsPageScope.contentPadding)
 @Composable
 private fun PageBody(
@@ -381,7 +382,7 @@ private fun PageBody(
     val currentBack by rememberUpdatedState(back)
     val currentClose by rememberUpdatedState(close)
     val contentPadding = when (page.height) {
-        MftlrsPageHeight.CONTENT -> PaddingValues()
+        MftlrsPageHeight.CONTENT, MftlrsPageHeight.BOUNDED -> PaddingValues()
         MftlrsPageHeight.FULL -> PaddingValues(bottom = bottomInsets.navigation)
     }
     val currentContentPadding by rememberUpdatedState(contentPadding)
@@ -401,6 +402,10 @@ private fun PageBody(
                 .padding(bottom = bottomInsets.total)
                 .verticalScroll(scrollState)
                 .padding(bottom = contentBottomPadding(frame))
+        MftlrsPageHeight.BOUNDED ->
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = bottomInsets.total + contentBottomPadding(frame))
         MftlrsPageHeight.FULL ->
             Modifier
                 .fillMaxSize()

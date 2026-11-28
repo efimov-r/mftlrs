@@ -302,22 +302,9 @@
     <string name="file_name_error_invalid">Numele fișierului este greșit</string>
     <string name="file_name_error_already_exists">Un fișier cu același nume există deja</string>
     <string name="file_delete_message_file_format">Ștergi \"%1$s\"?</string>
-    <string name="file_delete_message_directory_format">Ștergi dosarul \"%1$s\" și conținutul acestuia?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Șterge %1$,d fișier?</item>
-        <item quantity="few">Șterge %1$,d fișiere?</item>
-        <item quantity="other">Șterge %1$,d de fișiere?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Ștergi %1$,d fișiereși conținutul său ?</item>
-        <item quantity="few">Ștergi %1$,d fișiere și conținutul lor ?</item>
-        <item quantity="other">Ștergi %1$,d de fișiere și conținutul lor ?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Ștergi %1$,d fișier ?</item>
-        <item quantity="few">Ștergi %1$,d fișiere ?</item>
-        <item quantity="other">Ștergi %1$,d de fișiere ?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Dosarele se șterg împreună cu tot conținutul lor.</string>
+    <string name="file_delete_links_note">Se șterg doar linkurile, țintele lor rămân.</string>
+    <string name="file_delete_irreversible_note">Elementele șterse nu pot fi recuperate.</string>
     <string name="file_create_archive_title">Creează arhiva</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

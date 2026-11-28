@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 
 // Вопрос с выбором действия — содержимое страницы (ui/page/MftlrsPage): необязательное content (флажок, поля, текст) и
 // кнопки столбцом во всю ширину, а при buttonsInRow — в ряд справа (широкое окно: ниже и шире). Заголовок — в шапке
-// окна, прокрутка всей страницы — у окна. Вид кнопки задаёт роль, а не вызывающий: так все такие вопросы меняются в
+// окна, прокрутка всей страницы — у окна; у страницы BOUNDED content получает место под кнопками. Вид кнопки задаёт роль, а не вызывающий: так все такие вопросы меняются в
 // одном месте
 @Composable
 fun MftlrsChoice(
@@ -54,14 +54,18 @@ fun MftlrsChoice(
         modifier = Modifier.padding(horizontal = 24.dp),
     ) { measurables, constraints ->
         val width = constraints.maxWidth
-        val childConstraints = Constraints(minWidth = width, maxWidth = width)
-        val contentPlaceable = measurables[0].measure(childConstraints)
-        val buttonsPlaceable = measurables[1].measure(childConstraints)
-        val gap = when {
-            contentPlaceable.height == 0 -> 0
-            buttonsInRow -> 16.dp.roundToPx()
-            else -> 8.dp.roundToPx()
+        val buttonsPlaceable = measurables[1].measure(Constraints(minWidth = width, maxWidth = width))
+        val contentGap = if (buttonsInRow) 16.dp.roundToPx() else 8.dp.roundToPx()
+        // Место ограничено (MftlrsPageHeight.BOUNDED) — content достаётся остаток под кнопками: длинная часть в
+        // weight(1f, fill = false) сжимается и прокручивается, кнопки на месте. В прокрутке окна (CONTENT) — без предела
+        val contentMaxHeight = if (constraints.hasBoundedHeight) {
+            (constraints.maxHeight - buttonsPlaceable.height - contentGap).coerceAtLeast(0)
+        } else {
+            Constraints.Infinity
         }
+        val contentPlaceable =
+            measurables[0].measure(Constraints(minWidth = width, maxWidth = width, maxHeight = contentMaxHeight))
+        val gap = if (contentPlaceable.height == 0) 0 else contentGap
         val buttonsY = contentPlaceable.height + gap
 
         layout(width, buttonsY + buttonsPlaceable.height) {

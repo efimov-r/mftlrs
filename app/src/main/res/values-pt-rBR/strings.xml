@@ -305,22 +305,9 @@
     <string name="file_name_error_already_exists">Um arquivo com esse nome já existe</string>
     <string name="file_replace_message_format">Substituir \"%1$s\"?</string>
     <string name="file_delete_message_file_format">Apagar \"%1$s\"?</string>
-    <string name="file_delete_message_directory_format">Apagar a pasta \"%1$s\" e seu conteúdo?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Apagar %1$,d arquivo?</item>
-        <item quantity="many">Apagar %1$,d de arquivos?</item>
-        <item quantity="other">Apagar %1$,d arquivos?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Apagar %1$,d pasta e seu conteúdo?</item>
-        <item quantity="many">Apagar %1$,d de pastas e seus conteúdos?</item>
-        <item quantity="other">Apagar %1$,d pastas e seus conteúdos?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Apagar %1$,d item?</item>
-        <item quantity="many">Apagar %1$,d de itens?</item>
-        <item quantity="other">Apagar %1$,d itens?</item>
-    </plurals>
+    <string name="file_delete_directories_note">As pastas são apagadas com todo o conteúdo.</string>
+    <string name="file_delete_links_note">Só os links são apagados, os destinos deles permanecem.</string>
+    <string name="file_delete_irreversible_note">O que for apagado não pode ser recuperado.</string>
     <string name="file_create_archive_title">Criar arquivo</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

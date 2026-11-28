@@ -151,7 +151,7 @@ private fun Island(
     val label = if (state.count == 0) {
         stringResource(R.string.file_list_select_nothing)
     } else {
-        stringResource(R.string.file_list_select_description_format, countsText(state.counts))
+        stringResource(R.string.file_list_select_description_format, selectionCountsText(state.counts))
     }
     val shownActions = buildSet {
         primaryAction?.let { add(it) }
@@ -225,9 +225,9 @@ private fun Island(
     }
 }
 
-// «2 папки, 5 файлов, 1 ссылка»: строки подзаголовка верхней панели, нулевые не показываются
+// «2 папки, 5 файлов, 1 ссылка»: строки подзаголовка верхней панели, нулевые не показываются. И в окне «Удалить»
 @Composable
-private fun countsText(counts: SelectionCounts): String {
+internal fun selectionCountsText(counts: SelectionCounts): String {
     val parts = buildList {
         if (counts.directoryCount > 0) {
             add(

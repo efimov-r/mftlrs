@@ -287,19 +287,9 @@
     <string name="file_name_error_already_exists">A file with this name already exists</string>
     <string name="file_replace_message_format">Replace “%1$s”?</string>
     <string name="file_delete_message_file_format">Delete “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Delete folder “%1$s” and its contents?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Delete %1$,d file?</item>
-        <item quantity="other">Delete %1$,d files?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Delete %1$,d folder and its content?</item>
-        <item quantity="other">Delete %1$,d folders and their contents?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Delete %1$,d item?</item>
-        <item quantity="other">Delete %1$,d items?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Folders are deleted with all their contents.</string>
+    <string name="file_delete_links_note">Only the links are deleted, their targets stay.</string>
+    <string name="file_delete_irreversible_note">Deleted items can’t be restored.</string>
     <string name="file_create_archive_title">Create archive</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

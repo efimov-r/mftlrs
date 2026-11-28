@@ -282,19 +282,9 @@
     <string name="file_name_error_already_exists">Már létezik egy fájl ezzel a névvel</string>
     <string name="file_replace_message_format">“%1$s” cserélése?</string>
     <string name="file_delete_message_file_format">Törli a(z) „%1$s” fájlt?</string>
-    <string name="file_delete_message_directory_format">Törli a(z) „%1$s” mappát és a tartalmát?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Törli a(z) %1$,d fájlt?</item>
-        <item quantity="other">Töröl %1$,d fájlokat?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Töröl %1$,d mappát és azok tartalmát?</item>
-        <item quantity="other">Töröl %1$,d mappát és azok tartalmát?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Töröl %1$,d elemet?</item>
-        <item quantity="other">Töröl %1$,d elemet?</item>
-    </plurals>
+    <string name="file_delete_directories_note">A mappák a teljes tartalmukkal együtt törlődnek.</string>
+    <string name="file_delete_links_note">Csak a linkek törlődnek, a céljaik megmaradnak.</string>
+    <string name="file_delete_irreversible_note">A törölt elemek nem állíthatók vissza.</string>
     <string name="file_create_archive_title">Archívum létrehozása</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

@@ -326,25 +326,9 @@
     <string name="file_name_error_already_exists">Файл с таким именем уже существует</string>
     <string name="file_replace_message_format">Заменить “%1$s”?</string>
     <string name="file_delete_message_file_format">Удалить “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Удалить папку “%1$s” и её содержимое?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Удалить %1$,d файл?</item>
-        <item quantity="few">Удалить %1$,d файла?</item>
-        <item quantity="many">Удалить %1$,d файлов?</item>
-        <item quantity="other">Удалить %1$,d файлов?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Удалить %1$,d папку и её содержимое?</item>
-        <item quantity="few">Удалить %1$,d папки и их содержимое?</item>
-        <item quantity="many">Удалить %1$,d папок и их содержимое?</item>
-        <item quantity="other">Удалить %1$,d папок и их содержимое?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Удалить %1$,d элемент?</item>
-        <item quantity="few">Удалить %1$,d элемента?</item>
-        <item quantity="many">Удалить %1$,d элементов?</item>
-        <item quantity="other">Удалить %1$,d элементов?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Папки удаляются вместе со всем содержимым.</string>
+    <string name="file_delete_links_note">Удаляются только ссылки, их цели остаются.</string>
+    <string name="file_delete_irreversible_note">Удалённое нельзя восстановить.</string>
     <string name="file_create_archive_title">Создать архив</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

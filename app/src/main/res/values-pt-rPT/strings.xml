@@ -305,22 +305,9 @@
     <string name="file_name_error_already_exists">Já existe um ficheiro com este nome</string>
     <string name="file_replace_message_format">Substituir “%1$s”?</string>
     <string name="file_delete_message_file_format">Eliminar “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Eliminar a pasta “%1$s” e todo o seu conteúdo?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Eliminar %1$,d ficheiro?</item>
-        <item quantity="many">Eliminar %1$,d ficheiros?</item>
-        <item quantity="other">Eliminar %1$,d ficheiros?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Eliminar %1$,d pasta e todo o seu conteúdo?</item>
-        <item quantity="many">Eliminar %1$,d pastas e todo o seu conteúdo?</item>
-        <item quantity="other">Eliminar %1$,d pastas e todo o seu conteúdo?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Eliminar %1$,d item?</item>
-        <item quantity="many">Eliminar %1$,d itens?</item>
-        <item quantity="other">Eliminar %1$,d itens?</item>
-    </plurals>
+    <string name="file_delete_directories_note">As pastas são eliminadas com todo o seu conteúdo.</string>
+    <string name="file_delete_links_note">Só as ligações são eliminadas, os destinos permanecem.</string>
+    <string name="file_delete_irreversible_note">O que for eliminado não pode ser recuperado.</string>
     <string name="file_create_archive_title">Criar arquivo</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

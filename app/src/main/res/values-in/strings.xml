@@ -261,16 +261,9 @@
     <string name="file_name_error_already_exists">Berkas dengan nama ini sudah ada</string>
     <string name="file_replace_message_format">Ganti “%1$s”?</string>
     <string name="file_delete_message_file_format">Hapus “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Hapus folder “%1$s” dan isinya?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="other">Hapus %1$,d berkas?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="other">Hapus %1$,d folder dan semua isinya?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="other">Hapus %1$,d item?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Folder dihapus beserta seluruh isinya.</string>
+    <string name="file_delete_links_note">Hanya tautan yang dihapus, targetnya tetap ada.</string>
+    <string name="file_delete_irreversible_note">Yang dihapus tidak dapat dipulihkan.</string>
     <string name="file_create_archive_title">Buat arsip</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

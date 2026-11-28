@@ -326,25 +326,9 @@
     <string name="file_name_error_already_exists">Файл з такою назвою вже існує</string>
     <string name="file_replace_message_format">Замінити “%1$s”?</string>
     <string name="file_delete_message_file_format">Видалити «%1$s»?</string>
-    <string name="file_delete_message_directory_format">Видалити теку «%1$s» і її вміст?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Видалити %1$,d файл?</item>
-        <item quantity="few">Видалити %1$,d файли?</item>
-        <item quantity="many">Видалити %1$,d файлів?</item>
-        <item quantity="other">Видалити %1$,d файлів?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Видалити %1$,d теку і її вміст?</item>
-        <item quantity="few">Видалити %1$,d теки і їхній вміст?</item>
-        <item quantity="many">Видалити %1$,d тек і їхній вміст?</item>
-        <item quantity="other">Видалити %1$,d тек і їхній вміст?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Видалити %1$,d елемент?</item>
-        <item quantity="few">Видалити %1$,d елементи?</item>
-        <item quantity="many">Видалити %1$,d елементів?</item>
-        <item quantity="other">Видалити %1$,d елементів?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Теки видаляються разом з усім вмістом.</string>
+    <string name="file_delete_links_note">Видаляються лише посилання, їхні цілі залишаються.</string>
+    <string name="file_delete_irreversible_note">Видалене не можна відновити.</string>
     <string name="file_create_archive_title">Створити архів</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

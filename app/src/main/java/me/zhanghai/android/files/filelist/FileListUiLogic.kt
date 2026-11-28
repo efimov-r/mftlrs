@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.filelist
 
 import android.net.Uri
-import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -364,29 +363,12 @@ internal fun defaultArchiveName(files: Collection<FileItem>): String? {
     return if (parent != null && parent.nameCount > 0) parent.fileName.toString() else null
 }
 
-// Текст подтверждения удаления; было в ConfirmDeleteFilesDialogFragment
-internal sealed interface DeleteMessage {
-    data class One(@StringRes val formatRes: Int, val name: String) : DeleteMessage
+// Окно «Удалить»: сколько чего — как в островке (ссылка отдельно, даже на папку: удаляется только она); общая папка —
+// её путь один раз над списком, null — файлы из разных папок (поиск): путь у каждой строки. Вложенное не считается
+internal data class DeleteSummary(
+    val counts: SelectionCounts,
+    val commonParent: Path?,
+)
 
-    data class Many(@PluralsRes val formatRes: Int, val count: Int) : DeleteMessage
-}
-
-internal fun deleteMessage(files: Collection<FileItem>): DeleteMessage {
-    if (files.size == 1) {
-        val file = files.single()
-        val formatRes = if (file.attributesNoFollowLinks.isDirectory) {
-            R.string.file_delete_message_directory_format
-        } else {
-            R.string.file_delete_message_file_format
-        }
-        return DeleteMessage.One(formatRes, file.name)
-    }
-    val allDirectories = files.all { it.attributesNoFollowLinks.isDirectory }
-    val allFiles = files.none { it.attributesNoFollowLinks.isDirectory }
-    val formatRes = when {
-        allDirectories -> R.plurals.file_delete_message_multiple_directories_format
-        allFiles -> R.plurals.file_delete_message_multiple_files_format
-        else -> R.plurals.file_delete_message_multiple_mixed_format
-    }
-    return DeleteMessage.Many(formatRes, files.size)
-}
+internal fun deleteSummary(files: Collection<FileItem>): DeleteSummary =
+    DeleteSummary(selectionCounts(files), files.mapTo(mutableSetOf()) { it.path.parent }.singleOrNull())

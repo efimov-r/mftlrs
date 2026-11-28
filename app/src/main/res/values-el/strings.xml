@@ -282,19 +282,9 @@
     <string name="file_name_error_already_exists">Υπάρχει ήδη ένα αρχείο με αυτό το όνομα</string>
     <string name="file_replace_message_format">Να αντικατασταθεί “%1$s”;</string>
     <string name="file_delete_message_file_format">Διαγραφή “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Διαγραφή φακέλου “%1$s” και των περιεχομένων του;</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Διαγραφή %1$,d αρχείο?</item>
-        <item quantity="other">Διαγραφή %1$,d αρχεία?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Διαγραφή %1$,d φακέλου και του περιεχομένου του;</item>
-        <item quantity="other">Διαγραφή %1$,d φακέλων και των περιεχομένων τους;</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Διαγραφή %1$,d στοιχείου;</item>
-        <item quantity="other">Διαγραφή %1$,d στοιχείων;</item>
-    </plurals>
+    <string name="file_delete_directories_note">Οι φάκελοι διαγράφονται μαζί με όλο το περιεχόμενό τους.</string>
+    <string name="file_delete_links_note">Διαγράφονται μόνο οι σύνδεσμοι, οι προορισμοί τους παραμένουν.</string>
+    <string name="file_delete_irreversible_note">Τα διαγραμμένα δεν μπορούν να ανακτηθούν.</string>
     <string name="file_create_archive_title">Δημιουργία αρχειοθήκης</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

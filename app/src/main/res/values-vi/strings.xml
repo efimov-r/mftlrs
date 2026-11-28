@@ -260,16 +260,9 @@
     <string name="file_name_error_invalid">Tên tệp không hợp lệ</string>
     <string name="file_name_error_already_exists">Một tệp có tên này đã tồn tại</string>
     <string name="file_delete_message_file_format">Xoá “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Xoá thư mục “%1$s” và nội dung của nó?</string>
-    <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="other">Xoá %1$,d tệp?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="other">Xoá %1$,d thư mục và nội dung của chúng?</item>
-    </plurals>
-    <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="other">Xoá %1$,d mục?</item>
-    </plurals>
+    <string name="file_delete_directories_note">Thư mục bị xoá cùng toàn bộ nội dung bên trong.</string>
+    <string name="file_delete_links_note">Chỉ liên kết bị xoá, đích của chúng vẫn giữ nguyên.</string>
+    <string name="file_delete_irreversible_note">Không thể khôi phục những gì đã xoá.</string>
     <string name="file_create_archive_title">Tạo tệp nén</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>

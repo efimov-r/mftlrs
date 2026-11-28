@@ -71,30 +71,15 @@ class FileListDialogLogicTest {
     // Подтверждение удаления
 
     @Test
-    fun deleteMessage_one() {
+    fun deleteSummary_sameParent_countsAndPath() {
         assertEquals(
-            DeleteMessage.One(R.string.file_delete_message_file_format, "a"),
-            deleteMessage(listOf(file("/d/a"))),
-        )
-        assertEquals(
-            DeleteMessage.One(R.string.file_delete_message_directory_format, "sub"),
-            deleteMessage(listOf(directory("/d/sub"))),
+            DeleteSummary(SelectionCounts(1, 1, 1), linuxPath("/d")),
+            deleteSummary(listOf(file("/d/a"), directory("/d/sub"), link("/d/l", "/e/x", isTargetDirectory = true))),
         )
     }
 
     @Test
-    fun deleteMessage_many() {
-        assertEquals(
-            DeleteMessage.Many(R.plurals.file_delete_message_multiple_files_format, 2),
-            deleteMessage(listOf(file("/d/a"), file("/d/b"))),
-        )
-        assertEquals(
-            DeleteMessage.Many(R.plurals.file_delete_message_multiple_directories_format, 2),
-            deleteMessage(listOf(directory("/d/x"), directory("/d/y"))),
-        )
-        assertEquals(
-            DeleteMessage.Many(R.plurals.file_delete_message_multiple_mixed_format, 2),
-            deleteMessage(listOf(file("/d/a"), directory("/d/y"))),
-        )
+    fun deleteSummary_differentParents_noPath() {
+        assertNull(deleteSummary(listOf(file("/d/a"), file("/e/b"))).commonParent)
     }
 }

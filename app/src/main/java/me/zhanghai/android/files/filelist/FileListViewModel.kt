@@ -78,9 +78,12 @@ import me.zhanghai.android.files.filelist.ui.page.linkkontext.CreateLinksPage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreateNamePage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreatePage
 import me.zhanghai.android.files.filelist.ui.page.CreateArchivePage
+import me.zhanghai.android.files.filelist.ui.page.DeletePage
 import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
 import me.zhanghai.android.files.filelist.ui.page.NavigationPage
+import me.zhanghai.android.files.filelist.ui.page.OpenApkPage
 import me.zhanghai.android.files.filelist.ui.page.RenamePage
+import me.zhanghai.android.files.filelist.ui.page.ReplacePage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -910,8 +913,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListSelectionAction.CREATE -> confirmReplaceFile(files.single())
             FileListSelectionAction.CUT -> cutFiles(files)
             FileListSelectionAction.COPY, FileListSelectionAction.COPY_EXTRACT -> copyFiles(files)
-            FileListSelectionAction.DELETE ->
-                showDialog(FileListDialog.ConfirmDeleteFiles(files.toFileItemSet()))
+            FileListSelectionAction.DELETE -> confirmDeleteFiles(files.toFileItemSet())
             FileListSelectionAction.EXTRACT -> extractFiles(files)
             FileListSelectionAction.ARCHIVE -> openCreateArchive(files.toFileItemSet())
             FileListSelectionAction.SHARE -> shareFiles(files)
@@ -1010,7 +1012,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         when (Settings.OPEN_APK_DEFAULT_ACTION.valueCompat) {
             OpenApkDefaultAction.INSTALL -> installApk(file)
             OpenApkDefaultAction.VIEW -> viewApk(file)
-            OpenApkDefaultAction.ASK -> showDialog(FileListDialog.OpenApk(file))
+            OpenApkDefaultAction.ASK -> windowStack.reset(OpenApkPage(file))
         }
     }
 
@@ -1055,7 +1057,16 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     override fun confirmDeleteFile(file: FileItem) {
-        showDialog(FileListDialog.ConfirmDeleteFiles(fileItemSetOf(file)))
+        confirmDeleteFiles(fileItemSetOf(file))
+    }
+
+    // Files of DeletePage: a FileItemSet doesn't go into the Parcel of the page.
+    internal var filesToDelete: FileItemSet = fileItemSetOf()
+        private set
+
+    private fun confirmDeleteFiles(files: FileItemSet) {
+        filesToDelete = files
+        windowStack.reset(DeletePage)
     }
 
     override fun showRenameFileDialog(file: FileItem) {
@@ -1105,9 +1116,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
         showDialog(FileListDialog.Properties(file))
     }
 
-    // Results of the dialogs in FileListDialogs.kt and of the pages with a name field. The
-    // confirmations close the dialog themselves; the name pages get the error for the field, or
-    // null — then the page closes the window.
+    // Results of the pages in windowStack and of the dialogs in FileListDialogs.kt. The question
+    // pages close the window themselves; the name pages get the error for the field, or null —
+    // then the page closes the window.
 
     fun dismissDialog() {
         _uiState.update { it.copy(dialog = null) }
@@ -1194,7 +1205,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (setFileName) {
             sendEvent(FileListEvent.SetCreateFileName(file.name))
         }
-        showDialog(FileListDialog.ConfirmReplaceFile(file))
+        windowStack.reset(ReplacePage(file))
     }
 
     private fun pickFiles(files: FileItemSet) {
@@ -1500,12 +1511,6 @@ internal sealed interface FileListEvent {
 // The dialogs of the main screen (FileListDialogs.kt). The windows on pages — the page stacks of FileListViewModel.
 internal sealed interface FileListDialog {
     data class Properties(val file: FileItem) : FileListDialog // FilePropertiesDialog
-
-    data class ConfirmReplaceFile(val file: FileItem) : FileListDialog
-
-    data class ConfirmDeleteFiles(val files: FileItemSet) : FileListDialog
-
-    data class OpenApk(val file: FileItem) : FileListDialog
 }
 
 // The rationale dialogs of the permission requests. The
