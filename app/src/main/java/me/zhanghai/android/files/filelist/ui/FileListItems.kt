@@ -12,11 +12,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -68,6 +70,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
@@ -92,16 +95,23 @@ import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
+import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSource
+import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
+import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
 
 // Элементы списка и сетки главного экрана — перенос удалённых file_item_list.xml, file_item_grid.xml и
 // FileListAdapter; ripple, выделение и приглушение упрощены по сравнению с ними. Тап — открыть, в режиме
-// выбора — отметить; долгое нажатие и правая кнопка мыши — контекстное меню
+// выбора — отметить; долгое нажатие — элемент поднимается, меню у него (MftlrsContextMenuHost); правая кнопка
+// мыши — меню у места нажатия
 
 private const val DISABLED_ALPHA = 0.38f // android:disabledAlpha темы Material 3
 private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary с alpha 0,12
 private const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f
 private const val OUTLINE_ALPHA = 0.12f // material_on_surface_stroke
+
+private val LIST_LIFTED_INSET = 8.dp // поднятая строка — карточка с отступами от краёв экрана
+private val GRID_LIFTED_INSET = (-4).dp // поднятая плитка чуть больше
 
 @Composable
 internal fun FileListItem(
@@ -374,6 +384,7 @@ private fun FileListItemContent(
         onClick = onClick,
         menuItems = menuItems,
         menuHeader = menuHeader,
+        liftedInset = LIST_LIFTED_INSET,
         modifier = modifier,
     ) {
         Row(
@@ -461,6 +472,7 @@ private fun FileGridItemContent(
         onClick = onClick,
         menuItems = menuItems,
         menuHeader = menuHeader,
+        liftedInset = GRID_LIFTED_INSET,
         modifier = modifier,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -538,8 +550,9 @@ private fun FileGridCheckbox(
     }
 }
 
-// Элемент целиком: тап, контекстное меню в месте нажатия (долгое нажатие, правая кнопка мыши), фон выделения;
-// недоступный приглушён целиком. В режиме выбора для TalkBack — отмечен или нет. testTag — id элемента в
+// Элемент целиком: тап; долгое нажатие — элемент поднимается над затемнённым экраном, меню у него
+// (MftlrsContextMenuHost); правая кнопка мыши (и долгое нажатие без слоя — превью) — меню в месте нажатия; фон
+// выделения; недоступный приглушён целиком. В режиме выбора для TalkBack — отмечен или нет. testTag — id элемента в
 // дереве accessibility (mobile-mcp)
 @Composable
 private fun FileItemContainer(
@@ -549,6 +562,7 @@ private fun FileItemContainer(
     onClick: () -> Unit,
     menuItems: List<FileItemMenuItem>,
     menuHeader: FileItemMenuHeader?,
+    liftedInset: Dp,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -560,6 +574,8 @@ private fun FileItemContainer(
     var shownMenuHeader by remember { mutableStateOf<FileItemMenuHeader?>(null) }
     val currentMenuItems by rememberUpdatedState(menuItems)
     val currentMenuHeader by rememberUpdatedState(menuHeader)
+    val interactionSource = remember { MutableInteractionSource() }
+    val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled && menuItems.isNotEmpty())
     val openMenu = remember {
         {
             if (currentMenuItems.isNotEmpty()) {
@@ -570,12 +586,25 @@ private fun FileItemContainer(
             }
         }
     }
+    val liftMenu = remember(contextMenu, liftedInset) {
+        {
+            val items = currentMenuItems
+            val header = currentMenuHeader
+            if (items.isNotEmpty()) {
+                val isLifted = contextMenu.open(pressPosition, liftedInset) { close ->
+                    FileItemMenuContent(header, items, close)
+                }
+                if (!isLifted) openMenu()
+            }
+        }
+    }
     val checkedColor = MaterialTheme.colorScheme.primary.copy(alpha = CHECKED_ALPHA)
 
     Box(
         modifier = modifier
             .testTag("fileItem")
             .alpha(if (isEnabled) 1f else DISABLED_ALPHA)
+            .mftlrsContextMenuSource(contextMenu)
             .background(if (isChecked) checkedColor else Color.Transparent)
             .semantics {
                 if (isSelectionMode) {
@@ -584,12 +613,16 @@ private fun FileItemContainer(
             }
             .contextMenuPointer(
                 isEnabled = isEnabled,
+                contextMenu = contextMenu,
                 onPress = { pressPosition = it },
                 onSecondaryClick = openMenu,
             )
             .combinedClickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
                 enabled = isEnabled,
-                onLongClick = openMenu,
+                hapticFeedbackEnabled = false, // вибрация — при подъёме элемента (MftlrsContextMenuSource.open)
+                onLongClick = liftMenu,
                 onClick = onClick,
             ),
     ) {
@@ -600,64 +633,76 @@ private fun FileItemContainer(
                 expanded = isMenuExpanded,
                 onDismissRequest = { isMenuExpanded = false },
             ) {
-                shownMenuHeader?.let { header ->
-                    val onHeaderClick = header.onClick
-                    DropdownMenuItem(
-                        text = { SymbolicLinkTargetText(header) },
-                        onClick = {
-                            isMenuExpanded = false
-                            onHeaderClick?.invoke()
-                        },
-                        enabled = onHeaderClick != null,
-                    )
-                    HorizontalDivider()
-                }
-                shownMenuItems.forEach { item ->
-                    val formatArg = item.formatArg
-                    val onItemClick = item.onClick
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                if (formatArg != null) {
-                                    stringResource(item.titleRes, formatArg)
-                                } else {
-                                    stringResource(item.titleRes)
-                                }
-                            )
-                        },
-                        onClick = {
-                            isMenuExpanded = false
-                            onItemClick?.invoke()
-                        },
-                        enabled = onItemClick != null,
-                    )
-                }
+                FileItemMenuContent(shownMenuHeader, shownMenuItems) { isMenuExpanded = false }
             }
         }
     }
 }
 
-// Запоминает место нажатия: там откроется меню. Правая кнопка мыши открывает меню, а до клика нажатие не доходит
+// Пункты контекстного меню, у ссылки сверху — её цель; пункт сначала закрывает меню (onDismiss), потом действует
+@Composable
+private fun FileItemMenuContent(
+    header: FileItemMenuHeader?,
+    items: List<FileItemMenuItem>,
+    onDismiss: () -> Unit,
+) {
+    header?.let {
+        val onHeaderClick = it.onClick
+        DropdownMenuItem(
+            text = { SymbolicLinkTargetText(it) },
+            onClick = {
+                onDismiss()
+                onHeaderClick?.invoke()
+            },
+            enabled = onHeaderClick != null,
+        )
+        HorizontalDivider()
+    }
+    items.forEach { item ->
+        val formatArg = item.formatArg
+        val onItemClick = item.onClick
+        DropdownMenuItem(
+            text = {
+                Text(
+                    if (formatArg != null) {
+                        stringResource(item.titleRes, formatArg)
+                    } else {
+                        stringResource(item.titleRes)
+                    }
+                )
+            },
+            onClick = {
+                onDismiss()
+                onItemClick?.invoke()
+            },
+            enabled = onItemClick != null,
+        )
+    }
+}
+
+// Запоминает место нажатия: там откроется меню. Правая кнопка мыши открывает меню, а до клика нажатие не доходит.
+// Элемент поднят долгим нажатием, а палец ещё на нём — движения пальца забирает элемент: список не прокручивается
 private fun Modifier.contextMenuPointer(
     isEnabled: Boolean,
+    contextMenu: MftlrsContextMenuSource,
     onPress: (Offset) -> Unit,
     onSecondaryClick: () -> Unit,
 ): Modifier =
-    pointerInput(isEnabled) {
+    pointerInput(isEnabled, contextMenu) {
         if (!isEnabled) return@pointerInput
 
         awaitEachGesture {
             val down = awaitPointerEvent(PointerEventPass.Initial)
             if (down.type != PointerEventType.Press) return@awaitEachGesture
             onPress(down.changes.first().position)
-            if (!down.buttons.isSecondaryPressed) return@awaitEachGesture
+            val isSecondary = down.buttons.isSecondaryPressed
+            if (isSecondary) down.changes.forEach { it.consume() }
 
-            down.changes.forEach { it.consume() }
             do {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                event.changes.forEach { it.consume() }
+                if (isSecondary || contextMenu.isLifted) event.changes.forEach { it.consume() }
             } while (event.changes.any { it.pressed })
-            onSecondaryClick()
+            if (isSecondary) onSecondaryClick()
         }
     }
 

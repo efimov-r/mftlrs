@@ -23,6 +23,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
+import me.zhanghai.android.files.ui.compose.MftlrsContextMenuHost
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
 import me.zhanghai.android.files.ui.page.MftlrsRootPageContainer
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
@@ -122,73 +123,76 @@ private fun FileListRootContent(
         0.dp
     }
 
-    FileListNavigation(
-        stack = viewModel.navigationStack,
-        windowInsets = windowInsets,
-    ) { screenInsets ->
-        FileListScreen(
-            windowInsets = screenInsets,
-            imeInset = imeInset,
-            isBottomBarVisible = state.bottomBar.isVisible,
-            topBar = {
-                FileListTopBar(
-                    state = state.topBar,
-                    onSearchExpand = { viewModel.expandSearch() },
-                    onSearchCollapse = { viewModel.collapseSearch() },
-                    onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
-                    onSearchSubmit = { viewModel.onSearchSubmit(it) },
-                    viewSortAnchor = viewSortAnchor,
-                    onViewSortOpen = { viewModel.openViewSort() },
-                    onCreate = { viewModel.openCreate(directoryOnly = it) },
-                    onAction = { viewModel.onTopBarAction(it) },
-                )
-            },
-            breadcrumbs = {
-                FileListBreadcrumbs(
-                    data = breadcrumbData,
-                    onNavigate = { viewModel.navigateTo(it) },
-                    onCopyPath = { viewModel.copyPathToClipboard(it) },
-                    onOpenInNewTask = onOpenInNewTask,
-                )
-            },
-            content = { bottomInset ->
-                FileListContent(
-                    state = state.content,
-                    gridState = gridState,
-                    listener = viewModel,
-                    bottomInset = bottomInset,
-                    onRefresh = { viewModel.refresh() },
-                    onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
-                )
-            },
-            bottomBar = {
-                FileListBottomBar(
-                    state = state.bottomBar,
-                    fileName = createFileName,
-                    isFileNameFocusRequested = isCreateFileNameFocusRequested,
-                    onFileNameFocused = onCreateFileNameFocused,
-                    onClose = { viewModel.onBottomBarClose() },
-                    onAction = { viewModel.onBottomBarAction(it, createFileName.text.toString()) },
-                )
-            },
-            selectionIsland = { bottomPadding, startPadding, endPadding ->
-                FileListSelectionIsland(
-                    state = state.selectionBar,
-                    bottomPadding = bottomPadding,
-                    startPadding = startPadding,
-                    endPadding = endPadding,
-                    onAction = { viewModel.onSelectionAction(it) },
-                )
-            },
-            fab = { bottomPadding, endPadding ->
-                FileListFab(
-                    visible = isFabVisible,
-                    bottomPadding = bottomPadding + fabIslandPadding,
-                    endPadding = endPadding,
-                    onClick = { onNavigationOpenChange(true) },
-                )
-            },
-        )
+    // Слой контекстного меню файла (долгое нажатие) — над экраном и постоянной панелью мест, под окнами
+    MftlrsContextMenuHost(windowInsets = windowInsets, imeInset = imeInset) {
+        FileListNavigation(
+            stack = viewModel.navigationStack,
+            windowInsets = windowInsets,
+        ) { screenInsets ->
+            FileListScreen(
+                windowInsets = screenInsets,
+                imeInset = imeInset,
+                isBottomBarVisible = state.bottomBar.isVisible,
+                topBar = {
+                    FileListTopBar(
+                        state = state.topBar,
+                        onSearchExpand = { viewModel.expandSearch() },
+                        onSearchCollapse = { viewModel.collapseSearch() },
+                        onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
+                        onSearchSubmit = { viewModel.onSearchSubmit(it) },
+                        viewSortAnchor = viewSortAnchor,
+                        onViewSortOpen = { viewModel.openViewSort() },
+                        onCreate = { viewModel.openCreate(directoryOnly = it) },
+                        onAction = { viewModel.onTopBarAction(it) },
+                    )
+                },
+                breadcrumbs = {
+                    FileListBreadcrumbs(
+                        data = breadcrumbData,
+                        onNavigate = { viewModel.navigateTo(it) },
+                        onCopyPath = { viewModel.copyPathToClipboard(it) },
+                        onOpenInNewTask = onOpenInNewTask,
+                    )
+                },
+                content = { bottomInset ->
+                    FileListContent(
+                        state = state.content,
+                        gridState = gridState,
+                        listener = viewModel,
+                        bottomInset = bottomInset,
+                        onRefresh = { viewModel.refresh() },
+                        onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
+                    )
+                },
+                bottomBar = {
+                    FileListBottomBar(
+                        state = state.bottomBar,
+                        fileName = createFileName,
+                        isFileNameFocusRequested = isCreateFileNameFocusRequested,
+                        onFileNameFocused = onCreateFileNameFocused,
+                        onClose = { viewModel.onBottomBarClose() },
+                        onAction = { viewModel.onBottomBarAction(it, createFileName.text.toString()) },
+                    )
+                },
+                selectionIsland = { bottomPadding, startPadding, endPadding ->
+                    FileListSelectionIsland(
+                        state = state.selectionBar,
+                        bottomPadding = bottomPadding,
+                        startPadding = startPadding,
+                        endPadding = endPadding,
+                        onAction = { viewModel.onSelectionAction(it) },
+                    )
+                },
+                fab = { bottomPadding, endPadding ->
+                    FileListFab(
+                        visible = isFabVisible,
+                        bottomPadding = bottomPadding + fabIslandPadding,
+                        endPadding = endPadding,
+                        onClick = { onNavigationOpenChange(true) },
+                    )
+                },
+            )
+        }
     }
 
     // Окна — стеки страниц FileListViewModel; после остальных BackHandler: «Назад» закрывает окно первым. Панель снизу

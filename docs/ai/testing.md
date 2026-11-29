@@ -4,7 +4,7 @@ Unit-тесты логики главного экрана и «Свойств»
 
 ## Unit-тесты
 
-- **Где:** `app/src/test/java/me/zhanghai/android/files/` — в пакетах тестируемых классов: `filelist/` (логика экрана и `TestFiles.kt`), `filelist/data/` (`TrailData`, `FileItemSet`, `PasteState`), `settings/` (`FileSortOptions`), `fileproperties/`, `file/` (симлинки), `ui/page/` (стек страниц); JUnit 4. Без Robolectric: классы Android — заглушки AGP (`android.jar` для тестов), поэтому тестируются только чистые функции и модели.
+- **Где:** `app/src/test/java/me/zhanghai/android/files/` — в пакетах тестируемых классов: `filelist/` (логика экрана и `TestFiles.kt`), `filelist/data/` (`TrailData`, `FileItemSet`, `PasteState`), `settings/` (`FileSortOptions`), `fileproperties/`, `file/` (симлинки), `ui/page/` (стек страниц), `ui/compose/` (место контекстного меню); JUnit 4. Без Robolectric: классы Android — заглушки AGP (`android.jar` для тестов), поэтому тестируются только чистые функции и модели.
 - **Запуск:** `.\gradlew.bat :app:testUiTestUnitTest` — ~20 с, устройство не нужно. `testDebugUnitTest` нет: AGP 9 делает unit-тесты только для `testBuildType` (`uiTest`) — [gotchas.md](gotchas.md). Отчёт — `app/build/reports/tests/testUiTestUnitTest/index.html`. Агент запускает их сам, без вопроса.
 - **Файлы в тестах** — `TestFiles.kt`: настоящие `LinuxPath` и `ArchivePath` (`linuxPath`, `archivePath`), `FileItem` со своими атрибутами (`file`, `directory`, `fileItem`), диск не читается. `Path` в JVM создаётся без JNI-библиотеки `syscall`: путь — это байты, `fileSystem.isReadOnly` и `isArchivePath` системных вызовов не делают (проверено 2026-11-20). Провайдер в `FileSystemProvider` не устанавливается — `Paths.get` в тестах не работает, только эти помощники.
 - **Что тестировать:** логику, которую ViewModel берёт из LiveData и настроек, — выносить в чистые функции (`filelist/FileListUiLogic.kt`, `fileproperties/FilePropertiesLogic.kt`), ViewModel и Compose только вызывают их. Саму `FileListViewModel` в JVM не создать: `Settings` требует `application`, LiveData — главный поток.
@@ -19,9 +19,10 @@ Unit-тесты логики главного экрана и «Свойств»
 | `PasteStateTest` (5) | добавление, повтор без изменений, «Вырезать» после «Копировать» и «Создать ссылку» после «Копировать» сбрасывают файлы |
 | `SymbolicLinksTest` (6) | полный путь цели ссылки: относительная от папки ссылки, с `..`, абсолютная как есть; хранилища с ссылками (локальная ФС — да, архив — нет); строка цели новой относительной ссылки |
 | `MftlrsPageStackTest` (7) | стек окна: новый закрыт, `reset` — окно заново с одной страницей, `open` сверху с растущим id, одна страница дважды — разные записи, `back` до закрытия, `close`, новое открытие — новая запись |
+| `ContextMenuPlacementTest` (8) | место поднятого элемента и меню: снизу у стороны нажатия (строка — где нажали; плитка справа — от её правого края, даже нажатая слева и шире половины места), сверху у нижнего края, элемент выше, когда меню не влезает ни снизу, ни сверху, сбоку в низком широком окне, элемент к верху и меню короче в низком узком, частично скрытый элемент — целиком в окне |
 | `FilePropertiesLogicTest` (8) | «Свойства»: названия отмеченных битов прав, сравнение контрольной суммы (пусто, полное совпадение без учёта регистра и пробелов, оно важнее совпадения начала, начало, нет совпадения), камера из EXIF, выдержка (секунды и 1/N) |
 
-Последний прогон — 2026-11-27: 96 из 96.
+Последний прогон — 2026-11-30: 106 из 106.
 
 ## Выгрузка процесса (ручная проверка, после сокращения Activity)
 
