@@ -14,10 +14,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.annotation.StringRes
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.appOpsManager
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.app.packageManager
 import me.zhanghai.android.files.settings.Settings
@@ -28,9 +30,10 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 
-// «Открыть в Termux». Сразу в папке — через RUN_COMMAND (wiki Termux «RUN_COMMAND Intent»): нужны разрешение
-// RUN_COMMAND у mftlrs, allow-external-apps в Termux и доступ Termux к памяти. Иначе — команда перехода в буфер и
-// Termux как есть. Что не настроено — пункты раздела «Рекомендации» в настройках (SettingsPreferenceFragment)
+// «Открыть в Termux» — сразу в папке, через RUN_COMMAND (wiki Termux «RUN_COMMAND Intent»): нужны разрешение
+// RUN_COMMAND у mftlrs, доступ Termux к памяти и allow-external-apps в Termux. Пункт меню — только когда первые два
+// есть (isReady); allow-external-apps снаружи не проверить — отказ Termux приходит в ResultReceiver. Что не
+// настроено — пункты раздела «Рекомендации» в настройках (SettingsPreferenceFragment)
 object Termux {
     private const val PACKAGE_NAME = "com.termux"
     const val PERMISSION_RUN_COMMAND = "com.termux.permission.RUN_COMMAND"
@@ -76,8 +79,9 @@ object Termux {
     val isInstalled: Boolean
         get() = packageManager.getLaunchIntentForPackage(PACKAGE_NAME) != null
 
-    fun hasRunCommandPermission(context: Context): Boolean =
-        context.checkSelfPermission(PERMISSION_RUN_COMMAND) == PackageManager.PERMISSION_GRANTED
+    // Разрешение объявляет Termux: удалили Termux — разрешение отозвано
+    val hasRunCommandPermission: Boolean
+        get() = application.checkSelfPermission(PERMISSION_RUN_COMMAND) == PackageManager.PERMISSION_GRANTED
 
     // Сборка из F-Droid (targetSdk 28) берёт WRITE_EXTERNAL_STORAGE, новые сборки могут взять «Доступ ко всем файлам»
     val hasStorageAccess: Boolean
@@ -96,26 +100,44 @@ object Termux {
             }
         }
 
-    // Termux принял команду без отказа. Нет — пункт в «Рекомендациях»: и до первой попытки (allow-external-apps по
-    // умолчанию выключен, а снаружи его не проверить), и после отказа
-    val isExternalAppsAccepted: Boolean
-        get() = Settings.TERMUX_EXTERNAL_APPS_ACCEPTED.valueCompat
+    // Пункт «Открыть в Termux» в меню. Без allow-external-apps: его не проверить, а без пункта Termux ни разу не
+    // примет команду — пункт в «Рекомендациях» не пропал бы никогда
+    val isReady: Boolean
+        get() = isInstalled && hasRunCommandPermission && hasStorageAccess
 
-    // Есть разрешение — сессия в папке и окно Termux; нет или Termux не принял — команда перехода в буфер
+    // Termux принял команду без отказа — этот же Termux: переустановка сбрасывает его настройки, у нового другое время
+    // установки. Нет — пункт в «Рекомендациях»: и до первой попытки (allow-external-apps по умолчанию выключен), и
+    // после отказа
+    val isExternalAppsAccepted: Boolean
+        get() {
+            val installTime = firstInstallTime ?: return false
+            return Settings.TERMUX_EXTERNAL_APPS_ACCEPTED_INSTALL_TIME.valueCompat == installTime
+        }
+
+    private val firstInstallTime: Long?
+        get() = try {
+            packageManager.getPackageInfo(PACKAGE_NAME, 0).firstInstallTime
+        } catch (e: PackageManager.NameNotFoundException) {
+            null
+        }
+
+    // Сессия в папке и окно Termux. Не вышло (разрешение отозвали, Termux отключён) — подсказка про «Рекомендации»
     fun open(path: String, context: Context) {
-        if (hasRunCommandPermission(context) && runCommand(path, context)) {
+        if (runCommand(path, context)) {
             openTermux(context)
             return
         }
-        openWithCommand(createCdCommand(path), R.string.termux_cd_command_copied, context)
+        context.showToast(R.string.termux_open_failed, Toast.LENGTH_LONG)
     }
 
-    // Команду пользователь вставит в Termux сам
+    // Команду пользователь вставит в Termux сам. Android 13+ сам сообщает о копировании — подсказка только до него
     fun openWithCommand(command: String, @StringRes hintRes: Int, context: Context) {
         clipboardManager.primaryText = command
         openTermux(context)
-        // Toast — поверх Termux: подсказку внизу экрана mftlrs уже не видно
-        context.showToast(hintRes, Toast.LENGTH_LONG)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            // Toast — поверх Termux: подсказку внизу экрана mftlrs уже не видно
+            context.showToast(hintRes, Toast.LENGTH_LONG)
+        }
     }
 
     // Termux в клиенте F-Droid, нет клиента — страница F-Droid в браузере
@@ -153,8 +175,8 @@ object Termux {
             .putExtra(EXTRA_PENDING_INTENT, pendingIntent)
         return try {
             context.startService(intent)
-            // Отказ из-за allow-external-apps придёт в ResultReceiver и вернёт false
-            Settings.TERMUX_EXTERNAL_APPS_ACCEPTED.putValue(true)
+            // Отказ из-за allow-external-apps придёт в ResultReceiver и сбросит
+            firstInstallTime?.let { Settings.TERMUX_EXTERNAL_APPS_ACCEPTED_INSTALL_TIME.putValue(it) }
             true
         } catch (e: Exception) {
             // Нет разрешения, Termux отключён или не даёт запустить сервис
@@ -162,9 +184,6 @@ object Termux {
             false
         }
     }
-
-    // Одинарные кавычки: внутри них оболочка ничего не раскрывает; сама кавычка — '\''
-    private fun createCdCommand(path: String): String = "cd '${path.replace("'", "'\\''")}'"
 
     // Ответ Termux на RUN_COMMAND. Отказ приходит сразу, успех сессии в окне — только когда её закроют. При отказе
     // Termux сам молчит (кроме allow-external-apps): раз есть PendingIntent, сообщает вызвавший. Окно Termux уже
@@ -177,12 +196,11 @@ object Termux {
             // Текст ошибки — по-английски; надёжно в нём только имя свойства. Остальные причины разбираем сами
             val isExternalAppsRefused = result.getString(RESULT_ERRMSG)?.contains(ALLOW_EXTERNAL_APPS) == true
             if (isExternalAppsRefused) {
-                Settings.TERMUX_EXTERNAL_APPS_ACCEPTED.putValue(false)
+                Settings.TERMUX_EXTERNAL_APPS_ACCEPTED_INSTALL_TIME.putValue(0)
             }
             if (isExternalAppsRefused || path.startsWith(SHARED_STORAGE_PREFIX) && !hasStorageAccess) {
-                // Есть что настроить — пункт в «Рекомендациях»; пока — команда перехода
-                clipboardManager.primaryText = createCdCommand(path)
-                context.showToast(R.string.termux_cd_command_copied, Toast.LENGTH_LONG)
+                // Есть что настроить — пункт в «Рекомендациях»
+                context.showToast(R.string.termux_open_failed, Toast.LENGTH_LONG)
             } else {
                 // Папка недоступна самому Termux (/data, Android/data, чужие папки) или её уже нет: cd не поможет
                 context.showToast(R.string.termux_cannot_open_folder, Toast.LENGTH_LONG)

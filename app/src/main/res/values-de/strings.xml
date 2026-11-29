@@ -106,14 +106,14 @@
     <string name="settings_notification_permission_summary">Tippen, um sie in den Systemeinstellungen zuzulassen</string>
     <string name="settings_recommendations_title">Empfehlungen</string>
     <string name="settings_termux_install_title">Termux installieren</string>
-    <string name="settings_termux_install_summary">Ein Terminal für Android. Damit erscheint im Menü „In Termux öffnen“ – das Terminal öffnet sich direkt im aktuellen Ordner.\n\nTippen, um Termux in F-Droid zu öffnen</string>
+    <string name="settings_termux_install_summary">Ein Terminal für Android. Sobald es installiert und hier eingerichtet ist, erscheint im Menü „In Termux öffnen“ – das Terminal öffnet sich direkt im aktuellen Ordner.\n\nTippen, um Termux in F-Droid zu öffnen</string>
     <string name="settings_termux_permission_title">mftlrs erlauben, Termux zu öffnen</string>
-    <string name="settings_termux_permission_summary">Ohne diese Berechtigung öffnet sich Termux in seinem Home-Ordner, und den Befehl zum Wechseln in den Ordner müssen Sie selbst einfügen.\n\nTippen, um es zu erlauben</string>
+    <string name="settings_termux_permission_summary">Ohne diese Berechtigung gibt es im Menü kein „In Termux öffnen“.\n\nTippen, um es zu erlauben</string>
     <string name="settings_termux_storage_title">Termux Zugriff auf Dateien geben</string>
-    <string name="settings_termux_storage_summary">Ohne ihn kann Termux nicht in Ordner des internen Speichers wechseln.\n\nTippen: Der Befehl termux-setup-storage wird kopiert und Termux geöffnet. Fügen Sie ihn ein, drücken Sie Enter und erlauben Sie den Zugriff</string>
+    <string name="settings_termux_storage_summary">Ohne ihn gibt es im Menü kein „In Termux öffnen“: Termux kann nicht in Ordner des internen Speichers wechseln.\n\nTippen: Der Befehl termux-setup-storage wird kopiert und Termux geöffnet. Fügen Sie ihn ein, drücken Sie Enter und erlauben Sie den Zugriff</string>
     <string name="settings_termux_external_apps_title">Befehle von anderen Apps in Termux erlauben</string>
     <string name="settings_termux_external_apps_summary">Termux nimmt standardmäßig keine Befehle von anderen Apps an – ohne das öffnet es sich nicht direkt im Ordner. Ausführen können sie nur Apps, denen Sie die Berechtigung erteilt haben.\n\nTippen: Der Befehl wird kopiert und Termux geöffnet. Fügen Sie ihn ein und drücken Sie Enter. Der Eintrag verschwindet, sobald sich Termux aus mftlrs zum ersten Mal direkt im Ordner öffnet</string>
-    <string name="termux_cd_command_copied">Befehl zum Wechseln in den Ordner kopiert. Einrichten: Einstellungen → Empfehlungen</string>
+    <string name="termux_open_failed">Termux hat den Ordner nicht geöffnet. Einrichten: Einstellungen → Empfehlungen</string>
     <string name="termux_cannot_open_folder">Termux kann diesen Ordner nicht öffnen</string>
     <string name="termux_command_copied">Befehl kopiert – fügen Sie ihn in Termux ein</string>
 

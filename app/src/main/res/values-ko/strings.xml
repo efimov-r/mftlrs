@@ -105,14 +105,14 @@
     <string name="settings_notification_permission_summary">탭하여 시스템 설정에서 허용</string>
     <string name="settings_recommendations_title">권장 사항</string>
     <string name="settings_termux_install_title">Termux 설치</string>
-    <string name="settings_termux_install_summary">Android용 터미널입니다. 설치하면 메뉴에 ‘Termux에서 열기’가 표시되어 현재 폴더에서 바로 터미널이 열립니다.\n\n탭하여 F-Droid에서 Termux 열기</string>
+    <string name="settings_termux_install_summary">Android용 터미널입니다. 설치하고 여기에서 설정하면 메뉴에 ‘Termux에서 열기’가 표시되어 현재 폴더에서 바로 터미널이 열립니다.\n\n탭하여 F-Droid에서 Termux 열기</string>
     <string name="settings_termux_permission_title">mftlrs가 Termux를 열도록 허용</string>
-    <string name="settings_termux_permission_summary">이 권한이 없으면 Termux가 홈 폴더에서 열리고, 폴더로 이동하는 명령을 직접 붙여넣어야 합니다.\n\n탭하여 허용</string>
+    <string name="settings_termux_permission_summary">이 권한이 없으면 메뉴에 ‘Termux에서 열기’가 표시되지 않습니다.\n\n탭하여 허용</string>
     <string name="settings_termux_storage_title">Termux에 파일 액세스 권한 부여</string>
-    <string name="settings_termux_storage_summary">이 권한이 없으면 Termux가 내부 저장소의 폴더로 이동할 수 없습니다.\n\n탭하면 termux-setup-storage 명령이 복사되고 Termux가 열립니다. 붙여넣고 Enter를 누른 뒤 액세스를 허용하세요</string>
+    <string name="settings_termux_storage_summary">이 권한이 없으면 메뉴에 ‘Termux에서 열기’가 표시되지 않습니다. Termux가 내부 저장소의 폴더로 이동할 수 없기 때문입니다.\n\n탭하면 termux-setup-storage 명령이 복사되고 Termux가 열립니다. 붙여넣고 Enter를 누른 뒤 액세스를 허용하세요</string>
     <string name="settings_termux_external_apps_title">Termux에서 다른 앱의 명령 허용</string>
     <string name="settings_termux_external_apps_summary">Termux는 기본적으로 다른 앱의 명령을 받지 않으므로 폴더에서 바로 열리지 않습니다. 권한을 부여한 앱만 명령을 실행할 수 있습니다.\n\n탭하면 명령이 복사되고 Termux가 열립니다. 붙여넣고 Enter를 누르세요. mftlrs에서 Termux가 처음으로 폴더에서 바로 열리면 이 항목은 사라집니다</string>
-    <string name="termux_cd_command_copied">폴더 이동 명령을 복사했습니다. 설정: 설정 → 권장 사항</string>
+    <string name="termux_open_failed">Termux에서 폴더를 열지 못했습니다. 설정: 설정 → 권장 사항</string>
     <string name="termux_cannot_open_folder">Termux에서 이 폴더를 열 수 없습니다</string>
     <string name="termux_command_copied">명령을 복사했습니다. Termux에 붙여넣으세요</string>
 

@@ -110,14 +110,14 @@
     <string name="settings_notification_permission_summary">Натисніть, щоб дозволити їх у налаштуваннях системи</string>
     <string name="settings_recommendations_title">Рекомендації</string>
     <string name="settings_termux_install_title">Встановити Termux</string>
-    <string name="settings_termux_install_summary">Термінал для Android. З ним у меню з’явиться «Відкрити в Termux» — термінал відкриється одразу в поточній папці.\n\nНатисніть, щоб відкрити Termux у F-Droid</string>
+    <string name="settings_termux_install_summary">Термінал для Android. Коли його встановлено й налаштовано тут, у меню з’явиться «Відкрити в Termux» — термінал відкриється одразу в поточній папці.\n\nНатисніть, щоб відкрити Termux у F-Droid</string>
     <string name="settings_termux_permission_title">Дозволити mftlrs відкривати Termux</string>
-    <string name="settings_termux_permission_summary">Без цього дозволу Termux відкриється в домашній папці, а команду переходу доведеться вставляти самостійно.\n\nНатисніть, щоб дозволити</string>
+    <string name="settings_termux_permission_summary">Без цього дозволу в меню немає «Відкрити в Termux».\n\nНатисніть, щоб дозволити</string>
     <string name="settings_termux_storage_title">Надати Termux доступ до файлів</string>
-    <string name="settings_termux_storage_summary">Без нього Termux не перейде до папок внутрішньої пам’яті.\n\nНатисніть — команда termux-setup-storage скопіюється і відкриється Termux. Вставте її, натисніть Enter і дозвольте доступ</string>
+    <string name="settings_termux_storage_summary">Без нього в меню немає «Відкрити в Termux»: Termux не перейде до папок внутрішньої пам’яті.\n\nНатисніть — команда termux-setup-storage скопіюється і відкриється Termux. Вставте її, натисніть Enter і дозвольте доступ</string>
     <string name="settings_termux_external_apps_title">Дозволити в Termux команди від інших застосунків</string>
     <string name="settings_termux_external_apps_summary">Termux типово не приймає команди від інших застосунків — без цього він не відкриється одразу в папці. Запускати їх зможуть лише застосунки, яким ви надали дозвіл.\n\nНатисніть — команда скопіюється і відкриється Termux. Вставте її та натисніть Enter. Пункт зникне, коли Termux уперше відкриється з mftlrs одразу в папці</string>
-    <string name="termux_cd_command_copied">Команду переходу скопійовано. Налаштувати: Налаштування → Рекомендації</string>
+    <string name="termux_open_failed">Termux не відкрив папку. Налаштувати: Налаштування → Рекомендації</string>
     <string name="termux_cannot_open_folder">Termux не може відкрити цю папку</string>
     <string name="termux_command_copied">Команду скопійовано — вставте її в Termux</string>
 

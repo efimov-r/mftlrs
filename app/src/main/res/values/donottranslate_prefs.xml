@@ -85,8 +85,8 @@
     <string name="pref_key_notification_permission_request_count">key_notification_permission_request_count</string>
     <integer name="pref_default_value_notification_permission_request_count">0</integer>
     <string name="pref_key_notification_permission">key_notification_permission</string>
-    <string name="pref_key_termux_external_apps_accepted">key_termux_external_apps_accepted</string>
-    <bool name="pref_default_value_termux_external_apps_accepted">false</bool>
+    <string name="pref_key_termux_external_apps_accepted_install_time">key_termux_external_apps_accepted_install_time</string>
+    <string name="pref_default_value_termux_external_apps_accepted_install_time">0</string>
     <!-- Раздел «Рекомендации» и его пункты: не сохраняются, видимость — SettingsPreferenceFragment.onResume -->
     <string name="pref_key_recommendations">key_recommendations</string>
     <string name="pref_key_termux_install">key_termux_install</string>

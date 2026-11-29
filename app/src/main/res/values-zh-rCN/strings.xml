@@ -105,14 +105,14 @@
     <string name="settings_notification_permission_summary">点按以在系统设置中允许通知</string>
     <string name="settings_recommendations_title">建议</string>
     <string name="settings_termux_install_title">安装 Termux</string>
-    <string name="settings_termux_install_summary">Android 终端。安装后菜单中会出现“在 Termux 中打开”，终端会直接在当前文件夹中打开。\n\n点按以在 F-Droid 中打开 Termux</string>
+    <string name="settings_termux_install_summary">Android 终端。安装并在此处完成设置后，菜单中会出现“在 Termux 中打开”，终端会直接在当前文件夹中打开。\n\n点按以在 F-Droid 中打开 Termux</string>
     <string name="settings_termux_permission_title">允许 mftlrs 打开 Termux</string>
-    <string name="settings_termux_permission_summary">没有此权限时，Termux 会在其主目录中打开，需要你自己粘贴进入文件夹的命令。\n\n点按以允许</string>
+    <string name="settings_termux_permission_summary">没有此权限时，菜单中不会出现“在 Termux 中打开”。\n\n点按以允许</string>
     <string name="settings_termux_storage_title">授予 Termux 文件访问权限</string>
-    <string name="settings_termux_storage_summary">没有此权限时，Termux 无法进入内部存储中的文件夹。\n\n点按后会复制 termux-setup-storage 命令并打开 Termux。粘贴命令，按 Enter 并允许访问</string>
+    <string name="settings_termux_storage_summary">没有此权限时，菜单中不会出现“在 Termux 中打开”：Termux 无法进入内部存储中的文件夹。\n\n点按后会复制 termux-setup-storage 命令并打开 Termux。粘贴命令，按 Enter 并允许访问</string>
     <string name="settings_termux_external_apps_title">在 Termux 中允许来自其他应用的命令</string>
     <string name="settings_termux_external_apps_summary">Termux 默认不接受来自其他应用的命令，因此无法直接在文件夹中打开。只有你授予了权限的应用才能运行命令。\n\n点按后会复制命令并打开 Termux。粘贴命令并按 Enter。当 Termux 首次从 mftlrs 直接在文件夹中打开后，此项会消失</string>
-    <string name="termux_cd_command_copied">已复制进入文件夹的命令。设置：设置 → 建议</string>
+    <string name="termux_open_failed">Termux 未能打开文件夹。设置：设置 → 建议</string>
     <string name="termux_cannot_open_folder">Termux 无法打开此文件夹</string>
     <string name="termux_command_copied">已复制命令，请粘贴到 Termux</string>
 

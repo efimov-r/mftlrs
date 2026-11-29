@@ -108,14 +108,14 @@
     <string name="settings_notification_permission_summary">Klepnutím je povolíte v nastavení systému</string>
     <string name="settings_recommendations_title">Doporučení</string>
     <string name="settings_termux_install_title">Nainstalovat Termux</string>
-    <string name="settings_termux_install_summary">Terminál pro Android. S ním se v nabídce objeví „Otevřít v Termuxu“ — terminál se otevře rovnou v aktuální složce.\n\nKlepnutím otevřete Termux v F-Droidu</string>
+    <string name="settings_termux_install_summary">Terminál pro Android. Když je nainstalovaný a zde nastavený, v nabídce se objeví „Otevřít v Termuxu“ — terminál se otevře rovnou v aktuální složce.\n\nKlepnutím otevřete Termux v F-Droidu</string>
     <string name="settings_termux_permission_title">Povolit mftlrs otevírat Termux</string>
-    <string name="settings_termux_permission_summary">Bez tohoto oprávnění se Termux otevře ve své domovské složce a příkaz pro přechod do složky budete muset vložit sami.\n\nKlepnutím povolíte</string>
+    <string name="settings_termux_permission_summary">Bez tohoto oprávnění není v nabídce „Otevřít v Termuxu“.\n\nKlepnutím povolíte</string>
     <string name="settings_termux_storage_title">Udělit Termuxu přístup k souborům</string>
-    <string name="settings_termux_storage_summary">Bez něj Termux nemůže přejít do složek ve vnitřním úložišti.\n\nKlepnutím se zkopíruje příkaz termux-setup-storage a otevře se Termux. Vložte ho, stiskněte Enter a povolte přístup</string>
+    <string name="settings_termux_storage_summary">Bez něj není v nabídce „Otevřít v Termuxu“: Termux nemůže přejít do složek ve vnitřním úložišti.\n\nKlepnutím se zkopíruje příkaz termux-setup-storage a otevře se Termux. Vložte ho, stiskněte Enter a povolte přístup</string>
     <string name="settings_termux_external_apps_title">Povolit v Termuxu příkazy z jiných aplikací</string>
     <string name="settings_termux_external_apps_summary">Termux ve výchozím stavu nepřijímá příkazy z jiných aplikací — bez toho se neotevře rovnou ve složce. Spouštět je budou moci jen aplikace, kterým jste udělili oprávnění.\n\nKlepnutím se zkopíruje příkaz a otevře se Termux. Vložte ho a stiskněte Enter. Položka zmizí, až se Termux z mftlrs poprvé otevře rovnou ve složce</string>
-    <string name="termux_cd_command_copied">Příkaz pro přechod do složky zkopírován. Nastavení: Nastavení → Doporučení</string>
+    <string name="termux_open_failed">Termux složku neotevřel. Nastavení: Nastavení → Doporučení</string>
     <string name="termux_cannot_open_folder">Termux nemůže otevřít tuto složku</string>
     <string name="termux_command_copied">Příkaz byl zkopírován — vložte ho do Termuxu</string>
 

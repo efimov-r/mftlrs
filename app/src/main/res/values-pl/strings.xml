@@ -108,14 +108,14 @@
     <string name="settings_notification_permission_summary">Dotknij, aby zezwolić na nie w ustawieniach systemu</string>
     <string name="settings_recommendations_title">Zalecenia</string>
     <string name="settings_termux_install_title">Zainstaluj Termux</string>
-    <string name="settings_termux_install_summary">Terminal dla Androida. Dzięki niemu w menu pojawi się „Otwórz w Termuksie” — terminal otworzy się od razu w bieżącym folderze.\n\nDotknij, aby otworzyć Termux w F-Droid</string>
+    <string name="settings_termux_install_summary">Terminal dla Androida. Gdy jest zainstalowany i skonfigurowany tutaj, w menu pojawi się „Otwórz w Termuksie” — terminal otworzy się od razu w bieżącym folderze.\n\nDotknij, aby otworzyć Termux w F-Droid</string>
     <string name="settings_termux_permission_title">Zezwól mftlrs na otwieranie Termuksa</string>
-    <string name="settings_termux_permission_summary">Bez tego uprawnienia Termux otworzy się w swoim folderze domowym, a polecenie przejścia do folderu trzeba będzie wkleić samodzielnie.\n\nDotknij, aby zezwolić</string>
+    <string name="settings_termux_permission_summary">Bez tego uprawnienia w menu nie ma „Otwórz w Termuksie”.\n\nDotknij, aby zezwolić</string>
     <string name="settings_termux_storage_title">Daj Termuksowi dostęp do plików</string>
-    <string name="settings_termux_storage_summary">Bez niego Termux nie przejdzie do folderów pamięci wewnętrznej.\n\nDotknij — polecenie termux-setup-storage zostanie skopiowane i otworzy się Termux. Wklej je, naciśnij Enter i zezwól na dostęp</string>
+    <string name="settings_termux_storage_summary">Bez niego w menu nie ma „Otwórz w Termuksie”: Termux nie przejdzie do folderów pamięci wewnętrznej.\n\nDotknij — polecenie termux-setup-storage zostanie skopiowane i otworzy się Termux. Wklej je, naciśnij Enter i zezwól na dostęp</string>
     <string name="settings_termux_external_apps_title">Zezwól w Termuksie na polecenia z innych aplikacji</string>
     <string name="settings_termux_external_apps_summary">Termux domyślnie nie przyjmuje poleceń z innych aplikacji — bez tego nie otworzy się od razu w folderze. Uruchamiać je będą mogły tylko aplikacje, którym dano uprawnienie.\n\nDotknij — polecenie zostanie skopiowane i otworzy się Termux. Wklej je i naciśnij Enter. Pozycja zniknie, gdy Termux po raz pierwszy otworzy się z mftlrs od razu w folderze</string>
-    <string name="termux_cd_command_copied">Skopiowano polecenie przejścia do folderu. Konfiguracja: Ustawienia → Zalecenia</string>
+    <string name="termux_open_failed">Termux nie otworzył folderu. Konfiguracja: Ustawienia → Zalecenia</string>
     <string name="termux_cannot_open_folder">Termux nie może otworzyć tego folderu</string>
     <string name="termux_command_copied">Skopiowano polecenie — wklej je w Termuksie</string>
 

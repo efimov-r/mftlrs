@@ -109,14 +109,14 @@
     <string name="settings_notification_permission_summary">Toque para as permitir nas definições do sistema</string>
     <string name="settings_recommendations_title">Recomendações</string>
     <string name="settings_termux_install_title">Instalar o Termux</string>
-    <string name="settings_termux_install_summary">Um terminal para Android. Com ele, o menu passa a ter «Abrir no Termux»: o terminal abre diretamente na pasta atual.\n\nToque para abrir o Termux no F-Droid</string>
+    <string name="settings_termux_install_summary">Um terminal para Android. Depois de instalado e configurado aqui, o menu passa a ter «Abrir no Termux»: o terminal abre diretamente na pasta atual.\n\nToque para abrir o Termux no F-Droid</string>
     <string name="settings_termux_permission_title">Permitir que o mftlrs abra o Termux</string>
-    <string name="settings_termux_permission_summary">Sem esta permissão, o Termux abre na sua pasta pessoal e terá de colar o comando para ir para a pasta.\n\nToque para permitir</string>
+    <string name="settings_termux_permission_summary">Sem esta permissão, o menu não tem «Abrir no Termux».\n\nToque para permitir</string>
     <string name="settings_termux_storage_title">Dar ao Termux acesso aos ficheiros</string>
-    <string name="settings_termux_storage_summary">Sem ele, o Termux não consegue ir para pastas do armazenamento interno.\n\nToque: o comando termux-setup-storage é copiado e o Termux abre. Cole-o, prima Enter e permita o acesso</string>
+    <string name="settings_termux_storage_summary">Sem ele, o menu não tem «Abrir no Termux»: o Termux não consegue ir para pastas do armazenamento interno.\n\nToque: o comando termux-setup-storage é copiado e o Termux abre. Cole-o, prima Enter e permita o acesso</string>
     <string name="settings_termux_external_apps_title">Permitir no Termux comandos de outras apps</string>
     <string name="settings_termux_external_apps_summary">Por predefinição, o Termux não aceita comandos de outras apps e, sem isso, não abre diretamente na pasta. Só as apps a que deu permissão poderão executá-los.\n\nToque: o comando é copiado e o Termux abre. Cole-o e prima Enter. Este item desaparece quando o Termux abrir pela primeira vez a partir do mftlrs diretamente na pasta</string>
-    <string name="termux_cd_command_copied">Comando para ir para a pasta copiado. Configurar: Definições → Recomendações</string>
+    <string name="termux_open_failed">O Termux não abriu a pasta. Configurar: Definições → Recomendações</string>
     <string name="termux_cannot_open_folder">O Termux não consegue abrir esta pasta</string>
     <string name="termux_command_copied">Comando copiado — cole-o no Termux</string>
 

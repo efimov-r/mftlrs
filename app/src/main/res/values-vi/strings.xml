@@ -105,14 +105,14 @@
     <string name="settings_notification_permission_summary">Nhấn để cho phép trong cài đặt hệ thống</string>
     <string name="settings_recommendations_title">Đề xuất</string>
     <string name="settings_termux_install_title">Cài đặt Termux</string>
-    <string name="settings_termux_install_summary">Trình dòng lệnh cho Android. Khi có Termux, menu sẽ có “Mở trong Termux” — dòng lệnh mở ngay trong thư mục hiện tại.\n\nNhấn để mở Termux trong F-Droid</string>
+    <string name="settings_termux_install_summary">Trình dòng lệnh cho Android. Khi Termux đã được cài đặt và thiết lập tại đây, menu sẽ có “Mở trong Termux” — dòng lệnh mở ngay trong thư mục hiện tại.\n\nNhấn để mở Termux trong F-Droid</string>
     <string name="settings_termux_permission_title">Cho phép mftlrs mở Termux</string>
-    <string name="settings_termux_permission_summary">Nếu không có quyền này, Termux sẽ mở trong thư mục chính của nó và bạn phải tự dán lệnh chuyển đến thư mục.\n\nNhấn để cho phép</string>
+    <string name="settings_termux_permission_summary">Nếu không có quyền này, menu sẽ không có “Mở trong Termux”.\n\nNhấn để cho phép</string>
     <string name="settings_termux_storage_title">Cấp cho Termux quyền truy cập tệp</string>
-    <string name="settings_termux_storage_summary">Nếu không có quyền này, Termux không thể chuyển đến các thư mục trong bộ nhớ trong.\n\nNhấn: lệnh termux-setup-storage được sao chép và Termux mở ra. Dán lệnh, nhấn Enter và cho phép truy cập</string>
+    <string name="settings_termux_storage_summary">Nếu không có quyền này, menu sẽ không có “Mở trong Termux”: Termux không thể chuyển đến các thư mục trong bộ nhớ trong.\n\nNhấn: lệnh termux-setup-storage được sao chép và Termux mở ra. Dán lệnh, nhấn Enter và cho phép truy cập</string>
     <string name="settings_termux_external_apps_title">Cho phép lệnh từ ứng dụng khác trong Termux</string>
     <string name="settings_termux_external_apps_summary">Theo mặc định, Termux không nhận lệnh từ ứng dụng khác — nếu không bật, Termux sẽ không mở ngay trong thư mục. Chỉ những ứng dụng bạn đã cấp quyền mới có thể chạy lệnh.\n\nNhấn: lệnh được sao chép và Termux mở ra. Dán lệnh và nhấn Enter. Mục này sẽ biến mất khi Termux lần đầu mở từ mftlrs ngay trong thư mục</string>
-    <string name="termux_cd_command_copied">Đã sao chép lệnh chuyển đến thư mục. Thiết lập: Cài đặt → Đề xuất</string>
+    <string name="termux_open_failed">Termux không mở được thư mục. Thiết lập: Cài đặt → Đề xuất</string>
     <string name="termux_cannot_open_folder">Termux không thể mở thư mục này</string>
     <string name="termux_command_copied">Đã sao chép lệnh — hãy dán vào Termux</string>
 

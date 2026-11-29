@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.ftpserver
@@ -96,7 +97,7 @@ class FtpServerUrlPreference : Preference {
                                 Menu.NONE, Menu.NONE, Menu.NONE,
                                 R.string.ftp_server_url_menu_copy_password
                             ).setOnMenuItemClickListener {
-                                clipboardManager.copyText(password, context)
+                                clipboardManager.copyText(password, context, isSensitive = true)
                                 true
                             }
                         }

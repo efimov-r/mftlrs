@@ -111,15 +111,15 @@
     <!-- Settings section with what is worth setting up: notifications, Termux -->
     <string name="settings_recommendations_title">Recommendations</string>
     <string name="settings_termux_install_title">Install Termux</string>
-    <string name="settings_termux_install_summary">A terminal for Android. With it, the menu gets “Open in Termux”: the terminal opens right in the current folder.\n\nTap to open Termux in F-Droid</string>
+    <string name="settings_termux_install_summary">A terminal for Android. Once it is installed and set up here, the menu gets “Open in Termux”: the terminal opens right in the current folder.\n\nTap to open Termux in F-Droid</string>
     <string name="settings_termux_permission_title">Allow mftlrs to open Termux</string>
-    <string name="settings_termux_permission_summary">Without this permission Termux opens in its home folder, and you have to paste the command to go to the folder yourself.\n\nTap to allow</string>
+    <string name="settings_termux_permission_summary">Without this permission there is no “Open in Termux” in the menu.\n\nTap to allow</string>
     <string name="settings_termux_storage_title">Give Termux access to files</string>
-    <string name="settings_termux_storage_summary">Without it Termux cannot go to folders in internal storage.\n\nTap: the termux-setup-storage command is copied and Termux opens. Paste it, press Enter and allow access</string>
+    <string name="settings_termux_storage_summary">Without it there is no “Open in Termux” in the menu: Termux cannot go to folders in internal storage.\n\nTap: the termux-setup-storage command is copied and Termux opens. Paste it, press Enter and allow access</string>
     <string name="settings_termux_external_apps_title">Allow commands from other apps in Termux</string>
     <string name="settings_termux_external_apps_summary">By default Termux does not accept commands from other apps, and without them it cannot open right in the folder. Only apps you have given permission to will be able to run them.\n\nTap: the command is copied and Termux opens. Paste it and press Enter. This item disappears once Termux first opens right in the folder from mftlrs</string>
-    <!-- Toasts over Termux; at most two lines -->
-    <string name="termux_cd_command_copied">The command to go to the folder is copied. Set up: Settings → Recommendations</string>
+    <!-- Toasts over Termux; at most two lines. termux_command_copied — only on Android 12 and older -->
+    <string name="termux_open_failed">Termux did not open the folder. Set up: Settings → Recommendations</string>
     <string name="termux_cannot_open_folder">Termux cannot open this folder</string>
     <string name="termux_command_copied">The command is copied — paste it in Termux</string>
 

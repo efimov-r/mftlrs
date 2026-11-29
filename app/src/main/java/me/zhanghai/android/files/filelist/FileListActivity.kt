@@ -44,6 +44,7 @@ import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.filelist.ui.scrollPosition
 import me.zhanghai.android.files.filelist.ui.scrollTo
 import me.zhanghai.android.files.navigation.NavigationItem
+import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
@@ -183,7 +184,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
             is FileListEvent.Share ->
                 startActivitySafe(createShareIntent(event.paths, event.mimeTypes))
             is FileListEvent.CopyPath -> copyPath(event.path)
-            is FileListEvent.OpenInTermux -> permissions.openInTermux(event.path.toFile().path)
+            is FileListEvent.OpenInTermux -> Termux.open(event.path.toFile().path, this)
             is FileListEvent.CreateShortcut ->
                 ShortcutManagerCompat.requestPinShortcut(
                     this, createShortcutInfo(this, event.path, event.mimeType), null

@@ -105,14 +105,14 @@
     <string name="settings_notification_permission_summary">Ketuk untuk mengizinkannya di pengaturan sistem</string>
     <string name="settings_recommendations_title">Rekomendasi</string>
     <string name="settings_termux_install_title">Instal Termux</string>
-    <string name="settings_termux_install_summary">Terminal untuk Android. Dengan Termux, menu akan memiliki “Buka di Termux” — terminal langsung terbuka di folder saat ini.\n\nKetuk untuk membuka Termux di F-Droid</string>
+    <string name="settings_termux_install_summary">Terminal untuk Android. Setelah Termux diinstal dan diatur di sini, menu akan memiliki “Buka di Termux” — terminal langsung terbuka di folder saat ini.\n\nKetuk untuk membuka Termux di F-Droid</string>
     <string name="settings_termux_permission_title">Izinkan mftlrs membuka Termux</string>
-    <string name="settings_termux_permission_summary">Tanpa izin ini, Termux terbuka di folder beranda dan Anda harus menempelkan sendiri perintah untuk pindah ke folder.\n\nKetuk untuk mengizinkan</string>
+    <string name="settings_termux_permission_summary">Tanpa izin ini, menu tidak memiliki “Buka di Termux”.\n\nKetuk untuk mengizinkan</string>
     <string name="settings_termux_storage_title">Beri Termux akses ke file</string>
-    <string name="settings_termux_storage_summary">Tanpa akses ini, Termux tidak dapat pindah ke folder di penyimpanan internal.\n\nKetuk: perintah termux-setup-storage disalin dan Termux terbuka. Tempelkan, tekan Enter, lalu izinkan akses</string>
+    <string name="settings_termux_storage_summary">Tanpa akses ini, menu tidak memiliki “Buka di Termux”: Termux tidak dapat pindah ke folder di penyimpanan internal.\n\nKetuk: perintah termux-setup-storage disalin dan Termux terbuka. Tempelkan, tekan Enter, lalu izinkan akses</string>
     <string name="settings_termux_external_apps_title">Izinkan perintah dari aplikasi lain di Termux</string>
     <string name="settings_termux_external_apps_summary">Secara default Termux tidak menerima perintah dari aplikasi lain — tanpa ini Termux tidak langsung terbuka di folder. Hanya aplikasi yang Anda beri izin yang dapat menjalankannya.\n\nKetuk: perintah disalin dan Termux terbuka. Tempelkan lalu tekan Enter. Item ini hilang setelah Termux pertama kali terbuka dari mftlrs langsung di folder</string>
-    <string name="termux_cd_command_copied">Perintah pindah ke folder disalin. Atur: Pengaturan → Rekomendasi</string>
+    <string name="termux_open_failed">Termux tidak membuka folder. Atur: Pengaturan → Rekomendasi</string>
     <string name="termux_cannot_open_folder">Termux tidak dapat membuka folder ini</string>
     <string name="termux_command_copied">Perintah disalin — tempelkan di Termux</string>
 

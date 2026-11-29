@@ -420,9 +420,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _isRequestingStorageAccessLiveData.value = value
         }
 
-    // Папка для «Открыть в Termux», пока на экране системное окно разрешения RUN_COMMAND: переживает поворот
-    var termuxPendingPath: String? = null
-
     private val _isRequestingNotificationPermissionLiveData = MutableLiveData(false)
     var isNotificationPermissionRequested: Boolean
         get() = _isRequestingNotificationPermissionLiveData.valueCompat

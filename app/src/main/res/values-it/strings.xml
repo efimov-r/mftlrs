@@ -107,14 +107,14 @@
     <string name="settings_notification_permission_summary">Tocca per consentirle nelle impostazioni di sistema</string>
     <string name="settings_recommendations_title">Consigli</string>
     <string name="settings_termux_install_title">Installa Termux</string>
-    <string name="settings_termux_install_summary">Un terminale per Android. Con esso nel menu compare «Apri in Termux»: il terminale si apre direttamente nella cartella attuale.\n\nTocca per aprire Termux in F-Droid</string>
+    <string name="settings_termux_install_summary">Un terminale per Android. Una volta installato e configurato qui, nel menu compare «Apri in Termux»: il terminale si apre direttamente nella cartella attuale.\n\nTocca per aprire Termux in F-Droid</string>
     <string name="settings_termux_permission_title">Consenti a mftlrs di aprire Termux</string>
-    <string name="settings_termux_permission_summary">Senza questa autorizzazione Termux si apre nella sua cartella home e dovrai incollare tu il comando per andare nella cartella.\n\nTocca per consentire</string>
+    <string name="settings_termux_permission_summary">Senza questa autorizzazione nel menu non c’è «Apri in Termux».\n\nTocca per consentire</string>
     <string name="settings_termux_storage_title">Dai a Termux l’accesso ai file</string>
-    <string name="settings_termux_storage_summary">Senza di esso Termux non può andare nelle cartelle della memoria interna.\n\nTocca: il comando termux-setup-storage viene copiato e si apre Termux. Incollalo, premi Invio e consenti l’accesso</string>
+    <string name="settings_termux_storage_summary">Senza di esso nel menu non c’è «Apri in Termux»: Termux non può andare nelle cartelle della memoria interna.\n\nTocca: il comando termux-setup-storage viene copiato e si apre Termux. Incollalo, premi Invio e consenti l’accesso</string>
     <string name="settings_termux_external_apps_title">Consenti in Termux i comandi di altre app</string>
     <string name="settings_termux_external_apps_summary">Per impostazione predefinita Termux non accetta comandi da altre app: senza questo non si apre direttamente nella cartella. Potranno eseguirli solo le app a cui hai dato l’autorizzazione.\n\nTocca: il comando viene copiato e si apre Termux. Incollalo e premi Invio. Questa voce sparirà quando Termux si aprirà per la prima volta da mftlrs direttamente nella cartella</string>
-    <string name="termux_cd_command_copied">Comando per andare nella cartella copiato. Configura: Impostazioni → Consigli</string>
+    <string name="termux_open_failed">Termux non ha aperto la cartella. Configura: Impostazioni → Consigli</string>
     <string name="termux_cannot_open_folder">Termux non può aprire questa cartella</string>
     <string name="termux_command_copied">Comando copiato: incollalo in Termux</string>
 

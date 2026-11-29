@@ -408,8 +408,8 @@ private fun OverflowMenu(
     onAction: (FileListTopBarAction) -> Unit,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
-    // Проверка при каждом открытии меню: Termux могли поставить или удалить, пока mftlrs открыт
-    var isTermuxInstalled by remember { mutableStateOf(false) }
+    // Проверка при каждом открытии меню: Termux могли поставить, удалить или настроить, пока mftlrs открыт
+    var isTermuxReady by remember { mutableStateOf(false) }
 
     fun select(action: FileListTopBarAction) {
         isExpanded = false
@@ -422,7 +422,7 @@ private fun OverflowMenu(
             iconRes = R.drawable.more_vertical_icon_white_24dp,
             descriptionRes = androidx.appcompat.R.string.abc_action_menu_overflow_description,
             onClick = {
-                isTermuxInstalled = Termux.isInstalled
+                isTermuxReady = Termux.isReady
                 isExpanded = true
             },
         )
@@ -444,7 +444,7 @@ private fun OverflowMenu(
                 select(FileListTopBarAction.COPY_PATH)
             }
             // Архив, сеть, SAF Termux не откроет; папки только для root — откроет с ошибкой, её покажет Termux
-            if (state.isLinuxPath && isTermuxInstalled) {
+            if (state.isLinuxPath && isTermuxReady) {
                 MenuItem(R.string.file_list_action_open_in_termux, R.drawable.terminal_icon_control_normal_24dp) {
                     select(FileListTopBarAction.OPEN_IN_TERMUX)
                 }

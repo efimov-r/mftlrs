@@ -106,14 +106,14 @@
     <string name="settings_notification_permission_summary">Πατήστε για να τις επιτρέψετε στις ρυθμίσεις συστήματος</string>
     <string name="settings_recommendations_title">Προτάσεις</string>
     <string name="settings_termux_install_title">Εγκατάσταση Termux</string>
-    <string name="settings_termux_install_summary">Τερματικό για Android. Με αυτό εμφανίζεται στο μενού το «Άνοιγμα στο Termux» — το τερματικό ανοίγει απευθείας στον τρέχοντα φάκελο.\n\nΠατήστε για να ανοίξετε το Termux στο F-Droid</string>
+    <string name="settings_termux_install_summary">Τερματικό για Android. Όταν είναι εγκατεστημένο και ρυθμισμένο εδώ, εμφανίζεται στο μενού το «Άνοιγμα στο Termux» — το τερματικό ανοίγει απευθείας στον τρέχοντα φάκελο.\n\nΠατήστε για να ανοίξετε το Termux στο F-Droid</string>
     <string name="settings_termux_permission_title">Να επιτρέπεται στο mftlrs να ανοίγει το Termux</string>
-    <string name="settings_termux_permission_summary">Χωρίς αυτή την άδεια το Termux ανοίγει στον αρχικό του φάκελο και την εντολή μετάβασης θα πρέπει να την επικολλήσετε μόνοι σας.\n\nΠατήστε για να την επιτρέψετε</string>
+    <string name="settings_termux_permission_summary">Χωρίς αυτή την άδεια δεν υπάρχει στο μενού το «Άνοιγμα στο Termux».\n\nΠατήστε για να την επιτρέψετε</string>
     <string name="settings_termux_storage_title">Πρόσβαση του Termux στα αρχεία</string>
-    <string name="settings_termux_storage_summary">Χωρίς αυτή το Termux δεν μπορεί να μεταβεί σε φακέλους του εσωτερικού χώρου αποθήκευσης.\n\nΠατήστε — η εντολή termux-setup-storage αντιγράφεται και ανοίγει το Termux. Επικολλήστε την, πατήστε Enter και επιτρέψτε την πρόσβαση</string>
+    <string name="settings_termux_storage_summary">Χωρίς αυτή δεν υπάρχει στο μενού το «Άνοιγμα στο Termux»: το Termux δεν μπορεί να μεταβεί σε φακέλους του εσωτερικού χώρου αποθήκευσης.\n\nΠατήστε — η εντολή termux-setup-storage αντιγράφεται και ανοίγει το Termux. Επικολλήστε την, πατήστε Enter και επιτρέψτε την πρόσβαση</string>
     <string name="settings_termux_external_apps_title">Να επιτρέπονται στο Termux εντολές από άλλες εφαρμογές</string>
     <string name="settings_termux_external_apps_summary">Από προεπιλογή το Termux δεν δέχεται εντολές από άλλες εφαρμογές — χωρίς αυτό δεν ανοίγει απευθείας στον φάκελο. Θα μπορούν να τις εκτελούν μόνο εφαρμογές στις οποίες έχετε δώσει άδεια.\n\nΠατήστε — η εντολή αντιγράφεται και ανοίγει το Termux. Επικολλήστε την και πατήστε Enter. Το στοιχείο θα εξαφανιστεί όταν το Termux ανοίξει για πρώτη φορά από το mftlrs απευθείας στον φάκελο</string>
-    <string name="termux_cd_command_copied">Η εντολή μετάβασης αντιγράφηκε. Ρύθμιση: Ρυθμίσεις → Προτάσεις</string>
+    <string name="termux_open_failed">Το Termux δεν άνοιξε τον φάκελο. Ρύθμιση: Ρυθμίσεις → Προτάσεις</string>
     <string name="termux_cannot_open_folder">Το Termux δεν μπορεί να ανοίξει αυτόν τον φάκελο</string>
     <string name="termux_command_copied">Η εντολή αντιγράφηκε — επικολλήστε την στο Termux</string>
 

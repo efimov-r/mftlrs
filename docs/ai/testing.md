@@ -35,3 +35,16 @@ Unit-тесты логики главного экрана и «Свойств»
 5. Дополнительно — «Не сохранять действия» в настройках разработчика: Activity уничтожается при уходе в фон, процесс жив, ViewModel пересоздаётся. И смена темы и языка: пересоздание с открытой панелью мест.
 
 Что проверить: главный экран (папка, история, поиск, выделение, буфер, панель «+», диалоги — после пункта todo «Сохранять состояние всего главного экрана…»); страницы панели мест («О программе», настройки, правка хранилища и закладки) с введёнными полями; диалоги из фона (`DialogHostActivity`): после выгрузки процесса операции уже нет — диалог не должен висеть без неё.
+
+## Termux «как только что поставили» (ручная проверка «Открыть в Termux»)
+
+Что проверять — [file-list-checklist.md](file-list-checklist.md), 53, 105–107. Как вернуть телефон к началу без переустановки (`adb shell`, `<id>` — `applicationId`):
+1. `allow-external-apps` — в Termux: `sed -i '/^allow-external-apps/d' ~/.termux/termux.properties && termux-reload-settings` (закомментированный шаблон Termux остаётся). Потом одно «Открыть в Termux»: отказ сбросит в mftlrs отметку «Termux принял команду».
+2. `pm revoke <id> com.termux.permission.RUN_COMMAND`.
+3. `pm revoke com.termux <разрешение>` — `WRITE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE`, `READ_MEDIA_IMAGES`, `READ_MEDIA_AUDIO`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`, `ACCESS_MEDIA_LOCATION`, `POST_NOTIFICATIONS`. Отзыв разрешения убивает процесс (и сессии Termux).
+4. После отзыва — `pm clear-permission-flags <пакет> <разрешение> user-set user-fixed`: иначе после прошлых отказов системное окно запроса не появится.
+5. `am force-stop com.termux`.
+
+- Termux из F-Droid — `targetSdk 28`: после сброса система спрашивает про его уведомления при первом открытии окна Termux, в том числе из пункта «Рекомендаций».
+- Переустановка — `pm path com.termux`, `adb pull`, `adb uninstall`, `adb install`: данные Termux стёрты, новое время установки — в «Рекомендациях» снова все три шага; установщик — уже не F-Droid.
+- Очистка данных — `pm clear com.termux`: сброшен и доступ Termux к памяти, время установки прежнее.

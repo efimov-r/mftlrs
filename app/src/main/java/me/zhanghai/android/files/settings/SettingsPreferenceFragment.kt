@@ -127,7 +127,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             PackageManager.PERMISSION_GRANTED
         val isTermuxInstalled = Termux.isInstalled
         termuxInstallPreference.isVisible = !isTermuxInstalled
-        termuxPermissionPreference.isVisible = isTermuxInstalled && !Termux.hasRunCommandPermission(context)
+        termuxPermissionPreference.isVisible = isTermuxInstalled && !Termux.hasRunCommandPermission
         termuxStoragePreference.isVisible = isTermuxInstalled && !Termux.hasStorageAccess
         termuxExternalAppsPreference.isVisible = isTermuxInstalled && !Termux.isExternalAppsAccepted
         recommendationsCategory.isVisible = (0 until recommendationsCategory.preferenceCount)

@@ -75,12 +75,13 @@ object Settings {
             R.integer.pref_default_value_notification_permission_request_count
         )
 
-    // Termux принял RUN_COMMAND (allow-external-apps включён): true — после отправки без отказа, false — до первой
-    // отправки и после отказа (terminal/Termux). Пока false — пункт «Рекомендаций»: заранее allow-external-apps не узнать
-    val TERMUX_EXTERNAL_APPS_ACCEPTED: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(
-            R.string.pref_key_termux_external_apps_accepted,
-            R.bool.pref_default_value_termux_external_apps_accepted
+    // Termux принял RUN_COMMAND (allow-external-apps включён): время установки Termux (firstInstallTime) — после
+    // отправки без отказа, 0 — до первой отправки и после отказа (terminal/Termux). Не совпадает с установленным Termux —
+    // пункт «Рекомендаций»: заранее allow-external-apps не узнать, а переустановка его сбрасывает
+    val TERMUX_EXTERNAL_APPS_ACCEPTED_INSTALL_TIME: SettingLiveData<Long> =
+        LongSettingLiveData(
+            R.string.pref_key_termux_external_apps_accepted_install_time,
+            R.string.pref_default_value_termux_external_apps_accepted_install_time
         )
 
     val CREATE_ARCHIVE_TYPE: SettingLiveData<Int> =
