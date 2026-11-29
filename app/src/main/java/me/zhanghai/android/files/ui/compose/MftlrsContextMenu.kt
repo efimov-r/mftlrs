@@ -51,18 +51,18 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -74,13 +74,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
+import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import kotlin.math.roundToInt
 
-// Контекстное меню как в iOS: долгое нажатие — элемент сжимается под пальцем, на пороге поднимается над затемнённым
-// экраном, из него раскрывается меню. Слой — в окне экрана (MftlrsContextMenuHost вокруг экрана), не своё окно; на экране
-// во время подъёма элемента нет: он рисует себя в снимок слоя (GraphicsLayer — команды рисования, не картинка)
+// Контекстное меню как в iOS: долгое нажатие пальцем — элемент сжимается под пальцем, на пороге поднимается над
+// затемнённым экраном, из него раскрывается меню; в широком окне элемент поднимается на месте, меню — у места нажатия,
+// как в Windows. Мышью — ни сжатия, ни подъёма: элемент показывает своё меню у курсора. Слой — в окне экрана
+// (MftlrsContextMenuHost вокруг экрана), не своё окно; на экране во время подъёма элемента нет: он рисует себя в снимок
+// слоя (GraphicsLayer — команды рисования, не картинка)
 
 private const val PRESS_SCALE = 0.95f
+private const val MIN_TILE_SCALE = 0.6f // плитка уменьшается до этой доли, чтобы меню влезло под неё
 private const val PRESS_DELAY_MILLIS = 50L // короткий тап элемент почти не сжимает
 private const val PRESS_START_MILLIS = 150 // нажатие в прокручиваемом списке приходит через ~100 мс, плюс PRESS_DELAY
 private const val SCRIM_ALPHA = 0.32f // как у окон-страниц
@@ -101,6 +105,16 @@ private val LIFT_ELEVATION = 8.dp
 private val MENU_ELEVATION = 3.dp // как у меню M3
 private val LIFT_SHAPE = RoundedCornerShape(12.dp)
 
+// Что поднимается: вид поднятого и место меню в узком окне
+enum class MftlrsContextMenuSourceKind(
+    internal val liftedInset: Dp, // поднятый уже элемента на столько с каждой стороны, отрицательный — шире
+    internal val isMenuAtStart: Boolean, // меню от левого края; иначе — у края с той половины экрана, где нажали
+    internal val minScale: Float, // уменьшается до этой доли, чтобы меню влезло под него; 1 — не уменьшается
+) {
+    ROW(8.dp, isMenuAtStart = true, minScale = 1f), // строка списка — карточка с отступами от краёв экрана
+    TILE((-4).dp, isMenuAtStart = false, minScale = MIN_TILE_SCALE), // плитка сетки — чуть больше
+}
+
 // Слой меню для элементов внутри MftlrsContextMenuHost; null — слоя нет (превью), меню показывает элемент сам
 val LocalMftlrsContextMenu = staticCompositionLocalOf<MftlrsContextMenuState?> { null }
 
@@ -114,6 +128,7 @@ fun MftlrsContextMenuHost(
 ) {
     val layer = rememberGraphicsLayer()
     val state = remember(layer) { MftlrsContextMenuState(layer) }
+    val isWide = LocalConfiguration.current.isMftlrsWideWindow
 
     Box(
         modifier = Modifier
@@ -125,6 +140,7 @@ fun MftlrsContextMenuHost(
             ContextMenuOverlay(
                 state = state,
                 request = request,
+                isWide = isWide,
                 insets = Insets.of(
                     windowInsets.left,
                     windowInsets.top,
@@ -147,7 +163,7 @@ class MftlrsContextMenuState internal constructor(internal val layer: GraphicsLa
     internal fun open(
         source: MftlrsContextMenuSource,
         pressPosition: Offset,
-        liftedInset: Float,
+        kind: MftlrsContextMenuSourceKind,
         content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
     ): Boolean {
         val bounds = source.boundsIn(coordinates) ?: return false
@@ -155,9 +171,9 @@ class MftlrsContextMenuState internal constructor(internal val layer: GraphicsLa
         request = ContextMenuRequest(
             source = source,
             bounds = bounds,
-            pressX = bounds.left + pressPosition.x,
+            press = bounds.topLeft + pressPosition,
             startScale = source.pressScale.value,
-            liftedInset = liftedInset,
+            kind = kind,
             content = content,
         )
         source.isLifted = true
@@ -181,9 +197,9 @@ class MftlrsContextMenuState internal constructor(internal val layer: GraphicsLa
 internal class ContextMenuRequest(
     val source: MftlrsContextMenuSource,
     bounds: Rect, // элемент в координатах слоя, без масштаба
-    val pressX: Float, // где нажали, в координатах слоя: сторона меню
+    val press: Offset, // где нажали, в координатах слоя: сторона меню, в широком окне — его место
     startScale: Float, // с какого масштаба поднимается и на какой опускается
-    val liftedInset: Float, // px: поднятый уже элемента на столько с каждой стороны, отрицательный — шире
+    val kind: MftlrsContextMenuSourceKind,
     val content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     var bounds by mutableStateOf(bounds)
@@ -197,10 +213,13 @@ internal class ContextMenuRequest(
 class MftlrsContextMenuSource internal constructor(
     private val host: MftlrsContextMenuState?,
     private val haptic: HapticFeedback,
-    private val density: Density,
 ) {
     internal val pressScale = Animatable(1f)
     internal var coordinates: LayoutCoordinates? = null
+
+    // Последнее нажатие — мышью (и тачпадом): без сжатия, подъёма и вибрации
+    var isMousePress = false
+        internal set
 
     // Поднят: на экране не рисуется, пальцем список не прокрутить
     var isLifted by mutableStateOf(false)
@@ -209,14 +228,15 @@ class MftlrsContextMenuSource internal constructor(
     internal val liftedLayer: GraphicsLayer?
         get() = if (isLifted) host?.layer else null
 
-    // Поднять элемент и открыть меню (pressPosition — в координатах элемента). false — слоя нет: показать меню иначе
+    // Поднять элемент и открыть меню (pressPosition — в координатах элемента). false — слоя нет или нажали мышью:
+    // элемент показывает меню сам, у места нажатия
     fun open(
         pressPosition: Offset,
-        liftedInset: Dp, // поднятый уже элемента на столько с каждой стороны, отрицательный — шире
+        kind: MftlrsContextMenuSourceKind,
         content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
     ): Boolean {
         val host = host ?: return false
-        if (!host.open(this, pressPosition, with(density) { liftedInset.toPx() }, content)) return false
+        if (isMousePress || !host.open(this, pressPosition, kind, content)) return false
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         return true
     }
@@ -236,11 +256,10 @@ fun rememberMftlrsContextMenuSource(
 ): MftlrsContextMenuSource {
     val host = LocalMftlrsContextMenu.current
     val haptic = LocalHapticFeedback.current
-    val density = LocalDensity.current
     val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
-    val source = remember(host, haptic, density) { MftlrsContextMenuSource(host, haptic, density) }
+    val source = remember(host, haptic) { MftlrsContextMenuSource(host, haptic) }
 
-    // Палец держит элемент — плавно сжимается до порога; отпустил или повёл (прокрутка) — обратно
+    // Палец держит элемент — плавно сжимается до порога; отпустил или повёл (прокрутка) — обратно. Мышь — не сжимается
     LaunchedEffect(source, interactionSource, isEnabled, longPressTimeout) {
         if (host == null || !isEnabled) {
             source.pressScale.snapTo(1f)
@@ -248,7 +267,7 @@ fun rememberMftlrsContextMenuSource(
         }
         val duration = (longPressTimeout - PRESS_START_MILLIS).toInt().coerceAtLeast(PRESS_START_MILLIS)
         interactionSource.interactions.filterIsInstance<PressInteraction>().collectLatest { interaction ->
-            if (interaction is PressInteraction.Press) {
+            if (interaction is PressInteraction.Press && !source.isMousePress) {
                 delay(PRESS_DELAY_MILLIS)
                 source.pressScale.animateTo(PRESS_SCALE, tween(duration, easing = LinearOutSlowInEasing))
             } else {
@@ -259,11 +278,17 @@ fun rememberMftlrsContextMenuSource(
     return source
 }
 
-// Сжатие при нажатии, место элемента для слоя; поднятый рисует себя в снимок слоя, а не на экран. Ставить до фона и
-// combinedClickable элемента: в снимок попадают они и содержимое
+// Сжатие при нажатии, место элемента для слоя, чем нажали (мышь или палец); поднятый рисует себя в снимок слоя, а не на
+// экран. Ставить до фона и combinedClickable элемента: в снимок попадают они и содержимое, нажатие видно раньше них
 fun Modifier.mftlrsContextMenuSource(source: MftlrsContextMenuSource): Modifier =
     this
         .onPlaced { source.coordinates = it }
+        .pointerInput(source) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                source.isMousePress = down.type == PointerType.Mouse
+            }
+        }
         .graphicsLayer {
             val scale = source.pressScale.value
             scaleX = scale
@@ -278,13 +303,15 @@ fun Modifier.mftlrsContextMenuSource(source: MftlrsContextMenuSource): Modifier 
             }
         }
 
-// Затемнение, поднятый элемент и меню. Подъём — пружиной с перелётом, меню раскрывается из угла у элемента; уход — без
-// перелёта, элемент опускается на место. Тап мимо и «Назад» закрывают; пока уходит, касания мимо меню — экрану
+// Затемнение, поднятый элемент и меню. Подъём — пружиной с перелётом, меню раскрывается из угла у элемента (в широком
+// окне — из места нажатия); уход — без перелёта, элемент опускается на место. Тап мимо и «Назад» закрывают; пока уходит,
+// касания мимо меню — экрану
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ContextMenuOverlay(
     state: MftlrsContextMenuState,
     request: ContextMenuRequest,
+    isWide: Boolean, // элемент на месте, меню у места нажатия
     insets: Insets, // px: системные панели и клавиатура
 ) {
     val lift = remember(request) { Animatable(0f) }
@@ -359,17 +386,25 @@ private fun ContextMenuOverlay(
             val menuWidth = menuMeasurable.maxIntrinsicWidth(area.height.coerceAtLeast(0))
                 .coerceIn(MENU_MIN_WIDTH.roundToPx(), MENU_MAX_WIDTH.roundToPx())
                 .coerceAtMost(area.width.coerceAtLeast(0))
-            val menuHeight = menuMeasurable.maxIntrinsicHeight(menuWidth)
-            val liftedScale = if (bounds.width > 0f) (bounds.width - 2 * request.liftedInset) / bounds.width else 1f
-            val placement = placeContextMenu(
-                area = area,
-                source = bounds,
-                liftedScale = liftedScale,
-                menuSize = IntSize(menuWidth, menuHeight),
-                pressX = request.pressX,
-                gap = GAP.roundToPx(),
-                minMenuHeight = MENU_MIN_HEIGHT.roundToPx(),
-            )
+            val menuSize = IntSize(menuWidth, menuMeasurable.maxIntrinsicHeight(menuWidth))
+            val kind = request.kind
+            val liftedScale = if (bounds.width > 0f) (bounds.width - 2 * kind.liftedInset.toPx()) / bounds.width else 1f
+            val placement = if (isWide) {
+                placeContextMenuAtPress(area, bounds, liftedScale, menuSize, request.press)
+            } else {
+                placeContextMenu(
+                    area = area,
+                    source = bounds,
+                    liftedScale = liftedScale,
+                    minScale = kind.minScale,
+                    menuSize = menuSize,
+                    pressX = request.press.x,
+                    isMenuAtStart = kind.isMenuAtStart,
+                    gap = GAP.roundToPx(),
+                    minMenuHeight = MENU_MIN_HEIGHT.roundToPx(),
+                )
+            }
+            val placedScale = if (bounds.width > 0f) placement.lifted.width / bounds.width else 1f // и уменьшенный
             val card = cardMeasurable.measure(
                 Constraints.fixed(bounds.width.roundToInt().coerceAtLeast(0), bounds.height.roundToInt().coerceAtLeast(0)),
             )
@@ -381,7 +416,7 @@ private fun ContextMenuOverlay(
             layout(constraints.maxWidth, constraints.maxHeight) {
                 card.placeWithLayer(bounds.left.roundToInt(), bounds.top.roundToInt()) {
                     val progress = lift.value
-                    val scale = lerp(request.startScale, liftedScale, progress)
+                    val scale = lerp(request.startScale, placedScale, progress)
                     scaleX = scale
                     scaleY = scale
                     translationX = translation.x * progress

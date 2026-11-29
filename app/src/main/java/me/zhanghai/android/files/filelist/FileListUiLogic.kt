@@ -21,8 +21,10 @@ import me.zhanghai.android.files.filelist.data.FileItemSet
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
+import me.zhanghai.android.files.filelist.ui.FileItemMenuAction
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
+import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CopyPathPage
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.settings.FileSortOptions
@@ -130,14 +132,13 @@ internal fun selectionBarActions(
         }
     }
     val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
-    val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
     val areAllFilesArchiveFiles = files.all { it.isArchiveFile }
     // «Выбрать все» — четвёртой, «Поделиться» — последней: не влезло в ряд — первой уходит под ⋮
     return buildList {
         if (!isAnyFileReadOnly) {
             add(FileListSelectionAction.CUT)
         }
-        add(if (areAllFilesArchivePaths) FileListSelectionAction.COPY_EXTRACT else FileListSelectionAction.COPY)
+        add(FileListSelectionAction.COPY) // и в архиве: «Извлечь» — только распаковка архива
         if (!isAnyFileReadOnly) {
             add(FileListSelectionAction.DELETE)
         }
@@ -151,10 +152,57 @@ internal fun selectionBarActions(
         if (files.all { it.path.supportsSymbolicLinks }) {
             add(FileListSelectionAction.CREATE_LINK)
         }
-        if (files.none { it.isBrokenSymbolicLink }) { // битую не отправить, а молча пропустить — отправится не всё отмеченное
+        // Битую и папку не отправить (папка — не поток байтов), а молча пропустить — отправится не всё отмеченное
+        if (files.none { it.isBrokenSymbolicLink || it.attributes.isDirectory }) {
             add(FileListSelectionAction.SHARE)
         }
     }
+}
+
+// Контекстное меню элемента — группы пунктов, между группами разделитель. В режиме выбора меню нет: действия над
+// отмеченными — в островке. При выборе для другого приложения — без буфера, отправки и ярлыка. Были menu/file_item.xml
+// и FileListAdapter
+internal fun fileItemMenuActions(
+    file: FileItem,
+    isSelectionMode: Boolean,
+    pickOptions: PickOptions?,
+): List<List<FileItemMenuAction>> {
+    if (isSelectionMode) return emptyList()
+
+    val path = file.path
+    val isPicking = pickOptions != null
+    val isReadOnly = path.fileSystem.isReadOnly
+    val isDirectory = file.attributes.isDirectory // и ссылка на папку
+    val isBrokenLink = file.isBrokenSymbolicLink // нечего открыть, отправить и запустить ярлыком
+    val canOpen = !isDirectory && !isBrokenLink // папку открывает тап, отправить её нельзя
+    return listOf(
+        buildList {
+            if (isFileSelectable(file, pickOptions)) add(FileItemMenuAction.SELECT)
+        },
+        buildList {
+            if (canOpen) add(FileItemMenuAction.OPEN_WITH)
+            if (canOpen && !isPicking) add(FileItemMenuAction.SHARE)
+        },
+        buildList {
+            if (!isPicking && !isReadOnly) add(FileItemMenuAction.CUT)
+            if (!isPicking) add(FileItemMenuAction.COPY) // и в архиве: «Извлечь» — только распаковка архива
+            if (!isPicking && path.supportsSymbolicLinks) add(FileItemMenuAction.CREATE_LINK)
+        },
+        buildList {
+            if (!isReadOnly) add(FileItemMenuAction.RENAME)
+            if (!path.isArchivePath) add(FileItemMenuAction.ARCHIVE)
+            if (!isPicking && file.isArchiveFile) add(FileItemMenuAction.EXTRACT)
+        },
+        buildList {
+            add(FileItemMenuAction.COPY_PATH)
+            if (isDirectory) add(FileItemMenuAction.ADD_BOOKMARK)
+            if (!isPicking && !isBrokenLink) add(FileItemMenuAction.CREATE_SHORTCUT)
+            add(FileItemMenuAction.PROPERTIES)
+        },
+        buildList {
+            if (!isReadOnly) add(FileItemMenuAction.DELETE)
+        },
+    ).filter { it.isNotEmpty() }
 }
 
 // Создавать ссылки в папке: хранилище их умеет и доступно на запись. Сама папка всё равно может отказать

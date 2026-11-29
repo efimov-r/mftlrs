@@ -884,9 +884,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             val selectionAction = state.selectionBar.actions.firstOrNull {
                 when (keyCode) {
                     KeyEvent.KEYCODE_X -> it == FileListSelectionAction.CUT
-                    KeyEvent.KEYCODE_C ->
-                        it == FileListSelectionAction.COPY ||
-                            it == FileListSelectionAction.COPY_EXTRACT
+                    KeyEvent.KEYCODE_C -> it == FileListSelectionAction.COPY
                     else -> false
                 }
             }
@@ -925,7 +923,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListSelectionAction.OPEN -> pickFiles(files)
             FileListSelectionAction.CREATE -> confirmReplaceFile(files.single())
             FileListSelectionAction.CUT -> cutFiles(files)
-            FileListSelectionAction.COPY, FileListSelectionAction.COPY_EXTRACT -> copyFiles(files)
+            FileListSelectionAction.COPY -> copyFiles(files)
             FileListSelectionAction.DELETE -> confirmDeleteFiles(files.toFileItemSet())
             FileListSelectionAction.EXTRACT -> extractFiles(files)
             FileListSelectionAction.ARCHIVE -> openCreateArchive(files.toFileItemSet())

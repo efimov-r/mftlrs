@@ -76,7 +76,6 @@ internal enum class FileListSelectionAction(
     CREATE(R.string.save, R.drawable.save_icon_control_normal_24dp),
     CUT(R.string.cut, R.drawable.cut_icon_control_normal_24dp),
     COPY(R.string.copy, R.drawable.copy_icon_control_normal_24dp),
-    COPY_EXTRACT(R.string.file_list_select_action_extract, R.drawable.extract_icon_control_normal_24dp), // «Копировать» для файлов в архиве
     DELETE(R.string.delete, R.drawable.delete_icon_control_normal_24dp),
     EXTRACT(R.string.file_list_select_action_extract, R.drawable.extract_icon_control_normal_24dp),
     ARCHIVE(R.string.file_list_select_action_archive, R.drawable.archive_icon_control_normal_24dp),

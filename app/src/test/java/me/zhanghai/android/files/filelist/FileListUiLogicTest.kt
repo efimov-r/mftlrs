@@ -17,7 +17,6 @@ import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CopyPathPage
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.ARCHIVE
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY
-import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.COPY_EXTRACT
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.CREATE
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.CREATE_LINK
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction.CUT
@@ -185,9 +184,20 @@ class FileListUiLogicTest {
 
     @Test
     fun selectionBar_files() {
-        val actions = selectionBarActions(listOf(file("/d/a"), directory("/d/sub")), null, dir)
+        val actions = selectionBarActions(listOf(file("/d/a"), file("/d/b")), null, dir)
 
         assertEquals(listOf(CUT, COPY, DELETE, SELECT_ALL, ARCHIVE, CREATE_LINK, SHARE), actions)
+    }
+
+    // Папку не отправить: ни сама папка, ни ссылка на неё
+    @Test
+    fun selectionBar_directory_noShare() {
+        val withDirectory = selectionBarActions(listOf(file("/d/a"), directory("/d/sub")), null, dir)
+        val withLinkToDirectory =
+            selectionBarActions(listOf(file("/d/a"), link("/d/link", "sub", isTargetDirectory = true)), null, dir)
+
+        assertEquals(listOf(CUT, COPY, DELETE, SELECT_ALL, ARCHIVE, CREATE_LINK), withDirectory)
+        assertFalse(SHARE in withLinkToDirectory)
     }
 
     @Test
@@ -202,14 +212,14 @@ class FileListUiLogicTest {
         assertFalse(EXTRACT in selectionBarActions(mixed, null, dir))
     }
 
-    // В архиве ссылку не создать — «Создать ссылку» нет
+    // В архиве ссылку не создать — «Создать ссылку» нет; копирование — «Копировать», «Извлечь» — только распаковка
     @Test
     fun selectionBar_insideArchive_readOnly() {
         val entries = listOf(fileItem(archivePath("/d/b.zip", "x")), fileItem(archivePath("/d/b.zip", "y")))
 
         val actions = selectionBarActions(entries, null, archiveDir)
 
-        assertEquals(listOf(COPY_EXTRACT, SELECT_ALL, SHARE), actions)
+        assertEquals(listOf(COPY, SELECT_ALL, SHARE), actions)
     }
 
     @Test

@@ -85,11 +85,11 @@ private val ROW_ORDER = listOf(
     FileListSelectionAction.CREATE,
     FileListSelectionAction.CUT,
     FileListSelectionAction.COPY,
-    FileListSelectionAction.COPY_EXTRACT,
     FileListSelectionAction.DELETE,
     FileListSelectionAction.SHARE,
     FileListSelectionAction.ARCHIVE,
     FileListSelectionAction.EXTRACT,
+    FileListSelectionAction.CREATE_LINK,
     FileListSelectionAction.SELECT_ALL,
 )
 private val BUTTON_ENTER = expandHorizontally(expandFrom = Alignment.Start) + fadeIn()
