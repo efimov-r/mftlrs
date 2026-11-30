@@ -9,7 +9,6 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +55,7 @@ import me.zhanghai.android.files.provider.archive.ArchiveFileAttributes
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.ui.compose.MftlrsInputDialog
+import me.zhanghai.android.files.ui.compose.MftlrsOutlinedButton
 import java.io.IOException
 
 // Вкладка «Основное», была FilePropertiesBasicTabFragment. У папки — число файлов и размер,
@@ -155,12 +155,12 @@ private fun SymbolicLinkTargetItem(
     // FlowRow: на длинном языке кнопки уходят на вторую строку, а не переносят текст по буквам (compose.md)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (canNavigate) {
-            OutlinedButton(onClick = { onNavigate?.invoke(file) }) {
+            MftlrsOutlinedButton(onClick = { onNavigate?.invoke(file) }) {
                 Text(stringResource(R.string.file_properties_basic_go_to_symbolic_link_target))
             }
         }
         if (canEdit) {
-            OutlinedButton(onClick = onEdit) {
+            MftlrsOutlinedButton(onClick = onEdit) {
                 Text(stringResource(R.string.file_properties_basic_change_symbolic_link_target))
             }
         }

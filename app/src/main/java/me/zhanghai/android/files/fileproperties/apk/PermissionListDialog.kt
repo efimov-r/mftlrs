@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -35,6 +34,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.compat.protectionCompat
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
+import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -62,7 +62,7 @@ internal fun PermissionListDialog(permissionNames: List<String>, onDismissReques
             ),
             onDismissRequest = dismiss,
             buttons = {
-                TextButton(onClick = dismiss) { Text(stringResource(android.R.string.ok)) }
+                MftlrsTextButton(onClick = dismiss) { Text(stringResource(android.R.string.ok)) }
             },
         ) {
             Box(

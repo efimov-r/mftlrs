@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 
 internal val PAGE_HEADER_HEIGHT = 48.dp
 internal val PAGE_HEADER_GAP = 8.dp // от шапки до страницы; не прокручивается
@@ -107,7 +107,7 @@ private fun BoxScope.HeaderIcon(
     alpha: () -> Float,
     onClick: () -> Unit,
 ) {
-    IconButton(
+    MftlrsIconButton(
         onClick = onClick,
         modifier = Modifier
             .align(alignment)

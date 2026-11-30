@@ -7,6 +7,8 @@ package me.zhanghai.android.files.ui.compose
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,8 +17,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,12 +66,38 @@ fun MftlrsMenuItem(
         MenuDefaults.itemColors()
     }
 
-    DropdownMenuItem(
+    MftlrsDropdownMenuItem(
         text = { Text(stringResource(textRes)) },
         onClick = onClick,
         modifier = modifier,
         leadingIcon = { Icon(painterResource(iconRes), contentDescription = null) },
         trailingIcon = trailingIcon,
         colors = colors,
+    )
+}
+
+// Пункт меню M3 с подсветкой нажатия вместо волны (MftlrsPress.kt) — для пунктов не по образцу MftlrsMenuItem: путь
+// цели ссылки, флажки прав
+@Composable
+fun MftlrsDropdownMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+    colors: MenuItemColors = MenuDefaults.itemColors(),
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    DropdownMenuItem(
+        text = text,
+        onClick = onClick,
+        modifier = modifier.indication(interactionSource, mftlrsPressHighlight()),
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        enabled = enabled,
+        colors = colors,
+        interactionSource = interactionSource,
     )
 }

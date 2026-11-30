@@ -20,9 +20,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,6 +55,8 @@ import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.page.MftlrsPageAnchor
 import me.zhanghai.android.files.ui.page.mftlrsPageAnchor
@@ -263,7 +263,7 @@ private fun SelectionToggle(
     val colorScheme = MaterialTheme.colorScheme
     val description = stringResource(R.string.select)
 
-    IconToggleButton(
+    MftlrsIconToggleButton(
         checked = isChecked,
         onCheckedChange = { onClick() },
         modifier = Modifier.semantics { contentDescription = description },
@@ -480,7 +480,7 @@ internal fun BarIcon(
     val color = MaterialTheme.colorScheme.onSurface
     val description = stringResource(descriptionRes)
 
-    IconButton(
+    MftlrsIconButton(
         onClick = onClick,
         modifier = Modifier.semantics { contentDescription = description },
         enabled = enabled,

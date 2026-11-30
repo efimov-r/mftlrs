@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.RadioButton
@@ -37,6 +36,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.data.CreateArchiveType
 import me.zhanghai.android.files.filelist.defaultArchiveName
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageInput
 import me.zhanghai.android.files.ui.page.MftlrsPageInputContent
@@ -136,7 +136,7 @@ private fun PasswordField(
         label = { Text(stringResource(R.string.file_create_archive_password)) },
         textObfuscationMode = if (isVisible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
         trailingIcon = {
-            IconButton(onClick = { onVisibleChange(!isVisible) }) {
+            MftlrsIconButton(onClick = { onVisibleChange(!isVisible) }) {
                 Icon(
                     painter = painterResource(
                         if (isVisible) {

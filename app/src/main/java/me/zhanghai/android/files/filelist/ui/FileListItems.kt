@@ -35,10 +35,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
@@ -98,6 +96,8 @@ import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_SHAPE
 import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_WIDTH
 import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSource
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenuItem
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSourceKind
 import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
@@ -105,7 +105,7 @@ import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
 
 // Элементы списка и сетки главного экрана — перенос удалённых file_item_list.xml, file_item_grid.xml и
-// FileListAdapter; ripple, выделение и приглушение упрощены по сравнению с ними. Тап — открыть, в режиме
+// FileListAdapter; выделение и приглушение упрощены по сравнению с ними, вместо волны — подсветка. Тап — открыть, в режиме
 // выбора — отметить; долгое нажатие пальцем — элемент поднимается, меню у него, в широком окне — у места нажатия
 // (MftlrsContextMenuHost); мышью — меню у курсора. В режиме выбора меню нет, долгое нажатие ничего не делает
 
@@ -621,7 +621,7 @@ private fun FileItemContainer(
             )
             .combinedClickable(
                 interactionSource = interactionSource,
-                indication = LocalIndication.current,
+                indication = if (contextMenu.isLifted) null else LocalIndication.current, // поднят — без подсветки
                 enabled = isEnabled,
                 hapticFeedbackEnabled = false, // вибрация — при подъёме элемента (MftlrsContextMenuSource.open)
                 onLongClick = liftMenu,
@@ -650,7 +650,7 @@ private fun FileItemMenuContent(
 ) {
     menu.header?.let {
         val onHeaderClick = it.onClick
-        DropdownMenuItem(
+        MftlrsDropdownMenuItem(
             text = { SymbolicLinkTargetText(it) },
             onClick = {
                 onDismiss()
@@ -704,7 +704,7 @@ private fun FileItemMenuRow(
                 contentAlignment = Alignment.Center,
             ) {
                 items.getOrNull(index)?.let { item ->
-                    IconButton(
+                    MftlrsIconButton(
                         onClick = {
                             onDismiss()
                             item.onClick()

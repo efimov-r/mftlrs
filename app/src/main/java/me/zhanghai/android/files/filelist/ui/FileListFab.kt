@@ -12,6 +12,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -29,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.compose.mftlrsPressedColor
 
 // FAB главного экрана: открывает нижнюю панель мест. Пустое место слоя не забирает касания: список под ним работает
 @Composable
@@ -54,6 +57,7 @@ internal fun FileListFab(
                 transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) }, // как у scaleIn/scaleOut
                 label = "fabAlpha",
             ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
+            val interactionSource = remember { MutableInteractionSource() }
 
             FloatingActionButton(
                 onClick = onClick,
@@ -63,8 +67,9 @@ internal fun FileListFab(
                         this.alpha = alpha.value
                         compositingStrategy = CompositingStrategy.ModulateAlpha // без буфера: тень не обрезается
                     },
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                containerColor = mftlrsPressedColor(MaterialTheme.colorScheme.secondaryContainer, interactionSource),
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                interactionSource = interactionSource,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.menu_icon_control_normal_24dp),

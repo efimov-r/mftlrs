@@ -27,13 +27,11 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -76,6 +74,8 @@ import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenuItem
+import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -139,14 +139,14 @@ internal fun SetPrincipalDialog(file: FileItem, type: PrincipalType, onDismissRe
             title = stringResource(type.titleRes),
             onDismissRequest = dismiss,
             buttons = {
-                TextButton(onClick = dismiss) { Text(stringResource(android.R.string.cancel)) }
-                TextButton(
+                MftlrsTextButton(onClick = dismiss) { Text(stringResource(android.R.string.cancel)) }
+                MftlrsTextButton(
                     onClick = {
                         dismiss()
                         val id = viewModel.selectionLiveData.valueCompat
-                        if (!isRecursive && id == filePrincipalId) return@TextButton
-                        val principals = (viewModel.principalListStateful as? Success)?.value ?: return@TextButton
-                        val principal = principals.find { it.id == id } ?: return@TextButton
+                        if (!isRecursive && id == filePrincipalId) return@MftlrsTextButton
+                        val principals = (viewModel.principalListStateful as? Success)?.value ?: return@MftlrsTextButton
+                        val principal = principals.find { it.id == id } ?: return@MftlrsTextButton
                         val name = principal.name?.toByteString()
                         when (type) {
                             PrincipalType.OWNER ->
@@ -287,12 +287,12 @@ internal fun SetModeDialog(file: FileItem, onDismissRequest: () -> Unit) {
             title = stringResource(R.string.file_properties_permission_set_mode_title),
             onDismissRequest = dismiss,
             buttons = {
-                TextButton(onClick = dismiss) { Text(stringResource(android.R.string.cancel)) }
-                TextButton(
+                MftlrsTextButton(onClick = dismiss) { Text(stringResource(android.R.string.cancel)) }
+                MftlrsTextButton(
                     onClick = {
                         dismiss()
                         val newMode = viewModel.mode
-                        if (!isRecursive && newMode == fileMode) return@TextButton
+                        if (!isRecursive && newMode == fileMode) return@MftlrsTextButton
                         FileJobService.setMode(file.path, newMode, isRecursive, isUppercaseX, context)
                     },
                 ) { Text(stringResource(android.R.string.ok)) }
@@ -351,7 +351,7 @@ private fun ModeBitsField(
         ) { isExpanded = true }
         MftlrsDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             bits.forEachIndexed { index, bit ->
-                DropdownMenuItem(
+                MftlrsDropdownMenuItem(
                     text = { Text(names[index]) },
                     onClick = { onToggle(bit) },
                     leadingIcon = { Checkbox(checked = bit in mode, onCheckedChange = null) },
@@ -376,19 +376,19 @@ internal fun SetSeLinuxContextDialog(file: FileItem, onDismissRequest: () -> Uni
         title = stringResource(R.string.file_properties_permission_set_selinux_context_title),
         onDismissRequest = onDismissRequest,
         buttons = {
-            TextButton(
+            MftlrsTextButton(
                 onClick = {
                     onDismissRequest()
                     FileJobService.restoreSeLinuxContext(file.path, isRecursive, context)
                 },
             ) { Text(stringResource(R.string.file_properties_permission_set_selinux_context_restore)) }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onDismissRequest) { Text(stringResource(android.R.string.cancel)) }
-            TextButton(
+            MftlrsTextButton(onClick = onDismissRequest) { Text(stringResource(android.R.string.cancel)) }
+            MftlrsTextButton(
                 onClick = {
                     onDismissRequest()
                     val seLinuxContext = state.text.toString()
-                    if (!isRecursive && seLinuxContext == fileContext) return@TextButton
+                    if (!isRecursive && seLinuxContext == fileContext) return@MftlrsTextButton
                     FileJobService.setSeLinuxContext(file.path, seLinuxContext, isRecursive, context)
                 },
             ) { Text(stringResource(android.R.string.ok)) }

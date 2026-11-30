@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,7 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.settings.FileViewType
+import me.zhanghai.android.files.ui.compose.MftlrsButton
 import me.zhanghai.android.files.ui.compose.MftlrsFastScrollbar
 
 private val GRID_COLUMN_WIDTH = 180.dp // как FileListFragment.updateSpanCount: ширина / 180 dp, не меньше 2
@@ -82,7 +82,7 @@ internal fun FileListContent(
                     .align(Alignment.Center)
                     .padding(bottom = bottomInset),
             ) {
-                Button(onClick = onRequestStorageAccess) { Text(stringResource(R.string.permission_allow)) }
+                MftlrsButton(onClick = onRequestStorageAccess) { Text(stringResource(R.string.permission_allow)) }
             }
             return@Box
         }

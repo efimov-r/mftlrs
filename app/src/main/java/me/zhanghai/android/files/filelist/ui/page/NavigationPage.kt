@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.filelist.ui.LocalNavigationItemListener
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationItemListLiveData
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
@@ -194,7 +194,7 @@ private fun NavigationRow(
             }
         }
         if (item.isEditable) { // TODO(mftlrs): временно — изменение хранилища и закладки без долгого нажатия
-            IconButton(onClick = onEdit) {
+            MftlrsIconButton(onClick = onEdit) {
                 Icon(
                     painter = painterResource(R.drawable.edit_icon),
                     contentDescription = stringResource(R.string.edit),

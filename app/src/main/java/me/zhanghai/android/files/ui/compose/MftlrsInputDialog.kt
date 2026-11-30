@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,10 +57,10 @@ fun MftlrsInputDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            TextButton(onClick = confirm, enabled = isConfirmEnabled) { Text(stringResource(android.R.string.ok)) }
+            MftlrsTextButton(onClick = confirm, enabled = isConfirmEnabled) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) { Text(stringResource(android.R.string.cancel)) }
+            MftlrsTextButton(onClick = onDismissRequest) { Text(stringResource(android.R.string.cancel)) }
         },
         title = { Text(title) },
         text = {

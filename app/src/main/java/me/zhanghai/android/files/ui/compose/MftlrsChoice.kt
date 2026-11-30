@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -80,13 +77,13 @@ private fun ChoiceButton(button: MftlrsChoiceButton, modifier: Modifier) {
     val onClick = button.onClick ?: {}
     val enabled = button.onClick != null
     when (button.role) {
-        MftlrsChoiceRole.PRIMARY -> Button(onClick = onClick, modifier = modifier, enabled = enabled) {
+        MftlrsChoiceRole.PRIMARY -> MftlrsButton(onClick = onClick, modifier = modifier, enabled = enabled) {
             Text(button.text)
         }
-        MftlrsChoiceRole.SECONDARY -> FilledTonalButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+        MftlrsChoiceRole.SECONDARY -> MftlrsFilledTonalButton(onClick = onClick, modifier = modifier, enabled = enabled) {
             Text(button.text)
         }
-        MftlrsChoiceRole.CANCEL -> OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+        MftlrsChoiceRole.CANCEL -> MftlrsOutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled) {
             Text(button.text)
         }
     }
@@ -99,7 +96,7 @@ class MftlrsChoiceButton(
 )
 
 enum class MftlrsChoiceRole {
-    PRIMARY, // Button
-    SECONDARY, // FilledTonalButton
-    CANCEL, // OutlinedButton
+    PRIMARY, // MftlrsButton
+    SECONDARY, // MftlrsFilledTonalButton
+    CANCEL, // MftlrsOutlinedButton
 }

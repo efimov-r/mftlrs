@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filelist.ui
 
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -31,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -44,6 +44,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSourceKind
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
+import me.zhanghai.android.files.ui.compose.mftlrsPressFade
 import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
 
 // Хлебные крошки главного экрана — перенос BreadcrumbLayout и menu/file_list_breadcrumb.xml
@@ -126,6 +127,7 @@ private fun BreadcrumbItem(
     var isMenuExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled = true)
+    val pressFade = mftlrsPressFade(RectangleShape) // текст без фона — бледнеет; наведение и фокус — по форме крошки
     val color = if (isSelected) { // textColorPrimary / textColorSecondary по state_activated
         MaterialTheme.colorScheme.onSurface
     } else {
@@ -140,7 +142,7 @@ private fun BreadcrumbItem(
                 .clip(ITEM_SHAPE)
                 .combinedClickable(
                     interactionSource = interactionSource,
-                    indication = LocalIndication.current,
+                    indication = if (contextMenu.isLifted) null else pressFade, // поднята — не бледнеет
                     hapticFeedbackEnabled = false, // вибрация — при подъёме крошки (MftlrsContextMenuSource.open)
                     onLongClick = {
                         val kind = MftlrsContextMenuSourceKind.CHIP

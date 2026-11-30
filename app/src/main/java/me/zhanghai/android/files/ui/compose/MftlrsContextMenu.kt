@@ -431,7 +431,7 @@ private fun ContextMenuOverlay(
                     scaleY = scale
                     translationX = translation.x * progress
                     translationY = translation.y * progress
-                    shadowElevation = LIFT_ELEVATION.toPx() * progress.coerceIn(0f, 1f)
+                    shadowElevation = LIFT_ELEVATION.toPx() * liftShadowFraction(progress)
                     shape = kind.liftedShape
                     clip = true
                 }
@@ -450,6 +450,11 @@ private fun ContextMenuOverlay(
         }
     }
 }
+
+// Тень поднятого — только когда фон карточки уже непрозрачен (lift ≥ 1 / CARD_FADE_FACTOR), дальше растёт до полной:
+// сквозь полупрозрачный фон тень видна серой рамкой со светлой серединой — в первом кадре подъёма и в конце опускания
+private fun liftShadowFraction(lift: Float): Float =
+    ((lift * CARD_FADE_FACTOR - 1f) / (CARD_FADE_FACTOR - 1f)).coerceIn(0f, 1f)
 
 // Любое касание мимо меню закрывает его, когда палец поднят (и после прокрутки); до экрана не доходит
 private fun Modifier.dismissOnTouch(onDismiss: () -> Unit): Modifier =

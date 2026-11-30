@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import me.zhanghai.android.files.filelist.ui.SymbolicLinkTargetLine
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
@@ -156,7 +156,7 @@ private fun CreateLinkPageContent(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.file_create_link_target)) },
             trailingIcon = {
-                IconButton(onClick = onPickTarget) {
+                MftlrsIconButton(onClick = onPickTarget) {
                     Icon(
                         painter = painterResource(R.drawable.directory_icon_white_24dp),
                         contentDescription = stringResource(R.string.file_create_link_pick_target),

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.canCreateSymbolicLinksIn
+import me.zhanghai.android.files.ui.compose.MftlrsFilledTonalButton
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
@@ -99,7 +99,7 @@ private fun ChoiceTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(
+    MftlrsFilledTonalButton(
         onClick = onClick,
         modifier = modifier.height(96.dp),
         shape = MaterialTheme.shapes.large,

@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.fileproperties
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
@@ -14,7 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -47,7 +49,9 @@ import me.zhanghai.android.files.fileproperties.permission.isPermissionTabAvaila
 import me.zhanghai.android.files.fileproperties.video.FilePropertiesVideoTab
 import me.zhanghai.android.files.fileproperties.video.isVideoTabAvailable
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
+import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
+import me.zhanghai.android.files.ui.compose.mftlrsPressFade
 
 // Диалог «Свойства», был FilePropertiesDialogFragment: вкладки по типу файла, ViewModel вкладок живут,
 // пока диалог открыт. Вкладка загружает данные, когда её впервые открыли (как фрагменты в ViewPager).
@@ -77,7 +81,7 @@ fun FilePropertiesDialog(
             title = stringResource(R.string.file_properties_title_format, file.name),
             onDismissRequest = dismiss,
             buttons = {
-                TextButton(onClick = dismiss) { Text(stringResource(android.R.string.ok)) }
+                MftlrsTextButton(onClick = dismiss) { Text(stringResource(android.R.string.ok)) }
             },
         ) {
             Box {
@@ -88,10 +92,10 @@ fun FilePropertiesDialog(
                     divider = {},
                 ) {
                     tabs.forEachIndexed { index, tab ->
-                        Tab(
-                            selected = index == pagerState.currentPage,
+                        PropertiesTab(
+                            titleRes = tab.titleRes,
+                            isSelected = index == pagerState.currentPage,
                             onClick = { coroutineScope.launch { pagerState.animateScrollToPage(index) } },
-                            text = { Text(stringResource(tab.titleRes)) },
                         )
                     }
                 }
@@ -123,6 +127,24 @@ fun FilePropertiesDialog(
             }
         }
     }
+}
+
+// Вкладка: текст без фона — при нажатии бледнеет (ui/compose/MftlrsPress.kt)
+@Composable
+private fun PropertiesTab(
+    @StringRes titleRes: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Tab(
+        selected = isSelected,
+        onClick = onClick,
+        modifier = Modifier.indication(interactionSource, mftlrsPressFade(RectangleShape)),
+        text = { Text(stringResource(titleRes)) },
+        interactionSource = interactionSource,
+    )
 }
 
 private enum class FilePropertiesTabType(@StringRes val titleRes: Int) {

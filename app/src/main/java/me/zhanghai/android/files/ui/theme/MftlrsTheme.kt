@@ -5,26 +5,35 @@
 
 package me.zhanghai.android.files.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.res.colorResource
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.compose.mftlrsPressHighlight
 
 // Тема Compose с палитрой из colors_mftlrs.xml — те же цвета, что у тем на Views (themes_mftlrs.xml).
 // isSystemInDarkTheme() видит ночной режим приложения: NightModeHelper задаёт localNightMode активити.
+// Волны (ripple) нет: clickable берёт подсветку из LocalIndication, у компонентов M3 волна выключена — их отклик дают
+// обёртки Mftlrs* (ui/compose/MftlrsPress.kt, MftlrsButtons.kt)
 @Composable
 fun MftlrsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) darkScheme() else lightScheme(),
-        content = content,
-    )
+    MaterialTheme(colorScheme = if (darkTheme) darkScheme() else lightScheme()) {
+        CompositionLocalProvider(
+            LocalIndication provides mftlrsPressHighlight(),
+            LocalRippleConfiguration provides null,
+            content = content,
+        )
+    }
 }
 
 @Composable

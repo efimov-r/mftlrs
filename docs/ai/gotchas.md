@@ -2,6 +2,17 @@
 
 На чём легко ошибиться и как правильно. Новые записи — сверху.
 
+## Тень под полупрозрачной карточкой видна серой рамкой
+- **Что случится:** поднятый контекстным меню элемент в первом кадре подъёма и в последних кадрах опускания — серая скруглённая рамка со светлым прямоугольником внутри (найдено владельцем 2026-12-01 на верхней строке списка; по кадрам записи экрана)
+- **Причина:** у карточки поднятого (`ContextMenuOverlay` в `ui/compose/MftlrsContextMenu.kt`) фон проявляется быстрее подъёма (`CARD_FADE_FACTOR`), а тень (`shadowElevation`) была с начала подъёма. Android рисует тень под непрозрачным, по его мнению, слоем только полосой у края — пока фон карточки полупрозрачный, полоса видна насквозь. Подсветка нажатия ни при чём: с красной подсветкой рамка осталась серой, без тени — пропала
+- **Как правильно:** тень — только когда фон слоя уже непрозрачен (`liftShadowFraction`); у любого слоя с `shadowElevation` прозрачность фона и тень менять вместе
+
+## Кнопка M3 без обёртки `Mftlrs*` — без отклика на нажатие
+- **Что случится:** новая `IconButton`, `Button`, `DropdownMenuItem`, `SegmentedButton`, `Tab`, `FloatingActionButton` или карточка с `onClick` на нажатие никак не реагирует (найдено при замене волны, 2026-12-01)
+- **Причина:** волну (ripple) M3 выключает `MftlrsTheme` (`LocalRippleConfiguration provides null`), а `LocalIndication` компоненты M3 не читают — свой отклик им дают только обёртки. `clickable`, `toggleable`, `selectable` без своей `indication` берут подсветку из `LocalIndication` сами
+- **Как правильно:** кнопки — `MftlrsButton`, `MftlrsFilledTonalButton`, `MftlrsOutlinedButton`, `MftlrsTextButton`, `MftlrsIconButton`, `MftlrsIconToggleButton` (`ui/compose/MftlrsButtons.kt`), пункты меню — `MftlrsMenuItem` и `MftlrsDropdownMenuItem`; остальное — как в `MftlrsSegmentedRow`, `FileListFab`, `CopyPathPage`, вкладках «Свойств» ([compose.md](compose.md), «Отклик на нажатие»)
+- **Ловушка рядом:** подсветку по форме нельзя рисовать `Modifier.indication` поверх кнопки M3 — у неё место для касания выше видимой части (`minimumInteractiveComponentSize`: 48 dp против 40), подсветка вылезет на 4 dp сверху и снизу. Кнопкам с фоном — цвет фона через `mftlrsPressedColor`; `Modifier.indication` поверх — только бледнение (`mftlrsPressFade`, размер не важен) и строки без запаса (`DropdownMenuItem`)
+
 ## `Icon` с полупрозрачной иконкой — бледнее соседних
 - **Что случится:** `Icon(painterResource(...))` перекрашивает иконку в `LocalContentColor`, но прозрачность заливки оставляет. У `edit_icon` и `open_as_icon` заливка — `activity_icon_tint` (вторичный текст, 54 %): карандаш в ряду меню файла был светлее остальных (найдено 2026-11-30 владельцем)
 - **Как правильно:** для `Icon` — иконки `*_control_normal_24dp`: белая заливка и `android:tint="?colorControlNormal"`; для карандаша — `edit_icon_control_normal_24dp`. `edit_icon` оставлен для `android:icon` в манифесте

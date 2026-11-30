@@ -24,12 +24,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,7 +50,10 @@ import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.SelectionCounts
+import me.zhanghai.android.files.ui.compose.MftlrsButton
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 
 // Островок выделения: плавает внизу по центру, пока включён режим выбора, и без отметок — «Ничего не выбрано» и
@@ -193,7 +193,7 @@ private fun Island(
                         exit = BUTTON_EXIT,
                     ) {
                         if (action in PRIMARY_ACTIONS) {
-                            Button(
+                            MftlrsButton(
                                 onClick = { onAction(action) },
                                 modifier = Modifier.padding(horizontal = 4.dp),
                                 enabled = state.count > 0,
@@ -268,7 +268,7 @@ private fun IslandButton(
     }
 
     if (isChecked == null) {
-        IconButton(
+        MftlrsIconButton(
             onClick = onClick,
             modifier = modifier,
             colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.onSurface),
@@ -276,7 +276,7 @@ private fun IslandButton(
             icon()
         }
     } else {
-        IconToggleButton(
+        MftlrsIconToggleButton(
             checked = isChecked,
             onCheckedChange = { onClick() },
             modifier = modifier,
