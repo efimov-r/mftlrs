@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -108,9 +110,11 @@ enum class MftlrsContextMenuSourceKind(
     internal val liftedInset: Dp, // поднятый уже элемента на столько с каждой стороны, отрицательный — шире
     internal val isMenuAtStart: Boolean, // меню от левого края; иначе — у края с той половины экрана, где нажали
     internal val minScale: Float, // уменьшается до этой доли, чтобы меню влезло под него; 1 — не уменьшается
+    internal val liftedShape: Shape,
 ) {
-    ROW(8.dp, isMenuAtStart = true, minScale = 1f), // строка списка — карточка с отступами от краёв экрана
-    TILE((-4).dp, isMenuAtStart = false, minScale = MIN_TILE_SCALE), // плитка сетки — чуть больше
+    ROW(8.dp, isMenuAtStart = true, minScale = 1f, liftedShape = LIFT_SHAPE), // строка списка — карточка с отступами
+    TILE((-4).dp, isMenuAtStart = false, minScale = MIN_TILE_SCALE, liftedShape = LIFT_SHAPE), // плитка — чуть больше
+    CHIP((-4).dp, isMenuAtStart = false, minScale = 1f, liftedShape = CircleShape), // крошка — чуть больше, капсулой
 }
 
 // Слой меню для элементов внутри MftlrsContextMenuHost; null — слоя нет (превью), меню показывает элемент сам
@@ -219,6 +223,10 @@ class MftlrsContextMenuSource internal constructor(
     var isMousePress = false
         internal set
 
+    // Где было последнее нажатие, в координатах элемента — для open
+    var pressPosition = Offset.Zero
+        internal set
+
     // Поднят: на экране не рисуется, пальцем список не прокрутить
     var isLifted by mutableStateOf(false)
         internal set
@@ -276,8 +284,9 @@ fun rememberMftlrsContextMenuSource(
     return source
 }
 
-// Сжатие при нажатии, место элемента для слоя, чем нажали (мышь или палец); поднятый рисует себя в снимок слоя, а не на
-// экран. Ставить до фона и combinedClickable элемента: в снимок попадают они и содержимое, нажатие видно раньше них
+// Сжатие при нажатии, место элемента для слоя, чем и где нажали (мышь или палец); поднятый рисует себя в снимок слоя, а
+// не на экран, и, пока палец на нём, забирает движения — список не прокручивается. Ставить до фона и combinedClickable
+// элемента: в снимок попадают они и содержимое, нажатие видно раньше них
 fun Modifier.mftlrsContextMenuSource(source: MftlrsContextMenuSource): Modifier =
     this
         .onPlaced { source.coordinates = it }
@@ -285,6 +294,11 @@ fun Modifier.mftlrsContextMenuSource(source: MftlrsContextMenuSource): Modifier 
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 source.isMousePress = down.type == PointerType.Mouse
+                source.pressPosition = down.position
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (source.isLifted) event.changes.forEach { it.consume() }
+                } while (event.changes.any { it.pressed })
             }
         }
         .graphicsLayer {
@@ -418,7 +432,7 @@ private fun ContextMenuOverlay(
                     translationX = translation.x * progress
                     translationY = translation.y * progress
                     shadowElevation = LIFT_ELEVATION.toPx() * progress.coerceIn(0f, 1f)
-                    shape = LIFT_SHAPE
+                    shape = kind.liftedShape
                     clip = true
                 }
                 menuPlaceable.placeWithLayer(placement.menu.left, placement.menu.top) {

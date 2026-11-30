@@ -22,6 +22,7 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
@@ -48,6 +50,7 @@ import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.listablePath
+import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filejob.FileJobService
@@ -1125,6 +1128,20 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     override fun showPropertiesDialog(file: FileItem) {
         showDialog(FileListDialog.Properties(file))
+    }
+
+    // Properties of a breadcrumb: its directory isn't in the list, so it is loaded first (on SFTP
+    // and SMB — a request to the server).
+    fun showPropertiesDialog(path: Path) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { runCatching { path.loadFileItem() } }.fold(
+                onSuccess = { showPropertiesDialog(it) },
+                onFailure = {
+                    it.printStackTrace()
+                    sendEvent(FileListEvent.ShowError(it.toString()))
+                },
+            )
+        }
     }
 
     // Results of the pages in windowStack and of the dialogs in FileListDialogs.kt. The question

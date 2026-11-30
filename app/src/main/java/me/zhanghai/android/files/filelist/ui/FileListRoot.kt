@@ -152,6 +152,7 @@ private fun FileListRootContent(
                         onNavigate = { viewModel.navigateTo(it) },
                         onCopyPath = { viewModel.copyPathToClipboard(it) },
                         onOpenInNewTask = onOpenInNewTask,
+                        onShowProperties = { viewModel.showPropertiesDialog(it) },
                     )
                 },
                 content = { bottomInset ->

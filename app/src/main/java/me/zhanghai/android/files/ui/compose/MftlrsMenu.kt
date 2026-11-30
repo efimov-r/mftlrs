@@ -45,12 +45,11 @@ fun MftlrsDropdownMenu(
     )
 }
 
-// Пункт меню: значок слева (null — без значка: меню крошки, пока его не продумали), текст; isDestructive («Удалить») —
-// текст и значок красным. Закрывает меню вызывающий
+// Пункт меню: значок слева, текст; isDestructive («Удалить») — текст и значок красным. Закрывает меню вызывающий
 @Composable
 fun MftlrsMenuItem(
     @StringRes textRes: Int,
-    @DrawableRes iconRes: Int?,
+    @DrawableRes iconRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isDestructive: Boolean = false,
@@ -67,7 +66,7 @@ fun MftlrsMenuItem(
         text = { Text(stringResource(textRes)) },
         onClick = onClick,
         modifier = modifier,
-        leadingIcon = iconRes?.let { { Icon(painterResource(it), contentDescription = null) } },
+        leadingIcon = { Icon(painterResource(iconRes), contentDescription = null) },
         trailingIcon = trailingIcon,
         colors = colors,
     )

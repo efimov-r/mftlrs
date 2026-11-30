@@ -5,7 +5,9 @@
 
 package me.zhanghai.android.files.filelist.ui
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -38,8 +40,11 @@ import java8.nio.file.Path
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.data.BreadcrumbData
+import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSourceKind
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
+import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
+import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
 
 // Хлебные крошки главного экрана — перенос BreadcrumbLayout и menu/file_list_breadcrumb.xml
 
@@ -54,6 +59,7 @@ internal fun FileListBreadcrumbs(
     onNavigate: (Path) -> Unit,
     onCopyPath: (Path) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
+    onShowProperties: (Path) -> Unit,
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -98,12 +104,15 @@ internal fun FileListBreadcrumbs(
                 },
                 onCopyPath = { onCopyPath(path) },
                 onOpenInNewTask = { onOpenInNewTask(path) },
+                onShowProperties = { onShowProperties(path) },
             )
         }
     }
 }
 
-// Крошка: имя и стрелка (кроме последней); долгое нажатие — меню
+// Крошка: имя и стрелка (кроме последней). Долгое нажатие пальцем — как у файла: крошка поднимается над затемнённым
+// экраном капсулой, меню у неё, в широком окне — у места нажатия (MftlrsContextMenuHost); мышью (и без слоя — превью) —
+// меню под крошкой, без подъёма и вибрации
 @Composable
 private fun BreadcrumbItem(
     name: String,
@@ -112,8 +121,11 @@ private fun BreadcrumbItem(
     onClick: () -> Unit,
     onCopyPath: () -> Unit,
     onOpenInNewTask: () -> Unit,
+    onShowProperties: () -> Unit,
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled = true)
     val color = if (isSelected) { // textColorPrimary / textColorSecondary по state_activated
         MaterialTheme.colorScheme.onSurface
     } else {
@@ -124,9 +136,19 @@ private fun BreadcrumbItem(
         Row(
             modifier = Modifier
                 .height(ITEM_HEIGHT)
+                .mftlrsContextMenuSource(contextMenu)
                 .clip(ITEM_SHAPE)
                 .combinedClickable(
-                    onLongClick = { isMenuExpanded = true },
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    hapticFeedbackEnabled = false, // вибрация — при подъёме крошки (MftlrsContextMenuSource.open)
+                    onLongClick = {
+                        val kind = MftlrsContextMenuSourceKind.CHIP
+                        val isLifted = contextMenu.open(contextMenu.pressPosition, kind) { close ->
+                            BreadcrumbMenuContent(close, onCopyPath, onOpenInNewTask, onShowProperties)
+                        }
+                        if (!isLifted) isMenuExpanded = true
+                    },
                     onClick = onClick,
                 )
                 .padding(start = ITEM_PADDING_START, end = 4.dp),
@@ -148,27 +170,46 @@ private fun BreadcrumbItem(
                 )
             }
         }
-        // Без значков: меню крошки продумаем отдельно (владелец, 2026-11-30; docs/ai/todo.md)
         MftlrsDropdownMenu(
             expanded = isMenuExpanded,
             onDismissRequest = { isMenuExpanded = false },
         ) {
-            MftlrsMenuItem(
-                textRes = R.string.file_list_breadcrumb_action_copy_path,
-                iconRes = null,
-                onClick = {
-                    isMenuExpanded = false
-                    onCopyPath()
-                },
-            )
-            MftlrsMenuItem(
-                textRes = R.string.file_list_breadcrumb_action_open_in_new_task,
-                iconRes = null,
-                onClick = {
-                    isMenuExpanded = false
-                    onOpenInNewTask()
-                },
-            )
+            BreadcrumbMenuContent({ isMenuExpanded = false }, onCopyPath, onOpenInNewTask, onShowProperties)
         }
     }
+}
+
+// Пункты меню крошки; значки — те же, что у этих действий в ⋮ сверху и в меню файла. Пункт сначала закрывает меню, потом
+// действует
+@Composable
+private fun BreadcrumbMenuContent(
+    onDismiss: () -> Unit,
+    onCopyPath: () -> Unit,
+    onOpenInNewTask: () -> Unit,
+    onShowProperties: () -> Unit,
+) {
+    MftlrsMenuItem(
+        textRes = R.string.file_list_breadcrumb_action_copy_path,
+        iconRes = R.drawable.link_icon_control_normal_24dp,
+        onClick = {
+            onDismiss()
+            onCopyPath()
+        },
+    )
+    MftlrsMenuItem(
+        textRes = R.string.file_list_breadcrumb_action_open_in_new_task,
+        iconRes = R.drawable.open_in_new_icon_control_normal_24dp,
+        onClick = {
+            onDismiss()
+            onOpenInNewTask()
+        },
+    )
+    MftlrsMenuItem(
+        textRes = R.string.file_item_action_properties,
+        iconRes = R.drawable.information_icon_white_24dp,
+        onClick = {
+            onDismiss()
+            onShowProperties()
+        },
+    )
 }
