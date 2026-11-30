@@ -137,7 +137,7 @@ fun MftlrsIconButton(
     )
 }
 
-// Переключатель-значок: включённый — на «таблетке»; при нажатии бледнеет вместе с ней
+// Переключатель-значок; при нажатии бледнеет целиком. Включённый в mftlrs — без фона: свой значок цвета primary
 @Composable
 fun MftlrsIconToggleButton(
     checked: Boolean,

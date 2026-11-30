@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
@@ -253,8 +254,9 @@ internal fun FileListTopBar(
     }
 }
 
-// Кнопка режима выбора: включённая — на «таблетке» secondaryContainer. Видна, если можно выбрать несколько
-// или режим уже включён (выбор одного файла для другого приложения — «Выбрать» в меню файла)
+// Кнопка режима выбора: выключенная — пустой квадрат, включённая — квадрат с галочкой цвета primary, без фона.
+// Видна, если можно выбрать несколько или режим уже включён (выбор одного файла для другого приложения — «Выбрать» в
+// меню файла)
 @Composable
 private fun SelectionToggle(
     isChecked: Boolean,
@@ -269,12 +271,18 @@ private fun SelectionToggle(
         modifier = Modifier.semantics { contentDescription = description },
         colors = IconButtonDefaults.iconToggleButtonColors(
             contentColor = colorScheme.onSurface,
-            checkedContainerColor = colorScheme.secondaryContainer,
-            checkedContentColor = colorScheme.onSecondaryContainer,
+            checkedContainerColor = Color.Transparent,
+            checkedContentColor = colorScheme.primary,
         ),
     ) {
         Icon(
-            painter = painterResource(R.drawable.check_box_icon_control_normal_24dp),
+            painter = painterResource(
+                if (isChecked) {
+                    R.drawable.check_box_icon_control_normal_24dp
+                } else {
+                    R.drawable.check_box_outline_blank_icon_control_normal_24dp
+                }
+            ),
             contentDescription = null,
         )
     }

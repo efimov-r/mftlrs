@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -201,10 +202,15 @@ private fun Island(
                                 Text(stringResource(action.titleRes))
                             }
                         } else {
+                            val isSelectAll = action == FileListSelectionAction.SELECT_ALL
                             IslandButton(
-                                iconRes = action.iconRes,
+                                iconRes = if (isSelectAll && state.isAllSelected) {
+                                    R.drawable.select_all_checked_icon_control_normal_24dp
+                                } else {
+                                    action.iconRes
+                                },
                                 descriptionRes = action.titleRes,
-                                isChecked = if (action == FileListSelectionAction.SELECT_ALL) state.isAllSelected else null,
+                                isChecked = if (isSelectAll) state.isAllSelected else null,
                                 onClick = { onAction(action) },
                             )
                         }
@@ -246,7 +252,8 @@ internal fun selectionCountsText(counts: SelectionCounts): String {
     return parts.joinToString(stringResource(R.string.file_list_subtitle_separator))
 }
 
-// Кнопка островка: крупнее кнопок панелей. isChecked — переключатель («Выбрать все»), включённый — на «таблетке»
+// Кнопка островка: крупнее кнопок панелей. isChecked — переключатель («Выбрать все»), включённый — значок цвета
+// primary без фона, как кнопка выделения сверху
 @Composable
 private fun IslandButton(
     @DrawableRes iconRes: Int,
@@ -282,8 +289,8 @@ private fun IslandButton(
             modifier = modifier,
             colors = IconButtonDefaults.iconToggleButtonColors(
                 contentColor = colorScheme.onSurface,
-                checkedContainerColor = colorScheme.secondaryContainer,
-                checkedContentColor = colorScheme.onSecondaryContainer,
+                checkedContainerColor = Color.Transparent,
+                checkedContentColor = colorScheme.primary,
             ),
         ) {
             icon()
