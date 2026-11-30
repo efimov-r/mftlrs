@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,9 +113,10 @@ internal fun FileListBreadcrumbs(
     }
 }
 
-// Крошка: имя и стрелка (кроме последней). Долгое нажатие пальцем — как у файла: крошка поднимается над затемнённым
-// экраном капсулой, меню у неё, в широком окне — у места нажатия (MftlrsContextMenuHost); мышью (и без слоя — превью) —
-// меню под крошкой, без подъёма и вибрации
+// Крошка: имя и стрелка (кроме последней). Активная (текущая папка) — имя цвета primary и полоска под ним, как у
+// выбранной вкладки «Свойств»; без фона, как включённые кнопки (decisions.md). Долгое нажатие пальцем — как у файла:
+// крошка поднимается над затемнённым экраном карточкой, меню у неё, в широком окне — у места нажатия
+// (MftlrsContextMenuHost); мышью (и без слоя — превью) — меню под крошкой, без подъёма и вибрации
 @Composable
 private fun BreadcrumbItem(
     name: String,
@@ -125,16 +128,18 @@ private fun BreadcrumbItem(
     onShowProperties: () -> Unit,
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
+    var nameWidth by remember { mutableStateOf(0.dp) } // ширина полоски под именем активной
     val interactionSource = remember { MutableInteractionSource() }
     val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled = true)
     val pressFade = mftlrsPressFade(RectangleShape) // текст без фона — бледнеет; наведение и фокус — по форме крошки
-    val color = if (isSelected) { // textColorPrimary / textColorSecondary по state_activated
-        MaterialTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val density = LocalDensity.current
+    val colorScheme = MaterialTheme.colorScheme
 
-    Box {
+    // Во всю высоту ряда: полоска активной — у нижнего края, как у вкладок «Свойств»
+    Box(
+        modifier = Modifier.height(ROW_HEIGHT),
+        contentAlignment = Alignment.CenterStart,
+    ) {
         Row(
             modifier = Modifier
                 .height(ITEM_HEIGHT)
@@ -159,18 +164,28 @@ private fun BreadcrumbItem(
             Text(
                 text = name,
                 modifier = Modifier.padding(end = if (isLast) 8.dp else 4.dp), // у стрелки было marginStart -4dp
-                color = color,
+                color = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleSmall, // TextAppearance.Design.Tab: 14sp, medium
+                onTextLayout = { nameWidth = with(density) { it.size.width.toDp() } },
             )
             if (!isLast) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_end_icon_white_24dp),
                     contentDescription = null,
-                    tint = color,
+                    tint = colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        // Вне Row: поднятая для меню крошка уходит без полоски
+        if (isSelected) {
+            TabRowDefaults.PrimaryIndicator(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = ITEM_PADDING_START),
+                width = nameWidth,
+            )
         }
         MftlrsDropdownMenu(
             expanded = isMenuExpanded,

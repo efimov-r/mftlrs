@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -114,7 +113,7 @@ enum class MftlrsContextMenuSourceKind(
 ) {
     ROW(8.dp, isMenuAtStart = true, minScale = 1f, liftedShape = LIFT_SHAPE), // строка списка — карточка с отступами
     TILE((-4).dp, isMenuAtStart = false, minScale = MIN_TILE_SCALE, liftedShape = LIFT_SHAPE), // плитка — чуть больше
-    CHIP((-4).dp, isMenuAtStart = false, minScale = 1f, liftedShape = CircleShape), // крошка — чуть больше, капсулой
+    CHIP((-4).dp, isMenuAtStart = false, minScale = 1f, liftedShape = LIFT_SHAPE), // крошка — чуть больше
 }
 
 // Слой меню для элементов внутри MftlrsContextMenuHost; null — слоя нет (превью), меню показывает элемент сам
