@@ -131,4 +131,50 @@ class FileItemMenuActionsTest {
             fileItemMenuActions(directory("/d/sub"), false, pick),
         )
     }
+
+    // Ряд кнопок: его действия уходят из групп, опустевшие группы пропадают
+    @Test
+    fun layout_fileRow() {
+        assertEquals(
+            FileItemMenuLayout(
+                row = listOf(CUT, COPY, RENAME, SHARE),
+                groups = listOf(
+                    listOf(SELECT),
+                    listOf(OPEN_WITH),
+                    listOf(CREATE_LINK),
+                    listOf(ARCHIVE),
+                    listOf(COPY_PATH, CREATE_SHORTCUT, PROPERTIES),
+                    listOf(DELETE),
+                ),
+            ),
+            fileItemMenuLayout(file("/d/a.txt"), false, null),
+        )
+    }
+
+    // У папки нет «Поделиться» — три кнопки; внутри архива — только чтение: «Копировать» и «Поделиться»
+    @Test
+    fun layout_directoryAndInsideArchive() {
+        assertEquals(listOf(CUT, COPY, RENAME), fileItemMenuLayout(directory("/d/sub"), false, null).row)
+        assertEquals(
+            listOf(COPY, SHARE),
+            fileItemMenuLayout(fileItem(archivePath("/d/b.zip", "x.txt")), false, null).row,
+        )
+    }
+
+    // Одна кнопка — не ряд: при выборе для другого приложения «Переименовать» остаётся пунктом
+    @Test
+    fun layout_singleAction_noRow() {
+        val pick = pickOptions(PickOptions.Mode.OPEN_FILE)
+        val file = file("/d/a.txt")
+
+        assertEquals(
+            FileItemMenuLayout(emptyList(), fileItemMenuActions(file, false, pick)),
+            fileItemMenuLayout(file, false, pick),
+        )
+    }
+
+    @Test
+    fun layout_selectionMode_noMenu() {
+        assertEquals(FileItemMenuLayout(emptyList(), emptyList()), fileItemMenuLayout(file("/d/a.txt"), true, null))
+    }
 }
