@@ -211,15 +211,20 @@ internal data class FileItemMenuLayout(
     val groups: List<List<FileItemMenuAction>>,
 )
 
-// Порядок кнопок ряда — как в островке выделения. Одна кнопка — не ряд: при выборе для другого приложения остаётся
-// только «Переименовать», внутри архива у папки — только «Копировать»; они остаются пунктами в своих группах
+// Ряд начинается с этих трёх, порядок — как в островке выделения: у файла, папки и ссылки они на одних местах.
+// Нет хоть одной — ряда нет, все три остаются пунктами в своих группах: внутри архива и на ФС только для чтения
+// остаётся одно «Копировать», при выборе для другого приложения — одно «Переименовать»
 private val MENU_ROW_ACTIONS = listOf(
     FileItemMenuAction.CUT,
     FileItemMenuAction.COPY,
     FileItemMenuAction.RENAME,
-    FileItemMenuAction.SHARE,
 )
-private const val MIN_MENU_ROW_SIZE = 2
+// Четвёртая кнопка — первое, что есть в меню: у файла «Поделиться», у папки (и ссылки на неё) «Добавить закладку».
+// У битой ссылки нет ни того, ни другого — кнопок три
+private val MENU_ROW_LAST_ACTIONS = listOf(
+    FileItemMenuAction.SHARE,
+    FileItemMenuAction.ADD_BOOKMARK,
+)
 
 internal fun fileItemMenuLayout(
     file: FileItem,
@@ -227,9 +232,10 @@ internal fun fileItemMenuLayout(
     pickOptions: PickOptions?,
 ): FileItemMenuLayout {
     val groups = fileItemMenuActions(file, isSelectionMode, pickOptions)
-    val row = MENU_ROW_ACTIONS.filter { action -> groups.any { action in it } }
-    if (row.size < MIN_MENU_ROW_SIZE) return FileItemMenuLayout(emptyList(), groups)
+    val isInMenu = { action: FileItemMenuAction -> groups.any { action in it } }
+    if (!MENU_ROW_ACTIONS.all(isInMenu)) return FileItemMenuLayout(emptyList(), groups)
 
+    val row = MENU_ROW_ACTIONS + listOfNotNull(MENU_ROW_LAST_ACTIONS.firstOrNull(isInMenu))
     return FileItemMenuLayout(row, groups.map { it - row }.filter { it.isNotEmpty() })
 }
 

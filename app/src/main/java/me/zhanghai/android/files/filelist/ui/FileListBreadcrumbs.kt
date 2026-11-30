@@ -16,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,13 +32,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.data.BreadcrumbData
+import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 
 // Хлебные крошки главного экрана — перенос BreadcrumbLayout и menu/file_list_breadcrumb.xml
 
@@ -149,19 +148,22 @@ private fun BreadcrumbItem(
                 )
             }
         }
-        DropdownMenu(
+        // Без значков: меню крошки продумаем отдельно (владелец, 2026-11-30; docs/ai/todo.md)
+        MftlrsDropdownMenu(
             expanded = isMenuExpanded,
             onDismissRequest = { isMenuExpanded = false },
         ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.file_list_breadcrumb_action_copy_path)) },
+            MftlrsMenuItem(
+                textRes = R.string.file_list_breadcrumb_action_copy_path,
+                iconRes = null,
                 onClick = {
                     isMenuExpanded = false
                     onCopyPath()
                 },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.file_list_breadcrumb_action_open_in_new_task)) },
+            MftlrsMenuItem(
+                textRes = R.string.file_list_breadcrumb_action_open_in_new_task,
+                iconRes = null,
                 onClick = {
                     isMenuExpanded = false
                     onOpenInNewTask()

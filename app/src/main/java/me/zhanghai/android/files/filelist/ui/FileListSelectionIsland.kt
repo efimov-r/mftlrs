@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -55,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.SelectionCounts
+import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 
 // Островок выделения: плавает внизу по центру, пока включён режим выбора, и без отметок — «Ничего не выбрано» и
 // «Выбрать все»; «Выбрать» («Сохранить») неактивна, пока ничего не отмечено. Сверху слева — что
@@ -307,22 +307,17 @@ private fun IslandOverflowMenu(
             isChecked = null,
             onClick = { isExpanded = true },
         )
-        DropdownMenu(
+        MftlrsDropdownMenu(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
         ) {
             actions.forEach { action ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(action.titleRes)) },
+                MftlrsMenuItem(
+                    textRes = action.titleRes,
+                    iconRes = action.iconRes,
                     onClick = {
                         isExpanded = false
                         onAction(action)
-                    },
-                    leadingIcon = {
-                        Icon(
-                            painter = painterResource(action.iconRes),
-                            contentDescription = null,
-                        )
                     },
                     trailingIcon = if (action == FileListSelectionAction.SELECT_ALL) {
                         { Checkbox(checked = isAllSelected, onCheckedChange = null) }

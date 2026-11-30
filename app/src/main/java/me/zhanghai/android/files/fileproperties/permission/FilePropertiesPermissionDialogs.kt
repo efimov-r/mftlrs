@@ -27,7 +27,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -76,6 +75,7 @@ import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
+import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -349,7 +349,7 @@ private fun ModeBitsField(
             label = stringResource(labelRes),
             text = if (checkedNames.isEmpty()) stringResource(R.string.none) else ListFormatter.getInstance().format(checkedNames),
         ) { isExpanded = true }
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        MftlrsDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             bits.forEachIndexed { index, bit ->
                 DropdownMenuItem(
                     text = { Text(names[index]) },

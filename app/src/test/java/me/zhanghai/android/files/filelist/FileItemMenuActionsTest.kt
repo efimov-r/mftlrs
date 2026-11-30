@@ -132,7 +132,7 @@ class FileItemMenuActionsTest {
         )
     }
 
-    // Ряд кнопок: его действия уходят из групп, опустевшие группы пропадают
+    // Ряд кнопок у файла: три постоянные и «Поделиться»; его действия уходят из групп, опустевшие группы пропадают
     @Test
     fun layout_fileRow() {
         assertEquals(
@@ -151,22 +151,32 @@ class FileItemMenuActionsTest {
         )
     }
 
-    // У папки нет «Поделиться» — три кнопки; внутри архива — только чтение: «Копировать» и «Поделиться»
+    // У папки и ссылки на папку четвёртая — «Добавить закладку», у битой ссылки четвёртой нет
     @Test
-    fun layout_directoryAndInsideArchive() {
-        assertEquals(listOf(CUT, COPY, RENAME), fileItemMenuLayout(directory("/d/sub"), false, null).row)
+    fun layout_directoryAndLinksRow() {
+        val directoryLayout = fileItemMenuLayout(directory("/d/sub"), false, null)
+
+        assertEquals(listOf(CUT, COPY, RENAME, ADD_BOOKMARK), directoryLayout.row)
+        assertEquals(listOf(COPY_PATH, CREATE_SHORTCUT, PROPERTIES), directoryLayout.groups[3])
         assertEquals(
-            listOf(COPY, SHARE),
-            fileItemMenuLayout(fileItem(archivePath("/d/b.zip", "x.txt")), false, null).row,
+            directoryLayout,
+            fileItemMenuLayout(link("/d/link", "sub", isTargetDirectory = true), false, null),
         )
+        assertEquals(listOf(CUT, COPY, RENAME), fileItemMenuLayout(brokenLink("/d/link"), false, null).row)
     }
 
-    // Одна кнопка — не ряд: при выборе для другого приложения «Переименовать» остаётся пунктом
+    // Не все три — ряда нет, все пункты в группах: внутри архива только «Копировать», при выборе для другого
+    // приложения только «Переименовать»
     @Test
-    fun layout_singleAction_noRow() {
+    fun layout_incompleteRow_noRow() {
+        val entry = fileItem(archivePath("/d/b.zip", "x.txt"))
         val pick = pickOptions(PickOptions.Mode.OPEN_FILE)
         val file = file("/d/a.txt")
 
+        assertEquals(
+            FileItemMenuLayout(emptyList(), fileItemMenuActions(entry, false, null)),
+            fileItemMenuLayout(entry, false, null),
+        )
         assertEquals(
             FileItemMenuLayout(emptyList(), fileItemMenuActions(file, false, pick)),
             fileItemMenuLayout(file, false, pick),

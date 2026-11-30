@@ -97,8 +97,6 @@ private const val CARD_FADE_FACTOR = 3f // фон поднятого элеме�
 
 private val MARGIN = 8.dp // от системных панелей, клавиатуры и краёв окна
 private val GAP = 8.dp // между элементом и меню
-private val MENU_MIN_WIDTH = 112.dp // как у DropdownMenu M3
-private val MENU_MAX_WIDTH = 344.dp // пункты M3 не шире 280 dp; шире просит ряд кнопок меню файла (в 360 dp влезает)
 private val MENU_MIN_HEIGHT = 144.dp // три пункта; меньше не сжимается — наезжает на элемент
 private val MENU_VERTICAL_PADDING = 8.dp
 private val LIFT_ELEVATION = 8.dp
@@ -335,7 +333,7 @@ private fun ContextMenuOverlay(
     val close = remember(state) { { state.dismiss() } }
     val scrimColor = MaterialTheme.colorScheme.scrim
     val cardColor = MaterialTheme.colorScheme.surfaceBright
-    val menuShape = MaterialTheme.shapes.large
+    val menuShape = MFTLRS_MENU_SHAPE // как у всех меню
 
     Box(
         modifier = Modifier
@@ -383,9 +381,7 @@ private fun ContextMenuOverlay(
                 right = constraints.maxWidth - insets.right - margin,
                 bottom = constraints.maxHeight - insets.bottom - margin,
             )
-            val menuWidth = menuMeasurable.maxIntrinsicWidth(area.height.coerceAtLeast(0))
-                .coerceIn(MENU_MIN_WIDTH.roundToPx(), MENU_MAX_WIDTH.roundToPx())
-                .coerceAtMost(area.width.coerceAtLeast(0))
+            val menuWidth = MFTLRS_MENU_WIDTH.roundToPx().coerceAtMost(area.width.coerceAtLeast(0)) // как у всех меню
             val menuSize = IntSize(menuWidth, menuMeasurable.maxIntrinsicHeight(menuWidth))
             val kind = request.kind
             val liftedScale = if (bounds.width > 0f) (bounds.width - 2 * kind.liftedInset.toPx()) / bounds.width else 1f

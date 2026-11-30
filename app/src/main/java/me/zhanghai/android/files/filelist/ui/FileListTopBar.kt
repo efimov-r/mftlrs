@@ -19,8 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -58,6 +56,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.terminal.Termux
+import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.page.MftlrsPageAnchor
 import me.zhanghai.android.files.ui.page.mftlrsPageAnchor
 
@@ -425,48 +425,46 @@ private fun OverflowMenu(
                 isExpanded = true
             },
         )
-        DropdownMenu(
+        MftlrsDropdownMenu(
             expanded = isExpanded,
             onDismissRequest = { isExpanded = false },
         ) {
-            MenuItem(R.string.file_list_action_new_task, R.drawable.open_in_new_icon_control_normal_24dp) {
-                select(FileListTopBarAction.NEW_TASK)
-            }
-            MenuItem(R.string.file_list_action_navigate_to, R.drawable.drive_file_move_icon_control_normal_24dp) {
-                select(FileListTopBarAction.NAVIGATE_TO)
-            }
-            MenuItem(R.string.refresh, R.drawable.refresh_icon_control_normal_24dp) {
-                select(FileListTopBarAction.REFRESH)
-            }
+            MftlrsMenuItem(
+                R.string.file_list_action_new_task,
+                R.drawable.open_in_new_icon_control_normal_24dp,
+                onClick = { select(FileListTopBarAction.NEW_TASK) },
+            )
+            MftlrsMenuItem(
+                R.string.file_list_action_navigate_to,
+                R.drawable.drive_file_move_icon_control_normal_24dp,
+                onClick = { select(FileListTopBarAction.NAVIGATE_TO) },
+            )
+            MftlrsMenuItem(
+                R.string.refresh,
+                R.drawable.refresh_icon_control_normal_24dp,
+                onClick = { select(FileListTopBarAction.REFRESH) },
+            )
             // Не content_copy: его не спутать с «Копировать» файлов в островке и буфере
-            MenuItem(R.string.file_list_action_copy_path, R.drawable.link_icon_control_normal_24dp) {
-                select(FileListTopBarAction.COPY_PATH)
-            }
+            MftlrsMenuItem(
+                R.string.file_list_action_copy_path,
+                R.drawable.link_icon_control_normal_24dp,
+                onClick = { select(FileListTopBarAction.COPY_PATH) },
+            )
             // Архив, сеть, SAF Termux не откроет; папки только для root — откроет с ошибкой, её покажет Termux
             if (state.isLinuxPath && isTermuxReady) {
-                MenuItem(R.string.file_list_action_open_in_termux, R.drawable.terminal_icon_control_normal_24dp) {
-                    select(FileListTopBarAction.OPEN_IN_TERMUX)
-                }
+                MftlrsMenuItem(
+                    R.string.file_list_action_open_in_termux,
+                    R.drawable.terminal_icon_control_normal_24dp,
+                    onClick = { select(FileListTopBarAction.OPEN_IN_TERMUX) },
+                )
             }
-            MenuItem(R.string.file_list_action_add_bookmark, R.drawable.bookmark_add_icon_control_normal_24dp) {
-                select(FileListTopBarAction.ADD_BOOKMARK)
-            }
+            MftlrsMenuItem(
+                R.string.file_list_action_add_bookmark,
+                R.drawable.bookmark_add_icon_control_normal_24dp,
+                onClick = { select(FileListTopBarAction.ADD_BOOKMARK) },
+            )
         }
     }
-}
-
-// Пункт меню с иконкой слева — как в ⋮ островка выделения
-@Composable
-private fun MenuItem(
-    @StringRes textRes: Int,
-    @DrawableRes iconRes: Int,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(stringResource(textRes)) },
-        onClick = onClick,
-        leadingIcon = { Icon(painterResource(iconRes), contentDescription = null) },
-    )
 }
 
 // Иконка панели: цвет — ?colorControlNormal темы панели (textColorPrimary, то есть onSurface); недоступная —

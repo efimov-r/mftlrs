@@ -16,7 +16,6 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,19 +31,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
@@ -66,35 +60,21 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.IntrinsicMeasurable
-import androidx.compose.ui.layout.IntrinsicMeasureScope
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.layout.MeasurePolicy
-import androidx.compose.ui.layout.MeasureResult
-import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.constrainHeight
-import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.imageLoader
 import me.zhanghai.android.files.R
@@ -114,7 +94,11 @@ import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.fileItemMenuLayout
 import me.zhanghai.android.files.provider.common.isEncrypted
+import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_SHAPE
+import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_WIDTH
 import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSource
+import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
+import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSourceKind
 import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
 import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
@@ -130,9 +114,10 @@ private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary
 private const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f
 private const val OUTLINE_ALPHA = 0.12f // material_on_surface_stroke
 
+private const val MENU_ROW_SLOT_COUNT = 4
 private val MENU_ROW_PADDING = 4.dp
-private val MENU_ROW_BUTTON_MIN_WIDTH = 64.dp
-private val MENU_ROW_LABEL_MIN_SIZE = 8.sp
+private val MENU_ROW_BUTTON_SIZE = 56.dp // как кнопки островка выделения
+private val MENU_ROW_ICON_SIZE = 32.dp
 
 @Composable
 internal fun FileListItem(
@@ -226,26 +211,27 @@ private data class FileItemUi(
     @DrawableRes val badgeRes: Int?,
 )
 
-// Пункты контекстного меню элемента; какие видны и какие в ряду кнопок — fileItemMenuLayout. DELETE — красным
+// Пункты контекстного меню элемента; какие видны и какие в ряду кнопок — fileItemMenuLayout. Значок — один на действие
+// во всём приложении: те же, что у кнопки режима выбора, в ⋮ сверху и в островке выделения. DELETE — красным
 internal enum class FileItemMenuAction(
     @StringRes val titleRes: Int,
-    @DrawableRes val iconRes: Int? = null, // у кнопок ряда; пункты списка — без иконок
+    @DrawableRes val iconRes: Int,
     val isDestructive: Boolean = false,
 ) {
-    SELECT(R.string.select),
-    OPEN_WITH(R.string.file_item_action_open_with),
+    SELECT(R.string.select, R.drawable.check_box_icon_control_normal_24dp),
+    OPEN_WITH(R.string.file_item_action_open_with, R.drawable.apps_icon_control_normal_24dp), // выбор приложения
     SHARE(R.string.share, R.drawable.share_icon_control_normal_24dp),
     CUT(R.string.cut, R.drawable.cut_icon_control_normal_24dp),
     COPY(R.string.copy, R.drawable.copy_icon_control_normal_24dp),
-    CREATE_LINK(R.string.file_item_action_create_symbolic_link),
+    CREATE_LINK(R.string.file_item_action_create_symbolic_link, R.drawable.add_link_icon_control_normal_24dp),
     RENAME(R.string.rename, R.drawable.edit_icon_control_normal_24dp), // edit_icon полупрозрачная: Icon оставляет альфу
-    ARCHIVE(R.string.file_item_action_archive),
-    EXTRACT(R.string.file_item_action_extract),
-    COPY_PATH(R.string.file_item_action_copy_path),
-    ADD_BOOKMARK(R.string.file_item_action_add_bookmark),
-    CREATE_SHORTCUT(R.string.file_item_action_create_shortcut),
-    PROPERTIES(R.string.file_item_action_properties),
-    DELETE(R.string.delete, isDestructive = true),
+    ARCHIVE(R.string.file_item_action_archive, R.drawable.archive_icon_control_normal_24dp),
+    EXTRACT(R.string.file_item_action_extract, R.drawable.extract_icon_control_normal_24dp),
+    COPY_PATH(R.string.file_item_action_copy_path, R.drawable.link_icon_control_normal_24dp), // как в ⋮: не content_copy
+    ADD_BOOKMARK(R.string.file_item_action_add_bookmark, R.drawable.bookmark_add_icon_control_normal_24dp),
+    CREATE_SHORTCUT(R.string.file_item_action_create_shortcut, R.drawable.add_to_home_screen_icon_control_normal_24dp),
+    PROPERTIES(R.string.file_item_action_properties, R.drawable.information_icon_white_24dp),
+    DELETE(R.string.delete, R.drawable.delete_icon_control_normal_24dp, isDestructive = true),
 }
 
 private class FileItemMenuItem(
@@ -645,7 +631,7 @@ private fun FileItemContainer(
         content()
 
         Box(modifier = Modifier.offset { menuOffset }) { // точка нажатия — якорь меню
-            DropdownMenu(
+            MftlrsDropdownMenu(
                 expanded = isMenuExpanded,
                 onDismissRequest = { isMenuExpanded = false },
             ) {
@@ -681,17 +667,14 @@ private fun FileItemMenuContent(
     menu.groups.forEachIndexed { index, group ->
         if (index > 0) MenuGroupDivider()
         group.forEach { item ->
-            DropdownMenuItem(
-                text = { Text(stringResource(item.action.titleRes)) },
+            MftlrsMenuItem(
+                textRes = item.action.titleRes,
+                iconRes = item.action.iconRes,
                 onClick = {
                     onDismiss()
                     item.onClick()
                 },
-                colors = if (item.action.isDestructive) {
-                    MenuDefaults.itemColors(textColor = MaterialTheme.colorScheme.error)
-                } else {
-                    MenuDefaults.itemColors()
-                },
+                isDestructive = item.action.isDestructive,
             )
         }
     }
@@ -702,8 +685,9 @@ private fun MenuGroupDivider() {
     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 }
 
-// Ряд кнопок над пунктами меню: иконка, под ней подпись. Кнопки одной ширины: Row с весами просит у меню ширину по
-// самой длинной подписи, меню ограничивает её своей шириной — тогда длинная подпись мельче
+// Ряд кнопок над пунктами меню — одни значки, без подписей (проба, владелец, 2026-11-30), крупнее значков пунктов, как
+// в островке выделения; название — для TalkBack. Четыре места одной ширины: кнопок три (битая ссылка) — последнее
+// место пустое, остальные не сдвигаются
 @Composable
 private fun FileItemMenuRow(
     items: List<FileItemMenuItem>,
@@ -714,94 +698,29 @@ private fun FileItemMenuRow(
             .fillMaxWidth()
             .padding(horizontal = MENU_ROW_PADDING),
     ) {
-        items.forEach { item ->
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .widthIn(min = MENU_ROW_BUTTON_MIN_WIDTH)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button) {
-                        onDismiss()
-                        item.onClick()
-                    }
-                    .padding(horizontal = 2.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+        repeat(MENU_ROW_SLOT_COUNT) { index ->
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center,
             ) {
-                item.action.iconRes?.let { iconRes ->
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = null, // подпись рядом
-                    )
+                items.getOrNull(index)?.let { item ->
+                    IconButton(
+                        onClick = {
+                            onDismiss()
+                            item.onClick()
+                        },
+                        modifier = Modifier.size(MENU_ROW_BUTTON_SIZE),
+                    ) {
+                        Icon(
+                            painter = painterResource(item.action.iconRes),
+                            contentDescription = stringResource(item.action.titleRes),
+                            modifier = Modifier.size(MENU_ROW_ICON_SIZE),
+                        )
+                    }
                 }
-                MenuRowLabel(
-                    text = stringResource(item.action.titleRes),
-                    modifier = Modifier.padding(top = 4.dp),
-                )
             }
         }
     }
-}
-
-// Подпись кнопки ряда в одну строку; не влезла — мельче, до MENU_ROW_LABEL_MIN_SIZE. Обычное начертание и без
-// разрядки: «Переименовать» должно влезть в четверть меню
-@Composable
-private fun MenuRowLabel(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    val style = MaterialTheme.typography.labelSmall.copy(
-        color = LocalContentColor.current,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.sp,
-        textAlign = TextAlign.Center,
-    )
-
-    Layout(
-        content = {
-            BasicText( // только для замера, не показывается
-                text = text,
-                modifier = Modifier.clearAndSetSemantics {},
-                style = style,
-                maxLines = 1,
-                softWrap = false,
-            )
-            BasicText(
-                text = text,
-                style = style,
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = MENU_ROW_LABEL_MIN_SIZE, maxFontSize = style.fontSize),
-            )
-        },
-        modifier = modifier,
-        measurePolicy = MenuRowLabelMeasurePolicy,
-    )
-}
-
-// Ширину для ряда (intrinsic) и высоту строки даёт подпись полного размера: что отвечает на такие запросы текст с
-// autoSize, не проверено. На экране — подпись с autoSize, по центру
-private object MenuRowLabelMeasurePolicy : MeasurePolicy {
-    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
-        val (full, fitted) = measurables
-        val placeable = fitted.measure(constraints.copy(minWidth = 0, minHeight = 0))
-        val width = constraints.constrainWidth(placeable.width)
-        val height = constraints.constrainHeight(maxOf(placeable.height, full.maxIntrinsicHeight(Constraints.Infinity)))
-
-        return layout(width, height) {
-            placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
-        }
-    }
-
-    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
-        measurables[0].minIntrinsicWidth(height)
-
-    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
-        measurables[0].maxIntrinsicWidth(height)
-
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
-        measurables[0].minIntrinsicHeight(Constraints.Infinity)
-
-    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
-        measurables[0].maxIntrinsicHeight(Constraints.Infinity)
 }
 
 // Запоминает место нажатия: там откроется меню. Правая кнопка мыши открывает меню, а до клика нажатие не доходит.
@@ -1025,12 +944,17 @@ private val previewMenu = FileItemMenu(
         FileItemMenuAction.SHARE,
     ).map { FileItemMenuItem(it) {} },
     groups = listOf(
-        listOf(FileItemMenuItem(FileItemMenuAction.SELECT) {}),
-        listOf(FileItemMenuItem(FileItemMenuAction.OPEN_WITH) {}),
-        listOf(FileItemMenuItem(FileItemMenuAction.ARCHIVE) {}),
-        listOf(FileItemMenuItem(FileItemMenuAction.PROPERTIES) {}),
-        listOf(FileItemMenuItem(FileItemMenuAction.DELETE) {}),
-    ),
+        listOf(FileItemMenuAction.SELECT),
+        listOf(FileItemMenuAction.OPEN_WITH),
+        listOf(FileItemMenuAction.CREATE_LINK),
+        listOf(FileItemMenuAction.ARCHIVE),
+        listOf(
+            FileItemMenuAction.COPY_PATH,
+            FileItemMenuAction.CREATE_SHORTCUT,
+            FileItemMenuAction.PROPERTIES,
+        ),
+        listOf(FileItemMenuAction.DELETE),
+    ).map { group -> group.map { FileItemMenuItem(it) {} } },
 )
 
 @Composable
@@ -1149,19 +1073,18 @@ private fun FileGridItemDarkPreview() {
     MftlrsTheme(darkTheme = true) { PreviewGridItems() }
 }
 
-// Меню файла, как в MftlrsContextMenuHost: ширина по содержимому, 112–344 dp
+// Меню файла, как в MftlrsContextMenuHost: ширина MFTLRS_MENU_WIDTH, форма MFTLRS_MENU_SHAPE
 @Preview(name = "Меню файла", locale = "ru")
 @Composable
 private fun FileItemMenuPreview() {
     MftlrsTheme(darkTheme = false) {
         Surface(
-            shape = MaterialTheme.shapes.large,
+            shape = MFTLRS_MENU_SHAPE,
             color = MenuDefaults.containerColor,
         ) {
             Column(
                 modifier = Modifier
-                    .widthIn(min = 112.dp, max = 344.dp)
-                    .width(IntrinsicSize.Max)
+                    .width(MFTLRS_MENU_WIDTH)
                     .padding(vertical = 8.dp),
             ) {
                 FileItemMenuContent(previewMenu) {}
