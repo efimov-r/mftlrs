@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.compose.mftlrsPressedColor
+import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 
 // FAB главного экрана: открывает нижнюю панель мест. Пустое место слоя не забирает касания: список под ним работает
 @Composable
@@ -69,6 +71,12 @@ internal fun FileListFab(
                     },
                 containerColor = mftlrsPressedColor(MaterialTheme.colorScheme.secondaryContainer, interactionSource),
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = MFTLRS_ELEVATION_FLOATING,
+                    pressedElevation = MFTLRS_ELEVATION_FLOATING,
+                    focusedElevation = MFTLRS_ELEVATION_FLOATING,
+                    hoveredElevation = MFTLRS_ELEVATION_FLOATING,
+                ),
                 interactionSource = interactionSource,
             ) {
                 Icon(

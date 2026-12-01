@@ -33,13 +33,12 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
+import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_BAR
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 
 // Главный экран целиком в одном ComposeView — вместо CoordinatorLayout, AppBarLayout, PersistentBarLayout и
 // BottomBarLayout: панель с крошками сверху, список, нижняя панель, островок выделения и FAB поверх всего.
 // Части рисуют свои composable, здесь — только раскладка и отступы под системные панели
-
-private val BOTTOM_BAR_ELEVATION = 4.dp // design_appbar_elevation у BottomBarLayout
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -105,7 +104,7 @@ internal fun FileListScreen(
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = BOTTOM_BAR_ELEVATION,
+                    shadowElevation = MFTLRS_ELEVATION_BAR,
                 ) {
                     Box(
                         modifier = Modifier

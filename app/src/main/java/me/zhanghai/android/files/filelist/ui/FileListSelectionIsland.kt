@@ -56,6 +56,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
+import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 
 // Островок выделения: плавает внизу по центру, пока включён режим выбора, и без отметок — «Ничего не выбрано» и
 // «Выбрать все»; «Выбрать» («Сохранить») неактивна, пока ничего не отмечено. Сверху слева — что
@@ -73,7 +74,6 @@ private val PRIMARY_BUTTON_WIDTH = 120.dp // оценка кнопки с тек
 private val ISLAND_PADDING = 8.dp
 private val ISLAND_MAX_WIDTH = 640.dp
 private val SHAPE = RoundedCornerShape(28.dp)
-private val SHADOW_ELEVATION = 6.dp // как у FAB
 
 // Высота островка: под неё FileListContent поднимает последний элемент списка
 internal val SELECTION_ISLAND_HEIGHT = LABEL_TOP_PADDING + LABEL_HEIGHT + BUTTON_SIZE + BOTTOM_PADDING
@@ -165,7 +165,7 @@ private fun Island(
             .testTag("selectionIsland"),
         shape = SHAPE,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = SHADOW_ELEVATION,
+        shadowElevation = MFTLRS_ELEVATION_FLOATING,
     ) {
         // Ряд по центру: когда надпись шире ряда (одна-две кнопки), кнопки не прижаты влево
         Column(

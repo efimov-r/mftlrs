@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import androidx.core.graphics.Insets
+import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 import kotlin.math.roundToInt
 
 private const val SHOW_DURATION_MILLIS = 120
@@ -48,7 +49,6 @@ private const val HIDDEN_SCALE = 0.8f
 private const val Z_INDEX = 1f
 
 private val MARGIN = 8.dp // от краёв окна, системных панелей и клавиатуры
-private val ELEVATION = 3.dp // как у меню M3
 
 // Окно у кнопки (anchor) — слой в окне экрана, как PageSheet, а не своё окно (Popup, Dialog): координаты кнопки —
 // те же, «Назад» — BackHandler, клавиатура и смена высоты — как у панели. Под кнопкой, правым краем к ней, не выходит за
@@ -117,7 +117,7 @@ internal fun PagePopover(
                     .focusable(),
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer, // как у панели снизу
-                shadowElevation = ELEVATION,
+                shadowElevation = MFTLRS_ELEVATION_FLOATING,
                 content = content,
             )
         }

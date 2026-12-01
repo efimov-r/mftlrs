@@ -31,6 +31,11 @@ const val MFTLRS_DISABLED_ALPHA = 0.38f
 // MftlrsPage.scrimAlpha («Вид и сортировка» слабее)
 const val MFTLRS_SCRIM_ALPHA = 0.32f
 
+// Высоты (тени) — три уровня (владелец, 2026-12-01). Окна-страницы без тени: их отделяет затемнение
+val MFTLRS_ELEVATION_BAR = 4.dp // панель у края экрана: нижняя панель «Вставить», «Ссылка на …»
+val MFTLRS_ELEVATION_FLOATING = 6.dp // над списком: островок выделения, FAB, меню файла, окно у кнопки
+val MFTLRS_ELEVATION_LIFTED = 8.dp // поднятый пальцем элемент под контекстным меню
+
 // Тема Compose с палитрой из colors_mftlrs.xml — те же цвета, что у тем на Views (themes_mftlrs.xml).
 // isSystemInDarkTheme() видит ночной режим приложения: NightModeHelper задаёт localNightMode активити.
 // Волны (ripple) нет: clickable берёт подсветку из LocalIndication, у компонентов M3 волна выключена — их отклик дают

@@ -21,7 +21,7 @@
 
 ### Тень островка выделения плохо выглядит во время анимации появления
 - **Симптом:** при входе в режим выбора островок выезжает снизу, и пока идёт анимация, тень выглядит плохо (владелец, 2026-11-25, на телефоне). После окончания анимации — нормально. Как именно выглядит — уточнить у владельца или снять видео (`mobile_start_screen_recording`)
-- **Где:** `filelist/ui/FileListSelectionIsland.kt` — `AnimatedVisibility` с `slideInVertically + fadeIn` (~120), внутри `Surface` с `shadowElevation = SHADOW_ELEVATION` (~167). Предположение, не проверено: `fadeIn` рисует островок в слое с прозрачностью, и тень в этом слое обрезается — та же причина, что у FAB, решение там же: [gotchas.md](gotchas.md), «Тень обрезана во время `fadeIn` / `fadeOut`»; возможна и обрезка тени границей `AnimatedVisibility` при сдвиге
+- **Где:** `filelist/ui/FileListSelectionIsland.kt` — `AnimatedVisibility` с `slideInVertically + fadeIn` (~120), внутри `Surface` с `shadowElevation = MFTLRS_ELEVATION_FLOATING` (~167). Предположение, не проверено: `fadeIn` рисует островок в слое с прозрачностью, и тень в этом слое обрезается — та же причина, что у FAB, решение там же: [gotchas.md](gotchas.md), «Тень обрезана во время `fadeIn` / `fadeOut`»; возможна и обрезка тени границей `AnimatedVisibility` при сдвиге
 - **Статус:** открыт; поправить потом, отдельной задачей
 - **Что пробовали:** —
 

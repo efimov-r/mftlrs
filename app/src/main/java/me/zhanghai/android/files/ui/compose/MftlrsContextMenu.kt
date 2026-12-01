@@ -76,6 +76,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
+import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
+import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_LIFTED
 import me.zhanghai.android.files.ui.theme.MFTLRS_SCRIM_ALPHA
 import kotlin.math.roundToInt
 
@@ -100,8 +102,6 @@ private val MARGIN = 8.dp // от системных панелей, клави�
 private val GAP = 8.dp // между элементом и меню
 private val MENU_MIN_HEIGHT = 144.dp // три пункта; меньше не сжимается — наезжает на элемент
 private val MENU_VERTICAL_PADDING = 8.dp
-private val LIFT_ELEVATION = 8.dp
-private val MENU_ELEVATION = 3.dp // как у меню M3
 private val LIFT_SHAPE = RoundedCornerShape(12.dp)
 
 // Что поднимается: вид поднятого и место меню в узком окне
@@ -430,7 +430,7 @@ private fun ContextMenuOverlay(
                     scaleY = scale
                     translationX = translation.x * progress
                     translationY = translation.y * progress
-                    shadowElevation = LIFT_ELEVATION.toPx() * liftShadowFraction(progress)
+                    shadowElevation = MFTLRS_ELEVATION_LIFTED.toPx() * liftShadowFraction(progress)
                     shape = kind.liftedShape
                     clip = true
                 }
@@ -441,7 +441,7 @@ private fun ContextMenuOverlay(
                     scaleY = scale
                     alpha = progress.coerceIn(0f, 1f)
                     transformOrigin = TransformOrigin(placement.menuPivot.x, placement.menuPivot.y)
-                    shadowElevation = MENU_ELEVATION.toPx()
+                    shadowElevation = MFTLRS_ELEVATION_FLOATING.toPx()
                     shape = menuShape
                     clip = true
                 }
