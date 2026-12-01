@@ -76,6 +76,7 @@ import kotlinx.coroutines.launch
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_LIFTED
+import me.zhanghai.android.files.ui.theme.MFTLRS_POPUP_MARGIN
 import me.zhanghai.android.files.ui.theme.MFTLRS_SCRIM_ALPHA
 import kotlin.math.roundToInt
 
@@ -96,7 +97,6 @@ private const val HIDE_DURATION_MILLIS = 200
 private const val MENU_HIDE_DURATION_MILLIS = 120
 private const val CARD_FADE_FACTOR = 3f // фон поднятого элемента непрозрачен уже на трети подъёма
 
-private val MARGIN = 8.dp // от системных панелей, клавиатуры и краёв окна
 private val GAP = 8.dp // между элементом и меню
 private val MENU_MIN_HEIGHT = 144.dp // три пункта; меньше не сжимается — наезжает на элемент
 private val MENU_VERTICAL_PADDING = 8.dp
@@ -384,7 +384,7 @@ private fun ContextMenuOverlay(
         ) { measurables, constraints ->
             val (cardMeasurable, menuMeasurable) = measurables
             val bounds = request.bounds
-            val margin = MARGIN.roundToPx()
+            val margin = MFTLRS_POPUP_MARGIN.roundToPx()
             val area = IntRect(
                 left = insets.left + margin,
                 top = insets.top + margin,

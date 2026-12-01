@@ -36,11 +36,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import androidx.core.graphics.Insets
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
+import me.zhanghai.android.files.ui.theme.MFTLRS_POPUP_MARGIN
 import kotlin.math.roundToInt
 
 private const val SHOW_DURATION_MILLIS = 120
@@ -48,7 +48,6 @@ private const val HIDE_DURATION_MILLIS = 75
 private const val HIDDEN_SCALE = 0.8f
 private const val Z_INDEX = 1f
 
-private val MARGIN = 8.dp // от краёв окна, системных панелей и клавиатуры
 
 // Окно у кнопки (anchor) — слой в окне экрана, как PageSheet, а не своё окно (Popup, Dialog): координаты кнопки —
 // те же, «Назад» — BackHandler, клавиатура и смена высоты — как у панели. Под кнопкой, правым краем к ней, не выходит за
@@ -136,7 +135,7 @@ private fun PopoverLayout(
         content = content,
         modifier = Modifier.fillMaxSize(),
     ) { measurables, constraints ->
-        val margin = MARGIN.roundToPx()
+        val margin = MFTLRS_POPUP_MARGIN.roundToPx()
         val left = windowInsets.left + margin
         val top = windowInsets.top + margin
         val right = constraints.maxWidth - windowInsets.right - margin

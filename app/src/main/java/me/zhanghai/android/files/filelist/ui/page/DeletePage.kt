@@ -50,6 +50,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 
 // «Удалить» в меню файла и в островке выделения: сколько чего («2 папки, 3 файла, 1 ссылка»), путь общей папки, список
 // всего отмеченного (значок и имя; у ссылки — цель; из разных папок — путь у каждой строки), пометки про папки, ссылки
@@ -165,7 +166,7 @@ private fun DeleteRowItem(row: DeleteRow) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

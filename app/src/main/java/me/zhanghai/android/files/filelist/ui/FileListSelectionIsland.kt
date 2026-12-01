@@ -63,10 +63,10 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 // по важности (selectionBarActions), ряд по центру: что не влезло в ряд — в ⋮. OPEN и CREATE — заметная кнопка с текстом,
 // «Выбрать все» — переключатель. Выход из режима — «Назад» или кнопка выделения сверху
 
-private val BUTTON_SIZE = 56.dp
-private val ICON_SIZE = 32.dp
+internal val ISLAND_BUTTON_SIZE = 56.dp // и ряд значков в меню файла (FileListItems)
+internal val ISLAND_ICON_SIZE = 32.dp
 private val LABEL_TOP_PADDING = 8.dp
-private val LABEL_START_PADDING = (BUTTON_SIZE - ICON_SIZE) / 2 + 10.dp // от края иконки первой кнопки
+private val LABEL_START_PADDING = (ISLAND_BUTTON_SIZE - ISLAND_ICON_SIZE) / 2 + 10.dp // от края иконки первой кнопки
 private val LABEL_HEIGHT = 16.dp // высота строки labelMedium
 private val BOTTOM_PADDING = 4.dp
 private val PRIMARY_BUTTON_WIDTH = 120.dp // оценка кнопки с текстом: под неё освобождается место в ряду
@@ -74,7 +74,7 @@ private val ISLAND_PADDING = 8.dp
 private val ISLAND_MAX_WIDTH = 640.dp
 
 // Высота островка: под неё FileListContent поднимает последний элемент списка
-internal val SELECTION_ISLAND_HEIGHT = LABEL_TOP_PADDING + LABEL_HEIGHT + BUTTON_SIZE + BOTTOM_PADDING
+internal val SELECTION_ISLAND_HEIGHT = LABEL_TOP_PADDING + LABEL_HEIGHT + ISLAND_BUTTON_SIZE + BOTTOM_PADDING
 
 private val PRIMARY_ACTIONS = setOf(FileListSelectionAction.OPEN, FileListSelectionAction.CREATE)
 
@@ -140,7 +140,7 @@ private fun Island(
     val primaryAction = state.actions.firstOrNull { it in PRIMARY_ACTIONS }
     val iconActions = state.actions.filter { it !in PRIMARY_ACTIONS }
     val rowWidth = maxWidth - ISLAND_PADDING * 2 - if (primaryAction != null) PRIMARY_BUTTON_WIDTH else 0.dp
-    val capacity = (rowWidth / BUTTON_SIZE).toInt().coerceAtLeast(1)
+    val capacity = (rowWidth / ISLAND_BUTTON_SIZE).toInt().coerceAtLeast(1)
     val (rowActions, menuActions) = if (iconActions.size <= capacity) {
         iconActions to emptyList()
     } else {
@@ -262,13 +262,13 @@ private fun IslandButton(
     val colorScheme = MaterialTheme.colorScheme
     val description = stringResource(descriptionRes)
     val modifier = Modifier
-        .size(BUTTON_SIZE)
+        .size(ISLAND_BUTTON_SIZE)
         .semantics { contentDescription = description }
     val icon = @Composable {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
-            modifier = Modifier.size(ICON_SIZE),
+            modifier = Modifier.size(ISLAND_ICON_SIZE),
         )
     }
 

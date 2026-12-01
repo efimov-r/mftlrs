@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Вопрос с выбором действия — содержимое страницы (ui/page/MftlrsPage): необязательное content (флажок, поля, текст) и
@@ -38,13 +39,13 @@ fun MftlrsChoice(
                 // Как у диалогов: главная — справа, отмена — слева от неё
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP),
                 ) {
                     buttons.asReversed().forEach { ChoiceButton(it, Modifier) }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP)) {
                     buttons.forEach { ChoiceButton(it, Modifier.fillMaxWidth()) }
                 }
             }

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Диалог, у которого содержимое во всю ширину (вкладки, списки): заголовок, content, кнопки справа.
@@ -54,7 +55,7 @@ fun MftlrsDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = MFTLRS_SIDE_PADDING, end = MFTLRS_SIDE_PADDING, top = 8.dp, bottom = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(12.dp), // AlertDialog: ButtonsCrossAxisSpacing
                 ) {
                     buttons()

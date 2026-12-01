@@ -59,12 +59,12 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.valueCompat
 
 // Размеры строк сняты со старой боковой панели (Widget.MaterialFiles.Material3.NavigationView)
 private val VERTICAL_PADDING = 8.dp // design_navigation_padding_bottom
-private val ITEM_HEIGHT = 48.dp // ?listPreferredItemHeightSmall
 private val ITEM_INSET = 12.dp // отступ «таблетки» от краёв панели
 // Внутри «таблетки»: иконка — на MFTLRS_SIDE_PADDING от края панели; у кнопки «Изменить» свои 12 dp вокруг значка
 private val ITEM_CONTENT_INSET = MFTLRS_SIDE_PADDING - ITEM_INSET
@@ -156,7 +156,7 @@ private fun NavigationRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(ITEM_HEIGHT)
+            .height(MFTLRS_ROW_MIN_HEIGHT)
             .padding(horizontal = ITEM_INSET)
             .clip(CircleShape)
             .background(if (isChecked) colorScheme.secondaryContainer else Color.Transparent)

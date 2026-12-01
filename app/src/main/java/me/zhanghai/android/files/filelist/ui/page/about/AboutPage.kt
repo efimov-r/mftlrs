@@ -53,6 +53,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.startActivitySafe
@@ -62,7 +63,6 @@ private val UPSTREAM_URI = Uri.parse("https://github.com/zhanghai/MaterialFiles"
 
 private val BOTTOM_PADDING = 16.dp // screen_edge_margin
 private val ITEM_PADDING = 16.dp // внутри карточки: listPreferredItemPaddingStart и End
-private val ITEM_HEIGHT = 48.dp // listPreferredItemHeightSmall
 private val HEADER_HEIGHT = 64.dp // listPreferredItemHeight
 private val ICON_SIZE = 24.dp
 private val TEXT_START = 32.dp // от иконки до текста: content_start_from_screen_edge_margin_minus_24dp
@@ -130,7 +130,7 @@ private fun AboutPageContent(
                 text = stringResource(R.string.about_based_on_title),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(ITEM_HEIGHT)
+                    .height(MFTLRS_ROW_MIN_HEIGHT)
                     .padding(horizontal = ITEM_PADDING)
                     .wrapContentHeight(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -156,7 +156,7 @@ private fun AboutCard(content: @Composable ColumnScope.() -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(vertical = 8.dp), // list_vertical_padding
@@ -210,7 +210,7 @@ private fun AboutItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = ITEM_HEIGHT)
+            .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = ITEM_PADDING, vertical = if (subtitle != null) 8.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,

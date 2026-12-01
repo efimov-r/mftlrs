@@ -111,12 +111,9 @@ import me.zhanghai.android.files.ui.theme.MftlrsTheme
 
 private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary с alpha 0,12
 private const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f
-private const val OUTLINE_ALPHA = 0.12f // material_on_surface_stroke
 
 private const val MENU_ROW_SLOT_COUNT = 4
 private val MENU_ROW_PADDING = 4.dp
-private val MENU_ROW_BUTTON_SIZE = 56.dp // как кнопки островка выделения
-private val MENU_ROW_ICON_SIZE = 32.dp
 
 @Composable
 internal fun FileListItem(
@@ -708,12 +705,12 @@ private fun FileItemMenuRow(
                             onDismiss()
                             item.onClick()
                         },
-                        modifier = Modifier.size(MENU_ROW_BUTTON_SIZE),
+                        modifier = Modifier.size(ISLAND_BUTTON_SIZE), // как кнопки островка выделения
                     ) {
                         Icon(
                             painter = painterResource(item.action.iconRes),
                             contentDescription = stringResource(item.action.titleRes),
-                            modifier = Modifier.size(MENU_ROW_ICON_SIZE),
+                            modifier = Modifier.size(ISLAND_ICON_SIZE),
                         )
                     }
                 }
@@ -811,7 +808,7 @@ private fun FileGridThumbnail(
                 .fillMaxSize()
                 .border(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = OUTLINE_ALPHA),
+                    color = MaterialTheme.colorScheme.outlineVariant,
                     shape = shape,
                 )
         )

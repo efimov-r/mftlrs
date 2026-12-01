@@ -33,6 +33,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsDialog
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.copyText
 import java.util.Locale
@@ -76,7 +77,7 @@ private fun PermissionItemRow(permission: PermissionItem) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
             .combinedClickable(
                 onClick = {},
                 onLongClick = { clipboardManager.copyText(permission.name, context) },
