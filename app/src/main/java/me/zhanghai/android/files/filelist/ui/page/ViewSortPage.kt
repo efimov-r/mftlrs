@@ -32,6 +32,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PageFrame
 import me.zhanghai.android.files.ui.page.PagePreview
+import me.zhanghai.android.files.ui.theme.MFTLRS_SECTION_DIVIDER_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Ширина «Вид и сортировка» в широком окне — окно у кнопки (PagePopover). 328 dp под сегменты при отступах
@@ -144,7 +145,9 @@ private fun ViewSortPageContent(
             state.isViewSortPathSpecific,
         ) { onAction(FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC) }
     }
-    HorizontalDivider(modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 4.dp))
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = MFTLRS_SECTION_DIVIDER_GAP),
+    )
     MftlrsSwitchRow(stringResource(R.string.file_list_action_show_hidden_files), state.showHiddenFiles) {
         onAction(FileListTopBarAction.SHOW_HIDDEN_FILES)
     }
