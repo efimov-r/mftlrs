@@ -7,12 +7,7 @@ package me.zhanghai.android.files.ui.page
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +20,7 @@ import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
+import me.zhanghai.android.files.ui.compose.MftlrsTextField
 
 private const val INPUT_FOCUS_KEY = "MftlrsPageInput"
 
@@ -91,14 +87,13 @@ internal fun MftlrsPageInputContent(
         ),
         buttonsInRow = true,
     ) {
-        OutlinedTextField(
+        MftlrsTextField(
             state = state,
-            modifier = fieldModifier.fillMaxWidth(),
+            modifier = fieldModifier,
+            supportingText = errorRes?.let { stringResource(it) }.orEmpty(), // пустая строка держит место
             isError = errorRes != null,
-            supportingText = { Text(errorRes?.let { stringResource(it) }.orEmpty()) }, // пустая строка держит место
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            onKeyboardAction = { onConfirm() },
-            lineLimits = TextFieldLineLimits.SingleLine,
+            imeAction = ImeAction.Done,
+            onImeAction = onConfirm,
         )
         content()
     }

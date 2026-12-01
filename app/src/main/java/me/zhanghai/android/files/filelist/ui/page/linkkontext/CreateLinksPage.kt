@@ -6,13 +6,10 @@
 package me.zhanghai.android.files.filelist.ui.page.linkkontext
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +36,7 @@ import me.zhanghai.android.files.filelist.ui.SymbolicLinkTargetLine
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
+import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
@@ -138,13 +136,11 @@ private fun CreateLinksPageContent(
     ) {
         if (nameField != null) {
             // Строка под ошибку есть всегда: окно не меняет высоту, пока вводят имя
-            OutlinedTextField(
+            MftlrsTextField(
                 state = nameField,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.file_list_create_link_name)) },
+                label = stringResource(R.string.file_list_create_link_name),
+                supportingText = nameErrorRes?.let { stringResource(it) }.orEmpty(),
                 isError = nameErrorRes != null,
-                supportingText = { Text(nameErrorRes?.let { stringResource(it) }.orEmpty()) },
-                lineLimits = TextFieldLineLimits.SingleLine,
             )
         } else {
             Text(

@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
@@ -36,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.integerResource
@@ -55,6 +51,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.terminal.Termux
+import me.zhanghai.android.files.ui.compose.MftlrsBareTextField
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
@@ -332,7 +329,6 @@ private fun SearchField(
     val fieldState = rememberTextFieldState(initialQuery, TextRange(initialQuery.length))
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
     val focusRequester = remember { FocusRequester() }
-    val textStyle = MaterialTheme.typography.bodyLarge
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() } // как SearchView при раскрытии
     LaunchedEffect(fieldState) {
@@ -345,30 +341,15 @@ private fun SearchField(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicTextField(
+        MftlrsBareTextField(
             state = fieldState,
+            hint = stringResource(androidx.appcompat.R.string.abc_search_hint),
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 8.dp)
                 .focusRequester(focusRequester),
-            textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
-            lineLimits = TextFieldLineLimits.SingleLine,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            onKeyboardAction = { onSubmit(fieldState.text.toString()) },
-            decorator = { innerTextField ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (fieldState.text.isEmpty()) {
-                        Text(
-                            text = stringResource(androidx.appcompat.R.string.abc_search_hint),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            style = textStyle,
-                        )
-                    }
-                    innerTextField()
-                }
-            },
+            imeAction = ImeAction.Search,
+            onImeAction = { onSubmit(fieldState.text.toString()) },
         )
         if (fieldState.text.isNotEmpty()) {
             BarIcon(

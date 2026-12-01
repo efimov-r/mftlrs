@@ -22,18 +22,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -71,11 +66,13 @@ import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.ui.compose.MftlrsBareTextField
 import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenuItem
 import me.zhanghai.android.files.ui.compose.MftlrsTextButton
+import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -158,16 +155,15 @@ internal fun SetPrincipalDialog(file: FileItem, type: PrincipalType, onDismissRe
                 ) { Text(stringResource(android.R.string.ok)) }
             },
         ) {
-            TextField(
+            // Без рамки, значок — на линии значков списка (отступ 24 dp)
+            MftlrsBareTextField(
                 state = filterState,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.file_properties_permission_set_principal_filter_hint)) },
-                leadingIcon = { Icon(painterResource(R.drawable.filter_icon_control_normal_24dp), null) },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                ),
+                hint = stringResource(R.string.file_properties_permission_set_principal_filter_hint),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = 24.dp),
+                leadingIconRes = R.drawable.filter_icon_control_normal_24dp,
             )
             Box(
                 modifier = Modifier
@@ -395,13 +391,11 @@ internal fun SetSeLinuxContextDialog(file: FileItem, onDismissRequest: () -> Uni
         },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            OutlinedTextField(
+            MftlrsTextField(
                 state = state,
                 modifier = Modifier
-                    .fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .focusRequester(focusRequester),
-                lineLimits = TextFieldLineLimits.SingleLine,
             )
             if (file.attributes.isDirectory) {
                 RecursiveCheckbox(isRecursive) { isRecursive = it }

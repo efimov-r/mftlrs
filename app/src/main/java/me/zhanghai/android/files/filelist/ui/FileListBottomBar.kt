@@ -7,16 +7,12 @@ package me.zhanghai.android.files.filelist.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +34,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
+import me.zhanghai.android.files.ui.compose.MftlrsBareTextField
 import me.zhanghai.android.files.util.valueCompat
 
 // Нижняя панель главного экрана — перенос тулбара с menu/file_list_paste.xml и file_list_pick_bottom.xml:
@@ -146,7 +142,7 @@ private fun titleText(title: FileListUiState.BottomBarTitle): String =
         }
     }
 
-// Поле имени без рамки, как EditText с background="@null"; Enter — «Сохранить»
+// Поле имени без рамки; Enter — «Сохранить»
 @Composable
 private fun FileNameField(
     state: TextFieldState,
@@ -156,7 +152,6 @@ private fun FileNameField(
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
-    val textStyle = MaterialTheme.typography.bodyLarge
 
     LaunchedEffect(isFocusRequested) {
         if (!isFocusRequested) return@LaunchedEffect
@@ -165,26 +160,11 @@ private fun FileNameField(
         onFocused()
     }
 
-    BasicTextField(
+    MftlrsBareTextField(
         state = state,
+        hint = stringResource(R.string.file_list_create_file_name_hint),
         modifier = modifier.focusRequester(focusRequester),
-        textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        onKeyboardAction = { onConfirm() },
-        decorator = { innerTextField ->
-            Box(contentAlignment = Alignment.CenterStart) {
-                if (state.text.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.file_list_create_file_name_hint),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        style = textStyle,
-                    )
-                }
-                innerTextField()
-            }
-        },
+        imeAction = ImeAction.Done,
+        onImeAction = onConfirm,
     )
 }

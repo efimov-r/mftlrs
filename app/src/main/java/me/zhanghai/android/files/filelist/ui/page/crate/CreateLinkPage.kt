@@ -7,22 +7,16 @@ package me.zhanghai.android.files.filelist.ui.page.crate
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +44,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
@@ -151,10 +146,9 @@ private fun CreateLinkPageContent(
         ),
         buttonsInRow = true,
     ) {
-        OutlinedTextField(
+        MftlrsTextField(
             state = targetField,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.file_create_link_target)) },
+            label = stringResource(R.string.file_create_link_target),
             trailingIcon = {
                 MftlrsIconButton(onClick = onPickTarget) {
                     Icon(
@@ -163,24 +157,17 @@ private fun CreateLinkPageContent(
                     )
                 }
             },
+            supportingText = if (isTargetInvalid) stringResource(R.string.file_list_path_error_invalid) else null,
             isError = isTargetInvalid,
-            supportingText = if (isTargetInvalid) {
-                { Text(stringResource(R.string.file_list_path_error_invalid)) }
-            } else {
-                null
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            lineLimits = TextFieldLineLimits.SingleLine,
+            imeAction = ImeAction.Next,
         )
-        OutlinedTextField(
+        MftlrsTextField(
             state = nameField,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.file_list_create_link_name)) },
+            label = stringResource(R.string.file_list_create_link_name),
+            supportingText = nameErrorRes?.let { stringResource(it) },
             isError = nameErrorRes != null,
-            supportingText = nameErrorRes?.let { { Text(stringResource(it)) } },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            onKeyboardAction = { onCreate?.invoke() },
-            lineLimits = TextFieldLineLimits.SingleLine,
+            imeAction = ImeAction.Done,
+            onImeAction = { onCreate?.invoke() },
         )
         SymbolicLinkKindRow(isRelative = isRelative, onIsRelativeChange = onIsRelativeChange)
         SymbolicLinkTargetLine(targetString)

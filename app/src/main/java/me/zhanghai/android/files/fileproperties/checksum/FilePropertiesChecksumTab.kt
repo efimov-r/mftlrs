@@ -5,16 +5,10 @@
 
 package me.zhanghai.android.files.fileproperties.checksum
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
@@ -23,12 +17,12 @@ import me.zhanghai.android.files.fileproperties.ChecksumCompareResult
 import me.zhanghai.android.files.fileproperties.FilePropertiesTab
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.compareChecksum
+import me.zhanghai.android.files.ui.compose.MftlrsTextField
 
 fun isChecksumTabAvailable(file: FileItem): Boolean = file.attributes.isRegularFile
 
 // Вкладка «Контрольные суммы», была FilePropertiesChecksumTabFragment: суммы и поле для сравнения
 // с любой из них
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FilePropertiesChecksumTab(file: FileItem) {
     val viewModel = viewModel { FilePropertiesChecksumTabViewModel(file.path) }
@@ -40,33 +34,25 @@ internal fun FilePropertiesChecksumTab(file: FileItem) {
             FilePropertyItem(stringResource(algorithm.nameRes), checksum)
         }
         val result = compareChecksum(checksumInfo.checksums, compareState.text.toString())
-        OutlinedTextField(
+        MftlrsTextField(
             state = compareState,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.file_properties_checksum_compare)) },
-            labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
-            placeholder = { Text(stringResource(R.string.file_properties_checksum_compare_placeholder)) },
-            isError = result == ChecksumCompareResult.NoMatch,
-            supportingText = {
-                when (result) {
-                    ChecksumCompareResult.Empty -> {}
-                    is ChecksumCompareResult.Match ->
-                        Text(
-                            stringResource(
-                                R.string.file_properties_checksum_compare_match_format,
-                                stringResource(result.algorithm.nameRes),
-                            )
-                        )
-                    is ChecksumCompareResult.PrefixMatch ->
-                        Text(
-                            stringResource(
-                                R.string.file_properties_checksum_compare_prefix_match_format,
-                                stringResource(result.algorithm.nameRes),
-                            )
-                        )
-                    ChecksumCompareResult.NoMatch -> Text(stringResource(R.string.file_properties_checksum_compare_no_match))
-                }
+            label = stringResource(R.string.file_properties_checksum_compare),
+            placeholder = stringResource(R.string.file_properties_checksum_compare_placeholder),
+            supportingText = when (result) {
+                ChecksumCompareResult.Empty -> ""
+                is ChecksumCompareResult.Match ->
+                    stringResource(
+                        R.string.file_properties_checksum_compare_match_format,
+                        stringResource(result.algorithm.nameRes),
+                    )
+                is ChecksumCompareResult.PrefixMatch ->
+                    stringResource(
+                        R.string.file_properties_checksum_compare_prefix_match_format,
+                        stringResource(result.algorithm.nameRes),
+                    )
+                ChecksumCompareResult.NoMatch -> stringResource(R.string.file_properties_checksum_compare_no_match)
             },
+            isError = result == ChecksumCompareResult.NoMatch,
         )
     }
 }

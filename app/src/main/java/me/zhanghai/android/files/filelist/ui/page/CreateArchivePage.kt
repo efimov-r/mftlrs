@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
@@ -36,7 +32,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.data.CreateArchiveType
 import me.zhanghai.android.files.filelist.defaultArchiveName
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
-import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import me.zhanghai.android.files.ui.compose.MftlrsPasswordField
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageInput
 import me.zhanghai.android.files.ui.page.MftlrsPageInputContent
@@ -119,39 +115,14 @@ private fun CreateArchiveOptions(
         }
     }
     if (type.isPasswordSupported) {
-        PasswordField(password, isPasswordVisible, onPasswordVisibleChange, passwordModifier)
+        MftlrsPasswordField(
+            state = password,
+            label = stringResource(R.string.file_create_archive_password),
+            isVisible = isPasswordVisible,
+            onVisibleChange = onPasswordVisibleChange,
+            modifier = passwordModifier,
+        )
     }
-}
-
-@Composable
-private fun PasswordField(
-    state: TextFieldState,
-    isVisible: Boolean,
-    onVisibleChange: (Boolean) -> Unit,
-    modifier: Modifier,
-) {
-    OutlinedSecureTextField(
-        state = state,
-        modifier = modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.file_create_archive_password)) },
-        textObfuscationMode = if (isVisible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-        trailingIcon = {
-            MftlrsIconButton(onClick = { onVisibleChange(!isVisible) }) {
-                Icon(
-                    painter = painterResource(
-                        if (isVisible) {
-                            com.google.android.material.R.drawable.design_ic_visibility_off
-                        } else {
-                            com.google.android.material.R.drawable.design_ic_visibility
-                        }
-                    ),
-                    contentDescription = stringResource(
-                        com.google.android.material.R.string.password_toggle_content_description
-                    ),
-                )
-            }
-        },
-    )
 }
 
 @PreviewLightDark

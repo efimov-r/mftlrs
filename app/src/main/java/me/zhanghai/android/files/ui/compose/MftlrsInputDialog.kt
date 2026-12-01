@@ -7,14 +7,10 @@ package me.zhanghai.android.files.ui.compose
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,16 +61,13 @@ fun MftlrsInputDialog(
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
+                MftlrsTextField(
                     state = state,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
+                    modifier = Modifier.focusRequester(focusRequester),
+                    supportingText = errorRes?.let { stringResource(it) },
                     isError = errorRes != null,
-                    supportingText = errorRes?.let { { Text(stringResource(it)) } },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    onKeyboardAction = { confirm() },
-                    lineLimits = TextFieldLineLimits.SingleLine,
+                    imeAction = ImeAction.Done,
+                    onImeAction = confirm,
                 )
                 content()
             }
