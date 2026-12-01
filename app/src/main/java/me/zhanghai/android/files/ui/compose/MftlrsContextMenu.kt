@@ -76,6 +76,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
+import me.zhanghai.android.files.ui.theme.MFTLRS_SCRIM_ALPHA
 import kotlin.math.roundToInt
 
 // Контекстное меню как в iOS: долгое нажатие пальцем — элемент сжимается под пальцем, на пороге поднимается над
@@ -88,7 +89,6 @@ private const val PRESS_SCALE = 0.95f
 private const val MIN_TILE_SCALE = 0.6f // плитка уменьшается до этой доли, чтобы меню влезло под неё
 private const val PRESS_DELAY_MILLIS = 50L // короткий тап элемент почти не сжимает
 private const val PRESS_START_MILLIS = 150 // нажатие в прокручиваемом списке приходит через ~100 мс, плюс PRESS_DELAY
-private const val SCRIM_ALPHA = 0.32f // как у окон-страниц
 private const val LIFT_DAMPING_RATIO = 0.6f // подъём с небольшим перелётом
 private const val MENU_DAMPING_RATIO = 0.8f
 private const val MENU_HIDDEN_SCALE = 0.5f
@@ -356,7 +356,7 @@ private fun ContextMenuOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .drawBehind { drawRect(scrimColor, alpha = SCRIM_ALPHA * lift.value.coerceIn(0f, 1f)) }
+                .drawBehind { drawRect(scrimColor, alpha = MFTLRS_SCRIM_ALPHA * lift.value.coerceIn(0f, 1f)) }
                 .then(if (isVisible) Modifier.dismissOnTouch { state.dismiss() } else Modifier),
         )
         Layout(

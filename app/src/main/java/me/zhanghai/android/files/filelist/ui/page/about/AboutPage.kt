@@ -53,14 +53,15 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.startActivitySafe
 
 private val GITHUB_URI = Uri.parse("https://github.com/efimov-r/mftlrs")
 private val UPSTREAM_URI = Uri.parse("https://github.com/zhanghai/MaterialFiles")
 
-private val HORIZONTAL_PADDING = 16.dp // screen_edge_margin
-private val ITEM_PADDING = 16.dp // listPreferredItemPaddingStart и End
+private val BOTTOM_PADDING = 16.dp // screen_edge_margin
+private val ITEM_PADDING = 16.dp // внутри карточки: listPreferredItemPaddingStart и End
 private val ITEM_HEIGHT = 48.dp // listPreferredItemHeightSmall
 private val HEADER_HEIGHT = 64.dp // listPreferredItemHeight
 private val ICON_SIZE = 24.dp
@@ -101,7 +102,8 @@ private fun AboutPageContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(start = HORIZONTAL_PADDING, end = HORIZONTAL_PADDING, bottom = HORIZONTAL_PADDING + bottomInset),
+            // У края окна — рамка карточки
+            .padding(start = MFTLRS_SIDE_PADDING, end = MFTLRS_SIDE_PADDING, bottom = BOTTOM_PADDING + bottomInset),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         AboutCard {

@@ -73,6 +73,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.valueCompat
 
@@ -159,7 +160,7 @@ internal fun SetPrincipalDialog(file: FileItem, type: PrincipalType, onDismissRe
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = MFTLRS_SIDE_PADDING),
                 leadingIconRes = R.drawable.filter_icon_control_normal_24dp,
             )
             MftlrsStatefulContent(
@@ -189,7 +190,7 @@ private fun PrincipalItemRow(principal: PrincipalItem, type: PrincipalType, isSe
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = MFTLRS_SIDE_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val iconPainter = painterResource(type.iconRes)
@@ -278,7 +279,7 @@ internal fun SetModeDialog(file: FileItem, onDismissRequest: () -> Unit) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = MFTLRS_SIDE_PADDING),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ModeBitsField(R.string.file_properties_permission_owner, OWNER_MODE_BITS, normalNames, mode) {
@@ -375,7 +376,7 @@ internal fun SetSeLinuxContextDialog(file: FileItem, onDismissRequest: () -> Uni
             MftlrsTextField(
                 state = state,
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = MFTLRS_SIDE_PADDING)
                     .focusRequester(focusRequester),
             )
             if (file.attributes.isDirectory) {
@@ -388,7 +389,7 @@ internal fun SetSeLinuxContextDialog(file: FileItem, onDismissRequest: () -> Uni
 @Composable
 private fun RecursiveCheckbox(
     isChecked: Boolean,
-    horizontalPadding: Dp = 24.dp,
+    horizontalPadding: Dp = MFTLRS_SIDE_PADDING,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     MftlrsCheckboxRow(

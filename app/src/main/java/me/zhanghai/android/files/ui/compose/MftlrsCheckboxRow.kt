@@ -19,15 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
-// Флажок с подписью во всю ширину, нажимается вся строка. horizontalPadding — 24 dp, как у содержимого диалога;
-// 0 — если отступы уже есть у родителя
+// Флажок с подписью во всю ширину, нажимается вся строка. horizontalPadding — MFTLRS_SIDE_PADDING; 0 — если отступы
+// уже есть у родителя
 @Composable
 fun MftlrsCheckboxRow(
     text: String,
     isChecked: Boolean,
     isEnabled: Boolean = true,
-    horizontalPadding: Dp = 24.dp,
+    horizontalPadding: Dp = MFTLRS_SIDE_PADDING,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
@@ -45,7 +47,7 @@ fun MftlrsCheckboxRow(
             color = if (isEnabled) {
                 MaterialTheme.colorScheme.onSurface
             } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                MaterialTheme.colorScheme.onSurface.copy(alpha = MFTLRS_DISABLED_ALPHA)
             },
             style = MaterialTheme.typography.bodyLarge,
         )

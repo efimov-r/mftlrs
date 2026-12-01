@@ -102,6 +102,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSourceKind
 import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
 import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
+import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
 
 // Элементы списка и сетки главного экрана — перенос удалённых file_item_list.xml, file_item_grid.xml и
@@ -109,7 +110,6 @@ import me.zhanghai.android.files.ui.theme.MftlrsTheme
 // выбора — отметить; долгое нажатие пальцем — элемент поднимается, меню у него, в широком окне — у места нажатия
 // (MftlrsContextMenuHost); мышью — меню у курсора. В режиме выбора меню нет, долгое нажатие ничего не делает
 
-private const val DISABLED_ALPHA = 0.38f // android:disabledAlpha темы Material 3
 private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary с alpha 0,12
 private const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f
 private const val OUTLINE_ALPHA = 0.12f // material_on_surface_stroke
@@ -605,7 +605,7 @@ private fun FileItemContainer(
     Box(
         modifier = modifier
             .testTag("fileItem")
-            .alpha(if (isEnabled) 1f else DISABLED_ALPHA)
+            .alpha(if (isEnabled) 1f else MFTLRS_DISABLED_ALPHA)
             .mftlrsContextMenuSource(contextMenu)
             .background(if (isChecked) checkedColor else Color.Transparent)
             .semantics {

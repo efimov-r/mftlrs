@@ -15,8 +15,21 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.compose.mftlrsPressHighlight
+
+// Отступ содержимого окна (страница, диалог, панель) от левого и правого края — один на всё приложение. У края стоит
+// первое, что видно всегда: текст, значок, рамка поля или карточки. Фон нажатия и выбора может доходить ближе к краю
+// (строка подсвечивается во всю ширину, «таблетка» места — на 12 dp). Правило — docs/ai/compose.md
+val MFTLRS_SIDE_PADDING = 24.dp
+
+// Прозрачность недоступного элемента (текст, значок, строка целиком) — android:disabledAlpha темы Material 3
+const val MFTLRS_DISABLED_ALPHA = 0.38f
+
+// Затемнение под окном и под поднятым элементом контекстного меню — BottomSheetDefaults.ScrimColor. Своё у страницы —
+// MftlrsPage.scrimAlpha («Вид и сортировка» слабее)
+const val MFTLRS_SCRIM_ALPHA = 0.32f
 
 // Тема Compose с палитрой из colors_mftlrs.xml — те же цвета, что у тем на Views (themes_mftlrs.xml).
 // isSystemInDarkTheme() видит ночной режим приложения: NightModeHelper задаёт localNightMode активити.

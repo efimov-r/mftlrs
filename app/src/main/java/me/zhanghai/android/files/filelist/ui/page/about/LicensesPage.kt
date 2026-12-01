@@ -49,6 +49,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -128,10 +129,10 @@ private fun LicenseItem(notice: LicenseNotice, onOpenUrl: (String) -> Unit) {
         append(")")
     }
 
-    Column(modifier = Modifier.padding(LICENSE_PADDING)) {
+    // У края окна — название и край серого фона текста лицензии
+    Column(modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = LICENSE_PADDING)) {
         Text(
             text = name,
-            modifier = Modifier.padding(horizontal = LICENSE_PADDING),
             style = MaterialTheme.typography.bodyLarge,
         )
         Spacer(modifier = Modifier.height(LICENSE_PADDING))

@@ -58,6 +58,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.page.MftlrsPageAnchor
 import me.zhanghai.android.files.ui.page.mftlrsPageAnchor
+import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 
 // Верхняя панель главного экрана — перенос CrossfadeSubtitleToolbar и menu/file_list.xml; поверх неё —
 // панель выделения, перенос OverlayToolbarActionMode с menu/file_list_select.xml и file_list_pick.xml
@@ -477,7 +478,7 @@ internal fun BarIcon(
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
-            tint = if (enabled) color else color.copy(alpha = 0.38f),
+            tint = if (enabled) color else color.copy(alpha = MFTLRS_DISABLED_ALPHA),
         )
     }
 }

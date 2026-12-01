@@ -10,14 +10,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.ui.theme.MFTLRS_SCRIM_ALPHA
 
 // Ширина окна по умолчанию — наибольшая у BasicAlertDialog: окна с полями и кнопками в ряд
 val MFTLRS_DIALOG_WIDTH = 560.dp
 
 // Вопросы с кнопками столбцом: на 560 dp кнопки слишком длинные
 val MFTLRS_QUESTION_DIALOG_WIDTH = 400.dp
-
-private const val DEFAULT_SCRIM_ALPHA = 0.32f // BottomSheetDefaults.ScrimColor
 
 // Страница окна: класс — одновременно ключ в стеке (MftlrsPageStack) и содержимое. Параметры — поля data class, в Parcel
 // уходят только они: id и пути; крупное (списки, FileItemSet) — через ViewModel. Шапку, «Назад», прокрутку и отступы
@@ -38,7 +37,7 @@ interface MftlrsPage : Parcelable {
 
     // Затемнение под окном: у «Вид и сортировка» меньше — список за окном должен быть виден
     val scrimAlpha: Float
-        get() = DEFAULT_SCRIM_ALPHA
+        get() = MFTLRS_SCRIM_ALPHA
 
     // Своя «Отмена» на странице: «✕» в шапке диалога не нужен
     val hasCancel: Boolean

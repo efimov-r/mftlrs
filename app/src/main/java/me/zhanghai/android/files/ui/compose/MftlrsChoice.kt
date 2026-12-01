@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Вопрос с выбором действия — содержимое страницы (ui/page/MftlrsPage): необязательное content (флажок, поля, текст) и
 // кнопки столбцом во всю ширину, а при buttonsInRow — в ряд справа (широкое окно: ниже и шире). Заголовок — в шапке
@@ -48,7 +49,7 @@ fun MftlrsChoice(
                 }
             }
         },
-        modifier = Modifier.padding(horizontal = 24.dp),
+        modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING),
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val buttonsPlaceable = measurables[1].measure(Constraints(minWidth = width, maxWidth = width))

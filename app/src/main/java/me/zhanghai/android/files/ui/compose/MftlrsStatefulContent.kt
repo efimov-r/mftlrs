@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
 
@@ -41,7 +42,7 @@ fun <T> MftlrsStatefulContent(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = MFTLRS_SIDE_PADDING),
         contentAlignment = Alignment.Center,
     ) {
         when {

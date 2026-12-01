@@ -36,6 +36,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsFilledTonalButton
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.ParcelableParceler
 
 // «+»: что создать в directory — «Файл», «Папка» или «Ссылка» (если здесь ссылки можно создавать). Следующая страница
@@ -65,7 +66,7 @@ private fun CreatePageContent(
 ) {
     Row(
         modifier = Modifier
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = MFTLRS_SIDE_PADDING)
             .testTag("createPanel"),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

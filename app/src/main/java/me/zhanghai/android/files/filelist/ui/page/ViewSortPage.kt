@@ -5,26 +5,15 @@
 
 package me.zhanghai.android.files.filelist.ui.page
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,18 +27,18 @@ import me.zhanghai.android.files.settings.FileSortOptions.By
 import me.zhanghai.android.files.settings.FileSortOptions.Order
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
+import me.zhanghai.android.files.ui.compose.MftlrsSwitchRow
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PageFrame
 import me.zhanghai.android.files.ui.page.PagePreview
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
-// Ширина «Вид и сортировка» в широком окне — окно у кнопки (PagePopover)
-private val POPOVER_WIDTH = 360.dp
+// Ширина «Вид и сортировка» в широком окне — окно у кнопки (PagePopover). 328 dp под сегменты при отступах
+// MFTLRS_SIDE_PADDING: уже — «Дата изм.» уменьшается
+private val POPOVER_WIDTH = 376.dp
 
 private const val SCRIM_ALPHA = 0.12f // слабее обычного: список за окном должен быть виден
-
-private val HORIZONTAL_PADDING = 16.dp
-private val ITEM_MIN_HEIGHT = 48.dp
 
 private const val TAG = "viewSortPanel"
 
@@ -107,7 +96,7 @@ private fun ViewSortPageContent(
         },
         modifier = Modifier
             .testTag(TAG)
-            .padding(horizontal = HORIZONTAL_PADDING),
+            .padding(horizontal = MFTLRS_SIDE_PADDING),
     )
 
     if (!isSearch) {
@@ -135,54 +124,29 @@ private fun ViewSortPageContent(
                 )
             },
             modifier = Modifier
-                .padding(horizontal = HORIZONTAL_PADDING)
+                .padding(horizontal = MFTLRS_SIDE_PADDING)
                 .padding(top = 12.dp, bottom = 4.dp),
         )
-        SwitchItem(R.string.file_list_action_sort_order_ascending, sortOptions.order == Order.ASCENDING) {
-            onAction(FileListTopBarAction.SORT_ORDER_ASCENDING)
-        }
+        // Действия переключают сами — новое значение не нужно
+        MftlrsSwitchRow(
+            stringResource(R.string.file_list_action_sort_order_ascending),
+            sortOptions.order == Order.ASCENDING,
+        ) { onAction(FileListTopBarAction.SORT_ORDER_ASCENDING) }
     } else {
         Spacer(modifier = Modifier.height(8.dp))
     }
-    SwitchItem(R.string.file_list_action_sort_directories_first, isDirectoriesFirst) {
+    MftlrsSwitchRow(stringResource(R.string.file_list_action_sort_directories_first), isDirectoriesFirst) {
         onAction(FileListTopBarAction.SORT_DIRECTORIES_FIRST)
     }
     if (!isSearch) {
-        SwitchItem(R.string.file_list_action_view_sort_path_specific, state.isViewSortPathSpecific) {
-            onAction(FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC)
-        }
+        MftlrsSwitchRow(
+            stringResource(R.string.file_list_action_view_sort_path_specific),
+            state.isViewSortPathSpecific,
+        ) { onAction(FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC) }
     }
-    HorizontalDivider(modifier = Modifier.padding(horizontal = HORIZONTAL_PADDING, vertical = 4.dp))
-    SwitchItem(R.string.file_list_action_show_hidden_files, state.showHiddenFiles) {
+    HorizontalDivider(modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 4.dp))
+    MftlrsSwitchRow(stringResource(R.string.file_list_action_show_hidden_files), state.showHiddenFiles) {
         onAction(FileListTopBarAction.SHOW_HIDDEN_FILES)
-    }
-}
-
-// Строка с переключателем: нажимается вся
-@Composable
-private fun SwitchItem(
-    @StringRes textRes: Int,
-    isChecked: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = isChecked, role = Role.Switch, onValueChange = { onClick() })
-            .heightIn(min = ITEM_MIN_HEIGHT)
-            .padding(horizontal = HORIZONTAL_PADDING),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            text = stringResource(textRes),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Switch(
-            checked = isChecked,
-            onCheckedChange = null,
-        )
     }
 }
 

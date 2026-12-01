@@ -29,12 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 internal val PAGE_HEADER_HEIGHT = 48.dp
 internal val PAGE_HEADER_GAP = 8.dp // от шапки до страницы; не прокручивается
 
-private val ICON_INSET = 12.dp // значок 24 dp — на одной линии с отступом страницы 24 dp
-private val TITLE_INSET = 24.dp
+// Значок 24 dp в кнопке 48 dp — на одной линии с отступом страницы
+private val ICON_INSET = MFTLRS_SIDE_PADDING - 12.dp
+private val TITLE_INSET = MFTLRS_SIDE_PADDING
 private val TITLE_INSET_WITH_ICON = ICON_INSET + 48.dp + 4.dp
 
 // Что в шапке у страницы. «✕» — только у первой страницы диалога с заголовком и без своей «Отмены»

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Диалог, у которого содержимое во всю ширину (вкладки, списки): заголовок, content, кнопки справа.
 // Цвета и форма — как у AlertDialog. Отступы по краям content ставит сам
@@ -42,7 +43,7 @@ fun MftlrsDialog(
             Column(Modifier.padding(top = 24.dp)) {
                 Text(
                     text = title,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+                    modifier = Modifier.padding(start = MFTLRS_SIDE_PADDING, end = MFTLRS_SIDE_PADDING, bottom = 16.dp),
                     color = AlertDialogDefaults.titleContentColor,
                     style = MaterialTheme.typography.headlineSmall,
                 )
@@ -52,7 +53,7 @@ fun MftlrsDialog(
                 FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+                        .padding(start = MFTLRS_SIDE_PADDING, end = MFTLRS_SIDE_PADDING, top = 8.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(12.dp), // AlertDialog: ButtonsCrossAxisSpacing
                 ) {

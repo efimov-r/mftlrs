@@ -33,6 +33,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsDialog
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.copyText
 import java.util.Locale
 
@@ -80,7 +81,7 @@ private fun PermissionItemRow(permission: PermissionItem) {
                 onClick = {},
                 onLongClick = { clipboardManager.copyText(permission.name, context) },
             )
-            .padding(horizontal = 24.dp, vertical = 8.dp),
+            .padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
     ) {
         Text(
             text = label?.replaceFirstChar { it.titlecase(Locale.getDefault()) } ?: permission.name,
