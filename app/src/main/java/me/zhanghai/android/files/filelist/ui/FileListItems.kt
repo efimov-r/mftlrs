@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -551,7 +550,7 @@ private fun FileGridCheckbox(
         Checkbox(
             checked = isChecked,
             onCheckedChange = null, // переключает тап по всему элементу
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(4.dp)),
+            modifier = Modifier.background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.extraSmall),
         )
     }
 }
@@ -756,7 +755,7 @@ private fun FileGridThumbnail(
     modifier: Modifier = Modifier,
 ) {
     var isThumbnailLoaded by remember(ui.thumbnail) { mutableStateOf(false) }
-    val shape = RoundedCornerShape(8.dp) // shapeAppearanceSmallComponent Material 3
+    val shape = MaterialTheme.shapes.small
 
     if (ui.isDirectory) {
         Image(

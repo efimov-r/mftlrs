@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TabRowDefaults
@@ -53,7 +53,6 @@ import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
 
 private val ROW_HEIGHT = 36.dp // было 48: экономим высоту экрана
 private val ITEM_HEIGHT = 32.dp
-private val ITEM_SHAPE = RoundedCornerShape(16.dp)
 private val ITEM_PADDING_START = 12.dp
 
 @Composable
@@ -144,7 +143,7 @@ private fun BreadcrumbItem(
             modifier = Modifier
                 .height(ITEM_HEIGHT)
                 .mftlrsContextMenuSource(contextMenu)
-                .clip(ITEM_SHAPE)
+                .clip(CircleShape) // форма подсветки наведения и фокуса
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = if (contextMenu.isLifted) null else pressFade, // поднята — не бледнеет

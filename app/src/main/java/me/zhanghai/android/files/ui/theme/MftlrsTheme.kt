@@ -7,9 +7,11 @@ package me.zhanghai.android.files.ui.theme
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -36,6 +38,16 @@ val MFTLRS_ELEVATION_BAR = 4.dp // панель у края экрана: ниж
 val MFTLRS_ELEVATION_FLOATING = 6.dp // над списком: островок выделения, FAB, меню файла, окно у кнопки
 val MFTLRS_ELEVATION_LIFTED = 8.dp // поднятый пальцем элемент под контекстным меню
 
+// Скругления — шкала M3, задана явно: менять здесь (владелец, 2026-12-01). Места берут MaterialTheme.shapes.*;
+// полностью круглое (кнопки M3, «таблетка» места, крошки, ручка прокрутки) — CircleShape, вне шкалы
+private val SHAPES = Shapes(
+    extraSmall = RoundedCornerShape(4.dp), // подложка флажка на плитке
+    small = RoundedCornerShape(8.dp), // превью плитки сетки
+    medium = RoundedCornerShape(12.dp), // поднятый элемент, карточки «О программе», рамка списка в «Удалить»
+    large = RoundedCornerShape(16.dp), // меню (MFTLRS_MENU_SHAPE), окно у кнопки, плитки «+»
+    extraLarge = RoundedCornerShape(28.dp), // островок, панель снизу (верх), окно по центру, диалоги M3
+)
+
 // Тема Compose с палитрой из colors_mftlrs.xml — те же цвета, что у тем на Views (themes_mftlrs.xml).
 // isSystemInDarkTheme() видит ночной режим приложения: NightModeHelper задаёт localNightMode активити.
 // Волны (ripple) нет: clickable берёт подсветку из LocalIndication, у компонентов M3 волна выключена — их отклик дают
@@ -45,7 +57,7 @@ fun MftlrsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(colorScheme = if (darkTheme) darkScheme() else lightScheme()) {
+    MaterialTheme(colorScheme = if (darkTheme) darkScheme() else lightScheme(), shapes = SHAPES) {
         CompositionLocalProvider(
             LocalIndication provides mftlrsPressHighlight(),
             LocalRippleConfiguration provides null,

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -73,7 +72,6 @@ private val BOTTOM_PADDING = 4.dp
 private val PRIMARY_BUTTON_WIDTH = 120.dp // оценка кнопки с текстом: под неё освобождается место в ряду
 private val ISLAND_PADDING = 8.dp
 private val ISLAND_MAX_WIDTH = 640.dp
-private val SHAPE = RoundedCornerShape(28.dp)
 
 // Высота островка: под неё FileListContent поднимает последний элемент списка
 internal val SELECTION_ISLAND_HEIGHT = LABEL_TOP_PADDING + LABEL_HEIGHT + BUTTON_SIZE + BOTTOM_PADDING
@@ -163,7 +161,7 @@ private fun Island(
         modifier = Modifier
             .widthIn(max = maxWidth)
             .testTag("selectionIsland"),
-        shape = SHAPE,
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = MFTLRS_ELEVATION_FLOATING,
     ) {

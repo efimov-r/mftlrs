@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +59,6 @@ private const val DISMISS_PROGRESS = 0.5f // отпустили ниже сер�
 private const val Z_INDEX = 1f
 
 private val SHEET_MAX_WIDTH = 640.dp // BottomSheetDefaults.SheetMaxWidth
-private val CORNER_RADIUS = 28.dp // shapes.extraLarge сверху
 private val FLING_VELOCITY = 125.dp // в секунду, как у SheetState
 
 // Панель снизу — контейнер стека в узком окне. Слой в окне экрана, а не своё окно (как ModalBottomSheet): затемнение
@@ -154,7 +153,7 @@ internal fun PageSheet(
                         enabled = visible && isDismissible,
                         onDragStopped = { currentSettle(it) },
                     ),
-                shape = RoundedCornerShape(topStart = CORNER_RADIUS, topEnd = CORNER_RADIUS),
+                shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
                 color = MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 Column {

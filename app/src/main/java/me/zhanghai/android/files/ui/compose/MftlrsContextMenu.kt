@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
@@ -43,7 +42,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -102,18 +100,16 @@ private val MARGIN = 8.dp // от системных панелей, клави�
 private val GAP = 8.dp // между элементом и меню
 private val MENU_MIN_HEIGHT = 144.dp // три пункта; меньше не сжимается — наезжает на элемент
 private val MENU_VERTICAL_PADDING = 8.dp
-private val LIFT_SHAPE = RoundedCornerShape(12.dp)
 
-// Что поднимается: вид поднятого и место меню в узком окне
+// Что поднимается: вид поднятого и место меню в узком окне. Форма поднятого у всех — shapes.medium
 enum class MftlrsContextMenuSourceKind(
     internal val liftedInset: Dp, // поднятый уже элемента на столько с каждой стороны, отрицательный — шире
     internal val isMenuAtStart: Boolean, // меню от левого края; иначе — у края с той половины экрана, где нажали
     internal val minScale: Float, // уменьшается до этой доли, чтобы меню влезло под него; 1 — не уменьшается
-    internal val liftedShape: Shape,
 ) {
-    ROW(8.dp, isMenuAtStart = true, minScale = 1f, liftedShape = LIFT_SHAPE), // строка списка — карточка с отступами
-    TILE((-4).dp, isMenuAtStart = false, minScale = MIN_TILE_SCALE, liftedShape = LIFT_SHAPE), // плитка — чуть больше
-    CHIP((-4).dp, isMenuAtStart = false, minScale = 1f, liftedShape = LIFT_SHAPE), // крошка — чуть больше
+    ROW(8.dp, isMenuAtStart = true, minScale = 1f), // строка списка — карточка с отступами
+    TILE((-4).dp, isMenuAtStart = false, minScale = MIN_TILE_SCALE), // плитка — чуть больше
+    CHIP((-4).dp, isMenuAtStart = false, minScale = 1f), // крошка — чуть больше
 }
 
 // Слой меню для элементов внутри MftlrsContextMenuHost; null — слоя нет (превью), меню показывает элемент сам
@@ -347,6 +343,7 @@ private fun ContextMenuOverlay(
     val scrimColor = MaterialTheme.colorScheme.scrim
     val cardColor = MaterialTheme.colorScheme.surfaceBright
     val menuShape = MFTLRS_MENU_SHAPE // как у всех меню
+    val liftedShape = MaterialTheme.shapes.medium
 
     Box(
         modifier = Modifier
@@ -431,7 +428,7 @@ private fun ContextMenuOverlay(
                     translationX = translation.x * progress
                     translationY = translation.y * progress
                     shadowElevation = MFTLRS_ELEVATION_LIFTED.toPx() * liftShadowFraction(progress)
-                    shape = kind.liftedShape
+                    shape = liftedShape
                     clip = true
                 }
                 menuPlaceable.placeWithLayer(placement.menu.left, placement.menu.top) {

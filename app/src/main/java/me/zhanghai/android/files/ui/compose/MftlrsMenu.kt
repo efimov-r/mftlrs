@@ -11,7 +11,6 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -20,17 +19,22 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 // Ширина и форма всех меню: ⋮, меню файла (и в слое MftlrsContextMenuHost), меню крошки, меню в «Свойствах».
 // Ширина — наибольшая у пунктов M3, в неё влезает ряд из трёх кнопок с подписями меню файла; углы 16 dp (владелец,
-// 2026-11-30; у DropdownMenu M3 — 4 dp)
+// 2026-11-30; у DropdownMenu M3 — 4 dp) — shapes.large темы
 val MFTLRS_MENU_WIDTH = 280.dp
-val MFTLRS_MENU_SHAPE = RoundedCornerShape(16.dp)
+val MFTLRS_MENU_SHAPE: Shape
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.shapes.large
 
 // Выпадающее меню у кнопки или места нажатия — DropdownMenu шириной MFTLRS_MENU_WIDTH, а не по содержимому
 @Composable
