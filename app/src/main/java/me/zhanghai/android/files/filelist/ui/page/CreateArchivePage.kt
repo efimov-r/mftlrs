@@ -5,34 +5,23 @@
 
 package me.zhanghai.android.files.filelist.ui.page
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.data.CreateArchiveType
 import me.zhanghai.android.files.filelist.defaultArchiveName
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.ui.compose.MftlrsPasswordField
+import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageInput
 import me.zhanghai.android.files.ui.page.MftlrsPageInputContent
@@ -96,24 +85,12 @@ private fun CreateArchiveOptions(
     onPasswordVisibleChange: (Boolean) -> Unit,
     passwordModifier: Modifier = Modifier,
 ) {
-    Row(modifier = Modifier.fillMaxWidth().selectableGroup()) {
-        for (option in CreateArchiveType.entries) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .selectable(selected = option == type, role = Role.RadioButton, onClick = { onTypeChange(option) }),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = option == type, onClick = null)
-                Text(
-                    text = stringResource(option.titleRes),
-                    modifier = Modifier.padding(start = 8.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-        }
-    }
+    MftlrsSegmentedRow(
+        options = CreateArchiveType.entries,
+        selected = type,
+        label = { stringResource(it.titleRes) },
+        onSelect = onTypeChange,
+    )
     if (type.isPasswordSupported) {
         MftlrsPasswordField(
             state = password,
