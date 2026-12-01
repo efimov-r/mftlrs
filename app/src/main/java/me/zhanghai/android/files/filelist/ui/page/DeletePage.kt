@@ -50,6 +50,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 
 // «Удалить» в меню файла и в островке выделения: сколько чего («2 папки, 3 файла, 1 ссылка»), путь общей папки, список
@@ -171,7 +172,7 @@ private fun DeleteRowItem(row: DeleteRow) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(painter = painterResource(row.iconRes), contentDescription = null, modifier = Modifier.size(24.dp))
-        Column(modifier = Modifier.padding(start = 12.dp)) {
+        Column(modifier = Modifier.padding(start = MFTLRS_ICON_TEXT_GAP)) {
             Text(
                 text = row.name,
                 maxLines = 1,

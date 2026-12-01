@@ -18,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
@@ -44,7 +44,7 @@ fun MftlrsCheckboxRow(
         Checkbox(checked = isChecked, onCheckedChange = null, enabled = isEnabled)
         Text(
             text = text,
-            modifier = Modifier.padding(start = 16.dp),
+            modifier = Modifier.padding(start = MFTLRS_ICON_TEXT_GAP),
             color = if (isEnabled) {
                 MaterialTheme.colorScheme.onSurface
             } else {

@@ -37,7 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 
 // Текстовые поля приложения — только эти обёртки, не OutlinedTextField / BasicTextField / TextField M3 напрямую: вид
 // и поведение меняются в одном месте. Все однострочные, состояние — TextFieldState вызывающего, рисуются старым полем на
@@ -115,7 +115,7 @@ fun MftlrsPasswordField(
 }
 
 // Поле без рамки и подписи — в панели или над списком, как EditText с background="@null": текст bodyLarge, подсказка
-// (hint) на месте пустого текста, значок слева (leadingIconRes, 24 dp, через 16 dp). Высоту и отступы задаёт modifier
+// (hint) на месте пустого текста, значок слева (leadingIconRes, 24 dp, через MFTLRS_ICON_TEXT_GAP). Высоту и отступы задаёт modifier
 @Composable
 fun MftlrsBareTextField(
     state: TextFieldState,
@@ -144,7 +144,7 @@ fun MftlrsBareTextField(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(Modifier.width(MFTLRS_ICON_TEXT_GAP))
                 }
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (state.text.isEmpty()) {

@@ -59,6 +59,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.valueCompat
@@ -69,7 +70,6 @@ private val ITEM_INSET = 12.dp // отступ «таблетки» от кра�
 // Внутри «таблетки»: иконка — на MFTLRS_SIDE_PADDING от края панели; у кнопки «Изменить» свои 12 dp вокруг значка
 private val ITEM_CONTENT_INSET = MFTLRS_SIDE_PADDING - ITEM_INSET
 private val ICON_SIZE = 24.dp
-private val ICON_PADDING = 12.dp // от иконки до текста
 private val DIVIDER_VERTICAL_PADDING = 8.dp // design_navigation_separator_vertical_padding
 private val SUBTITLE_TEXT_SIZE = 10.sp // itemSubtitleTextSize
 private val SUBTITLE_LINE_HEIGHT = 14.sp // у TextView высота строки шла от шрифта 10sp, а не от bodyMedium
@@ -174,7 +174,7 @@ private fun NavigationRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = ICON_PADDING),
+                .padding(start = MFTLRS_ICON_TEXT_GAP),
         ) {
             Text(
                 text = title,

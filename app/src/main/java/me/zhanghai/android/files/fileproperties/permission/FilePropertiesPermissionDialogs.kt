@@ -73,6 +73,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.valueCompat
@@ -211,7 +212,7 @@ private fun PrincipalItemRow(principal: PrincipalItem, type: PrincipalType, isSe
         Column(
             Modifier
                 .weight(1f)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = MFTLRS_ICON_TEXT_GAP),
         ) {
             val name = principal.name
             Text(

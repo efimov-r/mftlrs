@@ -39,6 +39,9 @@ val MFTLRS_ROW_MIN_HEIGHT = 48.dp
 // Зазор между кнопками в ряду и в столбце — ButtonsMainAxisSpacing у AlertDialog
 val MFTLRS_BUTTON_GAP = 8.dp
 
+// Зазор в строке от значка, флажка или переключателя до текста (и от текста до значка справа) — M3 list item
+val MFTLRS_ICON_TEXT_GAP = 16.dp
+
 // Отступ всплывающего (контекстное меню, окно у кнопки) от краёв окна, системных панелей и клавиатуры
 val MFTLRS_POPUP_MARGIN = 8.dp
 

@@ -38,6 +38,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_SHEET_WIDTH
 import me.zhanghai.android.files.ui.page.PagePreview
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.util.ParcelableParceler
 
 // Ширина диалога «Копировать путь»: длинные пути — в широком окне диалог не сжимается по тексту
@@ -142,7 +143,7 @@ private fun CopyPathButton(
             Icon(
                 painter = painterResource(R.drawable.copy_icon_control_normal_24dp),
                 contentDescription = clickLabel, // TalkBack: подпись, путь и «Скопировать путь ссылки»
-                modifier = Modifier.padding(start = 12.dp),
+                modifier = Modifier.padding(start = MFTLRS_ICON_TEXT_GAP),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }

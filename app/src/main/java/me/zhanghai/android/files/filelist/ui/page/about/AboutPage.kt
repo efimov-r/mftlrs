@@ -53,6 +53,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.createViewIntent
@@ -65,7 +66,6 @@ private val BOTTOM_PADDING = 16.dp // screen_edge_margin
 private val ITEM_PADDING = 16.dp // внутри карточки: listPreferredItemPaddingStart и End
 private val HEADER_HEIGHT = 64.dp // listPreferredItemHeight
 private val ICON_SIZE = 24.dp
-private val TEXT_START = 32.dp // от иконки до текста: content_start_from_screen_edge_margin_minus_24dp
 
 // «О программе» — страница стека мест: две карточки (значок и название, версия, GitHub, «Лицензии»; «Основано на»
 // Material Files). FULL, прокрутка своя
@@ -191,7 +191,7 @@ private fun AppHeader() {
         )
         Text(
             text = stringResource(R.string.app_name),
-            modifier = Modifier.padding(start = 16.dp),
+            modifier = Modifier.padding(start = MFTLRS_ICON_TEXT_GAP),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.headlineSmall,
@@ -221,7 +221,7 @@ private fun AboutItem(
             modifier = Modifier.size(ICON_SIZE),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(modifier = Modifier.padding(start = TEXT_START)) {
+        Column(modifier = Modifier.padding(start = MFTLRS_ICON_TEXT_GAP)) {
             Text(
                 text = title,
                 maxLines = 1,
