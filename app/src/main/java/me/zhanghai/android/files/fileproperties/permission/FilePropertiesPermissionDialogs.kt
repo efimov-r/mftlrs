@@ -25,7 +25,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -49,7 +48,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,11 +69,10 @@ import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenuItem
+import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
-import me.zhanghai.android.files.util.Failure
-import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.valueCompat
 
@@ -165,33 +162,17 @@ internal fun SetPrincipalDialog(file: FileItem, type: PrincipalType, onDismissRe
                     .padding(horizontal = 24.dp),
                 leadingIconRes = R.drawable.filter_icon_control_normal_24dp,
             )
-            Box(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .heightIn(min = 64.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                when (val stateful = stateful) {
-                    is Success ->
-                        if (stateful.value.isEmpty()) {
-                            Text(stringResource(R.string.empty), style = MaterialTheme.typography.bodyLarge)
-                        } else {
-                            LazyColumn(state = listState) {
-                                items(stateful.value) { principal ->
-                                    PrincipalItemRow(principal, type, principal.id == selectedId) {
-                                        viewModel.selectionLiveData.value = principal.id
-                                    }
-                                }
-                            }
+            MftlrsStatefulContent(
+                stateful = stateful,
+                modifier = Modifier.weight(1f, fill = false),
+                isEmpty = { it.isEmpty() },
+            ) { principals ->
+                LazyColumn(state = listState) {
+                    items(principals) { principal ->
+                        PrincipalItemRow(principal, type, principal.id == selectedId) {
+                            viewModel.selectionLiveData.value = principal.id
                         }
-                    is Failure ->
-                        Text(
-                            text = stateful.throwable.toString(),
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    is Loading, null -> CircularProgressIndicator()
+                    }
                 }
             }
             if (file.attributes.isDirectory) {

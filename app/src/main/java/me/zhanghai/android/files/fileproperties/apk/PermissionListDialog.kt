@@ -8,37 +8,31 @@ package me.zhanghai.android.files.fileproperties.apk
 import android.content.pm.PermissionInfo
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.compat.protectionCompat
 import me.zhanghai.android.files.ui.compose.MftlrsDialog
+import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.compose.MftlrsTextButton
 import me.zhanghai.android.files.ui.compose.MftlrsViewModelScope
-import me.zhanghai.android.files.util.Failure
-import me.zhanghai.android.files.util.Loading
-import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.copyText
 import java.util.Locale
 
@@ -65,28 +59,8 @@ internal fun PermissionListDialog(permissionNames: List<String>, onDismissReques
                 MftlrsTextButton(onClick = dismiss) { Text(stringResource(android.R.string.ok)) }
             },
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 64.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                when (val stateful = stateful) {
-                    is Success ->
-                        if (stateful.value.isEmpty()) {
-                            Text(stringResource(R.string.empty), style = MaterialTheme.typography.bodyLarge)
-                        } else {
-                            LazyColumn { items(stateful.value) { PermissionItemRow(it) } }
-                        }
-                    is Failure ->
-                        Text(
-                            text = stateful.throwable.toString(),
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    is Loading, null -> CircularProgressIndicator()
-                }
+            MftlrsStatefulContent(stateful, isEmpty = { it.isEmpty() }) { permissions ->
+                LazyColumn { items(permissions) { PermissionItemRow(it) } }
             }
         }
     }
