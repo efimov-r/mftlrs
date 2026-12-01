@@ -326,6 +326,9 @@
     <string name="file_list_action_open_in_termux">在 Termux 中打开</string>
     <string name="file_list_action_add_bookmark">添加书签</string>
     <string name="file_list_action_create_shortcut">创建快捷方式</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">带预览</string>
+    <string name="file_list_create_shortcut_without_preview">不带预览</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">在新窗口中打开</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="other">%1$,d 个链接</item>

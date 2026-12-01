@@ -326,6 +326,9 @@
     <string name="file_list_action_open_in_termux">Termux\'ta aç</string>
     <string name="file_list_action_add_bookmark">Yer işareti ekle</string>
     <string name="file_list_action_create_shortcut">Kısayol oluştur</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">Önizlemeli</string>
+    <string name="file_list_create_shortcut_without_preview">Önizlemesiz</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Yeni pencerede aç</string>
     <string name="file_list_paste_move_title_format">%1$,d taşınıyor</string>
     <string name="file_list_paste_copy_title_format">%1$,d kopyalanıyor</string>

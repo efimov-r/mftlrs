@@ -142,6 +142,11 @@
 - **Причина:** цвет записан в `values/colors.xml` (`launcher_icon_color`), в `art/launcher_icon.svg` и 4 SVG ярлыков, в `art/generate-png.sh` (фон иконки для магазина); PNG для магазинов выгружаются отдельно
 - **Как правильно:** поменять цвет во всех местах, затем в `art/` запустить `generate-png.sh` и `deploy-png.sh` (bash, Inkscape 1.4 в PATH; на Windows — `C:\Program Files\Inkscape\bin`). Скрипты upstream были под Inkscape 1.0 — команды `FileSave`, `EditDelete` в 1.4 не работают, скрипт переписан. Передний слой рисуется из `art/launcher_icon_foreground.svg` — при правке формы папки в `launcher_icon.svg` поправить и его. `featureGraphic.png` — сплошная заливка цветом (ImageMagick: `magick -size 1024x500 xc:<цвет>`)
 
+## Окно «Добавить на главный экран» — лаунчера, не наше
+- **Что случится:** просят поменять цвет кнопки, размер или раскладку окна после «Создать ярлык», а в коде такого окна нет
+- **Причина:** `ShortcutManagerCompat.requestPinShortcut` показывает окно лаунчера (на Infinix — XOS Launcher: большой квадрат с иконкой, кнопки своим акцентом); на Android 8+ без него ярлык не добавить, старый `INSTALL_SHORTCUT` лаунчеры игнорируют. Если ярлык с тем же id уже закреплён, лаунчер не обновит его иконку и название
+- **Как правильно:** менять то, что от нас: своё окно до него (`CreateShortcutPage`), иконку и название в `ShortcutInfo` (`createShortcutInfo`, `ShortcutIcons.kt`); id ярлыка — новый на каждое создание
+
 ## Смена `applicationId` задевает не только `build.gradle`
 - **Что случится:** ярлыки в лаунчере не открываются
 - **Причина:** в `res/xml/shortcuts.xml` `android:targetPackage` записан строкой

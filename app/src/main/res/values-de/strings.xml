@@ -351,6 +351,9 @@
     <string name="file_list_action_open_in_termux">In Termux öffnen</string>
     <string name="file_list_action_add_bookmark">Lesezeichen hinzufügen</string>
     <string name="file_list_action_create_shortcut">Verknüpfung erstellen</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">Mit Vorschau</string>
+    <string name="file_list_create_shortcut_without_preview">Ohne Vorschau</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">In neuem Fenster öffnen</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d Link</item>

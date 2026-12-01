@@ -313,6 +313,9 @@
     <string name="file_list_action_open_in_termux">Mở trong Termux</string>
     <string name="file_list_action_add_bookmark">Thêm đánh dấu</string>
     <string name="file_list_action_create_shortcut">Tạo lối tắt</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">Có xem trước</string>
+    <string name="file_list_create_shortcut_without_preview">Không xem trước</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Mở trong cửa sổ mới</string>
     <string name="file_list_paste_move_title_format">Đang di chuyển %1$,d</string>
     <string name="file_list_paste_copy_title_format">Đang sao chép %1$,d</string>

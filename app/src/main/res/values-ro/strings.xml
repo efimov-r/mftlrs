@@ -364,6 +364,9 @@
     <string name="file_list_action_open_in_termux">Deschide în Termux</string>
     <string name="file_list_action_add_bookmark">Adaugă marcaj</string>
     <string name="file_list_action_create_shortcut">Creează scurtătură</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">Cu previzualizare</string>
+    <string name="file_list_create_shortcut_without_preview">Fără previzualizare</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Deschide într-o fereastră nouă</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d link</item>

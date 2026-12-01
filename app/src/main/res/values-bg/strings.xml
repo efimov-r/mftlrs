@@ -351,6 +351,9 @@
     <string name="file_list_action_open_in_termux">Отваряне в Termux</string>
     <string name="file_list_action_add_bookmark">Добавяне на отметка</string>
     <string name="file_list_action_create_shortcut">Създаване на пряк път</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">С преглед</string>
+    <string name="file_list_create_shortcut_without_preview">Без преглед</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Отваряне в нов прозорез</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d връзка</item>

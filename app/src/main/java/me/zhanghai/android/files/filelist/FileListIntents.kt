@@ -116,8 +116,15 @@ internal fun createShareIntent(paths: List<Path>, mimeTypes: List<MimeType>): In
         .createSendStreamIntent(mimeTypes)
         .withChooser()
 
-// Ярлык на рабочем столе: папка открывается в новой задаче, файл — через OpenFileActivity
-internal fun createShortcutInfo(context: Context, path: Path, mimeType: MimeType): ShortcutInfoCompat {
+// Ярлык на рабочем столе: папка открывается в новой задаче, файл — через OpenFileActivity. icon = null — общая иконка
+// папки или файла. id — новый на каждый ярлык: с прежним id лаунчер не обновит иконку и название уже добавленного
+internal fun createShortcutInfo(
+    context: Context,
+    path: Path,
+    mimeType: MimeType,
+    label: String,
+    icon: IconCompat?,
+): ShortcutInfoCompat {
     val isDirectory = mimeType == MimeType.DIRECTORY
     val intent = if (isDirectory) {
         FileListActivity.createViewIntent(path)
@@ -127,9 +134,9 @@ internal fun createShortcutInfo(context: Context, path: Path, mimeType: MimeType
     }
     val iconRes = if (isDirectory) R.mipmap.directory_shortcut_icon else R.mipmap.file_shortcut_icon
 
-    return ShortcutInfoCompat.Builder(context, path.toString())
-        .setShortLabel(path.name)
+    return ShortcutInfoCompat.Builder(context, "$path#${System.currentTimeMillis()}")
+        .setShortLabel(label)
         .setIntent(intent)
-        .setIcon(IconCompat.createWithResource(context, iconRes))
+        .setIcon(icon ?: IconCompat.createWithResource(context, iconRes))
         .build()
 }

@@ -326,6 +326,9 @@
     <string name="file_list_action_open_in_termux">Buka di Termux</string>
     <string name="file_list_action_add_bookmark">Tambahkan bookmark</string>
     <string name="file_list_action_create_shortcut">Buat pintasan</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">Dengan pratinjau</string>
+    <string name="file_list_create_shortcut_without_preview">Tanpa pratinjau</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Buka di jendela baru</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="other">%1$,d tautan</item>

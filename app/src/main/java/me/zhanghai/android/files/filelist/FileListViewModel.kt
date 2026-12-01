@@ -83,6 +83,7 @@ import me.zhanghai.android.files.filelist.ui.page.crate.CreatePage
 import me.zhanghai.android.files.filelist.ui.page.CreateArchivePage
 import me.zhanghai.android.files.filelist.ui.page.DeletePage
 import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
+import me.zhanghai.android.files.filelist.ui.page.CreateShortcutPage
 import me.zhanghai.android.files.filelist.ui.page.NavigationPage
 import me.zhanghai.android.files.filelist.ui.page.OpenApkPage
 import me.zhanghai.android.files.filelist.ui.page.RenamePage
@@ -1123,7 +1124,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     override fun createShortcut(file: FileItem) {
-        sendEvent(FileListEvent.CreateShortcut(file.path, file.mimeType))
+        windowStack.reset(CreateShortcutPage(file))
+    }
+
+    // Пустое название — имя файла
+    fun onCreateShortcutOk(file: FileItem, label: String, withPreview: Boolean) {
+        sendEvent(FileListEvent.CreateShortcut(file, label.trim().ifEmpty { file.name }, withPreview))
     }
 
     override fun showPropertiesDialog(file: FileItem) {
@@ -1567,7 +1573,8 @@ internal sealed interface FileListEvent {
 
     data class OpenInTermux(val path: Path) : FileListEvent
 
-    data class CreateShortcut(val path: Path, val mimeType: MimeType) : FileListEvent
+    // withPreview — иконка из превью файла, иначе общая
+    data class CreateShortcut(val file: FileItem, val label: String, val withPreview: Boolean) : FileListEvent
 
     // Finishes the activity with the picked paths.
     data class Pick(val paths: LinkedHashSet<Path>, val pickOptions: PickOptions) : FileListEvent

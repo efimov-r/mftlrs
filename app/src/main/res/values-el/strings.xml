@@ -351,6 +351,9 @@
     <string name="file_list_action_open_in_termux">Άνοιγμα στο Termux</string>
     <string name="file_list_action_add_bookmark">Προσθήκη σελιδοδείκτη</string>
     <string name="file_list_action_create_shortcut">Δημιουργία συντόμευσης</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">Με προεπισκόπηση</string>
+    <string name="file_list_create_shortcut_without_preview">Χωρίς προεπισκόπηση</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Άνοιγμα σε νέο παράθυρο</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d σύνδεσμος</item>

@@ -326,6 +326,9 @@
     <string name="file_list_action_open_in_termux">Termux에서 열기</string>
     <string name="file_list_action_add_bookmark">즐겨찾기에 추가</string>
     <string name="file_list_action_create_shortcut">바로가기 만들기</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">미리보기 사용</string>
+    <string name="file_list_create_shortcut_without_preview">미리보기 없음</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">새 창에서 열기</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="other">링크 %1$,d개</item>

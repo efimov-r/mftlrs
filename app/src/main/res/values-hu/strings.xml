@@ -351,6 +351,9 @@
     <string name="file_list_action_open_in_termux">Megnyitás Termuxban</string>
     <string name="file_list_action_add_bookmark">Könyvjelző hozzáadása</string>
     <string name="file_list_action_create_shortcut">Parancsikon létrehozása</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">Előnézettel</string>
+    <string name="file_list_create_shortcut_without_preview">Előnézet nélkül</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Megnyitás új ablakban</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d hivatkozás</item>

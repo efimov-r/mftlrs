@@ -403,6 +403,9 @@
     <string name="file_list_action_open_in_termux">Відкрити в Termux</string>
     <string name="file_list_action_add_bookmark">Додати закладку</string>
     <string name="file_list_action_create_shortcut">Створити скорочення</string>
+    <!-- Окно «Создать ярлык»: иконка ярлыка из превью файла или общая -->
+    <string name="file_list_create_shortcut_with_preview">З мініатюрою</string>
+    <string name="file_list_create_shortcut_without_preview">Без мініатюри</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Відкрити в новому вікні</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d посилання</item>
