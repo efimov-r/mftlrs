@@ -354,7 +354,6 @@
     <string name="file_item_action_properties">プロパティ</string>
 
     <string name="file_properties_title_format">「%1$s」のプロパティ</string>
-    <string name="file_properties_basic">基本</string>
     <string name="file_properties_basic_name">名前</string>
     <string name="file_properties_basic_type">種類</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -363,6 +362,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">記述: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">移動</string>
     <string name="file_properties_basic_change_symbolic_link_target">リンク先を変更</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">相対リンク（基準フォルダー）</string>
+    <string name="file_properties_media_show_on_map">地図で表示</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">リンク先を変更できませんでした: %1$s</string>
     <string name="file_properties_basic_target_size">リンク先のサイズ</string>
     <string name="file_properties_basic_target_contents">リンク先の内容</string>
@@ -386,6 +387,11 @@
     <string name="file_properties_permission_set_group_title">グループを変更</string>
     <string name="file_properties_permission_set_principal_filter_hint">名前または ID を入力してください</string>
     <string name="file_properties_permission_set_principal_system">システム</string>
+    <string name="file_properties_permission_set_principal_installed_apps">インストール済みアプリ</string>
+    <string name="file_properties_permission_set_principal_system_apps">システムアプリ</string>
+    <string name="file_properties_permission_set_principal_system_users">システムユーザー</string>
+    <string name="file_properties_permission_set_principal_system_groups">システムグループ</string>
+    <string name="file_properties_permission_set_principal_current">現在</string>
     <string name="file_properties_permission_mode">モード</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">モードを変更</string>
@@ -470,6 +476,7 @@
     <string name="file_properties_checksum_compare_match_format">%1$s チェックサムが一致</string>
     <string name="file_properties_checksum_compare_prefix_match_format">%1$s チェックサムが先頭から検索して一致</string>
     <string name="file_properties_checksum_compare_no_match">一致するチェックサムが見つかりません</string>
+    <string name="file_properties_checksum_calculate_format">%1$s を計算</string>
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">ストレージ</string>
     <string name="storage_list_empty">ストレージがありません</string>

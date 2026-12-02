@@ -380,7 +380,6 @@
     <string name="file_item_action_properties">Eigenschaften</string>
 
     <string name="file_properties_title_format">Eigenschaften von \"%1$s\"</string>
-    <string name="file_properties_basic">Allgemein</string>
     <string name="file_properties_basic_name">Name</string>
     <string name="file_properties_basic_type">Typ</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -389,6 +388,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Gespeichert als: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Öffnen</string>
     <string name="file_properties_basic_change_symbolic_link_target">Ziel ändern</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Relativer Link, ausgehend vom Ordner</string>
+    <string name="file_properties_media_show_on_map">Auf Karte zeigen</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Verknüpfungsziel konnte nicht geändert werden: %1$s</string>
     <string name="file_properties_basic_target_size">Zielgröße</string>
     <string name="file_properties_basic_target_contents">Zielinhalt</string>
@@ -413,6 +414,11 @@
     <string name="file_properties_permission_set_group_title">Gruppe ändern</string>
     <string name="file_properties_permission_set_principal_filter_hint">Name oder ID eingeben</string>
     <string name="file_properties_permission_set_principal_system">System</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Installierte Apps</string>
+    <string name="file_properties_permission_set_principal_system_apps">System-Apps</string>
+    <string name="file_properties_permission_set_principal_system_users">Systembenutzer</string>
+    <string name="file_properties_permission_set_principal_system_groups">Systemgruppen</string>
+    <string name="file_properties_permission_set_principal_current">Aktuell</string>
     <string name="file_properties_permission_mode">Modus</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Modus ändern</string>
@@ -498,6 +504,7 @@
     <string name="file_properties_checksum_compare_match_format">Entspricht %1$sPrüfsumme</string>
     <string name="file_properties_checksum_compare_prefix_match_format">Entspricht dem Prefix der %1$s Prüfsumme</string>
     <string name="file_properties_checksum_compare_no_match">Keine passende Prüfsumme gefunden</string>
+    <string name="file_properties_checksum_calculate_format">%1$s berechnen</string>
     <string name="storage_file_system_root_title">Stammverzeichnis</string>
     <string name="storage_list_title">Speicher</string>
     <string name="storage_list_empty">Kein Speicher</string>

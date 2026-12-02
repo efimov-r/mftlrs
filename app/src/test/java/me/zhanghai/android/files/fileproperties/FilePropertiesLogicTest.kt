@@ -5,25 +5,12 @@
 
 package me.zhanghai.android.files.fileproperties
 
-import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo.Algorithm
-import me.zhanghai.android.files.provider.common.PosixFileModeBit
+import me.zhanghai.android.files.fileproperties.checksum.ChecksumAlgorithm as Algorithm
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FilePropertiesLogicTest {
-    // Биты прав
-
-    @Test
-    fun modeBitNames_checkedInOrderOfBits() {
-        val bits = listOf(PosixFileModeBit.OWNER_READ, PosixFileModeBit.OWNER_WRITE, PosixFileModeBit.OWNER_EXECUTE)
-        val names = arrayOf("r", "w", "x")
-        val mode = setOf(PosixFileModeBit.OWNER_EXECUTE, PosixFileModeBit.OWNER_READ, PosixFileModeBit.GROUP_READ)
-
-        assertEquals(listOf("r", "x"), modeBitNames(mode, bits, names))
-        assertEquals(emptyList<String>(), modeBitNames(emptySet(), bits, names))
-    }
-
     // Сравнение контрольной суммы
 
     private val checksums = mapOf(Algorithm.CRC32 to "0a1b2c3d", Algorithm.MD5 to "0a1b2c3d4e5f")

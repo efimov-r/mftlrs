@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.IconToggleButtonColors
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -93,25 +92,6 @@ fun MftlrsOutlinedButton(
         shape = shape,
         colors = pressedColors(ButtonDefaults.outlinedButtonColors(), interactionSource),
         contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
-}
-
-// Текстовая кнопка — для старых диалогов; новых не делать (compose.md, «Кнопки — только с фоном или в рамке»)
-@Composable
-fun MftlrsTextButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-
-    TextButton(
-        onClick = onClick,
-        modifier = modifier.indication(interactionSource, mftlrsPressFade(ButtonDefaults.textShape)),
-        enabled = enabled,
         interactionSource = interactionSource,
         content = content,
     )

@@ -17,19 +17,19 @@ import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.fileproperties.FileLocationItems
-import me.zhanghai.android.files.fileproperties.FilePropertiesTab
+import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.util.isMediaMetadataRetrieverCompatible
 
-fun isVideoTabAvailable(file: FileItem): Boolean = file.mimeType.isVideo && file.path.isMediaMetadataRetrieverCompatible
+fun isVideoSectionAvailable(file: FileItem): Boolean = file.mimeType.isVideo && file.path.isMediaMetadataRetrieverCompatible
 
-// Вкладка «Видео», была FilePropertiesVideoTabFragment
+// Раздел «Видео» (была вкладка, FilePropertiesVideoTabFragment)
 @Composable
-internal fun FilePropertiesVideoTab(file: FileItem) {
+internal fun FilePropertiesVideoSection(file: FileItem) {
     val viewModel = viewModel { FilePropertiesVideoTabViewModel(file.path) }
     val stateful by viewModel.videoInfoLiveData.observeAsState()
 
-    FilePropertiesTab(stateful) { videoInfo ->
+    FilePropertiesStatefulItems(stateful) { videoInfo ->
         videoInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }
         videoInfo.dimensions?.let {
             FilePropertyItem(

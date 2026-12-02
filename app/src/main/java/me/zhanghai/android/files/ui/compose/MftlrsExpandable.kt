@@ -1,0 +1,127 @@
+/*
+ * Copyright (c) 2026 mftlrs contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.ui.compose
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
+import me.zhanghai.android.files.ui.theme.MFTLRS_SECTION_DIVIDER_GAP
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
+
+// Сворачиваемое: заголовок раздела, сворачиваемая строка списка и раскрываемое содержимое под ними. Стрелка вниз
+// справа поворачивается вверх у раскрытого, вся строка заголовка нажимается
+
+// Заголовок раздела: разделитель, название цвета primary, стрелка. Строки раздела — MftlrsExpandableContent под ним
+// или свои элементы ленивого списка. horizontalPadding — 0, если отступы по бокам уже у родителя (MftlrsChoice)
+@Composable
+fun MftlrsSectionHeader(
+    title: String,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    horizontalPadding: Dp = MFTLRS_SIDE_PADDING,
+) {
+    Column {
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = horizontalPadding, vertical = MFTLRS_SECTION_DIVIDER_GAP),
+        )
+        ExpandableTitleRow(
+            title = title,
+            isExpanded = isExpanded,
+            onExpandedChange = onExpandedChange,
+            textStyle = MaterialTheme.typography.titleSmall.copy(color = MaterialTheme.colorScheme.primary),
+            modifier = Modifier.padding(horizontal = horizontalPadding),
+        )
+    }
+}
+
+// Сворачиваемая строка списка: название bodyLarge и стрелка, без разделителя; раскрытое — content под ней. Спокойнее
+// раздела: таких строк в списке десятки (разрешения APK)
+@Composable
+fun MftlrsExpandableRow(
+    title: String,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ExpandableTitleRow(
+        title = title,
+        isExpanded = isExpanded,
+        onExpandedChange = onExpandedChange,
+        textStyle = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
+    )
+    MftlrsExpandableContent(isExpanded, content)
+}
+
+// Содержимое под заголовком: раскрывается по вертикали с затуханием; в композиции — только раскрытое
+@Composable
+fun MftlrsExpandableContent(isExpanded: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    AnimatedVisibility(
+        visible = isExpanded,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+// modifier — отступы внутри нажимаемой строки
+@Composable
+private fun ExpandableTitleRow(
+    title: String,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    textStyle: TextStyle,
+    modifier: Modifier,
+) {
+    val arrowRotation by animateFloatAsState(if (isExpanded) 180f else 0f, label = "arrow")
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
+            .toggleable(value = isExpanded, role = Role.Button, onValueChange = onExpandedChange)
+            .then(modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = title, modifier = Modifier.weight(1f), style = textStyle)
+        Icon(
+            painter = painterResource(R.drawable.expand_more_icon_control_normal_24dp),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(start = MFTLRS_ICON_TEXT_GAP)
+                .rotate(arrowRotation),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

@@ -380,7 +380,6 @@
     <string name="file_item_action_properties">Eigenschappen</string>
 
     <string name="file_properties_title_format">Eigenschappen van ‘%1$s’</string>
-    <string name="file_properties_basic">Informatie</string>
     <string name="file_properties_basic_name">Naam</string>
     <string name="file_properties_basic_type">Soort</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -389,6 +388,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Opgeslagen als: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Ga naar</string>
     <string name="file_properties_basic_change_symbolic_link_target">Doel wijzigen</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Relatieve koppeling, vanaf de map</string>
+    <string name="file_properties_media_show_on_map">Op kaart tonen</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Kan het verwijsdoel niet wijzigen: %1$s</string>
     <string name="file_properties_basic_target_size">Grootte van doel</string>
     <string name="file_properties_basic_target_contents">Inhoud van doel</string>
@@ -413,6 +414,11 @@
     <string name="file_properties_permission_set_group_title">Andere groep kiezen</string>
     <string name="file_properties_permission_set_principal_filter_hint">Voer een naam of id in</string>
     <string name="file_properties_permission_set_principal_system">Systeem</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Geïnstalleerde apps</string>
+    <string name="file_properties_permission_set_principal_system_apps">Systeem-apps</string>
+    <string name="file_properties_permission_set_principal_system_users">Systeemgebruikers</string>
+    <string name="file_properties_permission_set_principal_system_groups">Systeemgroepen</string>
+    <string name="file_properties_permission_set_principal_current">Huidig</string>
     <string name="file_properties_permission_mode">Modus</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Modus aanpassen</string>
@@ -498,6 +504,7 @@
     <string name="file_properties_checksum_compare_match_format">Komt overeen met %1$s</string>
     <string name="file_properties_checksum_compare_prefix_match_format">Komt overeen met het voorvoegsel van %1$s</string>
     <string name="file_properties_checksum_compare_no_match">Er zijn geen overeenkomsten gevonden</string>
+    <string name="file_properties_checksum_calculate_format">%1$s berekenen</string>
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">Opslag</string>
     <string name="storage_list_empty">Geen opslag</string>

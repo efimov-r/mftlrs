@@ -5,9 +5,8 @@
 
 package me.zhanghai.android.files.fileproperties
 
-import androidx.compose.animation.Crossfade
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,63 +15,59 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import me.zhanghai.android.files.R
-import me.zhanghai.android.files.app.clipboardManager
+import me.zhanghai.android.files.ui.compose.MftlrsCopyButton
+import me.zhanghai.android.files.ui.compose.MftlrsExpandableContent
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import me.zhanghai.android.files.ui.compose.MftlrsNavigationArrow
+import me.zhanghai.android.files.ui.compose.MftlrsSectionHeader
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
+import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
-import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
-import me.zhanghai.android.files.util.copyText
 import me.zhanghai.android.files.util.showToast
-
-// Место под вкладкой, куда уходит её прокрутка: панель навигации под панелью снизу (FilePropertiesPage)
-internal val LocalFilePropertiesBottomPadding = compositionLocalOf { 0.dp }
 
 // Кнопка-значок 48 dp у правого края: значок — на линии отступа окна
 private val ICON_BUTTON_INSET = 12.dp
 
-// Вкладка «Свойств», была FilePropertiesTabFragment: загрузка и ошибка по центру, пока данных нет;
-// с данными — строки content, ошибка — тостом. Обновления свайпом нет (todo.md).
-// Отступов по бокам у вкладки нет: строки FilePropertyItem подсвечиваются во всю ширину, остальное
-// (кнопки, поле) ставит MFTLRS_SIDE_PADDING само
+// Раздел «Свойств» под общими полями: заголовок MftlrsSectionHeader, под ним содержимое — есть в композиции, только
+// пока раздел раскрыт (данные грузятся при первом раскрытии)
 @Composable
-internal fun <T> FilePropertiesTab(
+internal fun FilePropertiesSection(
+    title: String,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    MftlrsSectionHeader(title, isExpanded, onExpandedChange)
+    MftlrsExpandableContent(isExpanded, content)
+}
+
+// Содержимое раздела по Stateful: пока данных нет — загрузка или ошибка в блоке под заголовком; с данными — строки
+// content, ошибка повторной загрузки — тостом. Отступов по бокам нет: строки FilePropertyItem подсвечиваются во всю
+// ширину, остальное (кнопки, поле) ставит MFTLRS_SIDE_PADDING само
+@Composable
+internal fun <T> FilePropertiesStatefulItems(
     stateful: Stateful<T>?,
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
     val value = stateful?.value
     val context = LocalContext.current
-    val bottomPadding = LocalFilePropertiesBottomPadding.current
 
     LaunchedEffect(stateful) {
         if (stateful !is Failure) return@LaunchedEffect
@@ -81,20 +76,23 @@ internal fun <T> FilePropertiesTab(
     }
 
     MftlrsStatefulContent(stateful) { value ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 8.dp, bottom = 8.dp + bottomPadding),
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             content(value)
         }
     }
 }
 
+// Кнопка-значок строки рядом с копированием: «На карте», «Перейти». Значок — узнаваемый, подпись — для TalkBack
+internal class FilePropertyAction(
+    @DrawableRes val iconRes: Int,
+    val contentDescription: String,
+    val onClick: () -> Unit,
+)
+
 // Строка «подпись — значение» без рамки: подпись мелко сверху, значение под ней (переносится), под ним —
-// supportingText. copyText — справа кнопка копирования этой строки (null — кнопки нет); onClick — нажимается
-// вся строка, справа стрелка (если нет кнопки копирования). isMonospace — для хешей: так легче сверять
+// supportingText. Справа до двух кнопок-значков: action, затем копирование copyText (null — кнопки нет). onClick —
+// переход на страницу: нажимается вся строка, справа стрелка; только у строк без кнопок, скрытых действий у строки
+// нет. isMonospace — для хешей: так легче сверять
 @Composable
 internal fun FilePropertyItem(
     label: String,
@@ -102,9 +100,10 @@ internal fun FilePropertyItem(
     copyText: String? = null,
     supportingText: String? = null,
     isMonospace: Boolean = false,
+    action: FilePropertyAction? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val hasCopy = copyText != null
+    val hasButtons = copyText != null || action != null
 
     Row(
         modifier = Modifier
@@ -113,7 +112,7 @@ internal fun FilePropertyItem(
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(
                 start = MFTLRS_SIDE_PADDING,
-                end = if (hasCopy) MFTLRS_SIDE_PADDING - ICON_BUTTON_INSET else MFTLRS_SIDE_PADDING,
+                end = if (hasButtons) MFTLRS_SIDE_PADDING - ICON_BUTTON_INSET else MFTLRS_SIDE_PADDING,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -143,77 +142,21 @@ internal fun FilePropertyItem(
                 )
             }
         }
-        if (copyText != null) {
+        if (hasButtons) {
             Spacer(Modifier.width(MFTLRS_ICON_TEXT_GAP - ICON_BUTTON_INSET))
-            CopyButton(copyText)
+            action?.let {
+                MftlrsIconButton(onClick = it.onClick) {
+                    Icon(
+                        painter = painterResource(it.iconRes),
+                        contentDescription = it.contentDescription,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            copyText?.let { MftlrsCopyButton(it) }
         } else if (onClick != null) {
-            Icon(
-                painter = painterResource(R.drawable.chevron_right_icon_control_normal_24dp),
-                contentDescription = null,
-                modifier = Modifier.padding(start = MFTLRS_ICON_TEXT_GAP),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            MftlrsNavigationArrow()
         }
-    }
-}
-
-// Копирование строки; после нажатия значок на секунду — галочка: системная плашка буфера есть не на всех
-// прошивках, тост — только до Android 13
-@Composable
-private fun CopyButton(text: String) {
-    val context = LocalContext.current
-    var copyCount by remember { mutableIntStateOf(0) }
-    var isCopied by remember { mutableStateOf(false) }
-
-    LaunchedEffect(copyCount) {
-        if (copyCount == 0) return@LaunchedEffect
-        isCopied = true
-        delay(COPIED_DURATION_MILLIS)
-        isCopied = false
-    }
-
-    MftlrsIconButton(
-        onClick = {
-            clipboardManager.copyText(text, context)
-            ++copyCount // повторное нажатие продлевает галочку
-        },
-    ) {
-        Crossfade(targetState = isCopied, label = "copied") { isCopied ->
-            Icon(
-                painter = painterResource(
-                    if (isCopied) R.drawable.check_icon_control_normal_24dp else R.drawable.copy_icon_control_normal_24dp
-                ),
-                contentDescription = stringResource(android.R.string.copy),
-                tint = if (isCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-private const val COPIED_DURATION_MILLIS = 1000L
-
-// Поле-список в окне изменения режима (набор битов): рамка, подпись на ней, стрелка вниз; нажимается целиком
-@Composable
-internal fun FilePropertyDropdownField(label: String, text: String, onClick: () -> Unit) {
-    Box {
-        OutlinedTextField(
-            value = text,
-            onValueChange = {},
-            modifier = Modifier.fillMaxWidth(),
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = {
-                Icon(painterResource(com.google.android.material.R.drawable.mtrl_ic_arrow_drop_down), null)
-            },
-            textStyle = MaterialTheme.typography.bodyLarge,
-        )
-        Box(
-            Modifier
-                .matchParentSize()
-                .padding(top = 8.dp) // над рамкой — место подписи
-                .clip(OutlinedTextFieldDefaults.shape)
-                .clickable(role = Role.Button, onClick = onClick),
-        )
     }
 }
 

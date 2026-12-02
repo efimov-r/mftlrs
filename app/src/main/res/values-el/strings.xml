@@ -380,7 +380,6 @@
     <string name="file_item_action_properties">Ιδιότητες</string>
 
     <string name="file_properties_title_format">Ιδιότητες “%1$s”</string>
-    <string name="file_properties_basic">Βασικές</string>
     <string name="file_properties_basic_name">Όνομα</string>
     <string name="file_properties_basic_type">Τύπος</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -389,6 +388,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Γράφτηκε ως: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Μετάβαση</string>
     <string name="file_properties_basic_change_symbolic_link_target">Αλλαγή προορισμού</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Σχετικός σύνδεσμος, ως προς τον φάκελο</string>
+    <string name="file_properties_media_show_on_map">Εμφάνιση στον χάρτη</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Δεν ήταν δυνατή η αλλαγή του προορισμού: %1$s</string>
     <string name="file_properties_basic_target_size">Μέγεθος προορισμού</string>
     <string name="file_properties_basic_target_contents">Περιεχόμενα προορισμού</string>
@@ -413,6 +414,11 @@
     <string name="file_properties_permission_set_group_title">Αλλαγή ομάδας</string>
     <string name="file_properties_permission_set_principal_filter_hint">Εισάγετε ένα όνομα ή αναγνωριστικό</string>
     <string name="file_properties_permission_set_principal_system">Σύστημα</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Εγκατεστημένες εφαρμογές</string>
+    <string name="file_properties_permission_set_principal_system_apps">Εφαρμογές συστήματος</string>
+    <string name="file_properties_permission_set_principal_system_users">Χρήστες συστήματος</string>
+    <string name="file_properties_permission_set_principal_system_groups">Ομάδες συστήματος</string>
+    <string name="file_properties_permission_set_principal_current">Τρέχων</string>
     <string name="file_properties_permission_mode">Λειτουργία</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Αλλαγή λειτουργίας</string>
@@ -498,6 +504,7 @@
     <string name="file_properties_checksum_compare_match_format">Ταιρίαζει με το άθροισμα ελέγχου %1$s</string>
     <string name="file_properties_checksum_compare_prefix_match_format">Ταιριάζει με το πρόθεμα αθροίσματος ελέγχου %1$s</string>
     <string name="file_properties_checksum_compare_no_match">Δεν βρέθηκε άθροισμα ελέγχου που ταιριάζει</string>
+    <string name="file_properties_checksum_calculate_format">Υπολογισμός %1$s</string>
     <string name="storage_file_system_root_title">Ρίζα</string>
     <string name="storage_list_title">Χώρος αποθήκευσης</string>
     <string name="storage_list_empty">Χωρίς χώρο αποθήκευσης</string>

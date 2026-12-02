@@ -5,30 +5,25 @@
 
 package me.zhanghai.android.files.fileproperties
 
-import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo
-import me.zhanghai.android.files.provider.common.PosixFileModeBit
+import me.zhanghai.android.files.fileproperties.checksum.ChecksumAlgorithm
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
 // Расчёты «Свойств» без Android и ресурсов — проверяются unit-тестами; текст собирает Compose
 
-// Названия отмеченных битов из набора, в порядке набора
-internal fun modeBitNames(mode: Set<PosixFileModeBit>, bits: List<PosixFileModeBit>, names: Array<String>): List<String> =
-    bits.indices.filter { bits[it] in mode }.map { names[it] }
-
 internal sealed interface ChecksumCompareResult {
     data object Empty : ChecksumCompareResult
 
-    data class Match(val algorithm: ChecksumInfo.Algorithm) : ChecksumCompareResult
+    data class Match(val algorithm: ChecksumAlgorithm) : ChecksumCompareResult
 
-    data class PrefixMatch(val algorithm: ChecksumInfo.Algorithm) : ChecksumCompareResult
+    data class PrefixMatch(val algorithm: ChecksumAlgorithm) : ChecksumCompareResult
 
     data object NoMatch : ChecksumCompareResult
 }
 
 // Сравнение введённой суммы с посчитанными: без учёта регистра и пробелов по краям; полное совпадение
 // важнее совпадения начала
-internal fun compareChecksum(checksums: Map<ChecksumInfo.Algorithm, String>, input: String): ChecksumCompareResult {
+internal fun compareChecksum(checksums: Map<ChecksumAlgorithm, String>, input: String): ChecksumCompareResult {
     val text = input.trim()
     if (text.isEmpty()) return ChecksumCompareResult.Empty
     checksums.entries.firstOrNull { it.value.equals(text, true) }

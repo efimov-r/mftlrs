@@ -334,7 +334,6 @@
     <string name="file_item_action_properties">Thuộc tính</string>
 
     <string name="file_properties_title_format">Thuộc tính của “%1$s”</string>
-    <string name="file_properties_basic">Cơ bản</string>
     <string name="file_properties_basic_name">Tên</string>
     <string name="file_properties_basic_type">Loại</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -343,6 +342,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Ghi là: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Đi tới</string>
     <string name="file_properties_basic_change_symbolic_link_target">Đổi đích</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Liên kết tương đối, tính từ thư mục</string>
+    <string name="file_properties_media_show_on_map">Xem trên bản đồ</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Không thể đổi đích liên kết: %1$s</string>
     <string name="file_properties_basic_target_size">Kích thước đích</string>
     <string name="file_properties_basic_target_contents">Nội dung đích</string>
@@ -607,4 +608,10 @@
     </plurals>
     <string name="file_list_select_description_format">Đã chọn: %1$s</string>
     <string name="file_list_select_nothing">Chưa chọn gì</string>
+    <string name="file_properties_checksum_calculate_format">Tính %1$s</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Ứng dụng đã cài đặt</string>
+    <string name="file_properties_permission_set_principal_system_apps">Ứng dụng hệ thống</string>
+    <string name="file_properties_permission_set_principal_system_users">Người dùng hệ thống</string>
+    <string name="file_properties_permission_set_principal_system_groups">Nhóm hệ thống</string>
+    <string name="file_properties_permission_set_principal_current">Hiện tại</string>
 </resources>

@@ -407,7 +407,6 @@
     <string name="file_item_action_properties">Propriedades</string>
 
     <string name="file_properties_title_format">Propriedades de “%1$s”</string>
-    <string name="file_properties_basic">Básico</string>
     <string name="file_properties_basic_name">Nome</string>
     <string name="file_properties_basic_type">Tipo</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -416,6 +415,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Escrito como: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Ir</string>
     <string name="file_properties_basic_change_symbolic_link_target">Alterar destino</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Ligação relativa, a partir da pasta</string>
+    <string name="file_properties_media_show_on_map">Mostrar no mapa</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Não foi possível alterar o destino da ligação: %1$s</string>
     <string name="file_properties_basic_target_size">Tamanho do destino</string>
     <string name="file_properties_basic_target_contents">Conteúdo do destino</string>
@@ -441,6 +442,11 @@
     <string name="file_properties_permission_set_group_title">Alterar grupo</string>
     <string name="file_properties_permission_set_principal_filter_hint">Indique um nome ou ID</string>
     <string name="file_properties_permission_set_principal_system">Sistema</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Aplicações instaladas</string>
+    <string name="file_properties_permission_set_principal_system_apps">Aplicações do sistema</string>
+    <string name="file_properties_permission_set_principal_system_users">Utilizadores do sistema</string>
+    <string name="file_properties_permission_set_principal_system_groups">Grupos do sistema</string>
+    <string name="file_properties_permission_set_principal_current">Atual</string>
     <string name="file_properties_permission_mode">Modo</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Alterar modo</string>
@@ -520,6 +526,7 @@
     <string name="file_properties_apk_signature_digests_empty">Não há assinaturas válidas</string>
     <string name="file_properties_apk_past_signature_digests">Assinaturas antigas</string>
     <string name="file_properties_checksum_compare">Comparar</string>
+    <string name="file_properties_checksum_calculate_format">Calcular %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">Armazenamento</string>
     <string name="storage_list_empty">Nenhum armazenamento</string>

@@ -380,7 +380,6 @@
     <string name="file_item_action_properties">Tulajdonságok</string>
 
     <string name="file_properties_title_format">„%1$s” tulajdonságai</string>
-    <string name="file_properties_basic">Alapvető</string>
     <string name="file_properties_basic_name">Név</string>
     <string name="file_properties_basic_type">Típus</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -389,6 +388,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Beírva: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Ugrás</string>
     <string name="file_properties_basic_change_symbolic_link_target">Cél módosítása</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Relatív hivatkozás, a mappától számítva</string>
+    <string name="file_properties_media_show_on_map">Megjelenítés a térképen</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Nem sikerült módosítani a link célját: %1$s</string>
     <string name="file_properties_basic_target_size">Cél mérete</string>
     <string name="file_properties_basic_target_contents">Cél tartalma</string>
@@ -413,6 +414,11 @@
     <string name="file_properties_permission_set_group_title">Csoport módosítása</string>
     <string name="file_properties_permission_set_principal_filter_hint">Adj meg egy nevet vagy azonosítót</string>
     <string name="file_properties_permission_set_principal_system">Rendszer</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Telepített alkalmazások</string>
+    <string name="file_properties_permission_set_principal_system_apps">Rendszeralkalmazások</string>
+    <string name="file_properties_permission_set_principal_system_users">Rendszerfelhasználók</string>
+    <string name="file_properties_permission_set_principal_system_groups">Rendszercsoportok</string>
+    <string name="file_properties_permission_set_principal_current">Jelenlegi</string>
     <string name="file_properties_permission_mode">Mód</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Módváltás</string>
@@ -498,6 +504,7 @@
     <string name="file_properties_checksum_compare_match_format">Egyező %1$s ellenőrző összeg</string>
     <string name="file_properties_checksum_compare_prefix_match_format">Egyező %1$s ellenőrző összeg prefix</string>
     <string name="file_properties_checksum_compare_no_match">Nem található egyező ellenőrző összeg</string>
+    <string name="file_properties_checksum_calculate_format">%1$s kiszámítása</string>
     <string name="storage_file_system_root_title">Gyökér</string>
     <string name="storage_list_title">Tároló</string>
     <string name="storage_list_empty">Nincs tároló</string>

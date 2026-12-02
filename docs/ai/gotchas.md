@@ -2,6 +2,12 @@
 
 На чём легко ошибиться и как правильно. Новые записи — сверху.
 
+## Прокрутка к строке раздела, который раскрывается тем же кадром, — не происходит
+- **Что случится:** «Изменить владельца» — раздел с текущим раскрыт, а список не прокручен к нему (найдено агентом 2026-12-02)
+- **Причина:** первый `LaunchedEffect` ставит раскрытые разделы, второй (прокрутка, ключ — строки списка) запускается в том же кадре и видит ещё старые строки — без строк раздела; не нашёл строку — снял флаг «прокрутить», и следующий запуск уже ничего не делает
+- **Как правильно:** флаг снимать только когда строка найдена и прокрутка сделана; не нашлась — выйти и ждать следующих строк (`SetPrincipalPage`)
+- **Ловушка рядом:** скриншоты mobile-mcp отстают от действий примерно на секунду — анимация, снятая сразу после нажатия, выглядит как пропавшее нажатие; перед выводом снимать ещё раз
+
 ## Выделенный при открытии текст в поле на `TextFieldState` — окно открывается рывками
 - **Что случится:** поле `OutlinedTextField(state = …)` / `BasicTextField(state = …)` с непустым выделением (`TextFieldState(text, TextRange(0, n))`) в фокусе — сразу две ручки выделения, каждая — отдельное окно (`Popup`). Пока выезжает панель и поднимается клавиатура, их создание и раскладка занимают UI-поток: «Переименовать» — 37% рваных кадров, 90-й перцентиль ~100 мс (найдено 2026-12-01, [bugs.md](bugs.md))
 - **Причина:** у поля на `TextFieldState` ручки видны при любом непустом выделении, касание не проверяется; скрыть их публично нельзя. У старого поля на `TextFieldValue` ручки — только после долгого нажатия или перетаскивания
@@ -16,7 +22,7 @@
 ## Кнопка M3 без обёртки `Mftlrs*` — без отклика на нажатие
 - **Что случится:** новая `IconButton`, `Button`, `DropdownMenuItem`, `SegmentedButton`, `Tab`, `FloatingActionButton` или карточка с `onClick` на нажатие никак не реагирует (найдено при замене волны, 2026-12-01)
 - **Причина:** волну (ripple) M3 выключает `MftlrsTheme` (`LocalRippleConfiguration provides null`), а `LocalIndication` компоненты M3 не читают — свой отклик им дают только обёртки. `clickable`, `toggleable`, `selectable` без своей `indication` берут подсветку из `LocalIndication` сами
-- **Как правильно:** кнопки — `MftlrsButton`, `MftlrsFilledTonalButton`, `MftlrsOutlinedButton`, `MftlrsTextButton`, `MftlrsIconButton`, `MftlrsIconToggleButton` (`ui/compose/MftlrsButtons.kt`), пункты меню — `MftlrsMenuItem` и `MftlrsDropdownMenuItem`; остальное — как в `MftlrsSegmentedRow`, `FileListFab`, `CopyPathPage`, вкладках «Свойств» ([compose.md](compose.md), «Отклик на нажатие»)
+- **Как правильно:** кнопки — `MftlrsButton`, `MftlrsFilledTonalButton`, `MftlrsOutlinedButton`, `MftlrsIconButton`, `MftlrsIconToggleButton` (`ui/compose/MftlrsButtons.kt`), пункты меню — `MftlrsMenuItem` и `MftlrsDropdownMenuItem`; остальное — как в `MftlrsSegmentedRow`, `FileListFab`, `CopyPathPage` ([compose.md](compose.md), «Отклик на нажатие»)
 - **Ловушка рядом:** подсветку по форме нельзя рисовать `Modifier.indication` поверх кнопки M3 — у неё место для касания выше видимой части (`minimumInteractiveComponentSize`: 48 dp против 40), подсветка вылезет на 4 dp сверху и снизу. Кнопкам с фоном — цвет фона через `mftlrsPressedColor`; `Modifier.indication` поверх — только бледнение (`mftlrsPressFade`, размер не важен) и строки без запаса (`DropdownMenuItem`)
 
 ## `Icon` с полупрозрачной иконкой — бледнее соседних

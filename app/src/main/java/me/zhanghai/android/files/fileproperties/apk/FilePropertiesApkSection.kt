@@ -8,9 +8,6 @@ package me.zhanghai.android.files.fileproperties.apk
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -18,20 +15,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isApk
-import me.zhanghai.android.files.fileproperties.FilePropertiesTab
+import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.util.isGetPackageArchiveInfoCompatible
 
-fun isApkTabAvailable(file: FileItem): Boolean = file.mimeType.isApk && file.path.isGetPackageArchiveInfoCompatible
+fun isApkSectionAvailable(file: FileItem): Boolean = file.mimeType.isApk && file.path.isGetPackageArchiveInfoCompatible
 
-// Вкладка «APK», была FilePropertiesApkTabFragment; нажатие на «Разрешения» — их список
+// Раздел «APK» (была вкладка, FilePropertiesApkTabFragment); нажатие на «Разрешения» — их список страницей сбоку
 @Composable
-internal fun FilePropertiesApkTab(file: FileItem) {
+internal fun FilePropertiesApkSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
     val viewModel = viewModel { FilePropertiesApkTabViewModel(file.path) }
     val stateful by viewModel.apkInfoLiveData.observeAsState()
-    var isPermissionListShown by rememberSaveable { mutableStateOf(false) }
 
-    FilePropertiesTab(stateful) { apkInfo ->
+    FilePropertiesStatefulItems(stateful) { apkInfo ->
         val packageInfo = apkInfo.packageInfo
         FilePropertyItem(stringResource(R.string.file_properties_apk_label), apkInfo.label, copyText = apkInfo.label)
         FilePropertyItem(
@@ -69,7 +66,11 @@ internal fun FilePropertiesApkTab(file: FileItem) {
                     permissionNames.size,
                 )
             },
-            onClick = if (permissionNames.isEmpty()) null else ({ isPermissionListShown = true }),
+            onClick = if (permissionNames.isEmpty()) {
+                null
+            } else {
+                { openPage(PermissionListPage(file.path, permissionNames.size)) }
+            },
         )
         if (apkInfo.signingCertificateDigests.isNotEmpty()) {
             val digests = apkInfo.signingCertificateDigests.joinToString("\n")
@@ -93,10 +94,6 @@ internal fun FilePropertiesApkTab(file: FileItem) {
                 copyText = digests,
                 isMonospace = true,
             )
-        }
-
-        if (isPermissionListShown && permissionNames.isNotEmpty()) {
-            PermissionListDialog(permissionNames) { isPermissionListShown = false }
         }
     }
 }

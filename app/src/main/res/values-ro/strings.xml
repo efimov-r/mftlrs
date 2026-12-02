@@ -392,7 +392,6 @@
     <string name="file_item_action_properties">Proprietăți</string>
 
     <string name="file_properties_title_format">Proprietăți pentru “%1$s”</string>
-    <string name="file_properties_basic">De bază</string>
     <string name="file_properties_basic_name">Nume</string>
     <string name="file_properties_basic_type">Tip</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -401,6 +400,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Scris ca: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Mergi</string>
     <string name="file_properties_basic_change_symbolic_link_target">Schimbă ținta</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Link relativ, față de dosar</string>
+    <string name="file_properties_media_show_on_map">Arată pe hartă</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Ținta linkului nu a putut fi schimbată: %1$s</string>
     <string name="file_properties_basic_target_size">Dimensiunea țintei</string>
     <string name="file_properties_basic_target_contents">Conținutul țintei</string>
@@ -669,4 +670,10 @@
     <string name="about_author_github_title">Urmărește pe GitHub</string>
     <string name="about_author_twitter_title">Urmărește pe Twitter</string>
     <string name="about_based_on_title">Bazat pe</string>
+    <string name="file_properties_checksum_calculate_format">Calculează %1$s</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Aplicații instalate</string>
+    <string name="file_properties_permission_set_principal_system_apps">Aplicații de sistem</string>
+    <string name="file_properties_permission_set_principal_system_users">Utilizatori de sistem</string>
+    <string name="file_properties_permission_set_principal_system_groups">Grupuri de sistem</string>
+    <string name="file_properties_permission_set_principal_current">Actual</string>
 </resources>

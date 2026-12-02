@@ -347,7 +347,6 @@
     <string name="file_item_action_properties">Özellikler</string>
 
     <string name="file_properties_title_format">“%1$s” özellikleri</string>
-    <string name="file_properties_basic">Temel</string>
     <string name="file_properties_basic_name">İsim</string>
     <string name="file_properties_basic_type">Tür</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -356,6 +355,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Yazılan: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Git</string>
     <string name="file_properties_basic_change_symbolic_link_target">Hedefi değiştir</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Göreli bağlantı, klasöre göre</string>
+    <string name="file_properties_media_show_on_map">Haritada göster</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Bağlantı hedefi değiştirilemedi: %1$s</string>
     <string name="file_properties_basic_target_size">Hedef boyutu</string>
     <string name="file_properties_basic_target_contents">Hedef içeriği</string>
@@ -621,4 +622,10 @@
     </plurals>
     <string name="file_list_select_description_format">Seçildi: %1$s</string>
     <string name="file_list_select_nothing">Hiçbir şey seçilmedi</string>
+    <string name="file_properties_checksum_calculate_format">%1$s hesapla</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Yüklü uygulamalar</string>
+    <string name="file_properties_permission_set_principal_system_apps">Sistem uygulamaları</string>
+    <string name="file_properties_permission_set_principal_system_users">Sistem kullanıcıları</string>
+    <string name="file_properties_permission_set_principal_system_groups">Sistem grupları</string>
+    <string name="file_properties_permission_set_principal_current">Geçerli</string>
 </resources>

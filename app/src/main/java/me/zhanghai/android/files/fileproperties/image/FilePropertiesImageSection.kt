@@ -17,28 +17,28 @@ import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.fileproperties.Equipment
 import me.zhanghai.android.files.fileproperties.FileLocationItems
-import me.zhanghai.android.files.fileproperties.FilePropertiesTab
+import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.ShutterSpeed
 import me.zhanghai.android.files.fileproperties.equipment
 import me.zhanghai.android.files.fileproperties.shutterSpeed
 
-fun isImageTabAvailable(file: FileItem): Boolean = file.mimeType.isImage
+fun isImageSectionAvailable(file: FileItem): Boolean = file.mimeType.isImage
 
-// Вкладка «Изображение», была FilePropertiesImageTabFragment: размеры и EXIF
+// Раздел «Изображение» (была вкладка, FilePropertiesImageTabFragment): размеры и EXIF
 @Composable
-internal fun FilePropertiesImageTab(file: FileItem) {
+internal fun FilePropertiesImageSection(file: FileItem) {
     val viewModel = viewModel { FilePropertiesImageTabViewModel(file.path, file.mimeType) }
     val stateful by viewModel.imageInfoLiveData.observeAsState()
 
-    FilePropertiesTab(stateful) { imageInfo ->
+    FilePropertiesStatefulItems(stateful) { imageInfo ->
         FilePropertyItem(
             stringResource(R.string.file_properties_media_dimensions),
             imageInfo.dimensions?.let {
                 stringResource(R.string.file_properties_media_dimensions_format, it.width, it.height)
             } ?: stringResource(R.string.unknown),
         )
-        val exifInfo = imageInfo.exifInfo ?: return@FilePropertiesTab
+        val exifInfo = imageInfo.exifInfo ?: return@FilePropertiesStatefulItems
         exifInfo.dateTimeOriginal?.let {
             FilePropertyItem(stringResource(R.string.file_properties_media_date_time), it.formatLong())
         }

@@ -6,24 +6,13 @@
 package me.zhanghai.android.files.fileproperties.basic
 
 import android.content.Context
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.unit.dp
 import java8.nio.file.FileVisitResult
 import java8.nio.file.FileVisitor
 import java8.nio.file.Files
@@ -49,30 +38,26 @@ import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
 import me.zhanghai.android.files.file.supportsSymbolicLinks
 import me.zhanghai.android.files.file.toUserFriendlyString
-import me.zhanghai.android.files.fileproperties.FilePropertiesFileViewModel
-import me.zhanghai.android.files.fileproperties.FilePropertiesTab
+import me.zhanghai.android.files.fileproperties.FilePropertyAction
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.provider.archive.ArchiveFileAttributes
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
-import me.zhanghai.android.files.ui.compose.MftlrsInputDialog
-import me.zhanghai.android.files.ui.compose.MftlrsOutlinedButton
-import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
-import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
+import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import java.io.IOException
 
-// Вкладка «Основное», была FilePropertiesBasicTabFragment. У папки — число файлов и размер,
-// обновляются по ходу обхода. У рабочей ссылки размер, содержимое и дата — цели, с подписью об этом
+// Общие поля «Свойств» над разделами (была вкладка «Основное», FilePropertiesBasicTabFragment). У папки — число
+// файлов и размер, обновляются по ходу обхода. У рабочей ссылки размер, содержимое и дата — цели, с подписью об этом
 @Composable
-internal fun FilePropertiesBasicTab(
-    viewModel: FilePropertiesFileViewModel,
+internal fun FilePropertiesBasicItems(
+    file: FileItem,
+    openPage: (MftlrsPage) -> Unit,
     onNavigateToSymbolicLinkTarget: ((FileItem) -> Unit)?,
 ) {
-    val stateful by viewModel.fileLiveData.observeAsState()
     val context = LocalContext.current
-    var isEditingTarget by rememberSaveable { mutableStateOf(false) }
 
-    FilePropertiesTab(stateful) { file ->
+    Column {
         FilePropertyItem(stringResource(R.string.file_properties_basic_name), file.name, copyText = file.name)
         val path = file.path
         if (path.isArchivePath) {
@@ -91,15 +76,8 @@ internal fun FilePropertiesBasicTab(
                 file = file,
                 target = target,
                 onNavigate = onNavigateToSymbolicLinkTarget,
-                onEdit = { isEditingTarget = true },
+                onEdit = { openPage(ChangeSymbolicLinkTargetPage(file)) },
             )
-            if (isEditingTarget) {
-                ChangeSymbolicLinkTargetDialog(
-                    target = target,
-                    onConfirm = { viewModel.changeSymbolicLinkTarget(path, it) },
-                    onDismissRequest = { isEditingTarget = false },
-                )
-            }
         }
         val isWorkingLink = file.attributesNoFollowLinks.isSymbolicLink && !file.isSymbolicLinkBroken
         if (file.attributes.isDirectory) {
@@ -131,8 +109,8 @@ internal fun FilePropertiesBasicTab(
     }
 }
 
-// Цель ссылки полным путём; у относительной — под полем строка как записана. Под ним «Перейти» (рабочая ссылка) и
-// «Изменить цель» (где ссылки можно создавать) — кнопками: тап по полю в «Свойствах» значит «изменить»
+// Цель ссылки полным путём; у относительной — под ним строка как записана. Справа «Перейти» (рабочая ссылка) и
+// копирование; ниже строка-переход «Изменить цель» (где ссылки можно создавать)
 @Composable
 private fun SymbolicLinkTargetItem(
     file: FileItem,
@@ -142,6 +120,7 @@ private fun SymbolicLinkTargetItem(
 ) {
     val path = file.path
     val resolvedTarget = path.resolveSymbolicLinkTarget(target).toUserFriendlyString()
+    val canNavigate = onNavigate != null && !file.isBrokenSymbolicLink
     FilePropertyItem(
         label = stringResource(R.string.file_properties_basic_symbolic_link_target),
         text = resolvedTarget,
@@ -151,49 +130,18 @@ private fun SymbolicLinkTargetItem(
         } else {
             stringResource(R.string.file_properties_basic_symbolic_link_target_written_format, target)
         },
-    )
-    val canNavigate = onNavigate != null && !file.isBrokenSymbolicLink
-    val canEdit = path.supportsSymbolicLinks && !path.fileSystem.isReadOnly
-    if (!canNavigate && !canEdit) return
-    // FlowRow: на длинном языке кнопки уходят на вторую строку, а не переносят текст по буквам (compose.md)
-    FlowRow(
-        modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP),
-        verticalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP),
-    ) {
-        if (canNavigate) {
-            MftlrsOutlinedButton(onClick = { onNavigate?.invoke(file) }) {
-                Text(stringResource(R.string.file_properties_basic_go_to_symbolic_link_target))
-            }
-        }
-        if (canEdit) {
-            MftlrsOutlinedButton(onClick = onEdit) {
-                Text(stringResource(R.string.file_properties_basic_change_symbolic_link_target))
-            }
-        }
-    }
-}
-
-// Новая цель — строка как есть; пустая или прежняя — ОК неактивна
-@Composable
-private fun ChangeSymbolicLinkTargetDialog(
-    target: String,
-    onConfirm: (String) -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    val state = rememberTextFieldState(target, TextRange(0, target.length))
-    val newTarget = state.text.toString()
-    MftlrsInputDialog(
-        title = stringResource(R.string.file_properties_basic_change_symbolic_link_target),
-        state = state,
-        onConfirm = {
-            onDismissRequest()
-            onConfirm(newTarget)
+        action = if (canNavigate) {
+            FilePropertyAction(
+                R.drawable.folder_open_icon_control_normal_24dp,
+                stringResource(R.string.file_properties_basic_go_to_symbolic_link_target),
+            ) { onNavigate?.invoke(file) }
+        } else {
             null
         },
-        onDismissRequest = onDismissRequest,
-        isConfirmEnabled = newTarget.isNotEmpty() && newTarget != target,
     )
+    if (path.supportsSymbolicLinks && !path.fileSystem.isReadOnly) {
+        MftlrsNavigationRow(stringResource(R.string.file_properties_basic_change_symbolic_link_target), onEdit)
+    }
 }
 
 @Composable

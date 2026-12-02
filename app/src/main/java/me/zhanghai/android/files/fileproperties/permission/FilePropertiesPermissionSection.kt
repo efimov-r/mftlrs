@@ -5,48 +5,42 @@
 
 package me.zhanghai.android.files.fileproperties.permission
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.fileproperties.FilePropertiesFileViewModel
-import me.zhanghai.android.files.fileproperties.FilePropertiesTab
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
 import me.zhanghai.android.files.provider.common.PosixPrincipal
 import me.zhanghai.android.files.provider.common.toInt
 import me.zhanghai.android.files.provider.common.toModeString
+import me.zhanghai.android.files.ui.page.MftlrsPage
 
-fun isPermissionTabAvailable(file: FileItem): Boolean {
+fun isPermissionSectionAvailable(file: FileItem): Boolean {
     val attributes = file.attributes
     return attributes is PosixFileAttributes && (attributes.owner() != null || attributes.group() != null
         || attributes.mode() != null || attributes.seLinuxContext() != null)
 }
 
-// Вкладка «Права», была FilePropertiesPermissionTabFragment; нажатие на строку — диалог изменения
+// Раздел «Права» (была вкладка, FilePropertiesPermissionTabFragment) — по файлу общих полей; нажатие на строку —
+// страница изменения сбоку (по файлу, который сейчас в «Свойствах»)
 @Composable
-internal fun FilePropertiesPermissionTab(viewModel: FilePropertiesFileViewModel) {
-    val stateful by viewModel.fileLiveData.observeAsState()
-    var dialog by rememberSaveable { mutableStateOf<PermissionDialog?>(null) }
+internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
+    val attributes = file.attributes as? PosixFileAttributes ?: return
 
-    FilePropertiesTab(stateful) { file ->
-        val attributes = file.attributes as PosixFileAttributes
+    Column {
         val owner = attributes.owner()
         FilePropertyItem(
             stringResource(R.string.file_properties_permission_owner),
             principalText(owner),
-            onClick = owner?.let { { dialog = PermissionDialog.OWNER } },
+            onClick = owner?.let { { openPage(SetPrincipalPage(file, PrincipalType.OWNER)) } },
         )
         val group = attributes.group()
         FilePropertyItem(
             stringResource(R.string.file_properties_permission_group),
             principalText(group),
-            onClick = group?.let { { dialog = PermissionDialog.GROUP } },
+            onClick = group?.let { { openPage(SetPrincipalPage(file, PrincipalType.GROUP)) } },
         )
         val mode = attributes.mode()
         FilePropertyItem(
@@ -57,7 +51,7 @@ internal fun FilePropertiesPermissionTab(viewModel: FilePropertiesFileViewModel)
                 stringResource(R.string.unknown)
             },
             onClick = if (mode != null && !attributes.isSymbolicLink) {
-                { dialog = PermissionDialog.MODE }
+                { openPage(SetModePage(file)) }
             } else {
                 null
             },
@@ -66,22 +60,10 @@ internal fun FilePropertiesPermissionTab(viewModel: FilePropertiesFileViewModel)
             FilePropertyItem(
                 stringResource(R.string.file_properties_permission_selinux_context),
                 if (context.isNotEmpty()) context.toString() else stringResource(R.string.empty_placeholder),
-            ) { dialog = PermissionDialog.SELINUX_CONTEXT }
-        }
-
-        // Диалог — по файлу, который сейчас на вкладке
-        val dismiss = { dialog = null }
-        when (dialog) {
-            PermissionDialog.OWNER -> SetPrincipalDialog(file, PrincipalType.OWNER, dismiss)
-            PermissionDialog.GROUP -> SetPrincipalDialog(file, PrincipalType.GROUP, dismiss)
-            PermissionDialog.MODE -> SetModeDialog(file, dismiss)
-            PermissionDialog.SELINUX_CONTEXT -> SetSeLinuxContextDialog(file, dismiss)
-            null -> {}
+            ) { openPage(SetSeLinuxContextPage(file)) }
         }
     }
 }
-
-private enum class PermissionDialog { OWNER, GROUP, MODE, SELINUX_CONTEXT }
 
 @Composable
 private fun principalText(principal: PosixPrincipal?): String {

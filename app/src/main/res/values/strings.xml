@@ -398,7 +398,6 @@
     <string name="file_item_action_properties">Properties</string>
 
     <string name="file_properties_title_format">“%1$s” properties</string>
-    <string name="file_properties_basic">Basic</string>
     <string name="file_properties_basic_name">Name</string>
     <string name="file_properties_basic_type">Type</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -407,6 +406,9 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Written as: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Go to</string>
     <string name="file_properties_basic_change_symbolic_link_target">Change target</string>
+    <!-- Above the folder a relative symbolic link is counted from -->
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Relative link, counted from folder</string>
+    <string name="file_properties_media_show_on_map">Show on map</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Couldn\'t change the link target: %1$s</string>
     <string name="file_properties_basic_target_size">Target Size</string>
     <string name="file_properties_basic_target_contents">Target Contents</string>
@@ -431,6 +433,13 @@
     <string name="file_properties_permission_set_group_title">Change group</string>
     <string name="file_properties_permission_set_principal_filter_hint">Enter a name or ID</string>
     <string name="file_properties_permission_set_principal_system">System</string>
+    <!-- Sections of the owner and group lists -->
+    <string name="file_properties_permission_set_principal_installed_apps">Installed apps</string>
+    <string name="file_properties_permission_set_principal_system_apps">System apps</string>
+    <string name="file_properties_permission_set_principal_system_users">System users</string>
+    <string name="file_properties_permission_set_principal_system_groups">System groups</string>
+    <!-- Instead of the app name for a current owner or group that is not in the list -->
+    <string name="file_properties_permission_set_principal_current">Current</string>
     <string name="file_properties_permission_mode">Mode</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Change mode</string>
@@ -600,6 +609,8 @@
     <string name="file_properties_checksum_compare_match_format">Matches %1$s checksum</string>
     <string name="file_properties_checksum_compare_prefix_match_format">Matches prefix of %1$s checksum</string>
     <string name="file_properties_checksum_compare_no_match">No matching checksum found</string>
+    <!-- %1$s: algorithm names, e.g. "CRC32, MD5, SHA-1, SHA-512" -->
+    <string name="file_properties_checksum_calculate_format">Calculate %1$s</string>
     <string name="file_properties_checksum_crc32" translatable="false">CRC32</string>
     <string name="file_properties_checksum_md5" translatable="false">MD5</string>
     <string name="file_properties_checksum_sha_1" translatable="false">SHA-1</string>

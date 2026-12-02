@@ -434,7 +434,6 @@
     <string name="file_item_action_properties">Свойства</string>
 
     <string name="file_properties_title_format">Свойства “%1$s”</string>
-    <string name="file_properties_basic">Основное</string>
     <string name="file_properties_basic_name">Имя</string>
     <string name="file_properties_basic_type">Тип</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -443,6 +442,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Записано: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Перейти</string>
     <string name="file_properties_basic_change_symbolic_link_target">Изменить цель</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Относительная ссылка, отсчёт от папки</string>
+    <string name="file_properties_media_show_on_map">Показать на карте</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Не удалось изменить цель ссылки: %1$s</string>
     <string name="file_properties_basic_target_size">Размер цели</string>
     <string name="file_properties_basic_target_contents">Содержимое цели</string>
@@ -469,6 +470,11 @@
     <string name="file_properties_permission_set_group_title">Изменить группу</string>
     <string name="file_properties_permission_set_principal_filter_hint">Введите имя или идентификатор</string>
     <string name="file_properties_permission_set_principal_system">Система</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Установленные приложения</string>
+    <string name="file_properties_permission_set_principal_system_apps">Системные приложения</string>
+    <string name="file_properties_permission_set_principal_system_users">Системные пользователи</string>
+    <string name="file_properties_permission_set_principal_system_groups">Системные группы</string>
+    <string name="file_properties_permission_set_principal_current">Текущий</string>
     <string name="file_properties_permission_mode">Режим</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Изменить режим</string>
@@ -556,6 +562,7 @@
     <string name="file_properties_checksum_compare_match_format">Контрольная сумма совпадает с %1$s</string>
     <string name="file_properties_checksum_compare_prefix_match_format">Префикс совпадает с %1$s</string>
     <string name="file_properties_checksum_compare_no_match">Нет совпадающей контрольной суммы</string>
+    <string name="file_properties_checksum_calculate_format">Посчитать %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">Накопитель</string>
     <string name="storage_list_empty">Нет накопителей</string>

@@ -6,68 +6,57 @@
 package me.zhanghai.android.files.fileproperties
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
-import me.zhanghai.android.files.fileproperties.apk.FilePropertiesApkTab
-import me.zhanghai.android.files.fileproperties.apk.isApkTabAvailable
-import me.zhanghai.android.files.fileproperties.audio.FilePropertiesAudioTab
-import me.zhanghai.android.files.fileproperties.audio.isAudioTabAvailable
-import me.zhanghai.android.files.fileproperties.basic.FilePropertiesBasicTab
-import me.zhanghai.android.files.fileproperties.checksum.FilePropertiesChecksumTab
-import me.zhanghai.android.files.fileproperties.checksum.isChecksumTabAvailable
-import me.zhanghai.android.files.fileproperties.image.FilePropertiesImageTab
-import me.zhanghai.android.files.fileproperties.image.isImageTabAvailable
-import me.zhanghai.android.files.fileproperties.permission.FilePropertiesPermissionTab
-import me.zhanghai.android.files.fileproperties.permission.isPermissionTabAvailable
-import me.zhanghai.android.files.fileproperties.video.FilePropertiesVideoTab
-import me.zhanghai.android.files.fileproperties.video.isVideoTabAvailable
-import me.zhanghai.android.files.ui.compose.mftlrsPressFade
+import me.zhanghai.android.files.fileproperties.apk.FilePropertiesApkSection
+import me.zhanghai.android.files.fileproperties.apk.isApkSectionAvailable
+import me.zhanghai.android.files.fileproperties.audio.FilePropertiesAudioSection
+import me.zhanghai.android.files.fileproperties.audio.isAudioSectionAvailable
+import me.zhanghai.android.files.fileproperties.basic.FilePropertiesBasicItems
+import me.zhanghai.android.files.fileproperties.checksum.CHECKSUM_MAIN_ALGORITHMS
+import me.zhanghai.android.files.fileproperties.checksum.FilePropertiesChecksumSection
+import me.zhanghai.android.files.fileproperties.checksum.FilePropertiesChecksumViewModel
+import me.zhanghai.android.files.fileproperties.checksum.isChecksumSectionAvailable
+import me.zhanghai.android.files.fileproperties.image.FilePropertiesImageSection
+import me.zhanghai.android.files.fileproperties.image.isImageSectionAvailable
+import me.zhanghai.android.files.fileproperties.permission.FilePropertiesPermissionSection
+import me.zhanghai.android.files.fileproperties.permission.isPermissionSectionAvailable
+import me.zhanghai.android.files.fileproperties.video.FilePropertiesVideoSection
+import me.zhanghai.android.files.fileproperties.video.isVideoSectionAvailable
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
+import me.zhanghai.android.files.util.Stateful
 
 // Шире обычного диалога: пути и контрольные суммы длинные
 private val FILE_PROPERTIES_DIALOG_WIDTH = 720.dp
 
-// «Свойства» в меню файла и крошки: вкладки по типу файла, ViewModel вкладок — в хранилище записи, пока окно открыто.
-// Вкладка загружает данные, когда её впервые открыли (как фрагменты в ViewPager). Узкое окно — панель снизу на весь
-// экран (FULL); широкое — диалог по высоте открытой вкладки, не выше места (BOUNDED), высота меняется плавно. «Перейти» у
-// ссылки — окно закрывается, переход — на главном экране
+// «Свойства» в меню файла и крошки: общие поля, под ними разделы по типу файла, права и контрольные суммы — свёрнуты,
+// пока их не раскрыли. Узкое окно — панель снизу на весь экран (FULL); широкое — диалог по содержимому, не выше места
+// (BOUNDED). «Перейти» у ссылки — окно закрывается, переход — на главном экране
 @Parcelize
 internal data class FilePropertiesPage(val file: FileItem) : MftlrsPage {
     override fun height(isWide: Boolean): MftlrsPageHeight =
@@ -82,10 +71,10 @@ internal data class FilePropertiesPage(val file: FileItem) : MftlrsPage {
     @Composable
     override fun MftlrsPageScope.Content() {
         val screen = LocalFileListViewModel.current
-        FilePropertiesTabs(
+        FilePropertiesContent(
             file = file,
-            isWide = isWide,
             bottomPadding = contentPadding.calculateBottomPadding(),
+            openPage = { open(it) },
             onNavigateToSymbolicLinkTarget = { linkFile ->
                 close()
                 screen.navigateToSymbolicLinkTarget(linkFile)
@@ -94,113 +83,106 @@ internal data class FilePropertiesPage(val file: FileItem) : MftlrsPage {
     }
 }
 
-// Строка вкладок на месте, под ней — страницы вкладок, прокрутка у каждой своя. isWide — высота по открытой вкладке
-// (плавно), иначе на всё место; bottomPadding — место под панелью навигации, куда уходит прокрутка вкладки
+// Набор разделов — по файлу при открытии; раскрытые и прокрутка — в хранилище записи (переживают переезд панель ↔
+// диалог). ViewModel разделов — тоже там: раз загруженное при сворачивании остаётся. Счёт сумм начинается при раскрытии
+// их раздела и отменяется при сворачивании. bottomPadding — место под панелью навигации, куда уходит прокрутка.
+// openPage — страница поверх (права, цель ссылки, разрешения APK); вернулись с неё — файл перечитывается: страница
+// могла его изменить
 @Composable
-private fun FilePropertiesTabs(
+private fun FilePropertiesContent(
     file: FileItem,
-    isWide: Boolean,
     bottomPadding: Dp,
+    openPage: (MftlrsPage) -> Unit,
     onNavigateToSymbolicLinkTarget: (FileItem) -> Unit,
 ) {
     val fileViewModel = viewModel { FilePropertiesFileViewModel(file) }
-    val tabs = remember(file) { filePropertiesTabs(file) }
-    // В хранилище записи: открытая вкладка переживает переезд панель ↔ диалог
-    val pagerState = rememberMftlrsPageObject("pager") { PagerState { tabs.size } }
-    val coroutineScope = rememberCoroutineScope()
-    var openedPages by rememberMftlrsPageState("openedPages") { 1 } // битовая маска
+    val stateful by fileViewModel.fileLiveData.observeAsState()
+    val sections = remember(file) { filePropertiesSections(file) }
+    val checksumViewModel = viewModel { FilePropertiesChecksumViewModel(file.path) }
+    val scrollState = rememberMftlrsPageObject("scroll") { ScrollState(0) }
+    var expandedSections by rememberMftlrsPageState("expandedSections") { emptySet<FilePropertiesSectionType>() }
+    var isShown by rememberMftlrsPageState("isShown") { false }
 
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { openedPages = openedPages or (1 shl it) }
+    // Страница уходит из композиции, пока поверх другая; первое появление — файл уже свежий
+    LaunchedEffect(Unit) {
+        if (isShown) fileViewModel.reload()
+        isShown = true
     }
 
-    Column(modifier = if (isWide) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().fillMaxHeight()) {
-        Box {
-            HorizontalDivider(Modifier.align(Alignment.BottomStart))
-            PrimaryScrollableTabRow(
-                selectedTabIndex = pagerState.currentPage,
-                containerColor = Color.Transparent, // фон окна, а не полоса своего цвета
-                edgePadding = 8.dp,
-                divider = {},
-            ) {
-                tabs.forEachIndexed { index, tab ->
-                    PropertiesTab(
-                        titleRes = tab.titleRes,
-                        isSelected = index == pagerState.currentPage,
-                        onClick = { coroutineScope.launch { pagerState.animateScrollToPage(index) } },
-                    )
-                }
-            }
-        }
-        CompositionLocalProvider(LocalFilePropertiesBottomPadding provides bottomPadding) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = if (isWide) {
-                    Modifier
-                        .weight(1f, fill = false)
-                        .fillMaxWidth()
-                        .animateContentSize()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(scrollState)
+            .padding(top = 8.dp, bottom = 8.dp + bottomPadding),
+    ) {
+        FilePropertiesStatefulItems(stateful) { currentFile ->
+            val isChecksumExpanded = FilePropertiesSectionType.CHECKSUM in expandedSections
+            val size = currentFile.attributes.size()
+            val fileVersion = size to currentFile.attributes.lastModifiedTime()
+            LaunchedEffect(isChecksumExpanded, fileVersion) {
+                checksumViewModel.setFileVersion(fileVersion)
+                if (isChecksumExpanded) {
+                    checksumViewModel.calculate(CHECKSUM_MAIN_ALGORITHMS, size)
                 } else {
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                },
-                beyondViewportPageCount = tabs.size - 1, // как offscreenPageLimit: подсчёт папки не начинается заново
-                verticalAlignment = Alignment.Top,
-            ) { page ->
-                if (openedPages and (1 shl page) == 0) return@HorizontalPager
-                when (tabs[page]) {
-                    FilePropertiesTabType.BASIC -> FilePropertiesBasicTab(
-                        viewModel = fileViewModel,
-                        onNavigateToSymbolicLinkTarget = onNavigateToSymbolicLinkTarget,
-                    )
-                    FilePropertiesTabType.PERMISSION -> FilePropertiesPermissionTab(fileViewModel)
-                    FilePropertiesTabType.IMAGE -> FilePropertiesImageTab(file)
-                    FilePropertiesTabType.AUDIO -> FilePropertiesAudioTab(file)
-                    FilePropertiesTabType.VIDEO -> FilePropertiesVideoTab(file)
-                    FilePropertiesTabType.APK -> FilePropertiesApkTab(file)
-                    FilePropertiesTabType.CHECKSUM -> FilePropertiesChecksumTab(file)
+                    checksumViewModel.cancel()
+                }
+            }
+
+            FilePropertiesBasicItems(currentFile, openPage, onNavigateToSymbolicLinkTarget)
+            sections.forEach { section ->
+                FilePropertiesSection(
+                    title = stringResource(section.titleRes),
+                    isExpanded = section in expandedSections,
+                    onExpandedChange = { isExpanded ->
+                        expandedSections = if (isExpanded) expandedSections + section else expandedSections - section
+                    },
+                ) {
+                    when (section) {
+                        FilePropertiesSectionType.IMAGE -> FilePropertiesImageSection(file)
+                        FilePropertiesSectionType.AUDIO -> FilePropertiesAudioSection(file)
+                        FilePropertiesSectionType.VIDEO -> FilePropertiesVideoSection(file)
+                        FilePropertiesSectionType.APK -> FilePropertiesApkSection(file, openPage)
+                        FilePropertiesSectionType.PERMISSION -> FilePropertiesPermissionSection(currentFile, openPage)
+                        FilePropertiesSectionType.CHECKSUM -> FilePropertiesChecksumSection(checksumViewModel, size)
+                    }
                 }
             }
         }
     }
 }
 
-// Вкладка: текст без фона — при нажатии бледнеет (ui/compose/MftlrsPress.kt)
-@Composable
-private fun PropertiesTab(
-    @StringRes titleRes: Int,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Tab(
-        selected = isSelected,
-        onClick = onClick,
-        modifier = Modifier.indication(interactionSource, mftlrsPressFade(RectangleShape)),
-        text = { Text(stringResource(titleRes)) },
-        interactionSource = interactionSource,
-    )
-}
-
-private enum class FilePropertiesTabType(@StringRes val titleRes: Int) {
-    BASIC(R.string.file_properties_basic),
-    PERMISSION(R.string.file_properties_permission),
+// Порядок — порядок на экране: по типу файла, права, суммы
+private enum class FilePropertiesSectionType(@StringRes val titleRes: Int) {
     IMAGE(R.string.file_properties_image),
     AUDIO(R.string.file_properties_audio),
     VIDEO(R.string.file_properties_video),
     APK(R.string.file_properties_apk),
+    PERMISSION(R.string.file_properties_permission),
     CHECKSUM(R.string.file_properties_checksum),
 }
 
-private fun filePropertiesTabs(file: FileItem): List<FilePropertiesTabType> =
+private fun filePropertiesSections(file: FileItem): List<FilePropertiesSectionType> =
     buildList {
-        add(FilePropertiesTabType.BASIC)
-        if (isPermissionTabAvailable(file)) add(FilePropertiesTabType.PERMISSION)
-        if (isImageTabAvailable(file)) add(FilePropertiesTabType.IMAGE)
-        if (isAudioTabAvailable(file)) add(FilePropertiesTabType.AUDIO)
-        if (isVideoTabAvailable(file)) add(FilePropertiesTabType.VIDEO)
-        if (isApkTabAvailable(file)) add(FilePropertiesTabType.APK)
-        if (isChecksumTabAvailable(file)) add(FilePropertiesTabType.CHECKSUM)
+        if (isImageSectionAvailable(file)) add(FilePropertiesSectionType.IMAGE)
+        if (isAudioSectionAvailable(file)) add(FilePropertiesSectionType.AUDIO)
+        if (isVideoSectionAvailable(file)) add(FilePropertiesSectionType.VIDEO)
+        if (isApkSectionAvailable(file)) add(FilePropertiesSectionType.APK)
+        if (isPermissionSectionAvailable(file)) add(FilePropertiesSectionType.PERMISSION)
+        if (isChecksumSectionAvailable(file)) add(FilePropertiesSectionType.CHECKSUM)
     }
+
+// Файл «Свойств» и слежение за ним, пока запись в стеке; снята — слежение закрывается. Был отдельный
+// FilePropertiesFileViewModel из upstream (Hai Zhang, 2019)
+private class FilePropertiesFileViewModel(file: FileItem) : ViewModel() {
+    private val _fileLiveData = FileLiveData(file)
+    val fileLiveData: LiveData<Stateful<FileItem>>
+        get() = _fileLiveData
+
+    fun reload() {
+        _fileLiveData.loadValue()
+    }
+
+    override fun onCleared() {
+        _fileLiveData.close()
+    }
+}

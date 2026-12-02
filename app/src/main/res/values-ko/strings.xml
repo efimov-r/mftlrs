@@ -354,7 +354,6 @@
     <string name="file_item_action_properties">속성</string>
 
     <string name="file_properties_title_format">“%1$s” 속성</string>
-    <string name="file_properties_basic">기본</string>
     <string name="file_properties_basic_name">이름</string>
     <string name="file_properties_basic_type">유형</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -363,6 +362,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">기록된 값: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">이동</string>
     <string name="file_properties_basic_change_symbolic_link_target">대상 변경</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">상대 링크, 기준 폴더</string>
+    <string name="file_properties_media_show_on_map">지도에서 보기</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">링크 대상을 변경할 수 없음: %1$s</string>
     <string name="file_properties_basic_target_size">대상 크기</string>
     <string name="file_properties_basic_target_contents">대상 내용</string>
@@ -386,6 +387,11 @@
     <string name="file_properties_permission_set_group_title">그룹 변경</string>
     <string name="file_properties_permission_set_principal_filter_hint">이름 또는 ID를 입력하세요</string>
     <string name="file_properties_permission_set_principal_system">시스템</string>
+    <string name="file_properties_permission_set_principal_installed_apps">설치된 앱</string>
+    <string name="file_properties_permission_set_principal_system_apps">시스템 앱</string>
+    <string name="file_properties_permission_set_principal_system_users">시스템 사용자</string>
+    <string name="file_properties_permission_set_principal_system_groups">시스템 그룹</string>
+    <string name="file_properties_permission_set_principal_current">현재</string>
     <string name="file_properties_permission_mode">모드</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">모드 변경</string>
@@ -470,6 +476,7 @@
     <string name="file_properties_checksum_compare_match_format">%1$s의 체크섬과 일치</string>
     <string name="file_properties_checksum_compare_prefix_match_format">%1$s의 체크섬 앞부분과 일치</string>
     <string name="file_properties_checksum_compare_no_match">일치하는 체크섬 없음</string>
+    <string name="file_properties_checksum_calculate_format">%1$s 계산</string>
     <string name="storage_file_system_root_title">루트</string>
     <string name="storage_list_title">저장소</string>
     <string name="storage_list_empty">저장소 없음</string>

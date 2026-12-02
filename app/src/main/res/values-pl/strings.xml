@@ -432,7 +432,6 @@
     <string name="file_item_action_properties">Właściwości</string>
 
     <string name="file_properties_title_format">„%1$s” właściwości</string>
-    <string name="file_properties_basic">Podstawowe</string>
     <string name="file_properties_basic_name">Nazwa</string>
     <string name="file_properties_basic_type">Typ</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -441,6 +440,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">Zapisano jako: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Przejdź</string>
     <string name="file_properties_basic_change_symbolic_link_target">Zmień cel</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">Dowiązanie względne, liczone od folderu</string>
+    <string name="file_properties_media_show_on_map">Pokaż na mapie</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">Nie udało się zmienić celu linku: %1$s</string>
     <string name="file_properties_basic_target_size">Rozmiar celu</string>
     <string name="file_properties_basic_target_contents">Zawartość celu</string>
@@ -467,6 +468,11 @@
     <string name="file_properties_permission_set_group_title">Zmień grupę</string>
     <string name="file_properties_permission_set_principal_filter_hint">Wprowadź nazwę lub ID</string>
     <string name="file_properties_permission_set_principal_system">System</string>
+    <string name="file_properties_permission_set_principal_installed_apps">Zainstalowane aplikacje</string>
+    <string name="file_properties_permission_set_principal_system_apps">Aplikacje systemowe</string>
+    <string name="file_properties_permission_set_principal_system_users">Użytkownicy systemowi</string>
+    <string name="file_properties_permission_set_principal_system_groups">Grupy systemowe</string>
+    <string name="file_properties_permission_set_principal_current">Bieżący</string>
     <string name="file_properties_permission_mode">Atrybut</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
     <string name="file_properties_permission_set_mode_title">Zmiana atrybutu</string>
@@ -554,6 +560,7 @@
     <string name="file_properties_checksum_compare_match_format">Pasuje do sumy kontrolnej %1$s</string>
     <string name="file_properties_checksum_compare_prefix_match_format">Pasuje do przedrostka sumy kontrolnej %1$s</string>
     <string name="file_properties_checksum_compare_no_match">Nie znaleziono pasującej sumy kontrolnej</string>
+    <string name="file_properties_checksum_calculate_format">Oblicz %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">Pamięć</string>
     <string name="storage_list_empty">Brak nośników</string>

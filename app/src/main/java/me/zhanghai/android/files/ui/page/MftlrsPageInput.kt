@@ -29,20 +29,24 @@ private const val INPUT_FOCUS_KEY = "MftlrsPageInput"
 // окно закрывается. Под полем всегда строка под ошибку — высота не прыгает; ошибка пропадает при изменении текста и
 // переживает смену ширины окна. Поле — rememberMftlrsPageTextFieldState страницы; у страницы — hasCancel = true.
 // Второе поле в content помечается Modifier.mftlrsPageFocus(focus, key) — focus из rememberMftlrsPageInputFocus(), тот
-// же передать сюда: после смены ширины фокус вернётся в него, а не в первое
+// же передать сюда: после смены ширины фокус вернётся в него, а не в первое. finish — чем уйти после главной кнопки без
+// ошибки: по умолчанию закрыть окно; страница поверх другой («Свойства») — back(); действие асинхронное — {}, страница
+// уходит сама, когда оно закончится. onCancel — «Отмена», по умолчанию как finish
 @Composable
 fun MftlrsPageScope.MftlrsPageInput(
     state: TextFieldState,
     confirmText: String,
     onConfirm: () -> Int?,
     focus: MftlrsPageFocus = rememberMftlrsPageInputFocus(),
+    finish: () -> Unit = { close() },
+    onCancel: () -> Unit = finish,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     var errorRes by rememberMftlrsPageState<Int?>("MftlrsPageInput.error") { null }
     val confirm: () -> Unit = {
         val error = onConfirm()
         if (error == null) {
-            close()
+            finish()
         } else {
             errorRes = error
         }
@@ -59,7 +63,7 @@ fun MftlrsPageScope.MftlrsPageInput(
         errorRes = errorRes,
         confirmText = confirmText,
         onConfirm = confirm,
-        onCancel = { close() },
+        onCancel = onCancel,
         fieldModifier = Modifier.mftlrsPageFocus(focus, INPUT_FOCUS_KEY),
         content = content,
     )

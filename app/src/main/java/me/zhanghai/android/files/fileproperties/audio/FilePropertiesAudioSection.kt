@@ -14,19 +14,19 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.format
 import me.zhanghai.android.files.file.isAudio
-import me.zhanghai.android.files.fileproperties.FilePropertiesTab
+import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.util.isMediaMetadataRetrieverCompatible
 
-fun isAudioTabAvailable(file: FileItem): Boolean = file.mimeType.isAudio && file.path.isMediaMetadataRetrieverCompatible
+fun isAudioSectionAvailable(file: FileItem): Boolean = file.mimeType.isAudio && file.path.isMediaMetadataRetrieverCompatible
 
-// Вкладка «Аудио», была FilePropertiesAudioTabFragment: теги и параметры потока
+// Раздел «Аудио» (была вкладка, FilePropertiesAudioTabFragment): теги и параметры потока
 @Composable
-internal fun FilePropertiesAudioTab(file: FileItem) {
+internal fun FilePropertiesAudioSection(file: FileItem) {
     val viewModel = viewModel { FilePropertiesAudioTabViewModel(file.path) }
     val stateful by viewModel.audioInfoLiveData.observeAsState()
 
-    FilePropertiesTab(stateful) { audioInfo ->
+    FilePropertiesStatefulItems(stateful) { audioInfo ->
         audioInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }
         audioInfo.artist?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_artist), it, copyText = it) }
         audioInfo.album?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_album), it, copyText = it) }

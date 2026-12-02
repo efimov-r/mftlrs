@@ -354,7 +354,6 @@
     <string name="file_item_action_properties">屬性</string>
 
     <string name="file_properties_title_format">「%1$s」屬性</string>
-    <string name="file_properties_basic">基本</string>
     <string name="file_properties_basic_name">名稱</string>
     <string name="file_properties_basic_type">類型</string>
     <string name="file_properties_basic_type_format">%1$s（%2$s）</string>
@@ -363,6 +362,8 @@
     <string name="file_properties_basic_symbolic_link_target_written_format">寫入為：%1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">前往</string>
     <string name="file_properties_basic_change_symbolic_link_target">變更目標</string>
+    <string name="file_properties_basic_change_symbolic_link_target_relative">相對連結，以資料夾為基準</string>
+    <string name="file_properties_media_show_on_map">在地圖上顯示</string>
     <string name="file_properties_basic_change_symbolic_link_target_error_format">無法變更連結目標：%1$s</string>
     <string name="file_properties_basic_target_size">目標大小</string>
     <string name="file_properties_basic_target_contents">目標內容</string>
@@ -386,6 +387,11 @@
     <string name="file_properties_permission_set_group_title">變更群組</string>
     <string name="file_properties_permission_set_principal_filter_hint">輸入名稱或 ID</string>
     <string name="file_properties_permission_set_principal_system">系統</string>
+    <string name="file_properties_permission_set_principal_installed_apps">已安裝的應用程式</string>
+    <string name="file_properties_permission_set_principal_system_apps">系統應用程式</string>
+    <string name="file_properties_permission_set_principal_system_users">系統使用者</string>
+    <string name="file_properties_permission_set_principal_system_groups">系統群組</string>
+    <string name="file_properties_permission_set_principal_current">目前</string>
     <string name="file_properties_permission_mode">模式</string>
     <string name="file_properties_permission_mode_format">%1$s（%2$04o）</string>
     <string name="file_properties_permission_set_mode_title">變更模式</string>
@@ -470,6 +476,7 @@
     <string name="file_properties_checksum_compare_match_format">與 %1$s 總和檢查碼相符</string>
     <string name="file_properties_checksum_compare_prefix_match_format">與 %1$s 總和檢查碼的前綴相符</string>
     <string name="file_properties_checksum_compare_no_match">找不到相符的總和檢查碼</string>
+    <string name="file_properties_checksum_calculate_format">計算 %1$s</string>
 
     <string name="storage_file_system_root_title">根目錄</string>
     <string name="storage_list_title">儲存空間</string>
