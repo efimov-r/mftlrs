@@ -210,7 +210,4 @@ private fun FileListRootContent(
     MftlrsPageContainer(viewModel.windowStack, windowInsets, imeInset) // «+», вопросы, «Копировать путь» и др.
     // Последним: объяснение перед запросом разрешения — поверх другого окна, «Назад» сначала ему
     MftlrsPageContainer(viewModel.permissionStack, windowInsets, imeInset)
-
-    // В своём окне
-    state.dialog?.let { FileListDialogHost(it, viewModel) }
 }

@@ -31,7 +31,7 @@ internal fun FilePropertiesImageTab(file: FileItem) {
     val viewModel = viewModel { FilePropertiesImageTabViewModel(file.path, file.mimeType) }
     val stateful by viewModel.imageInfoLiveData.observeAsState()
 
-    FilePropertiesTab(stateful, onRefresh = viewModel::reload) { imageInfo ->
+    FilePropertiesTab(stateful) { imageInfo ->
         FilePropertyItem(
             stringResource(R.string.file_properties_media_dimensions),
             imageInfo.dimensions?.let {
@@ -90,8 +90,12 @@ internal fun FilePropertiesImageTab(file: FileItem) {
             )
         }
         exifInfo.software?.let { FilePropertyItem(stringResource(R.string.file_properties_image_software), it) }
-        exifInfo.description?.let { FilePropertyItem(stringResource(R.string.file_properties_image_description), it) }
-        exifInfo.artist?.let { FilePropertyItem(stringResource(R.string.file_properties_image_artist), it) }
-        exifInfo.copyright?.let { FilePropertyItem(stringResource(R.string.file_properties_image_copyright), it) }
+        exifInfo.description?.let {
+            FilePropertyItem(stringResource(R.string.file_properties_image_description), it, copyText = it)
+        }
+        exifInfo.artist?.let { FilePropertyItem(stringResource(R.string.file_properties_image_artist), it, copyText = it) }
+        exifInfo.copyright?.let {
+            FilePropertyItem(stringResource(R.string.file_properties_image_copyright), it, copyText = it)
+        }
     }
 }

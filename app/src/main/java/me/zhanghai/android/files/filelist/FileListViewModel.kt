@@ -90,6 +90,7 @@ import me.zhanghai.android.files.filelist.ui.page.RenamePage
 import me.zhanghai.android.files.filelist.ui.page.ReplacePage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.filelist.ui.page.PermissionRationalePage
+import me.zhanghai.android.files.fileproperties.FilePropertiesPage
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.navigation.BookmarkDirectories
@@ -1133,7 +1134,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     override fun showPropertiesDialog(file: FileItem) {
-        showDialog(FileListDialog.Properties(file))
+        windowStack.reset(FilePropertiesPage(file))
     }
 
     // Properties of a breadcrumb: its directory isn't in the list, so it is loaded first (on SFTP
@@ -1150,13 +1151,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
     }
 
-    // Results of the pages in windowStack and of the dialogs in FileListDialogs.kt. The question
-    // pages close the window themselves; the name pages get the error for the field, or null —
-    // then the page closes the window.
-
-    fun dismissDialog() {
-        _uiState.update { it.copy(dialog = null) }
-    }
+    // Results of the pages in windowStack. The question pages close the window themselves; the
+    // name pages get the error for the field, or null — then the page closes the window.
 
     fun replaceFile(file: FileItem) {
         pickFiles(fileItemSetOf(file))
@@ -1395,10 +1391,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // A copy for a dialog: the selection is changed in place.
     private fun FileItemSet.toFileItemSet(): FileItemSet = FileItemSet().apply { addAll(this@toFileItemSet) }
 
-    private fun showDialog(dialog: FileListDialog) {
-        _uiState.update { it.copy(dialog = dialog) }
-    }
-
     private fun sendEvent(event: FileListEvent) {
         _events.trySend(event)
     }
@@ -1470,7 +1462,6 @@ internal data class FileListUiState(
     val selectionBar: SelectionBar = SelectionBar(),
     val bottomBar: BottomBar = BottomBar(),
     val isNavigationOpen: Boolean = false, // the modal navigation drawer
-    val dialog: FileListDialog? = null,
 ) {
     data class Content(
         val files: List<FileItem> = emptyList(), // filtered and sorted
@@ -1592,11 +1583,6 @@ internal sealed interface FileListEvent {
 
     // Запущена фоновая операция: повод второй раз спросить про уведомления
     data object FileJobStarted : FileListEvent
-}
-
-// The dialogs of the main screen (FileListDialogs.kt). The windows on pages — the page stacks of FileListViewModel.
-internal sealed interface FileListDialog {
-    data class Properties(val file: FileItem) : FileListDialog // FilePropertiesDialog
 }
 
 // Объяснение перед запросом разрешения — PermissionRationalePage в permissionStack. Ответ — FileListEvent

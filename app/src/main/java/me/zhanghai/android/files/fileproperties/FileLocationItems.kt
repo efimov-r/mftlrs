@@ -24,9 +24,11 @@ import me.zhanghai.android.files.util.userFriendlyString
 internal fun FileLocationItems(latitude: Double, longitude: Double, label: String) {
     val context = LocalContext.current
 
+    // Копируются числами через точку, как их понимают карты, — не в формате локали
     FilePropertyItem(
         stringResource(R.string.file_properties_media_coordinates),
         stringResource(R.string.file_properties_media_coordinates_format, latitude, longitude),
+        copyText = "$latitude, $longitude",
     ) {
         context.startActivitySafe(Intent::class.createViewLocation(latitude.toFloat(), longitude.toFloat(), label))
     }
@@ -46,5 +48,6 @@ internal fun FileLocationItems(latitude: Double, longitude: Double, label: Strin
             "" -> stringResource(R.string.unknown)
             else -> address
         },
+        copyText = address?.ifEmpty { null },
     )
 }

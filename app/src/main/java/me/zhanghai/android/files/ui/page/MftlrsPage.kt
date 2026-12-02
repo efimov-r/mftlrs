@@ -27,8 +27,8 @@ interface MftlrsPage : Parcelable {
     @Composable
     fun title(): String? = null
 
-    val height: MftlrsPageHeight
-        get() = MftlrsPageHeight.CONTENT
+    // Высота может зависеть от ширины окна: «Свойства» в панели снизу — FULL, в диалоге — BOUNDED
+    fun height(isWide: Boolean): MftlrsPageHeight = MftlrsPageHeight.CONTENT
 
     // Ширина окна в широком окне — диалога и окна у кнопки; не влезает — сколько есть места. В узком окне панель снизу
     // на всю ширину, это свойство не читается. У соседних страниц стека разная — окно меняет ширину вместе с высотой

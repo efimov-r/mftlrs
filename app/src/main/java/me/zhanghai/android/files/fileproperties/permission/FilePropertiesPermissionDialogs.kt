@@ -57,7 +57,7 @@ import coil.imageLoader
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filejob.FileJobService
-import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.fileproperties.FilePropertyDropdownField
 import me.zhanghai.android.files.fileproperties.modeBitNames
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
@@ -324,7 +324,7 @@ private fun ModeBitsField(
     val checkedNames = modeBitNames(mode, bits, names)
 
     Box {
-        FilePropertyItem(
+        FilePropertyDropdownField(
             label = stringResource(labelRes),
             text = if (checkedNames.isEmpty()) stringResource(R.string.none) else ListFormatter.getInstance().format(checkedNames),
         ) { isExpanded = true }

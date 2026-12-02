@@ -8,6 +8,7 @@ package me.zhanghai.android.files.fileproperties.basic
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,10 +18,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
 import java8.nio.file.FileVisitResult
 import java8.nio.file.FileVisitor
 import java8.nio.file.Files
@@ -49,13 +52,13 @@ import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.fileproperties.FilePropertiesFileViewModel
 import me.zhanghai.android.files.fileproperties.FilePropertiesTab
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
-import me.zhanghai.android.files.fileproperties.FilePropertyItemWithSupportingText
 import me.zhanghai.android.files.provider.archive.ArchiveFileAttributes
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.ui.compose.MftlrsInputDialog
 import me.zhanghai.android.files.ui.compose.MftlrsOutlinedButton
 import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import java.io.IOException
 
 // Вкладка «Основное», была FilePropertiesBasicTabFragment. У папки — число файлов и размер,
@@ -69,22 +72,20 @@ internal fun FilePropertiesBasicTab(
     val context = LocalContext.current
     var isEditingTarget by rememberSaveable { mutableStateOf(false) }
 
-    FilePropertiesTab(stateful, onRefresh = viewModel::reload) { file ->
-        FilePropertyItem(stringResource(R.string.file_properties_basic_name), file.name)
+    FilePropertiesTab(stateful) { file ->
+        FilePropertyItem(stringResource(R.string.file_properties_basic_name), file.name, copyText = file.name)
         val path = file.path
         if (path.isArchivePath) {
-            FilePropertyItem(
-                stringResource(R.string.file_properties_basic_archive_file),
-                path.archiveFile.toUserFriendlyString(),
-            )
-            val attributes = file.attributes as ArchiveFileAttributes
-            FilePropertyItem(stringResource(R.string.file_properties_basic_archive_entry), attributes.entryName())
+            val archiveFile = path.archiveFile.toUserFriendlyString()
+            FilePropertyItem(stringResource(R.string.file_properties_basic_archive_file), archiveFile, copyText = archiveFile)
+            val entryName = (file.attributes as ArchiveFileAttributes).entryName()
+            FilePropertyItem(stringResource(R.string.file_properties_basic_archive_entry), entryName, copyText = entryName)
         } else {
-            path.parent?.let {
-                FilePropertyItem(stringResource(R.string.file_properties_basic_parent_directory), it.toString())
+            path.parent?.toString()?.let {
+                FilePropertyItem(stringResource(R.string.file_properties_basic_parent_directory), it, copyText = it)
             }
         }
-        FilePropertyItem(stringResource(R.string.file_properties_basic_type), typeText(file))
+        FilePropertyItem(stringResource(R.string.file_properties_basic_type), typeText(file), copyText = file.mimeType.value)
         file.symbolicLinkTarget?.let { target ->
             SymbolicLinkTargetItem(
                 file = file,
@@ -140,9 +141,11 @@ private fun SymbolicLinkTargetItem(
     onEdit: () -> Unit,
 ) {
     val path = file.path
-    FilePropertyItemWithSupportingText(
+    val resolvedTarget = path.resolveSymbolicLinkTarget(target).toUserFriendlyString()
+    FilePropertyItem(
         label = stringResource(R.string.file_properties_basic_symbolic_link_target),
-        text = path.resolveSymbolicLinkTarget(target).toUserFriendlyString(),
+        text = resolvedTarget,
+        copyText = resolvedTarget,
         supportingText = if (target.startsWith('/')) {
             null
         } else {
@@ -154,6 +157,7 @@ private fun SymbolicLinkTargetItem(
     if (!canNavigate && !canEdit) return
     // FlowRow: на длинном языке кнопки уходят на вторую строку, а не переносят текст по буквам (compose.md)
     FlowRow(
+        modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP),
         verticalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP),
     ) {

@@ -60,8 +60,7 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 // удалено, выделение осталось
 @Parcelize
 internal data object DeletePage : MftlrsPage {
-    override val height: MftlrsPageHeight
-        get() = MftlrsPageHeight.BOUNDED
+    override fun height(isWide: Boolean): MftlrsPageHeight = MftlrsPageHeight.BOUNDED
 
     override val dialogWidth: Dp
         get() = MFTLRS_QUESTION_DIALOG_WIDTH

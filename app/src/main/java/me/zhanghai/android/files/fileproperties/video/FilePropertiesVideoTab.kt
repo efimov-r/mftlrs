@@ -29,8 +29,8 @@ internal fun FilePropertiesVideoTab(file: FileItem) {
     val viewModel = viewModel { FilePropertiesVideoTabViewModel(file.path) }
     val stateful by viewModel.videoInfoLiveData.observeAsState()
 
-    FilePropertiesTab(stateful, onRefresh = viewModel::reload) { videoInfo ->
-        videoInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it) }
+    FilePropertiesTab(stateful) { videoInfo ->
+        videoInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }
         videoInfo.dimensions?.let {
             FilePropertyItem(
                 stringResource(R.string.file_properties_media_dimensions),

@@ -31,10 +31,14 @@ internal fun FilePropertiesApkTab(file: FileItem) {
     val stateful by viewModel.apkInfoLiveData.observeAsState()
     var isPermissionListShown by rememberSaveable { mutableStateOf(false) }
 
-    FilePropertiesTab(stateful, onRefresh = viewModel::reload) { apkInfo ->
+    FilePropertiesTab(stateful) { apkInfo ->
         val packageInfo = apkInfo.packageInfo
-        FilePropertyItem(stringResource(R.string.file_properties_apk_label), apkInfo.label)
-        FilePropertyItem(stringResource(R.string.file_properties_apk_package_name), packageInfo.packageName)
+        FilePropertyItem(stringResource(R.string.file_properties_apk_label), apkInfo.label, copyText = apkInfo.label)
+        FilePropertyItem(
+            stringResource(R.string.file_properties_apk_package_name),
+            packageInfo.packageName,
+            copyText = packageInfo.packageName,
+        )
         FilePropertyItem(
             stringResource(R.string.file_properties_apk_version),
             stringResource(
@@ -42,6 +46,7 @@ internal fun FilePropertiesApkTab(file: FileItem) {
                 packageInfo.versionName.toString(),
                 packageInfo.longVersionCode,
             ),
+            copyText = packageInfo.versionName, // без кода версии: его ищут редко
         )
         val applicationInfo = packageInfo.applicationInfo!!
         FilePropertyItem(
@@ -64,20 +69,29 @@ internal fun FilePropertiesApkTab(file: FileItem) {
                     permissionNames.size,
                 )
             },
-            if (permissionNames.isEmpty()) null else ({ isPermissionListShown = true }),
+            onClick = if (permissionNames.isEmpty()) null else ({ isPermissionListShown = true }),
         )
-        FilePropertyItem(
-            stringResource(R.string.file_properties_apk_signature_digests),
-            if (apkInfo.signingCertificateDigests.isNotEmpty()) {
-                apkInfo.signingCertificateDigests.joinToString("\n")
-            } else {
-                stringResource(R.string.file_properties_apk_signature_digests_empty)
-            },
-        )
+        if (apkInfo.signingCertificateDigests.isNotEmpty()) {
+            val digests = apkInfo.signingCertificateDigests.joinToString("\n")
+            FilePropertyItem(
+                stringResource(R.string.file_properties_apk_signature_digests),
+                digests,
+                copyText = digests,
+                isMonospace = true,
+            )
+        } else {
+            FilePropertyItem(
+                stringResource(R.string.file_properties_apk_signature_digests),
+                stringResource(R.string.file_properties_apk_signature_digests_empty),
+            )
+        }
         if (apkInfo.pastSigningCertificateDigests.isNotEmpty()) {
+            val digests = apkInfo.pastSigningCertificateDigests.joinToString("\n")
             FilePropertyItem(
                 stringResource(R.string.file_properties_apk_past_signature_digests),
-                apkInfo.pastSigningCertificateDigests.joinToString("\n"),
+                digests,
+                copyText = digests,
+                isMonospace = true,
             )
         }
 

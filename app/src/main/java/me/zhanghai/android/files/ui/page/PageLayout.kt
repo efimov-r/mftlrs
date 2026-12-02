@@ -90,12 +90,13 @@ internal enum class PageGrowth {
 // Раскладка окна: шапка сверху и под ней страницы. CONTENT меряется по содержимому, FULL — по месту; высота окна —
 // между высотами двух страниц по доле перехода, растёт по growth. hasPageWidth — ширина у страницы (MftlrsPage.dialogWidth,
 // не больше места): окно — между ширинами двух страниц, каждая меряется по своей и стоит по центру; иначе — всё место.
-// topArea — место над страницей: шапка с отступом или отступ без шапки
+// topArea — место над страницей: шапка с отступом или отступ без шапки. isWide — для высоты страницы
 @Composable
 internal fun PageLayout(
     transition: PageTransition,
     growth: PageGrowth,
     hasPageWidth: Boolean,
+    isWide: Boolean,
     topArea: (PageSide) -> Dp,
     header: @Composable () -> Unit,
     page: @Composable (PageSide) -> Unit,
@@ -130,7 +131,7 @@ internal fun PageLayout(
             val top = topArea(side).roundToPx()
             val pageWidth = pageWidth(side)
             val pageHeight = (maxHeight - top).coerceAtLeast(0)
-            val minHeight = if (side.entry.page.height == MftlrsPageHeight.FULL) pageHeight else 0
+            val minHeight = if (side.entry.page.height(isWide) == MftlrsPageHeight.FULL) pageHeight else 0
             val placeable = measurables.byId(side.entry.id).measure(
                 Constraints(minWidth = pageWidth, maxWidth = pageWidth, minHeight = minHeight, maxHeight = pageHeight),
             )

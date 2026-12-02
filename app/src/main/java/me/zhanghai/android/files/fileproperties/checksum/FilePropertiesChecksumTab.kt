@@ -5,11 +5,14 @@
 
 package me.zhanghai.android.files.fileproperties.checksum
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
@@ -18,6 +21,7 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesTab
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.compareChecksum
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 fun isChecksumTabAvailable(file: FileItem): Boolean = file.attributes.isRegularFile
 
@@ -29,13 +33,14 @@ internal fun FilePropertiesChecksumTab(file: FileItem) {
     val stateful by viewModel.checksumInfoLiveData.observeAsState()
     val compareState = rememberTextFieldState()
 
-    FilePropertiesTab(stateful, onRefresh = viewModel::reload) { checksumInfo ->
+    FilePropertiesTab(stateful) { checksumInfo ->
         checksumInfo.checksums.forEach { (algorithm, checksum) ->
-            FilePropertyItem(stringResource(algorithm.nameRes), checksum)
+            FilePropertyItem(stringResource(algorithm.nameRes), checksum, copyText = checksum, isMonospace = true)
         }
         val result = compareChecksum(checksumInfo.checksums, compareState.text.toString())
         MftlrsTextField(
             state = compareState,
+            modifier = Modifier.padding(start = MFTLRS_SIDE_PADDING, top = 8.dp, end = MFTLRS_SIDE_PADDING),
             label = stringResource(R.string.file_properties_checksum_compare),
             placeholder = stringResource(R.string.file_properties_checksum_compare_placeholder),
             supportingText = when (result) {

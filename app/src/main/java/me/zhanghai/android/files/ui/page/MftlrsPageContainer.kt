@@ -299,6 +299,7 @@ private fun PageStackContent(
         transition = transition,
         growth = frame.growth,
         hasPageWidth = frame != PageFrame.SHEET,
+        isWide = isWide,
         topArea = { side -> topArea(if (side === from) fromHeader!! else toHeader, frame) },
         header = {
             PageHeader(
@@ -383,9 +384,10 @@ private fun PageBody(
     close: () -> Unit,
 ) {
     val page = entry.page
+    val height = page.height(isWide)
     val currentBack by rememberUpdatedState(back)
     val currentClose by rememberUpdatedState(close)
-    val contentPadding = when (page.height) {
+    val contentPadding = when (height) {
         MftlrsPageHeight.CONTENT, MftlrsPageHeight.BOUNDED -> PaddingValues()
         MftlrsPageHeight.FULL -> PaddingValues(bottom = bottomInsets.navigation)
     }
@@ -399,7 +401,7 @@ private fun PageBody(
     }
     // Ключ — со своим префиксом: у страницы могут быть свои поля
     val scrollState = rememberMftlrsPageObject("container:scroll") { ScrollState(0) } // переживает переезд панель ↔ диалог
-    val modifier = when (page.height) {
+    val modifier = when (height) {
         MftlrsPageHeight.CONTENT ->
             Modifier
                 .fillMaxWidth()

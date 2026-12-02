@@ -26,12 +26,16 @@ internal fun FilePropertiesAudioTab(file: FileItem) {
     val viewModel = viewModel { FilePropertiesAudioTabViewModel(file.path) }
     val stateful by viewModel.audioInfoLiveData.observeAsState()
 
-    FilePropertiesTab(stateful, onRefresh = viewModel::reload) { audioInfo ->
-        audioInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it) }
-        audioInfo.artist?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_artist), it) }
-        audioInfo.album?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_album), it) }
-        audioInfo.albumArtist?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_album_artist), it) }
-        audioInfo.composer?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_composer), it) }
+    FilePropertiesTab(stateful) { audioInfo ->
+        audioInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }
+        audioInfo.artist?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_artist), it, copyText = it) }
+        audioInfo.album?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_album), it, copyText = it) }
+        audioInfo.albumArtist?.let {
+            FilePropertyItem(stringResource(R.string.file_properties_audio_album_artist), it, copyText = it)
+        }
+        audioInfo.composer?.let {
+            FilePropertyItem(stringResource(R.string.file_properties_audio_composer), it, copyText = it)
+        }
         audioInfo.discNumber?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_disc_number), it) }
         audioInfo.trackNumber?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_track_number), it) }
         audioInfo.year?.let { FilePropertyItem(stringResource(R.string.file_properties_audio_year), it) }

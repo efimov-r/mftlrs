@@ -80,8 +80,7 @@ private val SUBTITLE_LINE_HEIGHT = 14.sp // у TextView высота строк�
 // открываются в этом же стеке — через NavigationItem.Listener
 @Parcelize
 internal data object NavigationPage : MftlrsPage {
-    override val height: MftlrsPageHeight
-        get() = MftlrsPageHeight.FULL
+    override fun height(isWide: Boolean): MftlrsPageHeight = MftlrsPageHeight.FULL
 
     @Composable
     override fun MftlrsPageScope.Content() {

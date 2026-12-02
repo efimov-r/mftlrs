@@ -68,8 +68,7 @@ internal data object LicensesPage : MftlrsPage {
     @Composable
     override fun title(): String = stringResource(R.string.about_licenses_title)
 
-    override val height: MftlrsPageHeight
-        get() = MftlrsPageHeight.FULL
+    override fun height(isWide: Boolean): MftlrsPageHeight = MftlrsPageHeight.FULL
 
     @Composable
     override fun MftlrsPageScope.Content() {

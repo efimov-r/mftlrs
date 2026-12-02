@@ -34,19 +34,19 @@ internal fun FilePropertiesPermissionTab(viewModel: FilePropertiesFileViewModel)
     val stateful by viewModel.fileLiveData.observeAsState()
     var dialog by rememberSaveable { mutableStateOf<PermissionDialog?>(null) }
 
-    FilePropertiesTab(stateful, onRefresh = viewModel::reload) { file ->
+    FilePropertiesTab(stateful) { file ->
         val attributes = file.attributes as PosixFileAttributes
         val owner = attributes.owner()
         FilePropertyItem(
             stringResource(R.string.file_properties_permission_owner),
             principalText(owner),
-            owner?.let { { dialog = PermissionDialog.OWNER } },
+            onClick = owner?.let { { dialog = PermissionDialog.OWNER } },
         )
         val group = attributes.group()
         FilePropertyItem(
             stringResource(R.string.file_properties_permission_group),
             principalText(group),
-            group?.let { { dialog = PermissionDialog.GROUP } },
+            onClick = group?.let { { dialog = PermissionDialog.GROUP } },
         )
         val mode = attributes.mode()
         FilePropertyItem(
@@ -56,7 +56,7 @@ internal fun FilePropertiesPermissionTab(viewModel: FilePropertiesFileViewModel)
             } else {
                 stringResource(R.string.unknown)
             },
-            if (mode != null && !attributes.isSymbolicLink) {
+            onClick = if (mode != null && !attributes.isSymbolicLink) {
                 { dialog = PermissionDialog.MODE }
             } else {
                 null
