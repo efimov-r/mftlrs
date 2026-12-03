@@ -337,7 +337,7 @@
     <string name="file_properties_basic_name">Tên</string>
     <string name="file_properties_basic_type">Loại</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Liên kết tới %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Loại đích</string>
     <string name="file_properties_basic_symbolic_link_target">Đích đến liên kết</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Ghi là: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Đi tới</string>

@@ -357,7 +357,7 @@
     <string name="file_properties_basic_name">名稱</string>
     <string name="file_properties_basic_type">類型</string>
     <string name="file_properties_basic_type_format">%1$s（%2$s）</string>
-    <string name="file_properties_basic_type_symbolic_link_format">到 %1$s 的連結（%2$s）</string>
+    <string name="file_properties_basic_target_type">目標類型</string>
     <string name="file_properties_basic_symbolic_link_target">連結目標</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">寫入為：%1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">前往</string>

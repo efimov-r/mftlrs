@@ -53,7 +53,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPage
 import java.io.IOException
 
 // Общие поля «Свойств» над разделами (была вкладка «Основное», FilePropertiesBasicTabFragment). У папки — число
-// папок и файлов и размер, обновляются по ходу обхода. У рабочей ссылки размер, содержимое и дата — цели, с подписью об
+// папок и файлов и размер, обновляются по ходу обхода. У рабочей ссылки тип, размер, содержимое и дата — цели, с подписью об
 // этом. Тип — по расширению; если первые байты говорят другое — по содержимому, с пометкой
 @Composable
 internal fun FilePropertiesBasicItems(
@@ -136,15 +136,15 @@ private fun TypeItem(file: FileItem) {
 
     val detectedType = detected
     if (detectedType == null) {
-        FilePropertyItem(stringResource(R.string.file_properties_basic_type), typeText(file), copyText = file.mimeType.value)
+        FilePropertyItem(stringResource(typeLabelRes(file)), typeText(file), copyText = file.mimeType.value)
         return
     }
     val context = LocalContext.current
     val extension = file.extension
     FilePropertyItem(
-        label = stringResource(R.string.file_properties_basic_type),
+        label = stringResource(typeLabelRes(file)),
         text = stringResource(
-            typeFormatRes(file),
+            R.string.file_properties_basic_type_format,
             MimeType(detectedType.mimeType).getName(detectedType.extension, context),
             detectedType.mimeType,
         ),
@@ -205,13 +205,14 @@ private fun SymbolicLinkTargetItem(
 
 @Composable
 private fun typeText(file: FileItem): String =
-    stringResource(typeFormatRes(file), file.getMimeTypeName(LocalContext.current), file.mimeType.value)
+    stringResource(R.string.file_properties_basic_type_format, file.getMimeTypeName(LocalContext.current), file.mimeType.value)
 
-private fun typeFormatRes(file: FileItem): Int =
+// У рабочей ссылки — «Тип цели», как «Размер цели»: «Ссылка на %s» не склоняет имя типа («Ссылка на Папка»)
+private fun typeLabelRes(file: FileItem): Int =
     if (file.attributesNoFollowLinks.isSymbolicLink && !file.isSymbolicLinkBroken) {
-        R.string.file_properties_basic_type_symbolic_link_format
+        R.string.file_properties_basic_target_type
     } else {
-        R.string.file_properties_basic_type_format
+        R.string.file_properties_basic_type
     }
 
 // «3 папки, 12 файлов, 4,5 МБ»; пустая — «Пусто»

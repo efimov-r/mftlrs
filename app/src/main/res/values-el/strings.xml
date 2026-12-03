@@ -383,7 +383,7 @@
     <string name="file_properties_basic_name">Όνομα</string>
     <string name="file_properties_basic_type">Τύπος</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Σύνδεση με %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Τύπος προορισμού</string>
     <string name="file_properties_basic_symbolic_link_target">Προορισμός Σύνδεσης</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Γράφτηκε ως: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Μετάβαση</string>

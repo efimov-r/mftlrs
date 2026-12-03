@@ -383,7 +383,7 @@
     <string name="file_properties_basic_name">Name</string>
     <string name="file_properties_basic_type">Typ</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Link zu %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Zieltyp</string>
     <string name="file_properties_basic_symbolic_link_target">Verknüpfungsziel</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Gespeichert als: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Öffnen</string>

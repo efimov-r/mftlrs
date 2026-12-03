@@ -9,6 +9,7 @@ package me.zhanghai.android.files.fileproperties.video
 import android.util.Size
 import java.time.Duration
 import java.time.Instant
+import me.zhanghai.android.files.fileproperties.MediaLocation
 import me.zhanghai.android.files.fileproperties.MediaTrack
 
 // @see com.android.providers.media.scan.ModernMediaScanner.scanItemVideo
@@ -20,7 +21,7 @@ class VideoInfo(
     val dimensions: Size?,
     val duration: Duration?,
     val date: Instant?,
-    val location: Pair<Float, Float>?,
+    val location: MediaLocation?,
     val bitRate: Long?,
     val codecMimeType: String?,
     val frameRate: Float?,

@@ -383,7 +383,7 @@
     <string name="file_properties_basic_name">Име</string>
     <string name="file_properties_basic_type">Вид</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Препратка към %1$s(%2$s)</string>
+    <string name="file_properties_basic_target_type">Вид на целта</string>
     <string name="file_properties_basic_symbolic_link_target">Цел на препратката</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Записано като: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Отиване</string>

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.fileproperties
@@ -11,7 +12,6 @@ import java.text.SimpleDateFormat
 import java.time.Instant
 import java.util.Locale
 import java.util.TimeZone
-import kotlin.math.max
 import me.zhanghai.android.files.util.takeIfNotBlank
 
 fun MediaMetadataRetriever.extractMetadataNotBlank(keyCode: Int): String? =
@@ -27,19 +27,7 @@ val MediaMetadataRetriever.date: Instant?
         return dateFormat.parse(date, ParsePosition(0))?.time?.let { Instant.ofEpochMilli(it) }
     }
 
+// ISO 6709, the altitude is optional.
 // @see android.media.cts.MediaRecorderTest.checkLocationInFile
-val MediaMetadataRetriever.location: Pair<Float, Float>?
-    get() {
-        var location = extractMetadataNotBlank(MediaMetadataRetriever.METADATA_KEY_LOCATION)
-            ?: return null
-        if (location.endsWith('/')) {
-            location = location.dropLast(1)
-        }
-        val index = max(location.lastIndexOf('+'), location.lastIndexOf('-'))
-        if (index <= 0) {
-            return null
-        }
-        val latitude = location.substring(0, index).toFloatOrNull() ?: return null
-        val longitude = location.substring(index).toFloatOrNull() ?: return null
-        return latitude to longitude
-    }
+val MediaMetadataRetriever.location: MediaLocation?
+    get() = extractMetadataNotBlank(MediaMetadataRetriever.METADATA_KEY_LOCATION)?.let { iso6709Location(it) }

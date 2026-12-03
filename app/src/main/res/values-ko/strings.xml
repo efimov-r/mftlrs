@@ -357,7 +357,7 @@
     <string name="file_properties_basic_name">이름</string>
     <string name="file_properties_basic_type">유형</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">%1$s (%2$s) 로의 바로가기</string>
+    <string name="file_properties_basic_target_type">대상 유형</string>
     <string name="file_properties_basic_symbolic_link_target">바로가기 대상</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">기록된 값: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">이동</string>

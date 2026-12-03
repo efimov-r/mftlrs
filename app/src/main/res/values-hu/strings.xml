@@ -383,7 +383,7 @@
     <string name="file_properties_basic_name">Név</string>
     <string name="file_properties_basic_type">Típus</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Link erre: %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Cél típusa</string>
     <string name="file_properties_basic_symbolic_link_target">Link célja</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Beírva: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Ugrás</string>

@@ -56,9 +56,7 @@ internal fun FilePropertiesVideoSection(file: FileItem) {
         )?.let { FilePropertyItem(stringResource(R.string.file_properties_media_format), it) }
         videoInfo.duration?.let { FilePropertyItem(stringResource(R.string.file_properties_media_duration), it.format()) }
         videoInfo.date?.let { FilePropertyItem(stringResource(R.string.file_properties_media_date_time), it.formatLong()) }
-        videoInfo.location?.let { (latitude, longitude) ->
-            FileLocationItem(latitude.toDouble(), longitude.toDouble(), null, file.path.name)
-        }
+        videoInfo.location?.let { FileLocationItem(it.latitude, it.longitude, it.altitude, file.path.name) }
         AudioTracksItem(videoInfo.audioTracks)
         SubtitleTracksItem(videoInfo.subtitleTracks)
     }

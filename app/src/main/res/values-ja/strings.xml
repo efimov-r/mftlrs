@@ -357,7 +357,7 @@
     <string name="file_properties_basic_name">名前</string>
     <string name="file_properties_basic_type">種類</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">%1$s にリンク (%2$s)</string>
+    <string name="file_properties_basic_target_type">リンク先の種類</string>
     <string name="file_properties_basic_symbolic_link_target">対象をリンクする</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">記述: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">移動</string>

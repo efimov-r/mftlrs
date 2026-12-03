@@ -435,7 +435,7 @@
     <string name="file_properties_basic_name">Název</string>
     <string name="file_properties_basic_type">Typ</string>
     <string name="file_properties_basic_type_format">%1$s(%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Odkaz k %1$s(%2$s)</string>
+    <string name="file_properties_basic_target_type">Typ cíle</string>
     <string name="file_properties_basic_symbolic_link_target">Cíl odkazu</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Zapsáno jako: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Přejít</string>

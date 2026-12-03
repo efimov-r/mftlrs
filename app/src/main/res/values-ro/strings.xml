@@ -395,7 +395,7 @@
     <string name="file_properties_basic_name">Nume</string>
     <string name="file_properties_basic_type">Tip</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Link către %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Tipul țintei</string>
     <string name="file_properties_basic_symbolic_link_target">Destinația linkului</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Scris ca: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Mergi</string>

@@ -437,7 +437,7 @@
     <string name="file_properties_basic_name">Имя</string>
     <string name="file_properties_basic_type">Тип</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Ссылка на %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Тип цели</string>
     <string name="file_properties_basic_symbolic_link_target">Цель ссылки</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Записано: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Перейти</string>

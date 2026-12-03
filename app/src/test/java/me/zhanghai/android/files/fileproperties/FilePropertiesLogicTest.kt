@@ -145,6 +145,30 @@ class FilePropertiesLogicTest {
         assertNull(flashFired(0x20))
     }
 
+    // Место по ISO 6709
+
+    @Test
+    fun iso6709Location_degrees() {
+        assertEquals(MediaLocation(48.8584, 2.2945, null), iso6709Location("+48.8584+002.2945/"))
+        assertEquals(MediaLocation(-33.8568, 151.2153, null), iso6709Location("-33.8568+151.2153"))
+        assertEquals(MediaLocation(0.0, 0.0, null), iso6709Location("+0+0/"))
+    }
+
+    @Test
+    fun iso6709Location_altitude() {
+        assertEquals(MediaLocation(48.8584, 2.2945, 35.0), iso6709Location("+48.8584+002.2945+035.000/"))
+        assertEquals(MediaLocation(-12.5, -77.1, -10.5), iso6709Location("-12.5-077.1-010.5/"))
+        assertEquals(MediaLocation(48.8584, 2.2945, 35.0), iso6709Location("+48.8584+002.2945+35CRSWGS_84/"))
+    }
+
+    @Test
+    fun iso6709Location_invalidIsNull() {
+        assertNull(iso6709Location(""))
+        assertNull(iso6709Location("+48.8584/"))
+        assertNull(iso6709Location("48.8584 2.2945"))
+        assertNull(iso6709Location("+4851.50+00217.67/")) // минуты — вне диапазона
+    }
+
     // Кодеки
 
     @Test

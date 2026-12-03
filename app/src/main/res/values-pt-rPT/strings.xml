@@ -410,7 +410,7 @@
     <string name="file_properties_basic_name">Nome</string>
     <string name="file_properties_basic_type">Tipo</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Ligação para %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Tipo do destino</string>
     <string name="file_properties_basic_symbolic_link_target">Destino da ligação</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Escrito como: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Ir</string>

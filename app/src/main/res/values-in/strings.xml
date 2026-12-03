@@ -357,7 +357,7 @@
     <string name="file_properties_basic_name">Nama</string>
     <string name="file_properties_basic_type">Tipe</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Tautan ke %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Tipe target</string>
     <string name="file_properties_basic_symbolic_link_target">Target Tautan</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Ditulis sebagai: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Buka</string>

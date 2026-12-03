@@ -131,6 +131,23 @@ private const val FULL_FRAME_DIAGONAL_MILLIMETERS = 43.27
 // Вспышка из EXIF Flash: бит 0 — сработала, бит 5 — вспышки у камеры нет (тогда null — строку не показывать)
 internal fun flashFired(flash: Int): Boolean? = if (flash and 0x20 != 0) null else flash and 0x01 != 0
 
+// Место видео или аудио по ISO 6709 (METADATA_KEY_LOCATION, метка «©xyz» в MP4): «+48.8584+002.2945/», с высотой в
+// метрах — «+48.8584+002.2945+035.000/», после высоты может стоять система координат «CRSWGS_84», косой черты в конце
+// может не быть. Только градусы с долями: запись с минутами и секундами («+4851.50+00217.67/») даёт числа вне
+// диапазона — null
+data class MediaLocation(val latitude: Double, val longitude: Double, val altitude: Double?)
+
+internal fun iso6709Location(value: String): MediaLocation? {
+    val match = ISO_6709_LOCATION.matchEntire(value.trim()) ?: return null
+    val (latitudeText, longitudeText, altitudeText) = match.destructured
+    val latitude = latitudeText.toDouble()
+    val longitude = longitudeText.toDouble()
+    if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
+    return MediaLocation(latitude, longitude, altitudeText.takeIf { it.isNotEmpty() }?.toDouble())
+}
+
+private val ISO_6709_LOCATION = Regex("""([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)?(?:CRS[^/]*)?/?""")
+
 // Кодек по MIME дорожки MediaExtractor; неизвестный — подтип MIME без «x-» заглавными
 internal fun codecName(mimeType: String): String =
     CODEC_NAMES[mimeType.lowercase()] ?: mimeType.substringAfter('/').removePrefix("x-").uppercase()

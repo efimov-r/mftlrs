@@ -410,7 +410,7 @@
     <string name="file_properties_basic_name">Nom</string>
     <string name="file_properties_basic_type">Type</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Lié à %1$s (%2$s) </string>
+    <string name="file_properties_basic_target_type">Type de la cible</string>
     <string name="file_properties_basic_symbolic_link_target">Lien Cible</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Écrit : %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Aller</string>

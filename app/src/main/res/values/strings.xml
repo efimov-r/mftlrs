@@ -401,7 +401,7 @@
     <string name="file_properties_basic_name">Name</string>
     <string name="file_properties_basic_type">Type</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Link to %1$s (%2$s)</string>
+    <string name="file_properties_basic_target_type">Target Type</string>
     <string name="file_properties_basic_symbolic_link_target">Link Target</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Written as: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Go to</string>

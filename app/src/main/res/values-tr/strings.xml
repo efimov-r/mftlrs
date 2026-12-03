@@ -350,7 +350,7 @@
     <string name="file_properties_basic_name">İsim</string>
     <string name="file_properties_basic_type">Tür</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">%1$s bağlantısı (%2$s)</string>
+    <string name="file_properties_basic_target_type">Hedef türü</string>
     <string name="file_properties_basic_symbolic_link_target">Bağlantı hedefi</string>
     <string name="file_properties_basic_symbolic_link_target_written_format">Yazılan: %1$s</string>
     <string name="file_properties_basic_go_to_symbolic_link_target">Git</string>
