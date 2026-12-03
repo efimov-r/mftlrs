@@ -207,6 +207,7 @@ internal fun FileListTopBar(
             )
             SearchField(
                 initialQuery = state.searchQuery,
+                requestFocus = state.isSearchFocusRequested,
                 onQueryChange = onSearchQueryChange,
                 onSubmit = onSearchSubmit,
                 modifier = Modifier.weight(1f),
@@ -323,6 +324,7 @@ private fun Title(
 @Composable
 private fun SearchField(
     initialQuery: String,
+    requestFocus: Boolean,
     onQueryChange: (String) -> Unit,
     onSubmit: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -331,7 +333,9 @@ private fun SearchField(
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
     val focusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(Unit) { focusRequester.requestFocus() } // как SearchView при раскрытии
+    LaunchedEffect(Unit) { // как SearchView при раскрытии; при возврате к результатам из прыжка — без клавиатуры
+        if (requestFocus) focusRequester.requestFocus()
+    }
     LaunchedEffect(fieldState) {
         snapshotFlow { fieldState.text.toString() }
             .drop(1) // начальный текст — не изменение

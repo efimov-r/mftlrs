@@ -66,6 +66,7 @@ import me.zhanghai.android.files.filelist.data.FileItemSet
 import me.zhanghai.android.files.filelist.data.FileSortOptionsLiveData
 import me.zhanghai.android.files.filelist.data.FileViewSortPathSpecificLiveData
 import me.zhanghai.android.files.filelist.data.FileViewTypeLiveData
+import me.zhanghai.android.files.filelist.data.JumpSearch
 import me.zhanghai.android.files.filelist.data.LastPickDirectories
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
@@ -140,6 +141,25 @@ class FileListViewModel : ViewModel(), FileItemListener {
         trailLiveData.navigateTo(scrollPosition, path)
     }
 
+    // Прыжок: «Назад» в папке прыжка вернёт сюда (TrailData). revealPath — файл, который подсветить в папке прыжка
+    private fun jumpTo(path: Path, revealPath: Path? = null, search: JumpSearch? = null) {
+        this.revealPath = revealPath
+        collapseSearch()
+        trailLiveData.jumpTo(scrollPosition, path, search)
+    }
+
+    // Папка из списка: из результатов поиска — прыжок с запросом и, если поиск закончился, результатами (кеш для
+    // возврата), иначе — обычный переход
+    private fun openDirectory(path: Path) {
+        val searchState = searchState
+        if (!searchState.isSearching) {
+            navigateTo(path)
+            return
+        }
+        val files = (_fileList.value as? Success)?.value
+        jumpTo(path, search = JumpSearch(searchState.query, files))
+    }
+
     // «Перейти к цели» ссылки на файл: после загрузки папки цели прокрутить к файлу и подсветить его
     private var revealPath: Path? = null
     private var highlightJob: Job? = null
@@ -151,9 +171,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             revealPendingPath()
             return
         }
-        collapseSearch()
-        revealPath = navigation.revealPath
-        trailLiveData.navigateTo(scrollPosition, navigation.directory)
+        jumpTo(navigation.directory, navigation.revealPath)
     }
 
     private fun revealPendingPath() {
@@ -173,13 +191,35 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     fun navigateToRoot(path: Path) {
+        revealPath = null
         collapseSearch()
-        resetTo(path)
+        trailLiveData.navigateToRoot(path)
     }
 
     fun resetTo(path: Path) = trailLiveData.resetTo(path)
 
-    fun navigateUp(): Boolean = trailLiveData.navigateUp()
+    // Вверх или, в папке прыжка, обратно туда, откуда прыгнули; прыгнули из результатов поиска — к ним
+    fun navigateBack(): Boolean {
+        revealPath = null
+        val jumpSearch = trailLiveData.value?.backSearch
+        if (!trailLiveData.navigateBack()) return false
+        jumpSearch?.let { restoreSearch(it) }
+        return true
+    }
+
+    // Результаты поиска, к которым вернулись из прыжка: их показывает loadFileList() вместо нового поиска, если
+    // папка и запрос те же
+    private var restoredSearch: Pair<Path, JumpSearch>? = null
+
+    // Поле с тем же запросом, без клавиатуры: смотрят результаты, а не вводят запрос
+    private fun restoreSearch(jumpSearch: JumpSearch) {
+        searchJob?.cancel()
+        restoredSearch = trailLiveData.valueCompat.currentPath to jumpSearch
+        searchViewQuery = jumpSearch.query
+        _uiState.update { it.copy(topBar = it.topBar.copy(isSearchFocusRequested = false)) }
+        isSearchViewExpanded = true
+        search(jumpSearch.query)
+    }
 
     val currentPathLiveData = trailLiveData.map { it.currentPath }
     val currentPath: Path
@@ -232,7 +272,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
                 .flatMapLatest { (path, searchState) ->
                     if (searchState.isSearching) {
-                        path.searchFiles(searchState.query, fileListReloads)
+                        val cachedFiles = restoredSearch
+                            ?.takeIf { (directory, search) -> directory == path && search.query == searchState.query }
+                            ?.second
+                            ?.files
+                        restoredSearch = null
+                        path.searchFiles(searchState.query, fileListReloads, cachedFiles)
                     } else {
                         path.directoryFiles(isFileListShown, fileListReloads)
                     }
@@ -829,6 +874,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // another directory does (see endSelectionForNewList()).
     fun expandSearch() {
         endSelectionForNewList()
+        _uiState.update { it.copy(topBar = it.topBar.copy(isSearchFocusRequested = true)) }
         isSearchViewExpanded = true
         debounceSearch()
     }
@@ -1023,7 +1069,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val pickOptions = pickOptions
         if (pickOptions != null) {
             if (file.attributes.isDirectory) {
-                navigateTo(file.path)
+                openDirectory(file.path)
             } else {
                 when (pickOptions.mode) {
                     PickOptions.Mode.OPEN_FILE -> pickFiles(fileItemSetOf(file))
@@ -1044,7 +1090,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             return
         }
         if (file.isListable) {
-            navigateTo(file.listablePath)
+            openDirectory(file.listablePath)
             return
         }
         openFileWithIntent(file, false)
@@ -1073,7 +1119,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     fun viewApk(file: FileItem) {
-        navigateTo(file.listablePath)
+        openDirectory(file.listablePath)
     }
 
     override fun openFileWith(file: FileItem) {
@@ -1226,7 +1272,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     fun onNavigateToPathOk(initialPath: Path, text: String): Int? =
         onNameInput(checkPathName(text.trim(), initialPath.toUserFriendlyString())) {
-            navigateTo(it.toPathOrNull()!!)
+            jumpTo(it.toPathOrNull()!!)
         }
 
     internal var createArchiveType: CreateArchiveType
@@ -1467,6 +1513,8 @@ internal data class FileListUiState(
         val subtitle: Subtitle? = null,
         val isSearchExpanded: Boolean = false,
         val searchQuery: String = "", // the initial text of the search field
+        // Фокус и клавиатура в поле при раскрытии; при возврате из прыжка к результатам — нет
+        val isSearchFocusRequested: Boolean = true,
         val viewType: FileViewType = FileViewType.LIST, // of the search results in the search
         val sortOptions: FileSortOptions = FileSortOptions(By.NAME, Order.ASCENDING, true),
         val isSearchDirectoriesFirst: Boolean = false,

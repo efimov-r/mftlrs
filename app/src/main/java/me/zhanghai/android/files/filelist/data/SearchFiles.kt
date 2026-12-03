@@ -28,13 +28,24 @@ import java.io.IOException
 
 /**
  * The results of searching the directory for [query], in parts while searching; searched again
- * on [reloads]. A new search interrupts the unfinished one. Was SearchFileListLiveData.
+ * on [reloads]. A new search interrupts the unfinished one. With [cachedFiles] (back from a jump
+ * made from the results), they are the results until a reload. Was SearchFileListLiveData.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-fun Path.searchFiles(query: String, reloads: Flow<Unit>): Flow<Stateful<List<FileItem>>> =
-    reloads
+fun Path.searchFiles(
+    query: String,
+    reloads: Flow<Unit>,
+    cachedFiles: List<FileItem>? = null
+): Flow<Stateful<List<FileItem>>> {
+    if (cachedFiles != null) {
+        return reloads
+            .flatMapLatest { searchFilesOnce(this, query) }
+            .onStart { emit(Success(cachedFiles)) }
+    }
+    return reloads
         .onStart { emit(Unit) }
         .flatMapLatest { searchFilesOnce(this, query) }
+}
 
 // Only the latest part matters, so the channel is conflated and sending never blocks.
 private fun searchFilesOnce(directory: Path, query: String): Flow<Stateful<List<FileItem>>> =

@@ -100,7 +100,10 @@ private fun FileListRootContent(
         enabled = state.topBar.pickOptions == null,
         stack = viewModel.windowStack,
     )
-    BackHandler(enabled = breadcrumbData != null && breadcrumbData.selectedIndex > 0) { viewModel.navigateUp() }
+    // Вверх по крошкам или к прыжку («Перейти к…», цель ссылки, папка из поиска) — TrailData
+    BackHandler(enabled = breadcrumbData != null && (breadcrumbData.selectedIndex > 0 || breadcrumbData.hasJump)) {
+        viewModel.navigateBack()
+    }
     BackHandler(enabled = state.topBar.isSearchExpanded) { viewModel.collapseSearch() }
     // Постоянный режим выбора (несколько файлов для другого приложения) «Назад» не закрывает: обычный «Назад», отметки
     // остаются

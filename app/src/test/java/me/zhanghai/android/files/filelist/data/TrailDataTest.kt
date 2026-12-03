@@ -10,7 +10,9 @@ import me.zhanghai.android.files.filelist.linuxPath
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -76,5 +78,158 @@ class TrailDataTest {
         assertTrue(trail.trail.drop(2).all { it.isArchivePath })
         assertEquals(4, trail.trail.size)
         assertEquals(path, trail.currentPath)
+    }
+
+    // Прыжки: «Перейти к…», цель ссылки, папка из поиска
+
+    @Test
+    fun jump_backReturnsWithScroll() {
+        val trail = TrailData.of(linuxPath("/a/b")).jumpTo(scrolled, linuxPath("/x/y"))
+
+        assertTrue(trail.hasJump)
+        val back = trail.navigateBack()!!
+
+        assertEquals(linuxPath("/a/b"), back.currentPath)
+        assertEquals(listOf("/", "/a", "/a/b"), back.paths())
+        assertEquals(scrolled, back.pendingState)
+        assertFalse(back.hasJump)
+    }
+
+    @Test
+    fun jump_deeperGoesUpToTargetThenBack() {
+        val trail = TrailData.of(linuxPath("/a"))
+            .jumpTo(scrolled, linuxPath("/x"))
+            .navigateTo(other, linuxPath("/x/y"))
+
+        val up = trail.navigateBack()!!
+        assertEquals(linuxPath("/x"), up.currentPath)
+        assertEquals(other, up.pendingState)
+
+        val back = up.navigateBack()!!
+        assertEquals(linuxPath("/a"), back.currentPath)
+        assertEquals(scrolled, back.pendingState)
+    }
+
+    @Test
+    fun jump_chainReturnsInOrder() {
+        val trail = TrailData.of(linuxPath("/a"))
+            .jumpTo(scrolled, linuxPath("/b"))
+            .jumpTo(other, linuxPath("/c"))
+
+        val toB = trail.navigateBack()!!
+        assertEquals(linuxPath("/b"), toB.currentPath)
+        assertEquals(other, toB.pendingState)
+
+        val toA = toB.navigateBack()!!
+        assertEquals(linuxPath("/a"), toA.currentPath)
+        assertEquals(scrolled, toA.pendingState)
+    }
+
+    @Test
+    fun jump_forgottenAboveTarget() {
+        val trail = TrailData.of(linuxPath("/a"))
+            .jumpTo(scrolled, linuxPath("/x/y"))
+            .navigateTo(other, linuxPath("/x")) // крошка выше цели
+
+        assertFalse(trail.hasJump)
+        assertEquals(linuxPath("/"), trail.navigateBack()!!.currentPath)
+
+        // Вернулся в цель по крошке — прыжок уже забыт
+        val again = trail.navigateTo(other, linuxPath("/x/y"))
+        assertFalse(again.hasJump)
+        assertEquals(linuxPath("/x"), again.navigateBack()!!.currentPath)
+    }
+
+    @Test
+    fun jump_forgottenFallsBackToEarlier() {
+        // /a → прыжок в /b → прыжок в /b/c/d → крошка /b/c: второй забыт, первый помнится
+        val trail = TrailData.of(linuxPath("/a"))
+            .jumpTo(scrolled, linuxPath("/b"))
+            .jumpTo(other, linuxPath("/b/c/d"))
+            .navigateTo(other, linuxPath("/b/c"))
+
+        assertTrue(trail.hasJump)
+        val up = trail.navigateBack()!!
+        assertEquals(linuxPath("/b"), up.currentPath)
+        assertEquals(linuxPath("/a"), up.navigateBack()!!.currentPath)
+    }
+
+    @Test
+    fun jump_intoSubdirectoryReturnsDirectly() {
+        val back = TrailData.of(linuxPath("/a"))
+            .jumpTo(scrolled, linuxPath("/a/x/y"))
+            .navigateBack()!!
+
+        assertEquals(linuxPath("/a"), back.currentPath)
+        assertEquals(scrolled, back.pendingState)
+    }
+
+    @Test
+    fun jump_toRootDirectoryCanGoBack() {
+        val trail = TrailData.of(linuxPath("/a")).jumpTo(scrolled, linuxPath("/"))
+
+        assertEquals(0, trail.currentIndex)
+        assertTrue(trail.hasJump)
+        assertEquals(linuxPath("/a"), trail.navigateBack()!!.currentPath)
+    }
+
+    @Test
+    fun jump_toSameDirectoryIsNotJump() {
+        assertFalse(TrailData.of(linuxPath("/a")).jumpTo(scrolled, linuxPath("/a")).hasJump)
+    }
+
+    @Test
+    fun jump_scrollOfTrailWithSharedStates() {
+        // navigateUp делит список состояний с прежней цепочкой; снимок прыжка — своя копия
+        val trail = TrailData.of(linuxPath("/a"))
+            .navigateTo(scrolled, linuxPath("/a/b"))
+            .navigateUp()!!
+        trail.pendingState // прокрутка /a применена
+
+        val back = trail.jumpTo(other, linuxPath("/x")).navigateBack()!!
+
+        assertEquals(linuxPath("/a"), back.currentPath)
+        assertEquals(listOf("/", "/a", "/a/b"), back.paths())
+        assertEquals(other, back.pendingState)
+    }
+
+    @Test
+    fun jump_fromSearchReturnsItsSearchOnlyInTarget() {
+        val search = JumpSearch("q", null)
+        val trail = TrailData.of(linuxPath("/a")).jumpTo(scrolled, linuxPath("/a/x/y"), search)
+
+        assertSame(search, trail.backSearch)
+        assertNull(trail.navigateTo(other, linuxPath("/a/x/y/z")).backSearch) // здесь «Назад» — вверх
+        assertNull(trail.navigateBack()!!.backSearch)
+        assertNull(TrailData.of(linuxPath("/a")).jumpTo(scrolled, linuxPath("/x")).backSearch)
+    }
+
+    @Test
+    fun jump_chainKeepsSearchOfEarlierJump() {
+        val search = JumpSearch("q", emptyList())
+        val trail = TrailData.of(linuxPath("/a"))
+            .jumpTo(scrolled, linuxPath("/b"), search)
+            .jumpTo(other, linuxPath("/c"))
+
+        assertNull(trail.backSearch)
+        val atB = trail.navigateBack()!!
+        assertSame(search, atB.backSearch)
+        assertEquals(linuxPath("/a"), atB.navigateBack()!!.currentPath)
+    }
+
+    @Test
+    fun navigateToRoot_keepsJumpOnlyInsideTarget() {
+        val jumped = TrailData.of(linuxPath("/a")).jumpTo(scrolled, linuxPath("/"))
+
+        val inside = jumped.navigateToRoot(linuxPath("/storage/x"))
+        assertTrue(inside.hasJump)
+        val atRoot = inside.navigateBack()!!.navigateBack()!!
+        assertEquals(linuxPath("/"), atRoot.currentPath)
+        assertEquals(linuxPath("/a"), atRoot.navigateBack()!!.currentPath)
+
+        val outside = TrailData.of(linuxPath("/a"))
+            .jumpTo(scrolled, linuxPath("/x"))
+            .navigateToRoot(linuxPath("/y"))
+        assertFalse(outside.hasJump)
     }
 }

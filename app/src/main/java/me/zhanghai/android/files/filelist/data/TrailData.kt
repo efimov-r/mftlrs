@@ -1,19 +1,26 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.filelist.data
 
 import android.os.Parcelable
 import java8.nio.file.Path
+import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
 
+// The path from the root to the current directory (breadcrumbs) with the scroll state of each
+// directory, and the stack of jumps. A jump ("Go to", a symbolic link target, a directory from the
+// search results) is remembered while the current directory is its target or inside it: "Back" in
+// the target returns to where the jump was made, with its scroll position and search.
 class TrailData private constructor(
     val trail: List<Path>,
     private val states: MutableList<Parcelable?>,
-    val currentIndex: Int
+    val currentIndex: Int,
+    private val jump: Jump?
 ) {
     fun navigateTo(lastState: Parcelable, path: Path): TrailData {
         val newTrail = createTrail(path)
@@ -38,7 +45,29 @@ class TrailData private constructor(
                 newStates.add(if (index != currentIndex) states[index] else lastState)
             }
         }
-        return TrailData(newTrail, newStates, newIndex)
+        return TrailData(newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, jump))
+    }
+
+    // A jump to the same directory is a plain navigation. search: the search the jump is made
+    // from, to return to.
+    fun jumpTo(lastState: Parcelable, path: Path, search: JumpSearch? = null): TrailData {
+        if (path == currentPath) {
+            return navigateTo(lastState, path)
+        }
+        // A copy: the states of the returned trail are cleared when consumed.
+        val fromStates = states.toMutableList().apply { set(currentIndex, lastState) }
+        val from = TrailData(trail, fromStates, currentIndex, jump)
+        val to = navigateTo(lastState, path)
+        return TrailData(to.trail, to.states, to.currentIndex, Jump(path, from, search))
+    }
+
+    // A storage root from the navigation: the trail starts anew, a jump is still remembered if the
+    // root is inside its target.
+    fun navigateToRoot(path: Path): TrailData {
+        val newTrail = createTrail(path)
+        val newIndex = newTrail.size - 1
+        val newStates = MutableList<Parcelable?>(newTrail.size) { null }
+        return TrailData(newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, jump))
     }
 
     fun navigateUp(): TrailData? {
@@ -46,8 +75,25 @@ class TrailData private constructor(
             return null
         }
         val newIndex = currentIndex - 1
-        return TrailData(trail, states, newIndex)
+        return TrailData(trail, states, newIndex, rememberedJump(trail, newIndex, jump))
     }
+
+    // In the target of a jump, back to where it was made; otherwise up.
+    fun navigateBack(): TrailData? {
+        val jump = jump
+        if (jump != null && jump.target == currentPath) {
+            return jump.from
+        }
+        return navigateUp()
+    }
+
+    // "Back" goes to a jump, maybe above the root of the breadcrumbs (BreadcrumbData.selectedIndex).
+    val hasJump: Boolean
+        get() = jump != null
+
+    // The search that navigateBack() returns to.
+    val backSearch: JumpSearch?
+        get() = jump?.takeIf { it.target == currentPath }?.search
 
     val pendingState: Parcelable?
         get() = states.set(currentIndex, null)
@@ -55,12 +101,28 @@ class TrailData private constructor(
     val currentPath: Path
         get() = trail[currentIndex]
 
+    private class Jump(val target: Path, val from: TrailData, val search: JumpSearch?)
+
     companion object {
         fun of(path: Path): TrailData {
             val trail: List<Path> = createTrail(path)
             val states = MutableList<Parcelable?>(trail.size) { null }
             val index = trail.size - 1
-            return TrailData(trail, states, index)
+            return TrailData(trail, states, index, null)
+        }
+
+        // The jump stays while its target is in the trail up to the current directory; otherwise
+        // the earlier one is checked.
+        private fun rememberedJump(trail: List<Path>, currentIndex: Int, jump: Jump?): Jump? {
+            var remembered = jump
+            while (remembered != null) {
+                val target = remembered.target
+                if ((0..currentIndex).any { trail[it] == target }) {
+                    return remembered
+                }
+                remembered = remembered.from.jump
+            }
+            return null
         }
 
         private fun createTrail(path: Path): MutableList<Path> {
@@ -82,3 +144,7 @@ class TrailData private constructor(
         }
     }
 }
+
+// The search a jump was made from: the query and the results, if the search had finished (null —
+// search again).
+class JumpSearch(val query: String, val files: List<FileItem>?)
