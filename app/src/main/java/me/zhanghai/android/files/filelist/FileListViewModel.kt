@@ -14,7 +14,6 @@ import android.text.TextUtils
 import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asFlow
@@ -23,16 +22,22 @@ import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -58,7 +63,6 @@ import me.zhanghai.android.files.filelist.data.BreadcrumbData
 import me.zhanghai.android.files.filelist.data.BreadcrumbLiveData
 import me.zhanghai.android.files.filelist.data.CreateArchiveType
 import me.zhanghai.android.files.filelist.data.FileItemSet
-import me.zhanghai.android.files.filelist.data.FileListLiveData
 import me.zhanghai.android.files.filelist.data.FileSortOptionsLiveData
 import me.zhanghai.android.files.filelist.data.FileViewSortPathSpecificLiveData
 import me.zhanghai.android.files.filelist.data.FileViewTypeLiveData
@@ -66,10 +70,11 @@ import me.zhanghai.android.files.filelist.data.LastPickDirectories
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PickOptions
-import me.zhanghai.android.files.filelist.data.SearchFileListLiveData
 import me.zhanghai.android.files.filelist.data.SearchState
 import me.zhanghai.android.files.filelist.data.TrailLiveData
+import me.zhanghai.android.files.filelist.data.directoryFiles
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
+import me.zhanghai.android.files.filelist.data.searchFiles
 import me.zhanghai.android.files.filelist.ui.FileItemListener
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
@@ -106,15 +111,14 @@ import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.settings.OpenApkDefaultAction
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
-import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
+import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.asFileNameOrNull
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.valueCompat
-import java.io.Closeable
 
 // TODO: Use SavedStateHandle to save state.
 // The state and the actions of the main screen;
@@ -204,19 +208,45 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _searchStateLiveData.value = SearchState(false, "")
     }
 
-    private val _fileListLiveData =
-        FileListSwitchMapLiveData(currentPathLiveData, _searchStateLiveData)
-    val fileListLiveData: LiveData<Stateful<List<FileItem>>>
-        get() = _fileListLiveData
+    // The files of the current directory or the search results. The directory is read again when
+    // it changes, but only while the screen collects the list (see directoryFiles()).
+    private val _fileList = MutableStateFlow<Stateful<List<FileItem>>>(Loading(null))
     val fileListStateful: Stateful<List<FileItem>>
-        get() = _fileListLiveData.valueCompat
+        get() = _fileList.value
+    private val isFileListShown = _fileList.subscriptionCount
+        .map { it > 0 }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val fileListReloads =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    init {
+        loadFileList()
+    }
+
+    // A new directory or search interrupts the unfinished read of the previous one.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun loadFileList() {
+        viewModelScope.launch {
+            combine(currentPathLiveData.asFlow(), _searchStateLiveData.asFlow()) { path, searchState ->
+                path to searchState
+            }
+                .flatMapLatest { (path, searchState) ->
+                    if (searchState.isSearching) {
+                        path.searchFiles(searchState.query, fileListReloads)
+                    } else {
+                        path.directoryFiles(isFileListShown, fileListReloads)
+                    }
+                }
+                .collect { _fileList.value = it }
+        }
+    }
 
     fun reload() {
         val path = currentPath
         if (path.isArchivePath) {
             path.archiveRefresh()
         }
-        _fileListLiveData.reload()
+        fileListReloads.tryEmit(Unit)
     }
 
     // Whether the refresh indicator is kept after a fast reload asked by the user.
@@ -432,8 +462,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _isRequestingNotificationPermissionLiveData.value = value
         }
 
-    // The screen state for Compose. No strings: Compose builds the text. The live data above are observed only
-    // while the screen collects the state, otherwise FileListLiveData would reload in background.
+    // The screen state for Compose. No strings: Compose builds the text. The live data above and the file list are
+    // observed only while the screen collects the state, otherwise the directory would reload in background.
     private val _uiState = MutableStateFlow(FileListUiState())
     internal val uiState: StateFlow<FileListUiState> = flow {
         coroutineScope {
@@ -457,7 +487,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             launch { _selectionModeLiveData.asFlow().collect { onSelectionModeChanged(it) } }
             launch { pasteStateLiveData.asFlow().collect { updateBottomBar() } }
             launch { Settings.FILE_NAME_ELLIPSIZE.asFlow().collect { onFileNameEllipsizeChanged(it) } }
-            launch { fileListLiveData.asFlow().collect { onFileListChanged(it) } }
+            launch { _fileList.collect { onFileListChanged(it) } }
             launch {
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.asFlow().collect { onShowHiddenFilesChanged(it) }
             }
@@ -633,7 +663,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Was FileListFragment.updateAdapterFileList(), and sorting in the removed FileListAdapter.
     private fun updateFiles() {
         // May be called by sort options before the file list has a value.
-        val allFiles = _fileListLiveData.value?.value ?: return
+        val allFiles = _fileList.value.value ?: return
         val topBar = _uiState.value.topBar
         val isSearching = searchState.isSearching
         val files = filterAndSortFiles(
@@ -1395,10 +1425,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _events.trySend(event)
     }
 
-    override fun onCleared() {
-        _fileListLiveData.close()
-    }
-
     companion object {
         private val _pasteStateLiveData = MutableLiveData(PasteState())
 
@@ -1409,49 +1435,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
         private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
         private const val HIGHLIGHT_MILLIS = 1500L // подсветка файла после «Перейти к цели»
-    }
-
-    private class FileListSwitchMapLiveData(
-        private val pathLiveData: LiveData<Path>,
-        private val searchStateLiveData: LiveData<SearchState>
-    ) : MediatorLiveData<Stateful<List<FileItem>>>(), Closeable {
-        private var liveData: CloseableLiveData<Stateful<List<FileItem>>>? = null
-
-        init {
-            addSource(pathLiveData) { updateSource() }
-            addSource(searchStateLiveData) { updateSource() }
-        }
-
-        private fun updateSource() {
-            liveData?.let {
-                removeSource(it)
-                it.close()
-            }
-            val path = pathLiveData.valueCompat
-            val searchState = searchStateLiveData.valueCompat
-            val liveData = if (searchState.isSearching) {
-                SearchFileListLiveData(path, searchState.query)
-            } else {
-                FileListLiveData(path)
-            }
-            this.liveData = liveData
-            addSource(liveData) { value = it }
-        }
-
-        fun reload() {
-            when (val liveData = liveData) {
-                is FileListLiveData -> liveData.loadValue()
-                is SearchFileListLiveData -> liveData.loadValue()
-            }
-        }
-
-        override fun close() {
-            liveData?.let {
-                removeSource(it)
-                it.close()
-                this.liveData = null
-            }
-        }
     }
 }
 

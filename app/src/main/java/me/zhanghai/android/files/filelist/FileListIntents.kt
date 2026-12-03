@@ -89,7 +89,7 @@ internal fun createViewFileIntent(file: FileItem, withChooser: Boolean, files: L
     )
 }
 
-// Порядок картинок — как в списке на экране, а не в FileListLiveData
+// Порядок картинок — как в списке на экране, а не при чтении папки
 private fun putImageViewerExtras(intent: Intent, path: Path, mimeType: MimeType, files: List<FileItem>) {
     if (!mimeType.isImage) return
 
