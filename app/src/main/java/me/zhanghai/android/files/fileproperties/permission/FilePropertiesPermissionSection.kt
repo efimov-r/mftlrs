@@ -7,12 +7,22 @@ package me.zhanghai.android.files.fileproperties.permission
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import java8.nio.file.AccessMode
+import java8.nio.file.Path
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
+import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixPrincipal
+import me.zhanghai.android.files.provider.common.checkAccess
 import me.zhanghai.android.files.provider.common.toInt
 import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.ui.page.MftlrsPage
@@ -24,7 +34,8 @@ fun isPermissionSectionAvailable(file: FileItem): Boolean {
 }
 
 // Раздел «Права» (была вкладка, FilePropertiesPermissionTabFragment) — по файлу общих полей; нажатие на строку —
-// страница изменения сбоку (по файлу, который сейчас в «Свойствах»)
+// страница изменения сбоку (по файлу, который сейчас в «Свойствах»). Под режимом — он же словами; последней строкой —
+// что может с файлом сам mftlrs (проверка в фоне, внизу — чтобы строки выше не сдвигались)
 @Composable
 internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
     val attributes = file.attributes as? PosixFileAttributes ?: return
@@ -44,12 +55,13 @@ internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPa
         )
         val mode = attributes.mode()
         FilePropertyItem(
-            stringResource(R.string.file_properties_permission_mode),
-            if (mode != null) {
+            label = stringResource(R.string.file_properties_permission_mode),
+            text = if (mode != null) {
                 stringResource(R.string.file_properties_permission_mode_format, mode.toModeString(), mode.toInt())
             } else {
                 stringResource(R.string.unknown)
             },
+            supportingText = mode?.let { modeWordsText(it, attributes.isDirectory) },
             onClick = if (mode != null && !attributes.isSymbolicLink) {
                 { openPage(SetModePage(file)) }
             } else {
@@ -62,7 +74,83 @@ internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPa
                 if (context.isNotEmpty()) context.toString() else stringResource(R.string.empty_placeholder),
             ) { openPage(SetSeLinuxContextPage(file)) }
         }
+        AccessItem(file.path)
     }
+}
+
+// «Доступ для mftlrs: чтение и запись» — как ответит система на попытку, с учётом root, если он включён
+@Composable
+private fun AccessItem(path: Path) {
+    val access by produceState<FileAccess?>(null, path) {
+        value = withContext(Dispatchers.IO) {
+            FileAccess(canRead = path.canAccess(AccessMode.READ), canWrite = path.canAccess(AccessMode.WRITE))
+        }
+    }
+    val currentAccess = access ?: return
+    FilePropertyItem(
+        stringResource(R.string.file_properties_permission_access_format, stringResource(R.string.app_name)),
+        stringResource(
+            when {
+                currentAccess.canRead && currentAccess.canWrite -> R.string.file_properties_permission_access_read_write
+                currentAccess.canRead -> R.string.file_properties_permission_access_read_only
+                currentAccess.canWrite -> R.string.file_properties_permission_access_write_only
+                else -> R.string.file_properties_permission_access_none
+            }
+        ),
+    )
+}
+
+private class FileAccess(val canRead: Boolean, val canWrite: Boolean)
+
+private fun Path.canAccess(mode: AccessMode): Boolean =
+    try {
+        checkAccess(mode)
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+// «Владелец: чтение, запись», «Группа: чтение», «Другие: нет» — по строке; особые биты — последней строкой. У папки
+// «выполнение» — «поиск», как в окне режима
+@Composable
+private fun modeWordsText(mode: Set<PosixFileModeBit>, isDirectory: Boolean): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val separator = stringResource(R.string.file_list_subtitle_separator)
+    val bitNames = stringArrayResource(
+        if (isDirectory) {
+            R.array.file_properties_permission_set_mode_normal_mode_bits_directory
+        } else {
+            R.array.file_properties_permission_set_mode_normal_mode_bits_file
+        }
+    ).map { name -> name.replaceFirstChar { it.lowercase(locale) } }
+    val none = stringResource(R.string.file_properties_permission_mode_words_none)
+    val classes = listOf(
+        stringResource(R.string.file_properties_permission_owner) to
+            listOf(PosixFileModeBit.OWNER_READ, PosixFileModeBit.OWNER_WRITE, PosixFileModeBit.OWNER_EXECUTE),
+        stringResource(R.string.file_properties_permission_group) to
+            listOf(PosixFileModeBit.GROUP_READ, PosixFileModeBit.GROUP_WRITE, PosixFileModeBit.GROUP_EXECUTE),
+        stringResource(R.string.file_properties_permission_set_mode_others) to
+            listOf(PosixFileModeBit.OTHERS_READ, PosixFileModeBit.OTHERS_WRITE, PosixFileModeBit.OTHERS_EXECUTE),
+    )
+    val lines = classes.map { (className, bits) ->
+        val granted = bits.indices.filter { bits[it] in mode }.map { bitNames[it] }
+        stringResource(
+            R.string.file_properties_permission_mode_words_line_format,
+            className,
+            granted.joinToString(separator).ifEmpty { none },
+        )
+    }.toMutableList()
+    val specialNames = stringArrayResource(R.array.file_properties_permission_set_mode_special_mode_bits)
+    val specialBits = listOf(PosixFileModeBit.SET_USER_ID, PosixFileModeBit.SET_GROUP_ID, PosixFileModeBit.STICKY)
+    val special = specialBits.indices.filter { specialBits[it] in mode }.map { specialNames[it] }
+    if (special.isNotEmpty()) {
+        lines += stringResource(
+            R.string.file_properties_permission_mode_words_line_format,
+            stringResource(R.string.file_properties_permission_set_mode_special),
+            special.joinToString(separator),
+        )
+    }
+    return lines.joinToString("\n")
 }
 
 @Composable

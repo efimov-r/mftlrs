@@ -1,11 +1,13 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
 
 import android.media.MediaDataSource
+import android.media.MediaExtractor
 import android.media.MediaMetadataRetriever
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -26,15 +28,28 @@ fun MediaMetadataRetriever.setDataSource(path: Path) {
         path.isDocumentPath ->
             DocumentResolver.openParcelFileDescriptor(path as DocumentResolver.Path, "r")
                 .use { pfd -> setDataSource(pfd.fileDescriptor) }
-        else -> {
-            val channel = try {
-                path.newByteChannel()
-            } catch (e: IOException) {
-                throw IllegalArgumentException(e)
-            }
-            setDataSource(PathMediaDataSource(channel))
-        }
+        else -> setDataSource(newPathMediaDataSource(path))
     }
+}
+
+// Same sources as for MediaMetadataRetriever: the extractor reads tracks that the retriever doesn't expose.
+fun MediaExtractor.setDataSource(path: Path) {
+    when {
+        path.isLinuxPath -> setDataSource(path.toFile().path)
+        path.isDocumentPath ->
+            DocumentResolver.openParcelFileDescriptor(path as DocumentResolver.Path, "r")
+                .use { pfd -> setDataSource(pfd.fileDescriptor) }
+        else -> setDataSource(newPathMediaDataSource(path))
+    }
+}
+
+private fun newPathMediaDataSource(path: Path): MediaDataSource {
+    val channel = try {
+        path.newByteChannel()
+    } catch (e: IOException) {
+        throw IllegalArgumentException(e)
+    }
+    return PathMediaDataSource(channel)
 }
 
 private class PathMediaDataSource(private val channel: SeekableByteChannel) : MediaDataSource() {

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2023 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.archive.archiver
@@ -28,6 +29,16 @@ import me.zhanghai.android.libarchive.ArchiveException
 
 class ReadArchive : Closeable {
     private val archive = Archive.readNew()
+
+    // Format code (Archive.FORMAT_*), known after the first header.
+    val formatCode: Int
+        get() = Archive.format(archive)
+
+    // Compression filters from the outermost, without "none".
+    val filterNames: List<String>
+        get() = (0 until Archive.filterCount(archive))
+            .mapNotNull { Archive.filterName(archive, it)?.toString(StandardCharsets.UTF_8) }
+            .filter { it != "none" }
 
     @Throws(ArchiveException::class)
     constructor(inputStream: InputStream, passwords: List<String>) {

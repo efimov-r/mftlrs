@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.fileproperties.audio
@@ -16,11 +17,16 @@ class AudioInfo(
     val album: String?,
     val albumArtist: String?,
     val composer: String?,
+    val writer: String?,
     val discNumber: String?,
     val trackNumber: String?,
     val year: String?,
     val genre: String?,
     val duration: Duration?,
     val bitRate: Int?,
-    val sampleRate: Int?
+    val sampleRate: Int?,
+    val bitsPerSample: Int?,
+    // From the first audio track, MediaExtractor
+    val codecMimeType: String?,
+    val channelCount: Int?
 )

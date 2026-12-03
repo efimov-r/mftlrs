@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.fileproperties.apk
 
+import android.content.pm.ApplicationInfo
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -17,12 +19,15 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.fileproperties.filePropertyParts
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.util.isGetPackageArchiveInfoCompatible
 
 fun isApkSectionAvailable(file: FileItem): Boolean = file.mimeType.isApk && file.path.isGetPackageArchiveInfoCompatible
 
-// Раздел «APK» (была вкладка, FilePropertiesApkTabFragment); нажатие на «Разрешения» — их список страницей сбоку
+// Раздел «APK» (была вкладка, FilePropertiesApkTabFragment); нажатие на «Разрешения» — их список страницей сбоку.
+// «Установлено» — версия этого пакета на телефоне и встанет ли файл поверх; «Архитектуры» — подходит ли телефону;
+// «Сборка» — только у отладочной или тестовой
 @Composable
 internal fun FilePropertiesApkSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
     val viewModel = viewModel { FilePropertiesApkTabViewModel(file.path) }
@@ -38,22 +43,34 @@ internal fun FilePropertiesApkSection(file: FileItem, openPage: (MftlrsPage) -> 
         )
         FilePropertyItem(
             stringResource(R.string.file_properties_apk_version),
-            stringResource(
-                R.string.file_properties_apk_version_format,
-                packageInfo.versionName.toString(),
-                packageInfo.longVersionCode,
-            ),
+            versionText(packageInfo.versionName, packageInfo.longVersionCode),
             copyText = packageInfo.versionName, // без кода версии: его ищут редко
         )
+        InstalledItem(apkInfo)
         val applicationInfo = packageInfo.applicationInfo!!
-        FilePropertyItem(
-            stringResource(R.string.file_properties_apk_min_sdk_version),
-            sdkVersionText(applicationInfo.minSdkVersion),
+        FilePropertyItem( // «от 11 (API 30), целевая 15 (API 35)»
+            stringResource(R.string.file_properties_apk_android),
+            stringResource(
+                R.string.file_properties_apk_android_format,
+                sdkVersionName(applicationInfo.minSdkVersion),
+                applicationInfo.minSdkVersion,
+                sdkVersionName(applicationInfo.targetSdkVersion),
+                applicationInfo.targetSdkVersion,
+            ),
         )
-        FilePropertyItem(
-            stringResource(R.string.file_properties_apk_target_sdk_version),
-            sdkVersionText(applicationInfo.targetSdkVersion),
-        )
+        AbisItem(apkInfo.abis)
+        filePropertyParts(
+            if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                stringResource(R.string.file_properties_apk_build_debuggable)
+            } else {
+                null
+            },
+            if (applicationInfo.flags and ApplicationInfo.FLAG_TEST_ONLY != 0) {
+                stringResource(R.string.file_properties_apk_build_test_only)
+            } else {
+                null
+            },
+        )?.let { FilePropertyItem(stringResource(R.string.file_properties_apk_build), it) }
         val permissionNames = packageInfo.requestedPermissions.orEmpty().toList()
         FilePropertyItem(
             stringResource(R.string.file_properties_apk_requested_permissions),
@@ -98,14 +115,68 @@ internal fun FilePropertiesApkSection(file: FileItem, openPage: (MftlrsPage) -> 
     }
 }
 
+// «Установлено: 3.11.3 (125)», под ней — новее ли файл; встать поверх не может (старее или другая подпись) — цветом
+// ошибки
 @Composable
-private fun sdkVersionText(sdkVersion: Int): String {
-    val names = stringArrayResource(R.array.file_properites_apk_sdk_version_names)
-    val codeNames = stringArrayResource(R.array.file_properites_apk_sdk_version_codenames)
-    return stringResource(
-        R.string.file_properites_apk_sdk_version_format,
-        names[sdkVersion.coerceIn(names.indices)],
-        codeNames[sdkVersion.coerceIn(codeNames.indices)],
-        sdkVersion,
+private fun InstalledItem(apkInfo: ApkInfo) {
+    val installed = apkInfo.installedPackage
+    if (installed == null) {
+        FilePropertyItem(
+            stringResource(R.string.file_properties_apk_installed),
+            stringResource(R.string.file_properties_apk_installed_none),
+        )
+        return
+    }
+
+    val comparison = compareApkVersion(apkInfo.packageInfo.longVersionCode, installed.longVersionCode)
+    val isSignatureCompatible = isApkSignatureCompatible(
+        apkInfo.signingCertificateDigests,
+        apkInfo.pastSigningCertificateDigests,
+        installed.signingCertificateDigests,
     )
+    FilePropertyItem(
+        label = stringResource(R.string.file_properties_apk_installed),
+        text = versionText(installed.versionName, installed.longVersionCode),
+        supportingText = when (comparison) {
+            ApkVersionComparison.NEWER -> stringResource(R.string.file_properties_apk_installed_newer)
+            ApkVersionComparison.SAME -> stringResource(R.string.file_properties_apk_installed_same)
+            ApkVersionComparison.OLDER -> null
+        },
+        errorText = when {
+            !isSignatureCompatible -> stringResource(R.string.file_properties_apk_installed_signature_mismatch)
+            comparison == ApkVersionComparison.OLDER -> stringResource(R.string.file_properties_apk_installed_older)
+            else -> null
+        },
+    )
+}
+
+// «arm64-v8a, armeabi-v7a», под ней — подходит ли телефону; без нативного кода — «Любая»
+@Composable
+private fun AbisItem(abis: List<String>) {
+    if (abis.isEmpty()) {
+        FilePropertyItem(
+            stringResource(R.string.file_properties_apk_abis),
+            stringResource(R.string.file_properties_apk_abis_any),
+        )
+        return
+    }
+
+    val isSupported = isAbiSupported(abis, Build.SUPPORTED_ABIS.toList())
+    FilePropertyItem(
+        label = stringResource(R.string.file_properties_apk_abis),
+        text = abis.joinToString(stringResource(R.string.file_list_subtitle_separator)),
+        supportingText = if (isSupported) stringResource(R.string.file_properties_apk_abis_supported) else null,
+        errorText = if (isSupported) null else stringResource(R.string.file_properties_apk_abis_unsupported),
+    )
+}
+
+@Composable
+private fun versionText(versionName: String?, versionCode: Long): String =
+    stringResource(R.string.file_properties_apk_version_format, versionName.toString(), versionCode)
+
+// Номер версии Android по уровню API: «11», «12L»; неизвестный — «?»
+@Composable
+private fun sdkVersionName(sdkVersion: Int): String {
+    val names = stringArrayResource(R.array.file_properites_apk_sdk_version_names)
+    return names[sdkVersion.coerceIn(names.indices)]
 }

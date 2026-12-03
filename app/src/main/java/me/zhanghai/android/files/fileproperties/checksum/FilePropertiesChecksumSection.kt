@@ -35,21 +35,32 @@ internal val CHECKSUM_MAIN_ALGORITHMS = setOf(ChecksumAlgorithm.SHA256)
 // Остальные — по кнопке, все вместе за один проход
 private val CHECKSUM_OTHER_ALGORITHMS = ChecksumAlgorithm.entries.toSet() - CHECKSUM_MAIN_ALGORITHMS
 
+private val CHECKSUM_GROUPS = listOf(CHECKSUM_MAIN_ALGORITHMS, CHECKSUM_OTHER_ALGORITHMS)
+
 // Раздел «Контрольные суммы» (была вкладка, FilePropertiesChecksumTabFragment): SHA-256 — при раскрытии, с прогрессом;
-// CRC32, MD5, SHA-1, SHA-512 — кнопкой; поле сравнения с любой посчитанной. Когда считать и отменять — решает
-// FilePropertiesPage по раскрытию раздела
+// остальные — кнопкой; если рядом нашёлся файл сумм — его алгоритм считается в тот же проход, ниже строка сверки; поле
+// сравнения с любой посчитанной. Когда считать и отменять — решает FilePropertiesPage по раскрытию раздела
 @Composable
 internal fun FilePropertiesChecksumSection(viewModel: FilePropertiesChecksumViewModel, size: Long) {
     val state by viewModel.state.collectAsState()
     val compareState = rememberMftlrsPageTextFieldState("checksumCompare")
+    // Один проход — одна полоса прогресса и одна ошибка: в первой группе, которую они касаются
+    val progressGroup = CHECKSUM_GROUPS.firstOrNull { group -> group.any { it in state.running } }
+    val failure = state.failure
+    val failureGroup = failure?.let { CHECKSUM_GROUPS.firstOrNull { group -> group.any { it in failure.algorithms } } }
 
     Column {
-        ChecksumGroup(CHECKSUM_MAIN_ALGORITHMS, state, hasCalculateButton = false) {
-            viewModel.calculate(CHECKSUM_MAIN_ALGORITHMS, size)
+        CHECKSUM_GROUPS.forEach { group ->
+            ChecksumGroup(
+                algorithms = group,
+                state = state,
+                showsProgress = group == progressGroup,
+                showsFailure = group == failureGroup,
+                hasCalculateButton = group != CHECKSUM_MAIN_ALGORITHMS && state.running.isEmpty(),
+                onCalculate = { viewModel.calculate(it, size) },
+            )
         }
-        ChecksumGroup(CHECKSUM_OTHER_ALGORITHMS, state, hasCalculateButton = state.running.isEmpty()) {
-            viewModel.calculate(CHECKSUM_OTHER_ALGORITHMS, size)
-        }
+        ExpectedChecksumItem(state)
         val result = compareChecksum(state.checksums, compareState.text.toString())
         MftlrsTextField(
             state = compareState,
@@ -75,30 +86,32 @@ internal fun FilePropertiesChecksumSection(viewModel: FilePropertiesChecksumView
     }
 }
 
-// Набор сумм: посчитаны — строки; считаются — названия и прогресс; ошибка — текст и «Повторить»; иначе, если
-// hasCalculateButton, кнопка «Посчитать …» с названиями (нет — набор считается сам или идёт другой счёт). onCalculate —
-// и «Посчитать», и «Повторить»
+// Группа сумм: посчитанные — строками; остальные — полоса прогресса (идёт счёт, showsProgress), ошибка с «Повторить»
+// (showsFailure) или, если hasCalculateButton, кнопка «Посчитать …» с их названиями. onCalculate — и «Посчитать», и
+// «Повторить»
 @Composable
 private fun ChecksumGroup(
     algorithms: Set<ChecksumAlgorithm>,
     state: ChecksumState,
+    showsProgress: Boolean,
+    showsFailure: Boolean,
     hasCalculateButton: Boolean,
-    onCalculate: () -> Unit,
+    onCalculate: (Set<ChecksumAlgorithm>) -> Unit,
 ) {
-    val names = algorithms.sortedBy { it.ordinal }.map { stringResource(it.nameRes) }.joinToString(", ")
+    algorithms.sortedBy { it.ordinal }.forEach { algorithm ->
+        state.checksums[algorithm]?.let { checksum ->
+            FilePropertyItem(stringResource(algorithm.nameRes), checksum, copyText = checksum, isMonospace = true)
+        }
+    }
+    val remaining = algorithms - state.checksums.keys
     val failure = state.failure
 
     when {
-        algorithms.all { it in state.checksums } ->
-            algorithms.sortedBy { it.ordinal }.forEach { algorithm ->
-                val checksum = state.checksums.getValue(algorithm)
-                FilePropertyItem(stringResource(algorithm.nameRes), checksum, copyText = checksum, isMonospace = true)
-            }
-        state.running == algorithms -> ChecksumProgress(names, state.progress)
-        failure != null && failure.algorithms == algorithms ->
+        showsProgress -> ChecksumProgress(algorithmNames(state.running), state.progress)
+        showsFailure && failure != null ->
             Column(modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp)) {
                 Text(
-                    text = names,
+                    text = algorithmNames(failure.algorithms),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -107,19 +120,38 @@ private fun ChecksumGroup(
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                MftlrsOutlinedButton(onClick = onCalculate, modifier = Modifier.padding(top = 8.dp)) {
+                MftlrsOutlinedButton(onClick = { onCalculate(failure.algorithms) }, modifier = Modifier.padding(top = 8.dp)) {
                     Text(stringResource(R.string.retry))
                 }
             }
-        hasCalculateButton ->
+        remaining.isNotEmpty() && hasCalculateButton ->
             MftlrsOutlinedButton(
-                onClick = onCalculate,
+                onClick = { onCalculate(remaining) },
                 modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
             ) {
-                Text(stringResource(R.string.file_properties_checksum_calculate_format, names))
+                Text(stringResource(R.string.file_properties_checksum_calculate_format, algorithmNames(remaining)))
             }
     }
 }
+
+// «Сверка с SHA256SUMS: совпадает» — когда сумма нужного алгоритма посчитана; не совпала — пояснение цветом ошибки
+@Composable
+private fun ExpectedChecksumItem(state: ChecksumState) {
+    val expected = state.expected ?: return
+    val checksum = state.checksums[expected.algorithm] ?: return
+    val isMatch = checksum.equals(expected.checksum, true)
+    FilePropertyItem(
+        label = stringResource(R.string.file_properties_checksum_verify_format, expected.fileName),
+        text = stringResource(
+            if (isMatch) R.string.file_properties_checksum_verify_match else R.string.file_properties_checksum_verify_mismatch
+        ),
+        errorText = if (isMatch) null else stringResource(R.string.file_properties_checksum_verify_mismatch_explanation),
+    )
+}
+
+@Composable
+private fun algorithmNames(algorithms: Set<ChecksumAlgorithm>): String =
+    algorithms.sortedBy { it.ordinal }.map { stringResource(it.nameRes) }.joinToString(", ")
 
 // Идёт счёт: названия мелко, под ними полоса прогресса (progress = null — без доли)
 @Composable

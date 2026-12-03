@@ -26,13 +26,17 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.contentPath
+import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.getMimeTypeName
+import me.zhanghai.android.files.file.getName
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
@@ -43,12 +47,14 @@ import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.provider.archive.ArchiveFileAttributes
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import java.io.IOException
 
 // Общие поля «Свойств» над разделами (была вкладка «Основное», FilePropertiesBasicTabFragment). У папки — число
-// файлов и размер, обновляются по ходу обхода. У рабочей ссылки размер, содержимое и дата — цели, с подписью об этом
+// папок и файлов и размер, обновляются по ходу обхода. У рабочей ссылки размер, содержимое и дата — цели, с подписью об
+// этом. Тип — по расширению; если первые байты говорят другое — по содержимому, с пометкой
 @Composable
 internal fun FilePropertiesBasicItems(
     file: FileItem,
@@ -70,7 +76,9 @@ internal fun FilePropertiesBasicItems(
                 FilePropertyItem(stringResource(R.string.file_properties_basic_parent_directory), it, copyText = it)
             }
         }
-        FilePropertyItem(stringResource(R.string.file_properties_basic_type), typeText(file), copyText = file.mimeType.value)
+        if (!file.attributesNoFollowLinks.isDirectory) { // папку видно по «Содержимое»; у ссылки на папку тип нужен
+            TypeItem(file)
+        }
         file.symbolicLinkTarget?.let { target ->
             SymbolicLinkTargetItem(
                 file = file,
@@ -81,7 +89,7 @@ internal fun FilePropertiesBasicItems(
         }
         val isWorkingLink = file.attributesNoFollowLinks.isSymbolicLink && !file.isSymbolicLinkBroken
         if (file.attributes.isDirectory) {
-            val contents by produceState(DirectoryContents(0, 0), file) {
+            val contents by produceState(DirectoryContents(0, 0, 0), file) {
                 directoryContents(file.contentPath).collect { value = it } // у ссылки — папка цели, а не сама ссылка
             }
             FilePropertyItem(
@@ -107,6 +115,57 @@ internal fun FilePropertiesBasicItems(
             file.attributes.lastModifiedTime().toInstant().formatLong(),
         )
     }
+}
+
+// Тип по расширению; первые байты файла говорят другое — тип по содержимому, под ним «Определён по содержимому,
+// расширение .jpg». Байты читаются в фоне у обычного непустого файла вне архива (в архиве чтение записи — распаковка)
+@Composable
+private fun TypeItem(file: FileItem) {
+    val canDetect = file.attributes.isRegularFile && file.attributes.size() > 0 && !file.path.isArchivePath
+    val detected by produceState<ContentType?>(null, file) {
+        if (!canDetect) return@produceState
+        value = withContext(Dispatchers.IO) {
+            try {
+                file.contentPath.newInputStream().use { detectContentType(it.readUpTo(CONTENT_TYPE_HEADER_SIZE)) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+        }?.takeIf { isContentTypeMismatch(it, file.mimeType.value) }
+    }
+
+    val detectedType = detected
+    if (detectedType == null) {
+        FilePropertyItem(stringResource(R.string.file_properties_basic_type), typeText(file), copyText = file.mimeType.value)
+        return
+    }
+    val context = LocalContext.current
+    val extension = file.extension
+    FilePropertyItem(
+        label = stringResource(R.string.file_properties_basic_type),
+        text = stringResource(
+            typeFormatRes(file),
+            MimeType(detectedType.mimeType).getName(detectedType.extension, context),
+            detectedType.mimeType,
+        ),
+        copyText = detectedType.mimeType,
+        supportingText = if (extension.isEmpty()) {
+            stringResource(R.string.file_properties_basic_type_by_contents_no_extension)
+        } else {
+            stringResource(R.string.file_properties_basic_type_by_contents_extension_format, extension)
+        },
+    )
+}
+
+private fun java.io.InputStream.readUpTo(size: Int): ByteArray {
+    val buffer = ByteArray(size)
+    var total = 0
+    while (total < size) {
+        val count = read(buffer, total, size - total)
+        if (count == -1) break
+        total += count
+    }
+    return buffer.copyOf(total)
 }
 
 // Цель ссылки полным путём; у относительной — под ним строка как записана. Справа «Перейти» (рабочая ссылка) и
@@ -145,22 +204,38 @@ private fun SymbolicLinkTargetItem(
 }
 
 @Composable
-private fun typeText(file: FileItem): String {
-    val formatRes = if (file.attributesNoFollowLinks.isSymbolicLink && !file.isSymbolicLinkBroken) {
+private fun typeText(file: FileItem): String =
+    stringResource(typeFormatRes(file), file.getMimeTypeName(LocalContext.current), file.mimeType.value)
+
+private fun typeFormatRes(file: FileItem): Int =
+    if (file.attributesNoFollowLinks.isSymbolicLink && !file.isSymbolicLinkBroken) {
         R.string.file_properties_basic_type_symbolic_link_format
     } else {
         R.string.file_properties_basic_type_format
     }
-    return stringResource(formatRes, file.getMimeTypeName(LocalContext.current), file.mimeType.value)
-}
 
+// «3 папки, 12 файлов, 4,5 МБ»; пустая — «Пусто»
 @Composable
 private fun directoryContentsText(contents: DirectoryContents): String {
-    if (contents.count == 0) return stringResource(R.string.empty)
+    if (contents.directoryCount == 0 && contents.fileCount == 0) return stringResource(R.string.empty)
     val context = LocalContext.current
     val size = contents.size.asFileSize()
-    val sizeText = if (size.isHumanReadableInBytes) size.formatInBytes(context) else size.formatHumanReadable(context)
-    return pluralStringResource(R.plurals.file_properties_basic_contents_format, contents.count, contents.count, sizeText)
+    val parts = buildList {
+        if (contents.directoryCount > 0) {
+            add(
+                pluralStringResource(
+                    R.plurals.file_list_subtitle_directory_count_format,
+                    contents.directoryCount,
+                    contents.directoryCount,
+                )
+            )
+        }
+        if (contents.fileCount > 0) {
+            add(pluralStringResource(R.plurals.file_list_subtitle_file_count_format, contents.fileCount, contents.fileCount))
+        }
+        add(if (size.isHumanReadableInBytes) size.formatInBytes(context) else size.formatHumanReadable(context))
+    }
+    return parts.joinToString(stringResource(R.string.file_list_subtitle_separator))
 }
 
 @Composable
@@ -175,42 +250,51 @@ private fun sizeText(file: FileItem, context: Context): String {
     )
 }
 
-private data class DirectoryContents(val count: Int, val size: Long)
+private data class DirectoryContents(val directoryCount: Int, val fileCount: Int, val size: Long)
 
-// Обход папки в фоне; промежуточный итог — не чаще раза в 200 мс, в конце — окончательный
+// Обход папки в фоне; промежуточный итог — не чаще раза в 200 мс, в конце — окончательный. Папкой считается то, что
+// обход открывает как папку, остальное (и то, что не прочиталось) — файлом
 private fun directoryContents(directory: Path): Flow<DirectoryContents> =
     channelFlow {
-        var count = 0
+        var directoryCount = 0
+        var fileCount = 0
         var size = 0L
         var lastTimeMillis = System.currentTimeMillis()
         Files.walkFileTree(directory, object : FileVisitor<Path> {
             override fun preVisitDirectory(directory: Path, attributes: BasicFileAttributes): FileVisitResult =
-                visit(directory, attributes, null)
+                visit(directory, attributes, null, isDirectory = true)
 
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult =
-                visit(file, attributes, null)
+                visit(file, attributes, null, isDirectory = attributes.isDirectory)
 
             override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult =
-                visit(file, null, exception)
+                visit(file, null, exception, isDirectory = false)
 
             override fun postVisitDirectory(directory: Path, exception: IOException?): FileVisitResult =
-                visit(null, null, exception)
+                visit(null, null, exception, isDirectory = false)
 
-            private fun visit(path: Path?, attributes: BasicFileAttributes?, exception: IOException?): FileVisitResult {
+            private fun visit(
+                path: Path?,
+                attributes: BasicFileAttributes?,
+                exception: IOException?,
+                isDirectory: Boolean,
+            ): FileVisitResult {
                 if (!isActive) return FileVisitResult.TERMINATE
                 if (path == directory) return FileVisitResult.CONTINUE
-                path?.let { ++count }
+                if (path != null) {
+                    if (isDirectory) ++directoryCount else ++fileCount
+                }
                 attributes?.let { size += it.size() }
                 exception?.printStackTrace()
                 val currentTimeMillis = System.currentTimeMillis()
                 if (currentTimeMillis >= lastTimeMillis + INTERVAL_MILLIS) {
-                    trySend(DirectoryContents(count, size))
+                    trySend(DirectoryContents(directoryCount, fileCount, size))
                     lastTimeMillis = currentTimeMillis
                 }
                 return FileVisitResult.CONTINUE
             }
         })
-        send(DirectoryContents(count, size))
+        send(DirectoryContents(directoryCount, fileCount, size))
     }
         .buffer(Channel.CONFLATED)
         .catch { it.printStackTrace() }

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.archive.archiver
@@ -28,6 +29,24 @@ import java.io.InputStream
 import java.nio.charset.Charset
 
 object ArchiveReader {
+    // Every header once, data skipped: for the archive section of the properties. Returns the format code and the
+    // compression filters.
+    @Throws(IOException::class)
+    fun readHeaders(
+        file: Path,
+        passwords: List<String>,
+        onEntry: (ReadArchive.Entry) -> Unit
+    ): Pair<Int, List<String>> {
+        val charset = archiveFileNameCharset
+        val (archive, closeable) = openArchive(file, passwords)
+        return closeable.use {
+            while (true) {
+                onEntry(archive.readEntry(charset) ?: break)
+            }
+            archive.formatCode to archive.filterNames
+        }
+    }
+
     @Throws(IOException::class)
     fun readEntries(
         file: Path,

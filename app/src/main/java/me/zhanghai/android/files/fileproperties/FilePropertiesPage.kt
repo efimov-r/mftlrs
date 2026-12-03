@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.fileproperties
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +39,9 @@ import me.zhanghai.android.files.fileproperties.checksum.FilePropertiesChecksumV
 import me.zhanghai.android.files.fileproperties.checksum.isChecksumSectionAvailable
 import me.zhanghai.android.files.fileproperties.image.FilePropertiesImageSection
 import me.zhanghai.android.files.fileproperties.image.isImageSectionAvailable
+import me.zhanghai.android.files.fileproperties.info.FileInfoFormat
+import me.zhanghai.android.files.fileproperties.info.FileInfoSection
+import me.zhanghai.android.files.fileproperties.info.fileInfoFormat
 import me.zhanghai.android.files.fileproperties.permission.FilePropertiesPermissionSection
 import me.zhanghai.android.files.fileproperties.permission.isPermissionSectionAvailable
 import me.zhanghai.android.files.fileproperties.video.FilePropertiesVideoSection
@@ -97,7 +99,8 @@ private fun FilePropertiesContent(
 ) {
     val fileViewModel = viewModel { FilePropertiesFileViewModel(file) }
     val stateful by fileViewModel.fileLiveData.observeAsState()
-    val sections = remember(file) { filePropertiesSections(file) }
+    val format = remember(file) { fileInfoFormat(file) }
+    val sections = remember(file) { filePropertiesSections(file, format) }
     val checksumViewModel = viewModel { FilePropertiesChecksumViewModel(file.path) }
     val scrollState = rememberMftlrsPageObject("scroll") { ScrollState(0) }
     var expandedSections by rememberMftlrsPageState("expandedSections") { emptySet<FilePropertiesSectionType>() }
@@ -122,7 +125,7 @@ private fun FilePropertiesContent(
             LaunchedEffect(isChecksumExpanded, fileVersion) {
                 checksumViewModel.setFileVersion(fileVersion)
                 if (isChecksumExpanded) {
-                    checksumViewModel.calculate(CHECKSUM_MAIN_ALGORITHMS, size)
+                    checksumViewModel.calculate(CHECKSUM_MAIN_ALGORITHMS, size, findExpected = true)
                 } else {
                     checksumViewModel.cancel()
                 }
@@ -130,8 +133,9 @@ private fun FilePropertiesContent(
 
             FilePropertiesBasicItems(currentFile, openPage, onNavigateToSymbolicLinkTarget)
             sections.forEach { section ->
+                val titleRes = if (section == FilePropertiesSectionType.FORMAT) format!!.titleRes else section.titleRes
                 FilePropertiesSection(
-                    title = stringResource(section.titleRes),
+                    title = stringResource(titleRes),
                     isExpanded = section in expandedSections,
                     onExpandedChange = { isExpanded ->
                         expandedSections = if (isExpanded) expandedSections + section else expandedSections - section
@@ -142,6 +146,7 @@ private fun FilePropertiesContent(
                         FilePropertiesSectionType.AUDIO -> FilePropertiesAudioSection(file)
                         FilePropertiesSectionType.VIDEO -> FilePropertiesVideoSection(file)
                         FilePropertiesSectionType.APK -> FilePropertiesApkSection(file, openPage)
+                        FilePropertiesSectionType.FORMAT -> FileInfoSection(file, format!!)
                         FilePropertiesSectionType.PERMISSION -> FilePropertiesPermissionSection(currentFile, openPage)
                         FilePropertiesSectionType.CHECKSUM -> FilePropertiesChecksumSection(checksumViewModel, size)
                     }
@@ -151,22 +156,26 @@ private fun FilePropertiesContent(
     }
 }
 
-// Порядок — порядок на экране: по типу файла, права, суммы
-private enum class FilePropertiesSectionType(@StringRes val titleRes: Int) {
+// Порядок — порядок на экране: по типу файла (картинка, звук, видео, APK, остальные форматы — FileInfoFormat, заголовок
+// у них свой — titleRes 0), права, суммы
+private enum class FilePropertiesSectionType(val titleRes: Int) {
     IMAGE(R.string.file_properties_image),
     AUDIO(R.string.file_properties_audio),
     VIDEO(R.string.file_properties_video),
     APK(R.string.file_properties_apk),
+    FORMAT(0),
     PERMISSION(R.string.file_properties_permission),
     CHECKSUM(R.string.file_properties_checksum),
 }
 
-private fun filePropertiesSections(file: FileItem): List<FilePropertiesSectionType> =
+// Плейлист M3U и PLS — по MIME audio/*, но звука в нём нет: раздела «Аудио» у него не бывает
+private fun filePropertiesSections(file: FileItem, format: FileInfoFormat?): List<FilePropertiesSectionType> =
     buildList {
         if (isImageSectionAvailable(file)) add(FilePropertiesSectionType.IMAGE)
-        if (isAudioSectionAvailable(file)) add(FilePropertiesSectionType.AUDIO)
+        if (isAudioSectionAvailable(file) && format != FileInfoFormat.PLAYLIST) add(FilePropertiesSectionType.AUDIO)
         if (isVideoSectionAvailable(file)) add(FilePropertiesSectionType.VIDEO)
         if (isApkSectionAvailable(file)) add(FilePropertiesSectionType.APK)
+        if (format != null) add(FilePropertiesSectionType.FORMAT)
         if (isPermissionSectionAvailable(file)) add(FilePropertiesSectionType.PERMISSION)
         if (isChecksumSectionAvailable(file)) add(FilePropertiesSectionType.CHECKSUM)
     }

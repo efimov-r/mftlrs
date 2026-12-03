@@ -89,16 +89,22 @@ internal class FilePropertyAction(
     val onClick: () -> Unit,
 )
 
+// Части одного значения через точку: «1920 × 1080 · 12 Мбит/с»; null пропускаются, нет ни одной — null
+internal fun filePropertyParts(vararg parts: String?): String? =
+    parts.filterNotNull().joinToString(" · ").ifEmpty { null }
+
 // Строка «подпись — значение» без рамки: подпись мелко сверху, значение под ней (переносится), под ним —
-// supportingText. Справа до двух кнопок-значков: action, затем копирование copyText (null — кнопки нет). onClick —
-// переход на страницу: нажимается вся строка, справа стрелка; только у строк без кнопок, скрытых действий у строки
-// нет. isMonospace — для хешей: так легче сверять
+// supportingText, ниже — errorText цветом ошибки (предупреждение: «поверх не установится», «не совпадает»). Справа до
+// двух кнопок-значков: action, затем копирование copyText (null — кнопки нет). onClick — переход на страницу:
+// нажимается вся строка, справа стрелка; только у строк без кнопок, скрытых действий у строки нет. isMonospace — для
+// хешей: так легче сверять
 @Composable
 internal fun FilePropertyItem(
     label: String,
     text: String,
     copyText: String? = null,
     supportingText: String? = null,
+    errorText: String? = null,
     isMonospace: Boolean = false,
     action: FilePropertyAction? = null,
     onClick: (() -> Unit)? = null,
@@ -138,6 +144,13 @@ internal fun FilePropertyItem(
                 Text(
                     text = it,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            errorText?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

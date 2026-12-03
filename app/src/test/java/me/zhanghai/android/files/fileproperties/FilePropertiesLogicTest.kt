@@ -64,4 +64,95 @@ class FilePropertiesLogicTest {
         assertEquals(ShutterSpeed.Fraction(2), shutterSpeed(0.5)) // 2^0,5 ≈ 1,41 → 1 + 1
         assertEquals(ShutterSpeed.Fraction(129), shutterSpeed(7.0))
     }
+
+    // Битрейт
+
+    @Test
+    fun bitRate_belowMegabitIsKilobits() {
+        assertEquals(BitRate.Kilobits(320), bitRate(320_000))
+        assertEquals(BitRate.Kilobits(999), bitRate(999_999))
+    }
+
+    @Test
+    fun bitRate_fromMegabitIsMegabitsWithOneDigit() {
+        assertEquals(BitRate.Megabits(1.0), bitRate(1_000_000))
+        assertEquals(BitRate.Megabits(1.5), bitRate(1_450_000))
+        assertEquals(BitRate.Megabits(12.3), bitRate(12_345_678))
+    }
+
+    // Номер трека или диска
+
+    @Test
+    fun numberInSet_numberAndTotal() {
+        assertEquals(NumberInSet(3, null), numberInSet("3"))
+        assertEquals(NumberInSet(3, null), numberInSet("03"))
+        assertEquals(NumberInSet(3, 12), numberInSet("3/12"))
+        assertEquals(NumberInSet(3, 12), numberInSet(" 3 / 12 "))
+    }
+
+    @Test
+    fun numberInSet_zeroTotalIsNoTotal() {
+        assertEquals(NumberInSet(3, null), numberInSet("3/0"))
+    }
+
+    @Test
+    fun numberInSet_notNumbersIsNull() {
+        assertNull(numberInSet("A1"))
+        assertNull(numberInSet("3/"))
+        assertNull(numberInSet("1/2/3"))
+    }
+
+    // Мегапиксели
+
+    @Test
+    fun megapixels_oneDigitAndTinyIsNull() {
+        assertEquals(12.0, megapixels(4000, 3000)!!, 0.0)
+        assertEquals(12.2, megapixels(4032, 3024)!!, 0.0)
+        assertEquals(0.3, megapixels(640, 480)!!, 0.0)
+        assertNull(megapixels(48, 48))
+    }
+
+    // Фокусное в 35-мм эквиваленте
+
+    @Test
+    fun focalLength35mm_tagWins() {
+        assertEquals(26, focalLength35mm(4.7, 26, null, null, null, null, null))
+    }
+
+    @Test
+    fun focalLength35mm_fromFocalPlane() {
+        // Матрица 6,4 × 4,8 мм (10 000 пикселей на см), диагональ 8 мм: 4,7 × 43,27 / 8 ≈ 25
+        assertEquals(25, focalLength35mm(4.7, 0, 10_000.0, 10_000.0, 3, 6400, 4800))
+        // Без единицы — дюйм: 25 400 пикселей на дюйм — те же 10 000 на см
+        assertEquals(25, focalLength35mm(4.7, null, 25_400.0, 25_400.0, null, 6400, 4800))
+    }
+
+    @Test
+    fun focalLength35mm_noDataIsNull() {
+        assertNull(focalLength35mm(4.7, null, null, null, null, 6400, 4800))
+        assertNull(focalLength35mm(null, null, 10_000.0, 10_000.0, 3, 6400, 4800))
+        assertNull(focalLength35mm(4.7, null, 10_000.0, 10_000.0, 1, 6400, 4800))
+    }
+
+    // Вспышка
+
+    @Test
+    fun flashFired_bits() {
+        assertEquals(true, flashFired(0x01))
+        assertEquals(true, flashFired(0x19))
+        assertEquals(false, flashFired(0x00))
+        assertEquals(false, flashFired(0x10))
+        assertNull(flashFired(0x20))
+    }
+
+    // Кодеки
+
+    @Test
+    fun codecName_knownAndUnknown() {
+        assertEquals("AAC", codecName("audio/mp4a-latm"))
+        assertEquals("HEVC", codecName("video/HEVC"))
+        assertEquals("WMA", codecName("audio/x-wma"))
+        assertEquals(true, isLosslessAudio("audio/flac"))
+        assertEquals(false, isLosslessAudio("audio/mpeg"))
+    }
 }

@@ -416,10 +416,175 @@
     <string name="file_properties_basic_size">Size</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Contents</string>
-    <plurals name="file_properties_basic_contents_format">
-        <item quantity="one">%1$,d item, with size %2$s</item>
-        <item quantity="other">%1$,d items, totaling %2$s</item>
+    <!-- Under the type when the file contents say otherwise than the extension -->
+    <string name="file_properties_basic_type_by_contents_extension_format">Detected by contents, extension .%1$s</string>
+    <string name="file_properties_basic_type_by_contents_no_extension">Detected by contents, no extension</string>
+    <!-- Image dimensions with megapixels: “3000 × 4000 (12 MP)” -->
+    <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s MP)</string>
+    <!-- Part of the image format line: “Display P3 · animated” -->
+    <string name="file_properties_image_animated">animated</string>
+    <string name="file_properties_image_lens">Lens</string>
+    <!-- Focal length with its 35 mm equivalent: “4.70 mm (26 mm equiv.)” -->
+    <string name="file_properties_image_focal_length_35mm_format">%1$.2f mm (%2$d mm equiv.)</string>
+    <string name="file_properties_image_flash">Flash</string>
+    <string name="file_properties_image_flash_fired">Fired</string>
+    <string name="file_properties_image_flash_not_fired">Did not fire</string>
+    <!-- Author of the song lyrics -->
+    <string name="file_properties_audio_writer">Lyricist</string>
+    <!-- Parts of the audio format line: “FLAC · stereo · 24-bit · 96 kHz” -->
+    <string name="file_properties_audio_bits_per_sample_format">%1$d-bit</string>
+    <string name="file_properties_media_channels_mono">mono</string>
+    <string name="file_properties_media_channels_stereo">stereo</string>
+    <plurals name="file_properties_media_channel_count_format">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
     </plurals>
+    <!-- Parts of the video format line: “HEVC · 1920 × 1080 · 30 fps (shot at 240 fps) · HDR10” -->
+    <string name="file_properties_media_frame_rate_format">%1$s fps</string>
+    <string name="file_properties_video_capture_frame_rate_format">%1$s (shot at %2$s)</string>
+    <!-- Number of audio or subtitle tracks in a video -->
+    <plurals name="file_properties_media_track_count_format">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <string name="file_properties_video_subtitles">Subtitles</string>
+    <!-- The same app installed on this device; under it, whether this file installs over it -->
+    <string name="file_properties_apk_installed">Installed</string>
+    <string name="file_properties_apk_installed_none">No</string>
+    <string name="file_properties_apk_installed_newer">This file is newer</string>
+    <string name="file_properties_apk_installed_same">Same version</string>
+    <string name="file_properties_apk_installed_older">This file is older — it won’t install over the installed one</string>
+    <string name="file_properties_apk_installed_signature_mismatch">Different signature — it won’t install over the installed one</string>
+    <!-- CPU architectures of the app’s native code -->
+    <string name="file_properties_apk_abis">Architectures</string>
+    <string name="file_properties_apk_abis_any">Any (no native code)</string>
+    <string name="file_properties_apk_abis_supported">Suits this device</string>
+    <string name="file_properties_apk_abis_unsupported">Doesn’t suit this device</string>
+    <string name="file_properties_apk_build">Build</string>
+    <string name="file_properties_apk_build_debuggable">Debuggable</string>
+    <string name="file_properties_apk_build_test_only">Test only — installs only via adb</string>
+    <!-- What the app itself can do with the file: “Access for mftlrs: Read and write” -->
+    <string name="file_properties_permission_access_format">Access for %1$s</string>
+    <string name="file_properties_permission_access_read_write">Read and write</string>
+    <string name="file_properties_permission_access_read_only">Read only</string>
+    <string name="file_properties_permission_access_write_only">Write only</string>
+    <string name="file_properties_permission_access_none">No access</string>
+    <!-- The mode in words, one line per class: “Owner: read, write” -->
+    <string name="file_properties_permission_mode_words_line_format">%1$s: %2$s</string>
+    <string name="file_properties_permission_mode_words_none">none</string>
+    <!-- Comparison with a checksum file next to the file: “Check against SHA256SUMS: Matches” -->
+    <string name="file_properties_checksum_verify_format">Check against %1$s</string>
+    <string name="file_properties_checksum_verify_match">Matches</string>
+    <string name="file_properties_checksum_verify_mismatch">Doesn’t match</string>
+    <string name="file_properties_checksum_verify_mismatch_explanation">The file is damaged or a different version</string>
+    <!-- Sections for file formats -->
+    <string name="file_properties_pdf" translatable="false">PDF</string>
+    <string name="file_properties_document">Document</string>
+    <string name="file_properties_book">Book</string>
+    <string name="file_properties_text">Text</string>
+    <string name="file_properties_archive">Archive</string>
+    <string name="file_properties_font">Font</string>
+    <string name="file_properties_track">GPS track</string>
+    <string name="file_properties_torrent">Torrent</string>
+    <string name="file_properties_certificate">Certificate</string>
+    <string name="file_properties_database">Database</string>
+    <string name="file_properties_contacts">Contacts</string>
+    <string name="file_properties_calendar">Calendar</string>
+    <string name="file_properties_executable">Executable</string>
+    <string name="file_properties_playlist">Playlist</string>
+    <!-- Fields of the file format sections -->
+    <string name="file_properties_info_pages">Pages</string>
+    <string name="file_properties_info_author">Author</string>
+    <string name="file_properties_info_created">Created</string>
+    <string name="file_properties_info_modified">Modified</string>
+    <string name="file_properties_info_size_mm_format">%1$d × %2$d mm</string>
+    <string name="file_properties_pdf_page_size">Page size</string>
+    <string name="file_properties_pdf_protection">Protection</string>
+    <string name="file_properties_pdf_protection_password">Password to open</string>
+    <string name="file_properties_info_last_modified_by">Last modified by</string>
+    <string name="file_properties_info_words">Words</string>
+    <string name="file_properties_info_sheets">Sheets</string>
+    <string name="file_properties_info_slides">Slides</string>
+    <string name="file_properties_info_tables">Tables</string>
+    <string name="file_properties_info_images">Images</string>
+    <string name="file_properties_info_series">Series</string>
+    <!-- Book series and the number in it: “Discworld, no. 3” -->
+    <string name="file_properties_info_series_number_format">%1$s, no. %2$s</string>
+    <string name="file_properties_info_language">Language</string>
+    <string name="file_properties_info_publisher">Publisher</string>
+    <string name="file_properties_info_date">Date</string>
+    <string name="file_properties_info_encoding">Encoding</string>
+    <string name="file_properties_info_not_utf8">Not UTF-8</string>
+    <string name="file_properties_info_lines">Lines</string>
+    <string name="file_properties_info_characters">Characters</string>
+    <string name="file_properties_info_line_endings">Line endings</string>
+    <!-- Different line endings in one file -->
+    <string name="file_properties_info_mixed">Mixed</string>
+    <string name="file_properties_info_encryption">Encryption</string>
+    <string name="file_properties_info_encryption_all">All files</string>
+    <string name="file_properties_info_encryption_some">Some files</string>
+    <string name="file_properties_info_encryption_headers">All files, including names</string>
+    <string name="file_properties_info_uncompressed_size">Uncompressed size</string>
+    <!-- “1.2 GB, compressed to 35%” -->
+    <string name="file_properties_info_uncompressed_ratio_format">%1$s, compressed to %2$d%%</string>
+    <string name="file_properties_info_comment">Comment</string>
+    <string name="file_properties_info_family">Family</string>
+    <string name="file_properties_info_style">Style</string>
+    <string name="file_properties_info_designer">Designer</string>
+    <string name="file_properties_info_license">License</string>
+    <string name="file_properties_info_glyphs">Glyphs</string>
+    <string name="file_properties_info_axes">Variable axes</string>
+    <string name="file_properties_info_collection">Fonts in collection</string>
+    <string name="file_properties_info_tracks">Tracks</string>
+    <string name="file_properties_info_track_points">Track points</string>
+    <string name="file_properties_info_waypoints">Waypoints</string>
+    <string name="file_properties_info_length">Length</string>
+    <string name="file_properties_info_start">Start</string>
+    <string name="file_properties_info_end">End</string>
+    <string name="file_properties_info_elevation">Elevation</string>
+    <string name="file_properties_info_ascent">Ascent</string>
+    <string name="file_properties_info_km_format">%1$s km</string>
+    <string name="file_properties_info_m_format">%1$s m</string>
+    <string name="file_properties_info_files">Files</string>
+    <string name="file_properties_info_piece_size">Piece size</string>
+    <string name="file_properties_info_tracker">Tracker</string>
+    <!-- “udp://tracker.example:80 and 5 more” -->
+    <string name="file_properties_info_tracker_more_format">%1$s and %2$d more</string>
+    <string name="file_properties_info_private">Private</string>
+    <string name="file_properties_info_yes">Yes</string>
+    <string name="file_properties_info_issued_to">Issued to</string>
+    <string name="file_properties_info_issued_by">Issued by</string>
+    <string name="file_properties_info_valid">Valid</string>
+    <string name="file_properties_info_expired">Expired</string>
+    <string name="file_properties_info_not_yet_valid">Not yet valid</string>
+    <string name="file_properties_info_signature_algorithm">Signature algorithm</string>
+    <string name="file_properties_info_public_key">Public key</string>
+    <string name="file_properties_info_serial">Serial number</string>
+    <string name="file_properties_info_certificate_count">Certificates in file</string>
+    <string name="file_properties_info_no_certificates">No certificates in the file</string>
+    <string name="file_properties_info_not_sqlite">Not an SQLite database</string>
+    <string name="file_properties_info_schema_version">Schema version</string>
+    <string name="file_properties_info_count">Count</string>
+    <string name="file_properties_info_events">Events</string>
+    <string name="file_properties_info_tasks">Tasks</string>
+    <string name="file_properties_info_first">First event</string>
+    <string name="file_properties_info_last">Last event</string>
+    <string name="file_properties_info_architecture">Architecture</string>
+    <string name="file_properties_info_library">Library</string>
+    <string name="file_properties_info_program">Program</string>
+    <string name="file_properties_info_object">Object file</string>
+    <string name="file_properties_info_core">Core dump</string>
+    <!-- Number of subtitle lines -->
+    <string name="file_properties_info_cues">Cues</string>
+    <string name="file_properties_info_entries">Entries</string>
+    <string name="file_properties_info_urls">Internet links</string>
+    <string name="file_properties_info_not_found">Not found</string>
+    <!-- Photoshop color modes, part of the image format line -->
+    <string name="file_properties_image_psd_bitmap">bitmap</string>
+    <string name="file_properties_image_psd_grayscale">grayscale</string>
+    <string name="file_properties_image_psd_indexed">indexed color</string>
+    <string name="file_properties_image_psd_multichannel">multichannel</string>
+    <string name="file_properties_image_psd_duotone">duotone</string>
     <string name="file_properties_basic_last_modification_time">Last Modified</string>
     <string name="file_properties_basic_parent_directory">Parent Folder</string>
     <string name="file_properties_basic_archive_file">Archive File</string>
@@ -469,10 +634,8 @@
     <string name="file_properties_media_dimensions">Dimensions</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
     <string name="file_properties_media_date_time">Taken on</string>
-    <string name="file_properties_media_coordinates">Coordinates</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">Location</string>
-    <string name="file_properties_image_gps_altitude">Altitude</string>
     <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
     <string name="file_properties_image_equipment">Camera</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
@@ -496,102 +659,66 @@
     <string name="file_properties_audio_composer">Composer</string>
     <string name="file_properties_audio_disc_number">Disc</string>
     <string name="file_properties_audio_track_number">Track</string>
+    <!-- Track or disc number out of the total: “3 of 12” -->
+    <string name="file_properties_audio_number_of_format">%1$d of %2$d</string>
+    <!-- Track and disc in one line: “3 of 12, disc 1 of 2” -->
+    <string name="file_properties_audio_track_disc_format">%1$s, disc %2$s</string>
     <string name="file_properties_audio_year">Year</string>
     <string name="file_properties_audio_genre">Genre</string>
     <string name="file_properties_media_duration">Duration</string>
-    <string name="file_properties_media_bit_rate">Bit rate</string>
+    <!-- Dimensions, bit rate and sample rate in one line: “1920 × 1080 · 12 Mbps” -->
+    <string name="file_properties_media_format">Format</string>
     <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
-    <string name="file_properties_audio_sample_rate">Sample rate</string>
-    <string name="file_properties_audio_sample_rate_format">%1$d Hz</string>
+    <string name="file_properties_media_bit_rate_mbps_format">%1$s Mbps</string>
+    <string name="file_properties_audio_sample_rate_format">%1$s kHz</string>
     <string name="file_properties_video">Video</string>
     <string name="file_properties_apk">APK</string>
     <string name="file_properties_apk_label">Name</string>
     <string name="file_properties_apk_package_name">Package name</string>
     <string name="file_properties_apk_version">Version</string>
     <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
-    <string name="file_properties_apk_min_sdk_version">Minimum system version</string>
-    <string name="file_properties_apk_target_sdk_version">Target system version</string>
-    <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
+    <string name="file_properties_apk_android" translatable="false">Android</string>
+    <!-- Android versions an app runs on and targets: “from 11 (API 30), target 15 (API 35)” -->
+    <string name="file_properties_apk_android_format">from %1$s (API %2$d), target %3$s (API %4$d)</string>
     <string-array name="file_properites_apk_sdk_version_names" translatable="false">
-        <item>Android ?</item>
-        <item>Android 1.0</item>
-        <item>Android 1.1</item>
-        <item>Android 1.5</item>
-        <item>Android 1.6</item>
-        <item>Android 2.0</item>
-        <item>Android 2.0.1</item>
-        <item>Android 2.1</item>
-        <item>Android 2.2</item>
-        <item>Android 2.3</item>
-        <item>Android 2.3.3</item>
-        <item>Android 3.0</item>
-        <item>Android 3.1</item>
-        <item>Android 3.2</item>
-        <item>Android 4.0</item>
-        <item>Android 4.0.3</item>
-        <item>Android 4.1</item>
-        <item>Android 4.2</item>
-        <item>Android 4.3</item>
-        <item>Android 4.4</item>
-        <item>Android 4.4W</item>
-        <item>Android 5.0</item>
-        <item>Android 5.1</item>
-        <item>Android 6.0</item>
-        <item>Android 7.0</item>
-        <item>Android 7.1</item>
-        <item>Android 8.0</item>
-        <item>Android 8.1</item>
-        <item>Android 9</item>
-        <item>Android 10</item>
-        <item>Android 11</item>
-        <item>Android 12</item>
-        <item>Android 12L</item>
-        <item>Android 13</item>
-        <item>Android 14</item>
-        <item>Android 15</item>
-        <item>Android 16</item>
-        <item>Android 17</item>
-        <item>Android ?</item>
-    </string-array>
-    <string-array name="file_properites_apk_sdk_version_codenames" translatable="false">
         <item>\?</item>
-        <item>B</item>
-        <item>B_1_1</item>
-        <item>C</item>
-        <item>D</item>
-        <item>E</item>
-        <item>E_0_1</item>
-        <item>E_MR1</item>
-        <item>F</item>
-        <item>G</item>
-        <item>G_MR1</item>
-        <item>H</item>
-        <item>H_MR1</item>
-        <item>H_MR2</item>
-        <item>ICS</item>
-        <item>ICS_MR1</item>
-        <item>JB</item>
-        <item>JB_MR1</item>
-        <item>JB_MR2</item>
-        <item>KK</item>
-        <item>KK_W</item>
-        <item>L</item>
-        <item>L_MR1</item>
-        <item>M</item>
-        <item>N</item>
-        <item>N_MR1</item>
-        <item>O</item>
-        <item>O_MR1</item>
-        <item>P</item>
-        <item>Q</item>
-        <item>R</item>
-        <item>S</item>
-        <item>S_V2</item>
-        <item>T</item>
-        <item>U</item>
-        <item>V</item>
-        <item>B</item>
-        <item>C</item>
+        <item>1.0</item>
+        <item>1.1</item>
+        <item>1.5</item>
+        <item>1.6</item>
+        <item>2.0</item>
+        <item>2.0.1</item>
+        <item>2.1</item>
+        <item>2.2</item>
+        <item>2.3</item>
+        <item>2.3.3</item>
+        <item>3.0</item>
+        <item>3.1</item>
+        <item>3.2</item>
+        <item>4.0</item>
+        <item>4.0.3</item>
+        <item>4.1</item>
+        <item>4.2</item>
+        <item>4.3</item>
+        <item>4.4</item>
+        <item>4.4W</item>
+        <item>5.0</item>
+        <item>5.1</item>
+        <item>6.0</item>
+        <item>7.0</item>
+        <item>7.1</item>
+        <item>8.0</item>
+        <item>8.1</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>12L</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+        <item>16</item>
+        <item>17</item>
         <item>\?</item>
     </string-array>
     <string name="file_properties_apk_requested_permissions">Permissions</string>
