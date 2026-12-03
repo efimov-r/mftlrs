@@ -12,21 +12,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.observeChanges
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.fileproperties.apk.FilePropertiesApkSection
 import me.zhanghai.android.files.fileproperties.apk.isApkSectionAvailable
@@ -51,7 +64,10 @@ import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
+import me.zhanghai.android.files.util.Failure
+import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
+import me.zhanghai.android.files.util.Success
 
 // Шире обычного диалога: пути и контрольные суммы длинные
 private val FILE_PROPERTIES_DIALOG_WIDTH = 720.dp
@@ -86,10 +102,11 @@ internal data class FilePropertiesPage(val file: FileItem) : MftlrsPage {
 }
 
 // Набор разделов — по файлу при открытии; раскрытые и прокрутка — в хранилище записи (переживают переезд панель ↔
-// диалог). ViewModel разделов — тоже там: раз загруженное при сворачивании остаётся. Счёт сумм начинается при раскрытии
-// их раздела и отменяется при сворачивании. bottomPadding — место под панелью навигации, куда уходит прокрутка.
-// openPage — страница поверх (права, цель ссылки, разрешения APK); вернулись с неё — файл перечитывается: страница
-// могла его изменить
+// диалог). ViewModel разделов — тоже там: раз загруженное при сворачивании остаётся. Данные разделов и суммы
+// перечитываются, когда меняется версия файла (contentVersion); счёт сумм начинается при раскрытии их раздела и
+// отменяется при сворачивании. bottomPadding — место под панелью навигации, куда уходит прокрутка. openPage —
+// страница поверх (права, цель ссылки, разрешения APK); вернулись с неё — файл перечитывается: страница могла его
+// изменить
 @Composable
 private fun FilePropertiesContent(
     file: FileItem,
@@ -98,7 +115,7 @@ private fun FilePropertiesContent(
     onNavigateToSymbolicLinkTarget: (FileItem) -> Unit,
 ) {
     val fileViewModel = viewModel { FilePropertiesFileViewModel(file) }
-    val stateful by fileViewModel.fileLiveData.observeAsState()
+    val stateful by fileViewModel.state.collectAsState()
     val format = remember(file) { fileInfoFormat(file) }
     val sections = remember(file) { filePropertiesSections(file, format) }
     val checksumViewModel = viewModel { FilePropertiesChecksumViewModel(file.path) }
@@ -121,7 +138,7 @@ private fun FilePropertiesContent(
         FilePropertiesStatefulItems(stateful) { currentFile ->
             val isChecksumExpanded = FilePropertiesSectionType.CHECKSUM in expandedSections
             val size = currentFile.attributes.size()
-            val fileVersion = size to currentFile.attributes.lastModifiedTime()
+            val fileVersion = currentFile.contentVersion
             LaunchedEffect(isChecksumExpanded, fileVersion) {
                 checksumViewModel.setFileVersion(fileVersion)
                 if (isChecksumExpanded) {
@@ -142,10 +159,10 @@ private fun FilePropertiesContent(
                     },
                 ) {
                     when (section) {
-                        FilePropertiesSectionType.IMAGE -> FilePropertiesImageSection(file)
-                        FilePropertiesSectionType.AUDIO -> FilePropertiesAudioSection(file)
-                        FilePropertiesSectionType.VIDEO -> FilePropertiesVideoSection(file)
-                        FilePropertiesSectionType.APK -> FilePropertiesApkSection(file, openPage)
+                        FilePropertiesSectionType.IMAGE -> FilePropertiesImageSection(currentFile)
+                        FilePropertiesSectionType.AUDIO -> FilePropertiesAudioSection(currentFile)
+                        FilePropertiesSectionType.VIDEO -> FilePropertiesVideoSection(currentFile)
+                        FilePropertiesSectionType.APK -> FilePropertiesApkSection(currentFile, openPage)
                         FilePropertiesSectionType.FORMAT -> FileInfoSection(file, format!!)
                         FilePropertiesSectionType.PERMISSION -> FilePropertiesPermissionSection(currentFile, openPage)
                         FilePropertiesSectionType.CHECKSUM -> FilePropertiesChecksumSection(checksumViewModel, size)
@@ -180,18 +197,32 @@ private fun filePropertiesSections(file: FileItem, format: FileInfoFormat?): Lis
         if (isChecksumSectionAvailable(file)) add(FilePropertiesSectionType.CHECKSUM)
     }
 
-// Файл «Свойств» и слежение за ним, пока запись в стеке; снята — слежение закрывается. Был отдельный
-// FilePropertiesFileViewModel из upstream (Hai Zhang, 2019)
+// Файл «Свойств»: пока запись в стеке, следит за ним (одно слежение на страницу) и перечитывает при изменении;
+// reload() — вернулись со страницы поверх. Новое изменение прерывает недочитанное. Был FilePropertiesFileViewModel
+// с FileLiveData из upstream (Hai Zhang, 2019)
 private class FilePropertiesFileViewModel(file: FileItem) : ViewModel() {
-    private val _fileLiveData = FileLiveData(file)
-    val fileLiveData: LiveData<Stateful<FileItem>>
-        get() = _fileLiveData
+    private val _state = MutableStateFlow<Stateful<FileItem>>(Success(file))
+    val state: StateFlow<Stateful<FileItem>> = _state.asStateFlow()
 
-    fun reload() {
-        _fileLiveData.loadValue()
+    private val reloads = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    init {
+        viewModelScope.launch {
+            merge(file.path.observeChanges(), reloads).collectLatest {
+                val oldFile = _state.value.value
+                _state.value = Loading(oldFile)
+                _state.value = try {
+                    Success(runInterruptible(Dispatchers.IO) { file.path.loadFileItem() })
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Failure(oldFile, e)
+                }
+            }
+        }
     }
 
-    override fun onCleared() {
-        _fileLiveData.close()
+    fun reload() {
+        reloads.tryEmit(Unit)
     }
 }

@@ -6,10 +6,7 @@
 package me.zhanghai.android.files.fileproperties.audio
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.format
@@ -19,9 +16,11 @@ import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.bitRateText
 import me.zhanghai.android.files.fileproperties.channelsText
 import me.zhanghai.android.files.fileproperties.codecName
+import me.zhanghai.android.files.fileproperties.contentVersion
 import me.zhanghai.android.files.fileproperties.filePropertyParts
 import me.zhanghai.android.files.fileproperties.isLosslessAudio
 import me.zhanghai.android.files.fileproperties.numberInSet
+import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.fileproperties.sampleRateText
 import me.zhanghai.android.files.util.isMediaMetadataRetrieverCompatible
 
@@ -31,8 +30,7 @@ fun isAudioSectionAvailable(file: FileItem): Boolean = file.mimeType.isAudio && 
 // если не тот же, что у трека; трек и диск — одной строкой; кодек, каналы, битность, битрейт и частота — строкой «Формат»
 @Composable
 internal fun FilePropertiesAudioSection(file: FileItem) {
-    val viewModel = viewModel { FilePropertiesAudioTabViewModel(file.path) }
-    val stateful by viewModel.audioInfoLiveData.observeAsState()
+    val stateful = rememberFilePropertiesLoad("audio", file.contentVersion) { readAudioInfo(file.path) }
 
     FilePropertiesStatefulItems(stateful) { audioInfo ->
         audioInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }

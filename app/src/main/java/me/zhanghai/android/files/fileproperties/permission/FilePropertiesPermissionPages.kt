@@ -29,6 +29,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
@@ -370,7 +371,7 @@ internal data class SetModePage(val file: FileItem) : MftlrsPage {
     override fun MftlrsPageScope.Content() {
         val fileMode = (file.attributes as PosixFileAttributes).mode()!!
         val viewModel = viewModel { SetModeViewModel(fileMode) }
-        val mode by viewModel.modeLiveData.observeAsState(fileMode)
+        val mode by viewModel.mode.collectAsState()
         val isDirectory = file.attributes.isDirectory
         val normalNames = stringArrayResource(
             if (isDirectory) {
@@ -389,7 +390,7 @@ internal data class SetModePage(val file: FileItem) : MftlrsPage {
                 buttons = listOf(
                     MftlrsChoiceButton(stringResource(android.R.string.ok), MftlrsChoiceRole.PRIMARY) {
                         back()
-                        val newMode = viewModel.mode
+                        val newMode = viewModel.mode.value
                         if (isRecursive || newMode != fileMode) {
                             FileJobService.setMode(file.path, newMode, isRecursive, isUppercaseX, context)
                         }

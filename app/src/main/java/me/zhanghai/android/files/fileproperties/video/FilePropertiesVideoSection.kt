@@ -6,11 +6,8 @@
 package me.zhanghai.android.files.fileproperties.video
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.format
@@ -24,9 +21,11 @@ import me.zhanghai.android.files.fileproperties.MediaTrack
 import me.zhanghai.android.files.fileproperties.bitRateText
 import me.zhanghai.android.files.fileproperties.channelsText
 import me.zhanghai.android.files.fileproperties.codecName
+import me.zhanghai.android.files.fileproperties.contentVersion
 import me.zhanghai.android.files.fileproperties.filePropertyParts
 import me.zhanghai.android.files.fileproperties.frameRateText
 import me.zhanghai.android.files.fileproperties.languagesText
+import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.util.isMediaMetadataRetrieverCompatible
 
 fun isVideoSectionAvailable(file: FileItem): Boolean = file.mimeType.isVideo && file.path.isMediaMetadataRetrieverCompatible
@@ -35,8 +34,7 @@ fun isVideoSectionAvailable(file: FileItem): Boolean = file.mimeType.isVideo && 
 // кадров (у замедленной — и частота съёмки), HDR, битрейт; ниже — звуковые дорожки и субтитры, если есть
 @Composable
 internal fun FilePropertiesVideoSection(file: FileItem) {
-    val viewModel = viewModel { FilePropertiesVideoTabViewModel(file.path) }
-    val stateful by viewModel.videoInfoLiveData.observeAsState()
+    val stateful = rememberFilePropertiesLoad("video", file.contentVersion) { readVideoInfo(file.path) }
 
     FilePropertiesStatefulItems(stateful) { videoInfo ->
         videoInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }

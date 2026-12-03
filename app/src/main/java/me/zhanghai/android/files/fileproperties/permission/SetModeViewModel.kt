@@ -1,31 +1,24 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.fileproperties.permission
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.util.toEnumSet
-import me.zhanghai.android.files.util.valueCompat
 
 class SetModeViewModel(mode: Set<PosixFileModeBit>) : ViewModel() {
-    private val _modeLiveData: MutableLiveData<Set<PosixFileModeBit>> = MutableLiveData(mode)
-    val modeLiveData: LiveData<Set<PosixFileModeBit>>
-        get() = _modeLiveData
-    val mode: Set<PosixFileModeBit>
-        get() = _modeLiveData.valueCompat
+    private val _mode = MutableStateFlow(mode)
+    val mode: StateFlow<Set<PosixFileModeBit>> = _mode.asStateFlow()
 
     fun toggleModeBit(modeBit: PosixFileModeBit) {
-        val mode = _modeLiveData.valueCompat.toEnumSet()
-        if (modeBit in mode) {
-            mode -= modeBit
-        } else {
-            mode += modeBit
-        }
-        _modeLiveData.value = mode
+        _mode.update { mode -> mode.toEnumSet().apply { if (!remove(modeBit)) add(modeBit) } }
     }
 }

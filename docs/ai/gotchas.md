@@ -2,6 +2,11 @@
 
 На чём легко ошибиться и как правильно. Новые записи — сверху.
 
+## Отмена файловых вызовов — только прерыванием потока
+- **Что случится:** корутину с чтением файла отменили (свернули раздел, сменили папку), а поиск, обход папки или вызов через root идут дальше до конца
+- **Причина:** файловые ФС проекта останавливаются по `Thread.interrupted()` (`WalkFileTreeSearchable`, `FutureExtensions` у root, SMB) — раньше их прерывал `future.cancel(true)`. Отмена корутины поток не прерывает: `withContext(Dispatchers.IO) { … }` доработает блокирующий вызов
+- **Как правильно:** блокирующий файловый вызов — в `runInterruptible(Dispatchers.IO) { … }` (`FilePropertiesLoadViewModel`, `FilePropertiesFileViewModel`, `Path.observeChanges`); в своих циклах чтения — ещё и `ensureActive()` между блоками (суммы, `info/`). Нативные вызовы (`MediaMetadataRetriever`, `getPackageArchiveInfo`) прерывание не остановит, но результат отброшен и следующие шаги не выполняются
+
 ## `SQLiteDatabase.openDatabase` по умолчанию удаляет «повреждённый» файл
 - **Что случится:** «Свойства» чужой базы (`.db`), которую SQLite счёл повреждённой, — файл пользователя удалён
 - **Причина:** без своего `DatabaseErrorHandler` Android берёт `DefaultDatabaseErrorHandler`, а он при ошибке «database disk image is malformed» удаляет файл базы, даже открытой только на чтение

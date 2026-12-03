@@ -10,12 +10,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
@@ -23,6 +21,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.fileproperties.FilePropertiesChildPageContent
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.filePropertiesChildPageHeight
+import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.fileproperties.rememberIsPageTransitionFinished
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
@@ -35,7 +34,8 @@ import java.util.Locale
 
 // Разрешения из APK поверх «Свойств» (был PermissionListDialogFragment, потом диалог): каждое — сворачиваемая строка
 // с названием (без названия в системе — имя), раскрытое — имя с копированием и описание. Без деления на «опасные» и
-// прочие. В поле страницы — путь и число для заголовка, список APK читает сам; показывает после сдвига страницы
+// прочие. В поле страницы — путь и число для заголовка, список APK читает сам (без подписей — быстрее раздела APK),
+// после сдвига страницы
 @Parcelize
 internal data class PermissionListPage(
     val apkPath: @WriteWith<ParcelableParceler> Path,
@@ -50,31 +50,29 @@ internal data class PermissionListPage(
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val apkViewModel = viewModel { FilePropertiesApkTabViewModel(apkPath) }
-        val apkStateful by apkViewModel.apkInfoLiveData.observeAsState()
         val isListShown = rememberIsPageTransitionFinished()
+        val stateful = if (isListShown) {
+            rememberFilePropertiesLoad("permissions", Unit) { readRequestedPermissions(apkPath) }
+        } else {
+            null
+        }
         var expandedNames by rememberMftlrsPageState("expanded") { emptySet<String>() }
 
         FilePropertiesChildPageContent(isScrollable = false) {
-            MftlrsStatefulContent(if (isListShown) apkStateful else null) { apkInfo ->
-                val names = apkInfo.packageInfo.requestedPermissions.orEmpty().map { it.toString() }.toTypedArray()
-                val viewModel = viewModel { PermissionListViewModel(names) }
-                val stateful by viewModel.permissionListLiveData.observeAsState()
-                MftlrsStatefulContent(stateful, isEmpty = { it.isEmpty() }) { permissions ->
-                    LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
-                        items(permissions) { permission ->
-                            PermissionRow(
-                                permission = permission,
-                                isExpanded = permission.name in expandedNames,
-                                onExpandedChange = { isExpanded ->
-                                    expandedNames = if (isExpanded) {
-                                        expandedNames + permission.name
-                                    } else {
-                                        expandedNames - permission.name
-                                    }
-                                },
-                            )
-                        }
+            MftlrsStatefulContent(stateful, isEmpty = { it.isEmpty() }) { permissions ->
+                LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
+                    items(permissions) { permission ->
+                        PermissionRow(
+                            permission = permission,
+                            isExpanded = permission.name in expandedNames,
+                            onExpandedChange = { isExpanded ->
+                                expandedNames = if (isExpanded) {
+                                    expandedNames + permission.name
+                                } else {
+                                    expandedNames - permission.name
+                                }
+                            },
+                        )
                     }
                 }
             }

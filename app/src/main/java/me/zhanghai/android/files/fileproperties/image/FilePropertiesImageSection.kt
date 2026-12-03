@@ -8,12 +8,9 @@ package me.zhanghai.android.files.fileproperties.image
 import android.graphics.ColorSpace
 import android.util.Size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
@@ -25,10 +22,12 @@ import me.zhanghai.android.files.fileproperties.FileLocationItem
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.ShutterSpeed
+import me.zhanghai.android.files.fileproperties.contentVersion
 import me.zhanghai.android.files.fileproperties.equipment
 import me.zhanghai.android.files.fileproperties.filePropertyParts
 import me.zhanghai.android.files.fileproperties.flashFired
 import me.zhanghai.android.files.fileproperties.megapixels
+import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.fileproperties.shutterSpeed
 import java.text.NumberFormat
 
@@ -39,8 +38,7 @@ fun isImageSectionAvailable(file: FileItem): Boolean = file.mimeType.isImage
 // каналы; у SVG — название, описание и viewBox; затем EXIF
 @Composable
 internal fun FilePropertiesImageSection(file: FileItem) {
-    val viewModel = viewModel { FilePropertiesImageTabViewModel(file.path, file.mimeType) }
-    val stateful by viewModel.imageInfoLiveData.observeAsState()
+    val stateful = rememberFilePropertiesLoad("image", file.contentVersion) { readImageInfo(file.path, file.mimeType) }
 
     FilePropertiesStatefulItems(stateful) { imageInfo ->
         FilePropertyItem(

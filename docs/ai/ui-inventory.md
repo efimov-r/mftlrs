@@ -104,7 +104,7 @@
 
 ## Диалоги — DialogFragment (14)
 
-Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`. Диалоги главного экрана и «Свойства» с их диалогами — на Compose ([compose.md](compose.md)).
+Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`. Диалоги главного экрана, «Свойства» и их окна — страницы на Compose (`ui/page/`, [compose.md](compose.md)).
 
 ### Файлы — `fileaction` (1)
 
