@@ -148,6 +148,7 @@ private fun FilePropertiesContent(
                 }
             }
 
+            FilePropertiesThumbnail(currentFile)
             FilePropertiesBasicItems(currentFile, openPage, onNavigateToSymbolicLinkTarget)
             sections.forEach { section ->
                 val titleRes = if (section == FilePropertiesSectionType.FORMAT) format!!.titleRes else section.titleRes

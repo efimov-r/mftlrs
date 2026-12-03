@@ -71,6 +71,7 @@ private fun InfoFieldItem(field: InfoField, file: FileItem) {
         supportingText = field.supportingText?.resolve(),
         errorText = field.errorText?.resolve(),
         isMonospace = field.isMonospace,
+        maxLines = field.maxLines,
         action = field.location?.let { (latitude, longitude) ->
             FilePropertyAction(
                 R.drawable.map_icon_control_normal_24dp,

@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.compose.MftlrsCopyButton
@@ -97,7 +98,7 @@ internal fun filePropertyParts(vararg parts: String?): String? =
 // supportingText, ниже — errorText цветом ошибки (предупреждение: «поверх не установится», «не совпадает»). Справа до
 // двух кнопок-значков: action, затем копирование copyText (null — кнопки нет). onClick — переход на страницу:
 // нажимается вся строка, справа стрелка; только у строк без кнопок, скрытых действий у строки нет. isMonospace — для
-// хешей: так легче сверять
+// хешей: так легче сверять. maxLines — для длинного текста из файла (лицензия шрифта): дальше «…», целиком — копированием
 @Composable
 internal fun FilePropertyItem(
     label: String,
@@ -106,6 +107,7 @@ internal fun FilePropertyItem(
     supportingText: String? = null,
     errorText: String? = null,
     isMonospace: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE,
     action: FilePropertyAction? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -139,6 +141,8 @@ internal fun FilePropertyItem(
                 } else {
                     MaterialTheme.typography.bodyLarge
                 },
+                overflow = TextOverflow.Ellipsis,
+                maxLines = maxLines,
             )
             supportingText?.let {
                 Text(

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.coil
@@ -25,8 +26,10 @@ class AppIconFetcher(
     override suspend fun fetch(): FetchResult {
         val (applicationInfo, closeable) = getApplicationInfo()
         val icon = closeable.use { appIconLoader.loadIcon(applicationInfo) }
-        // Not sampled because we only load with one fixed size.
-        return DrawableResult(icon.toDrawable(options.context.resources), false, DataSource.DISK)
+        // The icon is rendered at the loader's fixed size, which may be smaller than requested.
+        // Marking it as sampled keeps the memory cache from upscaling a small icon for a larger
+        // request (see PathAttributesFetcher.Factory).
+        return DrawableResult(icon.toDrawable(options.context.resources), true, DataSource.DISK)
     }
 
     abstract class Factory<T : Any>(

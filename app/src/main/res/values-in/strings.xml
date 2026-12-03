@@ -466,6 +466,7 @@
     <string name="file_properties_info_style">Gaya</string>
     <string name="file_properties_info_designer">Desainer</string>
     <string name="file_properties_info_license">Lisensi</string>
+    <string name="file_properties_info_license_url">URL lisensi</string>
     <string name="file_properties_info_glyphs">Glif</string>
     <string name="file_properties_info_axes">Sumbu variabel</string>
     <string name="file_properties_info_collection">Font dalam koleksi</string>
@@ -563,7 +564,7 @@
     <string name="file_properties_media_date_time">Diambil pada</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">Lokasi</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f m</string>
     <string name="file_properties_image_equipment">Kamera</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">Tingkap</string>

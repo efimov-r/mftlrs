@@ -38,7 +38,15 @@ class BinaryFormatInfoTest {
 
     @Test
     fun fontNameMaxpAndAxes() {
-        val name = nameTable(1 to "Inter", 2 to "Regular", 5 to "Version 4.0", 9 to "Rasmus")
+        val license = "This Font Software is licensed under the SIL Open Font License, Version 1.1. ".repeat(20) // длиннее 500
+        val name = nameTable(
+            1 to "Inter",
+            2 to "Regular",
+            5 to "Version 4.0",
+            9 to "Rasmus",
+            13 to license,
+            14 to "https://openfontlicense.org",
+        )
         val maxp = byteArrayOf(0, 1, 0, 0, 0x01, 0x2C) // 300 глифов
         val fvar = ByteArray(16).also {
             it[5] = 16 // смещение осей
@@ -54,6 +62,8 @@ class BinaryFormatInfoTest {
         assertEquals("Regular", metadata.style)
         assertEquals("4.0", metadata.version)
         assertEquals("Rasmus", metadata.designer)
+        assertEquals(license.trim(), metadata.license) // целиком: на экране обрезается по строкам, копируется весь
+        assertEquals("https://openfontlicense.org", metadata.licenseUrl)
         assertEquals(300, metadata.glyphs)
         assertEquals(listOf("wght", "opsz"), metadata.axes)
     }

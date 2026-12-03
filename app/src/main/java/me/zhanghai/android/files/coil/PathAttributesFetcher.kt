@@ -41,6 +41,7 @@ import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import me.zhanghai.android.files.provider.ftp.isFtpPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getDimensionPixelSize
 import me.zhanghai.android.files.util.getPackageArchiveInfoCompat
 import me.zhanghai.android.files.util.isGetPackageArchiveInfoCompatible
@@ -157,21 +158,29 @@ class PathAttributesFetcher(
     }
 
     class Factory(private val context: Context) : Fetcher.Factory<Pair<Path, BasicFileAttributes>> {
-        private val appIconFetcherFactory = object : AppIconFetcher.Factory<Path>(
-            // This is used by FileListAdapter.
-            context.getDimensionPixelSize(R.dimen.large_icon_size), context
-        ) {
-            override fun getApplicationInfo(data: Path): Pair<ApplicationInfo, Closeable?> {
-                val (packageInfo, closeable) =
-                    context.packageManager.getPackageArchiveInfoCompat(data, 0)
-                val applicationInfo = packageInfo?.applicationInfo
-                if (applicationInfo == null) {
-                    closeable?.close()
-                    throw IOException("ApplicationInfo is null")
-                }
-                return applicationInfo to closeable
-            }
+        // This is used by the file list.
+        private val appIconSize = context.getDimensionPixelSize(R.dimen.large_icon_size)
+        private val appIconFetcherFactory = createAppIconFetcherFactory(appIconSize)
+
+        // App icons are loaded at a fixed size, so larger previews (file properties, shortcut
+        // preview) need their own loader to avoid an upscaled, blurry icon.
+        private val largeAppIconFetcherFactory by lazy {
+            createAppIconFetcherFactory(context.dpToDimensionPixelSize(LARGE_APP_ICON_SIZE_DP))
         }
+
+        private fun createAppIconFetcherFactory(iconSize: Int): AppIconFetcher.Factory<Path> =
+            object : AppIconFetcher.Factory<Path>(iconSize, context) {
+                override fun getApplicationInfo(data: Path): Pair<ApplicationInfo, Closeable?> {
+                    val (packageInfo, closeable) =
+                        context.packageManager.getPackageArchiveInfoCompat(data, 0)
+                    val applicationInfo = packageInfo?.applicationInfo
+                    if (applicationInfo == null) {
+                        closeable?.close()
+                        throw IOException("ApplicationInfo is null")
+                    }
+                    return applicationInfo to closeable
+                }
+            }
 
         private val videoFrameFetcherFactory = object : VideoFrameFetcher.Factory<Path>() {
             override fun MediaMetadataRetriever.setDataSource(data: Path) {
@@ -194,10 +203,22 @@ class PathAttributesFetcher(
             data: Pair<Path, BasicFileAttributes>,
             options: Options,
             imageLoader: ImageLoader
-        ): Fetcher =
-            PathAttributesFetcher(
+        ): Fetcher {
+            val width = options.size.width
+            val appIconFetcherFactory = if (width is Dimension.Pixels && width.px > appIconSize) {
+                largeAppIconFetcherFactory
+            } else {
+                appIconFetcherFactory
+            }
+            return PathAttributesFetcher(
                 data, options, imageLoader, appIconFetcherFactory, videoFrameFetcherFactory,
                 pdfPageFetcherFactory
             )
+        }
+
+        companion object {
+            // The app icon preview in file properties.
+            private const val LARGE_APP_ICON_SIZE_DP = 96f
+        }
     }
 }

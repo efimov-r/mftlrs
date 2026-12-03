@@ -466,6 +466,7 @@
     <string name="file_properties_info_style">スタイル</string>
     <string name="file_properties_info_designer">デザイナー</string>
     <string name="file_properties_info_license">ライセンス</string>
+    <string name="file_properties_info_license_url">ライセンスURL</string>
     <string name="file_properties_info_glyphs">グリフ数</string>
     <string name="file_properties_info_axes">可変軸</string>
     <string name="file_properties_info_collection">コレクション内のフォント数</string>
@@ -565,7 +566,7 @@
     <string name="file_properties_media_date_time">撮影</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">場所</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f m</string>
     <string name="file_properties_image_equipment">カメラ</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">絞り</string>

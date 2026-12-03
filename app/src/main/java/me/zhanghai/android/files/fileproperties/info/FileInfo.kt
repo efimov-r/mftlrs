@@ -28,6 +28,7 @@ internal class InfoField(
     val errorText: InfoText? = null,
     val isMonospace: Boolean = false,
     val location: Pair<Double, Double>? = null, // «На карте»
+    val maxLines: Int = Int.MAX_VALUE,
 )
 
 internal sealed interface InfoText {
@@ -72,7 +73,8 @@ internal fun field(
     errorText: InfoText? = null,
     isMonospace: Boolean = false,
     location: Pair<Double, Double>? = null,
-): InfoField = InfoField(res(label), text, copyText, supportingText, errorText, isMonospace, location)
+    maxLines: Int = Int.MAX_VALUE,
+): InfoField = InfoField(res(label), text, copyText, supportingText, errorText, isMonospace, location, maxLines)
 
 // Поле с текстом из файла, если он есть: копируется как есть
 internal fun MutableList<InfoField>.addText(@StringRes label: Int, text: String?, isCopyable: Boolean = true) {

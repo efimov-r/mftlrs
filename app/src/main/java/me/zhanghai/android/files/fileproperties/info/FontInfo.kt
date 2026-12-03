@@ -10,8 +10,8 @@ import me.zhanghai.android.files.file.FileItem
 import java.util.zip.Inflater
 
 // Раздел «Шрифт»: TrueType и OpenType, коллекция TTC (первый шрифт и число шрифтов), WOFF (таблицы сжаты zlib). Из
-// таблиц — name (семейство, начертание, версия, дизайнер, лицензия, авторское право), maxp (глифы), fvar (оси
-// переменного шрифта). Файл не читается целиком: только оглавление и эти таблицы
+// таблиц — name (семейство, начертание, версия, дизайнер, лицензия и ссылка на неё, авторское право), maxp (глифы), fvar
+// (оси переменного шрифта). Файл не читается целиком: только оглавление и эти таблицы
 internal object FontInfoReader : FileInfoReader {
     override suspend fun read(file: FileItem): List<InfoField> {
         val metadata = file.path.useChannel { channel ->
@@ -24,7 +24,15 @@ internal object FontInfoReader : FileInfoReader {
             addText(R.string.file_properties_info_style, metadata.style, isCopyable = false)
             addText(R.string.file_properties_apk_version, metadata.version, isCopyable = false)
             addText(R.string.file_properties_info_designer, metadata.designer)
-            addText(R.string.file_properties_info_license, metadata.license?.take(MAX_LICENSE_LENGTH))
+            metadata.license?.let { license -> // у шрифтов Windows — абзац EULA, бывает и весь текст OFL
+                this += field(
+                    label = R.string.file_properties_info_license,
+                    text = plain(license),
+                    copyText = license,
+                    maxLines = LICENSE_MAX_LINES,
+                )
+            }
+            addText(R.string.file_properties_info_license_url, metadata.licenseUrl)
             addText(R.string.file_properties_image_copyright, metadata.copyright)
             addNumber(R.string.file_properties_info_glyphs, metadata.glyphs?.toLong())
             if (metadata.axes.isNotEmpty()) {
@@ -43,6 +51,7 @@ internal data class FontMetadata(
     val version: String?,
     val designer: String?,
     val license: String?,
+    val licenseUrl: String?,
     val copyright: String?,
     val glyphs: Int?,
     val axes: List<String>,
@@ -96,6 +105,8 @@ private fun readWoff(read: (Long, Int) -> ByteArray): FontMetadata? {
     return fontMetadata("WOFF", ::table)
 }
 
+// Записи таблицы name по nameID: 0 — авторское право, 1/16 — семейство, 2/17 — начертание, 5 — версия, 8/9 — дизайнер,
+// 13 — описание лицензии, 14 — ссылка на лицензию
 private fun fontMetadata(format: String, table: (String) -> ByteArray?): FontMetadata {
     val names = table("name")?.let { parseFontNames(it) }.orEmpty()
     val glyphs = table("maxp")?.takeIf { it.size >= 6 }?.u16(4)
@@ -108,6 +119,7 @@ private fun fontMetadata(format: String, table: (String) -> ByteArray?): FontMet
         version = names[5]?.removePrefix("Version ")?.removePrefix("version "),
         designer = names[9] ?: names[8],
         license = names[13],
+        licenseUrl = names[14],
         copyright = names[0],
         glyphs = glyphs,
         axes = axes,
@@ -186,4 +198,4 @@ private fun ByteArray.tag(offset: Int): String = String(this, offset, 4, Charset
 
 private const val MAX_TABLE_SIZE = 4L * 1024 * 1024
 
-private const val MAX_LICENSE_LENGTH = 500
+private const val LICENSE_MAX_LINES = 3

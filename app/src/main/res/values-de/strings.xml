@@ -494,6 +494,7 @@
     <string name="file_properties_info_style">Schnitt</string>
     <string name="file_properties_info_designer">Designer</string>
     <string name="file_properties_info_license">Lizenz</string>
+    <string name="file_properties_info_license_url">Lizenz-URL</string>
     <string name="file_properties_info_glyphs">Glyphen</string>
     <string name="file_properties_info_axes">Variable Achsen</string>
     <string name="file_properties_info_collection">Schriften in der Sammlung</string>
@@ -593,7 +594,7 @@
     <string name="file_properties_media_date_time">Aufgenommen am</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">Ort</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f m</string>
     <string name="file_properties_image_equipment">Kamera</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">Blende</string>

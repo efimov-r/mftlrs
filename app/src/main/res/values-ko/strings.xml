@@ -466,6 +466,7 @@
     <string name="file_properties_info_style">스타일</string>
     <string name="file_properties_info_designer">디자이너</string>
     <string name="file_properties_info_license">라이선스</string>
+    <string name="file_properties_info_license_url">라이선스 URL</string>
     <string name="file_properties_info_glyphs">글리프 수</string>
     <string name="file_properties_info_axes">가변 축</string>
     <string name="file_properties_info_collection">컬렉션의 글꼴 수</string>
@@ -565,7 +566,7 @@
     <string name="file_properties_media_date_time">촬영된 시각</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">위치</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f m</string>
     <string name="file_properties_image_equipment">카메라</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">조리개 값</string>

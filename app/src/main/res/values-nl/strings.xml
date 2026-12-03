@@ -494,6 +494,7 @@
     <string name="file_properties_info_style">Stijl</string>
     <string name="file_properties_info_designer">Ontwerper</string>
     <string name="file_properties_info_license">Licentie</string>
+    <string name="file_properties_info_license_url">Licentie-URL</string>
     <string name="file_properties_info_glyphs">Glyphs</string>
     <string name="file_properties_info_axes">Variabele assen</string>
     <string name="file_properties_info_collection">Lettertypen in collectie</string>
@@ -593,7 +594,7 @@
     <string name="file_properties_media_date_time">Genomen op</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">Locatie</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f m</string>
     <string name="file_properties_image_equipment">Camera</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">Diafragma</string>

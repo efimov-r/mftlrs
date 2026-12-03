@@ -521,6 +521,7 @@
     <string name="file_properties_info_style">Stile</string>
     <string name="file_properties_info_designer">Designer</string>
     <string name="file_properties_info_license">Licenza</string>
+    <string name="file_properties_info_license_url">URL della licenza</string>
     <string name="file_properties_info_glyphs">Glifi</string>
     <string name="file_properties_info_axes">Assi variabili</string>
     <string name="file_properties_info_collection">Caratteri nella raccolta</string>
@@ -620,7 +621,7 @@
     <string name="file_properties_media_date_time">Scattata il</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">Posizione</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f m</string>
     <string name="file_properties_image_equipment">Fotocamera</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">Apertura</string>

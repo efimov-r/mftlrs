@@ -494,6 +494,7 @@
     <string name="file_properties_info_style">Stílus</string>
     <string name="file_properties_info_designer">Tervező</string>
     <string name="file_properties_info_license">Licenc</string>
+    <string name="file_properties_info_license_url">Licenc hivatkozása</string>
     <string name="file_properties_info_glyphs">Glifák</string>
     <string name="file_properties_info_axes">Változó tengelyek</string>
     <string name="file_properties_info_collection">Betűtípusok a gyűjteményben</string>
@@ -593,7 +594,7 @@
     <string name="file_properties_media_date_time">Készítés ideje</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">Hely</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f m</string>
     <string name="file_properties_image_equipment">Kamera</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">Apertúra</string>

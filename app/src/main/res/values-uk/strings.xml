@@ -552,6 +552,7 @@
     <string name="file_properties_info_style">Накреслення</string>
     <string name="file_properties_info_designer">Дизайнер</string>
     <string name="file_properties_info_license">Ліцензія</string>
+    <string name="file_properties_info_license_url">Посилання на ліцензію</string>
     <string name="file_properties_info_glyphs">Гліфи</string>
     <string name="file_properties_info_axes">Осі варіативності</string>
     <string name="file_properties_info_collection">Шрифтів у колекції</string>
@@ -651,7 +652,7 @@
     <string name="file_properties_media_date_time">Знято</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">Розташування</string>
-    <string name="file_properties_image_gps_altitude_format">%1$,.3f м</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.0f м</string>
     <string name="file_properties_image_equipment">Камера</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">Апертура</string>
