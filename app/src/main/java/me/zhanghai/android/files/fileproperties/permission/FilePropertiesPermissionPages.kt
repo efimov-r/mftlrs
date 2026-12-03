@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -82,7 +81,6 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.util.Success
-import me.zhanghai.android.files.util.valueCompat
 
 // Страницы раздела «Права» поверх «Свойств» (были SetOwnerDialogFragment, SetGroupDialogFragment,
 // SetModeDialogFragment, SetSeLinuxContextDialogFragment, потом диалоги). ОК запускает задачу FileJobService, если
@@ -111,12 +109,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val viewModel: SetPrincipalViewModel = viewModel {
-            when (type) {
-                PrincipalType.OWNER -> SetOwnerViewModel()
-                PrincipalType.GROUP -> SetGroupViewModel()
-            }
-        }
+        val viewModel = viewModel { SetPrincipalViewModel(type) }
         val attributes = file.attributes as PosixFileAttributes
         val filePrincipal = when (type) {
             PrincipalType.OWNER -> attributes.owner()!!
@@ -124,14 +117,14 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
         }
         val filePrincipalId = filePrincipal.id
         val isFirstShow = remember(viewModel) {
-            val isFirst = viewModel.selectionLiveData.value == null
-            if (isFirst) viewModel.selectionLiveData.value = filePrincipalId
+            val isFirst = viewModel.selectedId.value == null
+            if (isFirst) viewModel.select(filePrincipalId)
             isFirst
         }
         var isScrollPending by rememberMftlrsPageState("isScrollPending") { isFirstShow }
-        val selectedId by viewModel.selectionLiveData.observeAsState()
-        val stateful by viewModel.filteredPrincipalListLiveData.observeAsState()
-        val filterState = rememberMftlrsPageTextFieldState("filter", viewModel.filter)
+        val selectedId by viewModel.selectedId.collectAsState()
+        val stateful by viewModel.filteredPrincipals.collectAsState()
+        val filterState = rememberMftlrsPageTextFieldState("filter", viewModel.filter.value)
         var isRecursive by rememberMftlrsPageState("isRecursive") { false }
         // null — ещё не раскрывали: при первом показе раскроется раздел с текущим
         var expandedSections by rememberMftlrsPageState<Set<PrincipalSection>?>("expandedSections") { null }
@@ -145,7 +138,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
         }
 
         LaunchedEffect(filterState) {
-            snapshotFlow { filterState.text.toString() }.collect { viewModel.filter = it }
+            snapshotFlow { filterState.text.toString() }.collect { viewModel.setFilter(it) }
         }
         LaunchedEffect(principals) {
             if (principals == null || expandedSections != null || isFiltering) return@LaunchedEffect
@@ -162,12 +155,12 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
 
         val confirm = confirm@{
             back()
-            val id = viewModel.selectionLiveData.valueCompat
+            val id = viewModel.selectedId.value ?: return@confirm
             if (!isRecursive && id == filePrincipalId) return@confirm
             val name = if (id == filePrincipalId) {
                 filePrincipal.name?.toByteString()
             } else {
-                val principals = (viewModel.principalListStateful as? Success)?.value ?: return@confirm
+                val principals = (viewModel.principals.value as? Success)?.value ?: return@confirm
                 (principals.find { it.id == id } ?: return@confirm).name?.toByteString()
             }
             when (type) {
@@ -223,7 +216,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
                                             null
                                         },
                                     ) {
-                                        viewModel.selectionLiveData.value = principal.id
+                                        viewModel.select(principal.id)
                                     }
                                 }
                             }

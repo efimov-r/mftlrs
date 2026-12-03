@@ -48,7 +48,7 @@ app/src/main/
 │   ├── viewer/          — просмотр картинок, текстовый редактор, «Сохранить как»
 │   ├── ftpserver/       — встроенный FTP-сервер и плитка в шторке
 │   ├── settings/        — все ключи настроек (Settings.kt), их значения (FileSortOptions, FileViewType…), экраны настроек
-│   ├── file/            — FileItem, MIME-типы, расширения Path и FileItem, PathObserver, FileProvider
+│   ├── file/            — FileItem, MIME-типы, расширения Path и FileItem, слежение за путём (observeChanges), FileProvider
 │   ├── ui/              — общий UI: compose/ — элементы Mftlrs*; page/ — окна и страницы (стек, панель или диалог по ширине); theme/ — MftlrsTheme и night/ (ночной режим); view/ — старые свои View и адаптеры
 │   ├── coil/            — миниатюры: картинки, видео, PDF, иконки APK
 │   ├── util/, compat/   — расширения, обёртки над API разных версий Android

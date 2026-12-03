@@ -6,9 +6,12 @@
 
 package me.zhanghai.android.files.app
 
-import android.os.AsyncTask
 import android.webkit.WebView
 import jcifs.context.SingletonContext
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
@@ -51,11 +54,13 @@ private fun initializeWebViewDebugging() {
     }
 }
 
+// A one-off background start for the app's lifetime: nothing to cancel, hence GlobalScope.
+@OptIn(DelicateCoroutinesApi::class)
 private fun initializeFileSystemProviders() {
     FileSystemProviders.install()
     FileSystemProviders.overflowWatchEvents = true
     // SingletonContext.init() calls NameServiceClientImpl.initCache() which connects to network.
-    AsyncTask.THREAD_POOL_EXECUTOR.execute {
+    GlobalScope.launch(Dispatchers.IO) {
         SingletonContext.init(
             Properties().apply {
                 setProperty("jcifs.netbios.cachePolicy", "0")
