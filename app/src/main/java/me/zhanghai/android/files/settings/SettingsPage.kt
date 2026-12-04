@@ -1,0 +1,490 @@
+/*
+ * Copyright (c) 2026 mftlrs contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.settings
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.icu.text.ListFormatter
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings as AndroidSettings
+import android.text.TextUtils
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.core.app.LocaleManagerCompat
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.parcelize.Parcelize
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.compat.LocaleConfigCompat
+import me.zhanghai.android.files.file.toUserFriendlyString
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
+import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
+import me.zhanghai.android.files.provider.root.RootStrategy
+import me.zhanghai.android.files.storage.StorageListActivity
+import me.zhanghai.android.files.terminal.Termux
+import me.zhanghai.android.files.ui.compose.MftlrsGroupHeader
+import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
+import me.zhanghai.android.files.ui.compose.MftlrsSelectRow
+import me.zhanghai.android.files.ui.compose.MftlrsSwitchRow
+import me.zhanghai.android.files.ui.compose.MftlrsTextRow
+import me.zhanghai.android.files.ui.page.MftlrsPage
+import me.zhanghai.android.files.ui.page.MftlrsPageHeight
+import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
+import me.zhanghai.android.files.ui.page.PagePreview
+import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
+import me.zhanghai.android.files.ui.theme.night.NightMode
+import me.zhanghai.android.files.ui.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.createAppNotificationSettings
+import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.toList
+import me.zhanghai.android.files.util.valueCompat
+import java.util.Locale
+
+private val BOTTOM_PADDING = 8.dp
+
+// Обрезка имени: TruncateAt.END_SMALL скрыт и в списке не показывается
+private val FILE_NAME_ELLIPSIZES = listOf(
+    TextUtils.TruncateAt.START,
+    TextUtils.TruncateAt.MIDDLE,
+    TextUtils.TruncateAt.END,
+    TextUtils.TruncateAt.MARQUEE,
+)
+
+// Настройки — страница стека мест главного экрана и единственная страница SettingsActivity (вход извне). FULL,
+// прокрутка своя. Значения читаются из Settings и пишутся туда сразу
+@Parcelize
+internal data object SettingsPage : MftlrsPage {
+    @Composable
+    override fun title(): String = stringResource(R.string.settings_title)
+
+    override fun height(isWide: Boolean): MftlrsPageHeight = MftlrsPageHeight.FULL
+
+    @Composable
+    override fun MftlrsPageScope.Content() {
+        val context = LocalContext.current
+        val activity = requireNotNull(LocalActivity.current)
+        val scrollState = rememberMftlrsPageObject("scroll") { ScrollState(0) } // переживает переезд панель ↔ диалог
+
+        // Разрешения, Termux и язык (Android 13+) меняют в других приложениях — перечитать при возврате. Не при первом
+        // показе: уже прочитано, а запросы к системе — лишние миллисекунды во втором кадре сдвига
+        var returnCount by remember { mutableIntStateOf(0) }
+        var wasPaused by remember { mutableStateOf(false) }
+        LifecycleResumeEffect(Unit) {
+            if (wasPaused) returnCount++
+            onPauseOrDispose { wasPaused = true }
+        }
+        LaunchedEffect(Unit) { ArchiveEncodings.load() } // заранее, в фоне: страница кодировок откроется сразу со списком
+        val recommendations = remember(returnCount) { readRecommendations(context) }
+        val locale = remember(returnCount) { applicationLocaleTag }
+        val localeOptions = remember { if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) supportedLocaleTags(context) else null }
+
+        val nightMode by Settings.NIGHT_MODE.observeAsState(Settings.NIGHT_MODE.valueCompat)
+        val fileNameEllipsize by Settings.FILE_NAME_ELLIPSIZE.observeAsState(Settings.FILE_NAME_ELLIPSIZE.valueCompat)
+        val defaultDirectory by Settings.FILE_LIST_DEFAULT_DIRECTORY.observeAsState(
+            Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
+        )
+        val navigationRoots by NavigationRootMapLiveData.observeAsState(NavigationRootMapLiveData.valueCompat)
+        val storages by Settings.STORAGES.observeAsState(Settings.STORAGES.valueCompat)
+        val standardDirectories by StandardDirectoriesLiveData.observeAsState(StandardDirectoriesLiveData.valueCompat)
+        val bookmarkDirectories by Settings.BOOKMARK_DIRECTORIES.observeAsState(Settings.BOOKMARK_DIRECTORIES.valueCompat)
+        val rootStrategy by Settings.ROOT_STRATEGY.observeAsState(Settings.ROOT_STRATEGY.valueCompat)
+        val archiveEncoding by Settings.ARCHIVE_FILE_NAME_ENCODING.observeAsState(
+            Settings.ARCHIVE_FILE_NAME_ENCODING.valueCompat
+        )
+        val openApkDefaultAction by Settings.OPEN_APK_DEFAULT_ACTION.observeAsState(
+            Settings.OPEN_APK_DEFAULT_ACTION.valueCompat
+        )
+        val isReadRemoteFilesForThumbnail by Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.observeAsState(
+            Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.valueCompat
+        )
+        val rootBackActionNarrow by Settings.ROOT_BACK_ACTION_NARROW.observeAsState(
+            Settings.ROOT_BACK_ACTION_NARROW.valueCompat
+        )
+        val rootBackActionWide by Settings.ROOT_BACK_ACTION_WIDE.observeAsState(
+            Settings.ROOT_BACK_ACTION_WIDE.valueCompat
+        )
+
+        val pickDefaultDirectoryLauncher = rememberLauncherForActivityResult(FileListActivity.OpenDirectoryContract()) {
+            if (it != null) Settings.FILE_LIST_DEFAULT_DIRECTORY.putValue(it)
+        }
+        val requestTermuxPermissionLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            // Android больше не показывает окно (два отказа) — разрешение mftlrs в «О приложении»
+            if (!isGranted && !activity.shouldShowRequestPermissionRationale(Termux.PERMISSION_RUN_COMMAND)) {
+                context.startActivitySafe(
+                    Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                )
+            }
+        }
+
+        val state = SettingsUiState(
+            recommendations = recommendations,
+            locale = locale,
+            localeOptions = localeOptions,
+            nightMode = nightMode,
+            fileNameEllipsize = fileNameEllipsize,
+            defaultDirectoryText = navigationRoots[defaultDirectory]?.getName(context)
+                ?: defaultDirectory.toUserFriendlyString(),
+            storagesText = listText(
+                storages.filter { it.isVisible }.map { it.getName(context) },
+                stringResource(R.string.settings_storages_summary_empty),
+            ),
+            standardDirectoriesText = listText(
+                standardDirectories.filter { it.isEnabled }.map { it.getTitle(context) },
+                stringResource(R.string.settings_standard_directories_summary_empty),
+            ),
+            bookmarkDirectoriesText = listText(
+                bookmarkDirectories.map { it.name },
+                stringResource(R.string.settings_bookmark_directories_summary_empty),
+            ),
+            rootStrategy = rootStrategy,
+            archiveEncodingText = remember(archiveEncoding) { ArchiveEncodings.displayName(archiveEncoding) },
+            openApkDefaultAction = openApkDefaultAction,
+            isReadRemoteFilesForThumbnail = isReadRemoteFilesForThumbnail,
+            rootBackActionNarrow = rootBackActionNarrow,
+            rootBackActionWide = rootBackActionWide,
+        )
+
+        SettingsPageContent(
+            state = state,
+            scrollState = scrollState,
+            bottomInset = contentPadding.calculateBottomPadding(),
+            onAction = { action ->
+                when (action) {
+                    is SettingsAction.OpenRecommendation -> when (action.recommendation) {
+                        SettingsRecommendation.NOTIFICATION_PERMISSION ->
+                            context.startActivitySafe(Intent::class.createAppNotificationSettings())
+                        SettingsRecommendation.TERMUX_INSTALL -> context.startActivitySafe(Termux.createInstallIntent())
+                        SettingsRecommendation.TERMUX_PERMISSION ->
+                            requestTermuxPermissionLauncher.launch(Termux.PERMISSION_RUN_COMMAND)
+                        SettingsRecommendation.TERMUX_STORAGE ->
+                            Termux.openWithCommand(Termux.SETUP_STORAGE_COMMAND, R.string.termux_command_copied, context)
+                        SettingsRecommendation.TERMUX_EXTERNAL_APPS -> Termux.openWithCommand(
+                            Termux.ALLOW_EXTERNAL_APPS_COMMAND, R.string.termux_command_copied, context
+                        )
+                    }
+                    // Системный выбор языка лучше знает языки, чем свой список
+                    SettingsAction.OpenLocaleSettings -> context.startActivitySafe(
+                        Intent(AndroidSettings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                    )
+                    is SettingsAction.SetLocale -> AppCompatDelegate.setApplicationLocales(
+                        if (action.tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(action.tag)
+                    )
+                    is SettingsAction.SetNightMode -> {
+                        Settings.NIGHT_MODE.putValue(action.nightMode)
+                        NightModeHelper.sync() // пересоздаёт Activity, страница остаётся
+                    }
+                    is SettingsAction.SetFileNameEllipsize -> Settings.FILE_NAME_ELLIPSIZE.putValue(action.ellipsize)
+                    SettingsAction.PickDefaultDirectory -> pickDefaultDirectoryLauncher.launch(defaultDirectory)
+                    SettingsAction.OpenStorages -> context.startActivitySafe(StorageListActivity::class.createIntent())
+                    SettingsAction.OpenStandardDirectories ->
+                        context.startActivitySafe(StandardDirectoryListActivity::class.createIntent())
+                    SettingsAction.OpenBookmarkDirectories ->
+                        context.startActivitySafe(BookmarkDirectoryListActivity::class.createIntent())
+                    // Смена во время файловых операций может их сломать — сначала вопрос
+                    is SettingsAction.SetRootStrategy -> if (FileJobService.runningJobCount > 0) {
+                        open(ChangeRootStrategyPage(action.rootStrategy))
+                    } else {
+                        Settings.ROOT_STRATEGY.putValue(action.rootStrategy)
+                    }
+                    SettingsAction.OpenArchiveEncoding -> open(ArchiveEncodingPage)
+                    is SettingsAction.SetOpenApkDefaultAction -> Settings.OPEN_APK_DEFAULT_ACTION.putValue(action.action)
+                    is SettingsAction.SetReadRemoteFilesForThumbnail ->
+                        Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.putValue(action.isEnabled)
+                    is SettingsAction.SetRootBackAction -> if (action.isWide) {
+                        Settings.ROOT_BACK_ACTION_WIDE.putValue(action.action)
+                    } else {
+                        Settings.ROOT_BACK_ACTION_NARROW.putValue(action.action)
+                    }
+                }
+            },
+        )
+    }
+}
+
+// Пункты «Рекомендаций»: каждый виден, пока его шаг не сделан. Termux не установлен — «Установить», установлен — шаги
+// настройки
+internal enum class SettingsRecommendation(@StringRes val titleRes: Int) {
+    NOTIFICATION_PERMISSION(R.string.settings_notification_permission_title),
+    TERMUX_INSTALL(R.string.settings_termux_install_title),
+    TERMUX_PERMISSION(R.string.settings_termux_permission_title),
+    TERMUX_STORAGE(R.string.settings_termux_storage_title),
+    TERMUX_EXTERNAL_APPS(R.string.settings_termux_external_apps_title),
+}
+
+// Что показывает страница: значения — готовыми строками или enum, язык — тегом ("" — системный)
+internal data class SettingsUiState(
+    val recommendations: List<SettingsRecommendation>,
+    val locale: String,
+    val localeOptions: List<String>?, // до Android 13 — свой список, с 13 — системный экран (null)
+    val nightMode: NightMode,
+    val fileNameEllipsize: TextUtils.TruncateAt,
+    val defaultDirectoryText: String,
+    val storagesText: String,
+    val standardDirectoriesText: String,
+    val bookmarkDirectoriesText: String,
+    val rootStrategy: RootStrategy,
+    val archiveEncodingText: String,
+    val openApkDefaultAction: OpenApkDefaultAction,
+    val isReadRemoteFilesForThumbnail: Boolean,
+    val rootBackActionNarrow: RootBackAction,
+    val rootBackActionWide: RootBackAction,
+)
+
+internal sealed interface SettingsAction {
+    data class OpenRecommendation(val recommendation: SettingsRecommendation) : SettingsAction
+    data object OpenLocaleSettings : SettingsAction
+    data class SetLocale(val tag: String) : SettingsAction
+    data class SetNightMode(val nightMode: NightMode) : SettingsAction
+    data class SetFileNameEllipsize(val ellipsize: TextUtils.TruncateAt) : SettingsAction
+    data object PickDefaultDirectory : SettingsAction
+    data object OpenStorages : SettingsAction
+    data object OpenStandardDirectories : SettingsAction
+    data object OpenBookmarkDirectories : SettingsAction
+    data class SetRootStrategy(val rootStrategy: RootStrategy) : SettingsAction
+    data object OpenArchiveEncoding : SettingsAction
+    data class SetOpenApkDefaultAction(val action: OpenApkDefaultAction) : SettingsAction
+    data class SetReadRemoteFilesForThumbnail(val isEnabled: Boolean) : SettingsAction
+    data class SetRootBackAction(val isWide: Boolean, val action: RootBackAction) : SettingsAction
+}
+
+@Composable
+private fun SettingsPageContent(
+    state: SettingsUiState,
+    scrollState: ScrollState,
+    bottomInset: Dp, // под панель навигации: прокрутка уходит под неё
+    onAction: (SettingsAction) -> Unit,
+) {
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(bottom = BOTTOM_PADDING + bottomInset),
+    ) {
+        // Рекомендации — только если есть что сделать
+        val hasRecommendations = state.recommendations.isNotEmpty()
+        if (hasRecommendations) {
+            MftlrsGroupHeader(stringResource(R.string.settings_recommendations_title), hasDivider = false)
+            for (recommendation in state.recommendations) {
+                MftlrsTextRow(
+                    text = stringResource(recommendation.titleRes),
+                    onClick = { onAction(SettingsAction.OpenRecommendation(recommendation)) },
+                    supportingText = recommendationSummary(recommendation),
+                )
+            }
+        }
+
+        MftlrsGroupHeader(stringResource(R.string.settings_interface_title), hasDivider = hasRecommendations)
+        val localeTitle = stringResource(R.string.settings_locale_title)
+        if (state.localeOptions != null) {
+            MftlrsSelectRow(
+                text = localeTitle,
+                options = state.localeOptions,
+                selected = state.locale,
+                label = { localeName(it, context) },
+                onSelect = { onAction(SettingsAction.SetLocale(it)) },
+            )
+        } else {
+            MftlrsNavigationRow(localeTitle, localeName(state.locale, context)) {
+                onAction(SettingsAction.OpenLocaleSettings)
+            }
+        }
+        val nightModeLabels = stringArrayResource(R.array.settings_night_mode_entries)
+        MftlrsSelectRow(
+            text = stringResource(R.string.settings_night_mode_title),
+            options = NightMode.entries,
+            selected = state.nightMode,
+            label = { nightModeLabels[it.ordinal] },
+            onSelect = { onAction(SettingsAction.SetNightMode(it)) },
+        )
+        val ellipsizeLabels = stringArrayResource(R.array.settings_file_name_ellipsize_entries)
+        MftlrsSelectRow(
+            text = stringResource(R.string.settings_file_name_ellipsize_title),
+            options = FILE_NAME_ELLIPSIZES,
+            selected = state.fileNameEllipsize,
+            label = { ellipsizeLabels[it.ordinal] },
+            onSelect = { onAction(SettingsAction.SetFileNameEllipsize(it)) },
+        )
+
+        MftlrsGroupHeader(stringResource(R.string.settings_behavior_title))
+        MftlrsNavigationRow(stringResource(R.string.settings_default_directory_title), state.defaultDirectoryText) {
+            onAction(SettingsAction.PickDefaultDirectory)
+        }
+        MftlrsNavigationRow(stringResource(R.string.settings_storages_title), state.storagesText) {
+            onAction(SettingsAction.OpenStorages)
+        }
+        MftlrsNavigationRow(stringResource(R.string.settings_standard_directories_title), state.standardDirectoriesText) {
+            onAction(SettingsAction.OpenStandardDirectories)
+        }
+        MftlrsNavigationRow(stringResource(R.string.settings_bookmark_directories_title), state.bookmarkDirectoriesText) {
+            onAction(SettingsAction.OpenBookmarkDirectories)
+        }
+        val rootStrategyLabels = stringArrayResource(R.array.settings_root_strategy_entries)
+        MftlrsSelectRow(
+            text = stringResource(R.string.settings_root_strategy_title),
+            options = RootStrategy.entries,
+            selected = state.rootStrategy,
+            label = { rootStrategyLabels[it.ordinal] },
+            onSelect = { onAction(SettingsAction.SetRootStrategy(it)) },
+        )
+        MftlrsNavigationRow(stringResource(R.string.settings_archive_file_name_encoding_title), state.archiveEncodingText) {
+            onAction(SettingsAction.OpenArchiveEncoding)
+        }
+        val openApkLabels = stringArrayResource(R.array.settings_open_apk_default_action_entries)
+        MftlrsSelectRow(
+            text = stringResource(R.string.settings_open_apk_default_action_title),
+            options = OpenApkDefaultAction.entries,
+            selected = state.openApkDefaultAction,
+            label = { openApkLabels[it.ordinal] },
+            onSelect = { onAction(SettingsAction.SetOpenApkDefaultAction(it)) },
+        )
+        MftlrsSwitchRow(
+            text = stringResource(R.string.settings_read_remote_files_for_thumbnail_title),
+            isChecked = state.isReadRemoteFilesForThumbnail,
+            onCheckedChange = { onAction(SettingsAction.SetReadRemoteFilesForThumbnail(it)) },
+        )
+
+        MftlrsGroupHeader(stringResource(R.string.settings_root_back_action_title))
+        val rootBackLabels = stringArrayResource(R.array.settings_root_back_action_entries)
+        MftlrsSelectRow(
+            text = stringResource(R.string.settings_root_back_action_narrow_title),
+            options = RootBackAction.entries,
+            selected = state.rootBackActionNarrow,
+            label = { rootBackLabels[it.ordinal] },
+            onSelect = { onAction(SettingsAction.SetRootBackAction(isWide = false, action = it)) },
+        )
+        MftlrsSelectRow(
+            text = stringResource(R.string.settings_root_back_action_wide_title),
+            options = RootBackAction.entries,
+            selected = state.rootBackActionWide,
+            label = { rootBackLabels[it.ordinal] },
+            onSelect = { onAction(SettingsAction.SetRootBackAction(isWide = true, action = it)) },
+        )
+    }
+}
+
+// Пояснение пункта; у уведомлений — тот же текст, что в окне объяснения, и что сделать
+@Composable
+private fun recommendationSummary(recommendation: SettingsRecommendation): String =
+    when (recommendation) {
+        SettingsRecommendation.NOTIFICATION_PERMISSION -> stringResource(R.string.permission_notification_message) +
+            "\n\n" + stringResource(R.string.settings_notification_permission_summary)
+        SettingsRecommendation.TERMUX_INSTALL -> stringResource(R.string.settings_termux_install_summary)
+        SettingsRecommendation.TERMUX_PERMISSION -> stringResource(R.string.settings_termux_permission_summary)
+        SettingsRecommendation.TERMUX_STORAGE -> stringResource(R.string.settings_termux_storage_summary)
+        SettingsRecommendation.TERMUX_EXTERNAL_APPS -> stringResource(R.string.settings_termux_external_apps_summary)
+    }
+
+private fun readRecommendations(context: Context): List<SettingsRecommendation> = buildList {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        add(SettingsRecommendation.NOTIFICATION_PERMISSION)
+    }
+    if (!Termux.isInstalled) {
+        add(SettingsRecommendation.TERMUX_INSTALL)
+    } else {
+        if (!Termux.hasRunCommandPermission) add(SettingsRecommendation.TERMUX_PERMISSION)
+        if (!Termux.hasStorageAccess) add(SettingsRecommendation.TERMUX_STORAGE)
+        if (!Termux.isExternalAppsAccepted) add(SettingsRecommendation.TERMUX_EXTERNAL_APPS)
+    }
+}
+
+// Язык приложения тегом; "" — как в системе
+private val applicationLocaleTag: String
+    get() = LocaleManagerCompat.getApplicationLocales(application).toList().firstOrNull()?.toLanguageTag() ?: ""
+
+private fun supportedLocaleTags(context: Context): List<String> =
+    listOf("") + LocaleConfigCompat(context).supportedLocales!!.toList()
+        .map { it.toLanguageTag() }
+        .sorted()
+
+// Название языка на нём самом, с заглавной буквы
+private fun localeName(tag: String, context: Context): String {
+    if (tag.isEmpty()) return context.getString(R.string.system_default)
+
+    val locale = Locale.forLanguageTag(tag)
+    return locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
+}
+
+private fun listText(names: List<String>, emptyText: String): String =
+    if (names.isNotEmpty()) ListFormatter.getInstance().format(names) else emptyText
+
+private val PREVIEW_STATE = SettingsUiState(
+    recommendations = listOf(SettingsRecommendation.TERMUX_INSTALL),
+    locale = "",
+    localeOptions = null,
+    nightMode = NightMode.FOLLOW_SYSTEM,
+    fileNameEllipsize = TextUtils.TruncateAt.MIDDLE,
+    defaultDirectoryText = "Внутренняя память",
+    storagesText = "Корневая папка, Внутренняя память",
+    standardDirectoriesText = "Камера, Документы, Загрузки, Фильмы, Музыка, Изображения",
+    bookmarkDirectoriesText = "Скриншоты",
+    rootStrategy = RootStrategy.AUTOMATIC,
+    archiveEncodingText = "UTF-8",
+    openApkDefaultAction = OpenApkDefaultAction.ASK,
+    isReadRemoteFilesForThumbnail = true,
+    rootBackActionNarrow = RootBackAction.ASK,
+    rootBackActionWide = RootBackAction.ASK,
+)
+
+// Панель снизу: под «Местами», с «←»
+@PreviewLightDark
+@Composable
+private fun SettingsPageSheetPreview() {
+    PagePreview(title = stringResource(R.string.settings_title), isDialog = false, hasBack = true) {
+        Box(modifier = Modifier.height(PAGE_PREVIEW_FULL_HEIGHT)) {
+            SettingsPageContent(PREVIEW_STATE, rememberScrollState(), 0.dp) {}
+        }
+    }
+}
+
+// Диалог поверх панели мест слева: первая страница окна, «✕»
+@PreviewLightDark
+@Composable
+private fun SettingsPageDialogPreview() {
+    PagePreview(title = stringResource(R.string.settings_title), isDialog = true) {
+        Box(modifier = Modifier.height(PAGE_PREVIEW_FULL_HEIGHT)) {
+            SettingsPageContent(PREVIEW_STATE.copy(recommendations = emptyList()), rememberScrollState(), 0.dp) {}
+        }
+    }
+}

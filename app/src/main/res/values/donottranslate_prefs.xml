@@ -36,61 +36,27 @@
     <string name="pref_key_ftp_server_writable">key_ftp_server_writable</string>
     <bool name="pref_default_value_ftp_server_writable">true</bool>
 
-    <string name="pref_key_locale">key_locale</string>
+    <!-- Значение enum-настройки — порядковый номер строкой (EnumSettingLiveData), подписи — массивы settings_*_entries
+      ~ в том же порядке (SettingsPage) -->
     <string name="pref_key_night_mode">key_night_mode</string>
     <string name="pref_default_value_night_mode">0</string>
-    <string-array name="pref_entry_values_night_mode">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
-        <item>4</item>
-    </string-array>
     <string name="pref_key_file_name_ellipsize">key_file_name_ellipsize</string>
     <string name="pref_default_value_file_name_ellipsize">1</string>
-    <string-array name="pref_entry_values_file_name_ellipsize">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
-    </string-array>
     <string name="pref_key_root_back_action_narrow">key_root_back_action_narrow</string>
     <string name="pref_key_root_back_action_wide">key_root_back_action_wide</string>
     <string name="pref_default_value_root_back_action">0</string>
-    <string-array name="pref_entry_values_root_back_action">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-    </string-array>
     <string name="pref_key_standard_directory_settings">key_standard_directories</string>
     <string name="pref_key_bookmark_directories">key_bookmark_directories</string>
     <string name="pref_key_root_strategy">key_root_strategy</string>
     <string name="pref_default_value_root_strategy">1</string>
-    <string-array name="pref_entry_values_root_strategy">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-    </string-array>
     <string name="pref_key_archive_file_name_encoding">key_archive_file_name_encoding</string>
     <string name="pref_default_value_archive_file_name_encoding">UTF-8</string>
     <string name="pref_key_open_apk_default_action">key_open_apk_default_action</string>
     <string name="pref_default_value_open_apk_default_action">2</string>
-    <string-array name="pref_entry_values_open_apk_default_action">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-    </string-array>
     <string name="pref_key_read_remote_files_for_thumbnail">key_read_remote_files_for_thumbnail</string>
     <bool name="pref_default_value_read_remote_files_for_thumbnail">true</bool>
     <string name="pref_key_notification_permission_request_count">key_notification_permission_request_count</string>
     <integer name="pref_default_value_notification_permission_request_count">0</integer>
-    <string name="pref_key_notification_permission">key_notification_permission</string>
     <string name="pref_key_termux_external_apps_accepted_install_time">key_termux_external_apps_accepted_install_time</string>
     <string name="pref_default_value_termux_external_apps_accepted_install_time">0</string>
-    <!-- Раздел «Рекомендации» и его пункты: не сохраняются, видимость — SettingsPreferenceFragment.onResume -->
-    <string name="pref_key_recommendations">key_recommendations</string>
-    <string name="pref_key_termux_install">key_termux_install</string>
-    <string name="pref_key_termux_permission">key_termux_permission</string>
-    <string name="pref_key_termux_storage">key_termux_storage</string>
-    <string name="pref_key_termux_external_apps">key_termux_external_apps</string>
 </resources>

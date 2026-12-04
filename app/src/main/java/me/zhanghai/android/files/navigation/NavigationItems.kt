@@ -24,7 +24,7 @@ import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.settings.SettingsPage
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
@@ -315,10 +315,7 @@ private val menuItems: List<NavigationItem>
             R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server,
             FtpServerActivity::class.createIntent()
         ),
-        IntentMenuItem(
-            R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
-            SettingsActivity::class.createIntent()
-        ),
+        PageMenuItem(R.drawable.settings_icon_white_24dp, R.string.navigation_settings, SettingsPage),
         PageMenuItem(R.drawable.about_icon_white_24dp, R.string.navigation_about, AboutPage)
     )
 

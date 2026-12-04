@@ -57,7 +57,6 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.fileproperties.FilePropertiesChildPageContent
 import me.zhanghai.android.files.fileproperties.filePropertiesChildPageHeight
-import me.zhanghai.android.files.fileproperties.rememberIsPageTransitionFinished
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -75,6 +74,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageInput
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.rememberIsMftlrsPageTransitionFinished
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
@@ -129,7 +129,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
         // null — ещё не раскрывали: при первом показе раскроется раздел с текущим
         var expandedSections by rememberMftlrsPageState<Set<PrincipalSection>?>("expandedSections") { null }
         val listState = rememberMftlrsPageObject("list") { LazyListState() }
-        val isListShown = rememberIsPageTransitionFinished()
+        val isListShown = rememberIsMftlrsPageTransitionFinished()
         val context = LocalContext.current
         val isFiltering = filterState.text.isNotEmpty()
         val principals = (stateful as? Success)?.value

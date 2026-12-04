@@ -199,7 +199,7 @@ private fun SymbolicLinkTargetItem(
         },
     )
     if (path.supportsSymbolicLinks && !path.fileSystem.isReadOnly) {
-        MftlrsNavigationRow(stringResource(R.string.file_properties_basic_change_symbolic_link_target), onEdit)
+        MftlrsNavigationRow(stringResource(R.string.file_properties_basic_change_symbolic_link_target), onClick = onEdit)
     }
 }
 

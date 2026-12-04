@@ -22,12 +22,12 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesChildPageContent
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.filePropertiesChildPageHeight
 import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
-import me.zhanghai.android.files.fileproperties.rememberIsPageTransitionFinished
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
+import me.zhanghai.android.files.ui.page.rememberIsMftlrsPageTransitionFinished
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.util.ParcelableParceler
 import java.util.Locale
@@ -50,7 +50,7 @@ internal data class PermissionListPage(
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val isListShown = rememberIsPageTransitionFinished()
+        val isListShown = rememberIsMftlrsPageTransitionFinished()
         val stateful = if (isListShown) {
             rememberFilePropertiesLoad("permissions", Unit) { readRequestedPermissions(apkPath) }
         } else {

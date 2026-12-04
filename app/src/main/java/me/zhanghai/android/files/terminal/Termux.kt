@@ -33,7 +33,7 @@ import me.zhanghai.android.files.util.valueCompat
 // «Открыть в Termux» — сразу в папке, через RUN_COMMAND (wiki Termux «RUN_COMMAND Intent»): нужны разрешение
 // RUN_COMMAND у mftlrs, доступ Termux к памяти и allow-external-apps в Termux. Пункт меню — только когда первые два
 // есть (isReady); allow-external-apps снаружи не проверить — отказ Termux приходит в ResultReceiver. Что не
-// настроено — пункты раздела «Рекомендации» в настройках (SettingsPreferenceFragment)
+// настроено — пункты раздела «Рекомендации» в настройках (SettingsPage)
 object Termux {
     private const val PACKAGE_NAME = "com.termux"
     const val PERMISSION_RUN_COMMAND = "com.termux.permission.RUN_COMMAND"

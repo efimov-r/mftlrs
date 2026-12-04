@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 // Ширина и форма всех меню: ⋮, меню файла (и в слое MftlrsContextMenuHost), меню крошки, меню в «Свойствах».
@@ -42,12 +43,14 @@ fun MftlrsDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    offset: DpOffset = DpOffset.Zero,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         modifier = modifier.width(MFTLRS_MENU_WIDTH),
+        offset = offset,
         shape = MFTLRS_MENU_SHAPE,
         content = content,
     )

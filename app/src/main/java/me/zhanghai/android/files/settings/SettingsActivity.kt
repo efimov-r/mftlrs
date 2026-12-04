@@ -6,87 +6,70 @@
 
 package me.zhanghai.android.files.settings
 
-import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.View
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
-import androidx.fragment.app.add
-import androidx.fragment.app.commit
-import kotlinx.parcelize.Parcelize
-import kotlinx.parcelize.WriteWith
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import me.zhanghai.android.files.app.AppActivity
-import me.zhanghai.android.files.ui.theme.night.NightModeHelper.OnNightModeChangedListener
-import me.zhanghai.android.files.util.BundleParceler
-import me.zhanghai.android.files.util.ParcelableArgs
-import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.getArgsOrNull
-import me.zhanghai.android.files.util.putArgs
-import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.ui.page.MftlrsPageContainer
+import me.zhanghai.android.files.ui.page.MftlrsPageStack
+import me.zhanghai.android.files.ui.theme.MftlrsTheme
+import me.zhanghai.android.files.util.layoutInNavigation
+import me.zhanghai.android.files.util.layoutInStatusBar
 
-class SettingsActivity : AppActivity(), OnNightModeChangedListener {
-    private var isRestarting = false
+private const val CLOSE_ANIMATION_MILLIS = 300L // уход панели снизу; диалог уходит быстрее
+
+// Вход в настройки извне (кнопка настроек приложения в системе): прозрачная Activity, внутри — тот же стек страниц,
+// что в панели мест, с SettingsPage; окно закрыли — Activity закрывается. В самом приложении настройки — страница
+// стека мест главного экрана
+class SettingsActivity : AppActivity() {
+    private val viewModel by viewModels<SettingsHostViewModel>()
+
+    private var windowInsets by mutableStateOf(Insets.NONE)
+    private var imeInset by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val args = intent.extras?.getArgsOrNull<Args>()
-        val savedInstanceState = savedInstanceState ?: args?.savedInstanceState
         super.onCreate(savedInstanceState)
 
-        // Calls ensureSubDecor().
-        findViewById<View>(android.R.id.content)
-        if (savedInstanceState == null) {
-            supportFragmentManager.commit { add<SettingsFragment>(android.R.id.content) }
+        val stack = viewModel.stack
+        if (!stack.isOpen) stack.reset(SettingsPage) // первый запуск или после выгрузки процесса
+        setContent {
+            MftlrsTheme {
+                MftlrsPageContainer(stack = stack, windowInsets = windowInsets, imeInset = imeInset)
+            }
+        }
+        // Как у FileListActivity: окно во весь экран, отступы под системные панели и клавиатуру — контейнеру
+        findViewById<View>(android.R.id.content).apply {
+            layoutInStatusBar = true
+            layoutInNavigation = true
+            setOnApplyWindowInsetsListener { view, insets ->
+                val insetsCompat = WindowInsetsCompat.toWindowInsetsCompat(insets, view)
+                windowInsets = insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars())
+                imeInset = insetsCompat.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                insets
+            }
+        }
+
+        lifecycleScope.launch {
+            stack.entries.first { it.isEmpty() }
+            delay(CLOSE_ANIMATION_MILLIS) // окно успевает уйти
+            finish()
         }
     }
+}
 
-    fun setApplicationLocalesPre33(locales: LocaleListCompat) {
-        // HACK: Prevent this activity from being recreated due to locale change.
-        delegate.onDestroy()
-        AppCompatDelegate.setApplicationLocales(locales)
-        restart()
-    }
-
-    override fun onNightModeChangedFromHelper(nightMode: Int) {
-        // ActivityCompat.recreate() may call ActivityRecreator.recreate() without calling
-        // Activity.recreate(), so we cannot simply override it. To work around this, we just
-        // manually call restart().
-        restart()
-    }
-
-    private fun restart() {
-        val savedInstanceState = Bundle().apply {
-            onSaveInstanceState(this)
-        }
-        finish()
-        val intent = SettingsActivity::class.createIntent().putArgs(Args(savedInstanceState))
-        startActivitySafe(intent)
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        isRestarting = true
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        return isRestarting || super.dispatchKeyEvent(event)
-    }
-
-    @SuppressLint("RestrictedApi")
-    override fun dispatchKeyShortcutEvent(event: KeyEvent): Boolean {
-        return isRestarting || super.dispatchKeyShortcutEvent(event)
-    }
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        return isRestarting || super.dispatchTouchEvent(event)
-    }
-
-    override fun dispatchTrackballEvent(event: MotionEvent): Boolean {
-        return isRestarting || super.dispatchTrackballEvent(event)
-    }
-
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
-        return isRestarting || super.dispatchGenericMotionEvent(event)
-    }
-
-    @Parcelize
-    class Args(val savedInstanceState: @WriteWith<BundleParceler> Bundle?) : ParcelableArgs
+// Стек страниц переживает пересоздание (поворот, тема, язык)
+internal class SettingsHostViewModel : ViewModel() {
+    val stack = MftlrsPageStack("settings")
 }

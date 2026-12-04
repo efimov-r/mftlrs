@@ -5,7 +5,8 @@
 
 package me.zhanghai.android.files.settings
 
-// «Назад» в корне главного экрана. Порядковый номер — значение в настройках (pref_entry_values_root_back_action)
+// «Назад» в корне главного экрана. Порядковый номер — значение в настройках и номер подписи в
+// settings_root_back_action_entries
 enum class RootBackAction {
     ASK,
     MINIMIZE,

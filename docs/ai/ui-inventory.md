@@ -7,13 +7,13 @@
 | Группа | Кол-во |
 |---|---|
 | Activity | 27 + база `AppActivity` (`AboutActivity` удалена 2026-11-28: «О программе» — страница стека мест) |
-| Fragment полноэкранные | 15 (2 без UI) |
-| PreferenceFragment | 3 + база |
-| DialogFragment | 14 + 1 база |
-| Свои Preference | 15 |
+| Fragment полноэкранные | 13 (2 без UI; `SettingsFragment` удалён 2026-12-04: настройки — страница `SettingsPage` на Compose) |
+| PreferenceFragment | 2 + база |
+| DialogFragment | 13 + 1 база |
+| Свои Preference | 8 |
 | Адаптеры | 4 + 5 баз в `ui/view/` |
 | Свои View и помощники в `ui/view/` | 33 + 5 на Compose в `ui/compose/` |
-| Разметка `res/` | layout 28, menu 2, XML настроек 2 |
+| Разметка `res/` | layout 27, menu 2, XML настроек 1 |
 
 Объём: Kotlin в пакете приложения — ~59 тыс. строк; пакеты с экранами (`filelist`, `storage`, `fileproperties`, `viewer`, `settings`, `navigation`, `ftpserver`, `about`) — ~17,5 тыс. вместе с ViewModel и моделями; `ui/` — ~4,3 тыс.; `layout`, `menu`, `xml` — ~4,6 тыс.
 
@@ -30,7 +30,7 @@
 | `FileListActivity` | `filelist` | нет: `setContent { FileListRoot }`, Compose целиком | лаунчер; открытие папок и архивов; выбор файла для других приложений (`GET_CONTENT`, `OPEN_DOCUMENT`, `CREATE_DOCUMENT`); ярлыки |
 | `TextEditorActivity` | `viewer.text` | `TextEditorFragment` | `VIEW` для `text/*`, JSON, XML и др. |
 | `ImageViewerActivity` | `viewer.image` | `ImageViewerFragment` | `VIEW` для `image/*` |
-| `SettingsActivity` | `settings` | `SettingsFragment` | меню; `APPLICATION_PREFERENCES` |
+| `SettingsActivity` | `settings` | нет: прозрачная, `setContent` — стек со страницей `SettingsPage` в `MftlrsPageContainer` | `APPLICATION_PREFERENCES`; в приложении настройки — страница стека мест, без этой Activity |
 | `StorageListActivity` | `storage` | `StorageListFragment` | настройки |
 | `StandardDirectoryListActivity` | `settings` | `StandardDirectoryListFragment` | настройки |
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
@@ -71,7 +71,7 @@
 
 ## Fragment
 
-### Полноэкранные (15)
+### Полноэкранные (13)
 
 Наследуют `androidx.fragment.app.Fragment`, разметка через ViewBinding.
 
@@ -79,7 +79,6 @@
 |---|---|---|---|
 | `TextEditorFragment` | `viewer.text` | `text_editor_fragment` | |
 | `ImageViewerFragment` | `viewer.image` | `image_viewer_fragment` | ViewPager2 + `ImageViewerAdapter` |
-| `SettingsFragment` | `settings` | `settings_fragment` | обёртка над `SettingsPreferenceFragment` |
 | `StorageListFragment` | `storage` | `storage_list_fragment` | перетаскивание (`advrecyclerview`) |
 | `StandardDirectoryListFragment` | `settings` | `standard_directory_list_fragment` | обёртка над `StandardDirectoryListPreferenceFragment` |
 | `BookmarkDirectoryListFragment` | `settings` | `bookmark_directory_list_fragment` | перетаскивание (`advrecyclerview`) |
@@ -92,17 +91,16 @@
 | `AddDocumentTreeFragment` | `storage` | — | без UI |
 | `AddExternalStorageShortcutFragment` | `storage` | — | без UI |
 
-### Настройки — PreferenceFragment (3)
+### Настройки — PreferenceFragment (2)
 
-Наследуют `ui/view/PreferenceFragmentCompat` (над `preferencex` от takisoft).
+Наследуют `ui/view/PreferenceFragmentCompat` (над `preferencex` от takisoft). Сами настройки — страница `SettingsPage` на Compose ([compose.md](compose.md)).
 
 | Fragment | Пакет | XML |
 |---|---|---|
-| `SettingsPreferenceFragment` | `settings` | `xml/settings.xml` |
 | `FtpServerPreferenceFragment` | `ftpserver` | `xml/ftp_server.xml` |
 | `StandardDirectoryListPreferenceFragment` | `settings` | строится в коде |
 
-## Диалоги — DialogFragment (14)
+## Диалоги — DialogFragment (13)
 
 Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`. Диалоги главного экрана, «Свойства» и их окна — страницы на Compose (`ui/page/`, [compose.md](compose.md)).
 
@@ -142,30 +140,29 @@
 | `ConfirmReloadDialogFragment` | `viewer.text` | `TextEditorFragment`: перечитать с потерей правок |
 | `ConfirmDeleteDialogFragment` | `viewer.image` | `ImageViewerFragment`: удалить картинку |
 
-### Настройки (2)
+### Настройки (1)
 
 | Диалог | Пакет | Где |
 |---|---|---|
-| `MaterialListPreferenceDialogFragmentCompat` | `ui` | диалог выбора у `ListPreference` |
-| `RootStrategyPreference.DialogFragment` | `settings` | выбор режима root (вложенный класс) |
+| `MaterialListPreferenceDialogFragmentCompat` | `ui` | диалог выбора у `ListPreference`; после перевода настроек на Compose (2026-12-04) `ListPreference` нет ни на одном экране |
 
 ### Абстрактные базы (2)
 
 | Класс | Пакет | Наследники |
 |---|---|---|
-| `MaterialPreferenceDialogFragmentCompat` | `ui` | `MaterialListPreferenceDialogFragmentCompat`, `RootStrategyPreference.DialogFragment` |
-| `PreferenceFragmentCompat` | `ui` | 3 PreferenceFragment |
+| `MaterialPreferenceDialogFragmentCompat` | `ui` | `MaterialListPreferenceDialogFragmentCompat` |
+| `PreferenceFragmentCompat` | `ui` | 2 PreferenceFragment |
 
-## Свои Preference (15)
+## Свои Preference (8)
 
-Элементы экранов настроек, наследуют `androidx.preference.Preference` и его подклассы.
+Элементы экранов на `androidx.preference` (остался экран FTP-сервера), наследуют `androidx.preference.Preference` и его подклассы. Preference главных настроек удалены 2026-12-04 вместе с `res/xml/settings.xml`.
 
 | Пакет | Классы |
 |---|---|
-| `settings` (11) | `PathPreference` (база), `DefaultDirectoryPreference`, `StoragesPreference`, `StandardDirectoriesPreference`, `BookmarkDirectoriesPreference`, `CharsetPreference`, `LocalePreference`, `RootStrategyPreference`, `PasswordPreference`, `NonNegativeIntegerPreference`, `DefaultIfEmptyEditTextPreference` |
+| `settings` (4) | `PathPreference` (база `FtpServerHomeDirectoryPreference`), `PasswordPreference`, `NonNegativeIntegerPreference`, `DefaultIfEmptyEditTextPreference` |
 | `ftpserver` (4) | `FtpServerStatePreference`, `FtpServerUrlPreference`, `FtpServerHomeDirectoryPreference`, `FtpServerAddTilePreference` |
 
-Ещё в настройках используется `simplemenu-preference` (rikka) — выпадающие списки.
+`simplemenu-preference` (rikka) больше нигде не используется — осталась только зависимость в `app/build.gradle`.
 
 ## Адаптеры
 
@@ -211,6 +208,6 @@
 
 | Папка | Кол-во | Что |
 |---|---|---|
-| `res/layout/` | 28 | экраны, диалоги, элементы списков; у главного экрана и «Свойств» разметки нет |
+| `res/layout/` | 27 | экраны, диалоги, элементы списков; у главного экрана, «Свойств» и настроек разметки нет |
 | `res/menu/` | 2 | `text_editor`, `image_viewer`; меню главного экрана — на Compose |
-| `res/xml/` | 2 настроек | `settings.xml`, `ftp_server.xml`; ещё `shortcuts.xml`, `netework_security_config.xml` |
+| `res/xml/` | 1 настроек | `ftp_server.xml`; ещё `shortcuts.xml`, `netework_security_config.xml` |
