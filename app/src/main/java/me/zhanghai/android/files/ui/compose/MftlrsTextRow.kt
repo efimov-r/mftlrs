@@ -5,7 +5,9 @@
 
 package me.zhanghai.android.files.ui.compose
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +25,7 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Строка во всю ширину: название bodyLarge, под ним пояснение bodyMedium onSurfaceVariant (как у MftlrsSwitchRow),
-// справа — trailing; нажимается вся. Пункты настроек, строка-переход MftlrsNavigationRow
+// справа — trailing; нажимается вся. Пункты настроек, строка-переход MftlrsNavigationRow, строка выбора MftlrsSelectRow
 @Composable
 fun MftlrsTextRow(
     text: String,
@@ -31,13 +33,19 @@ fun MftlrsTextRow(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     supportingMaxLines: Int = Int.MAX_VALUE,
+    interactionSource: MutableInteractionSource? = null, // свой — чтобы держать подсветку нажатия (MftlrsSelectRow)
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(horizontal = MFTLRS_SIDE_PADDING, vertical = if (supportingText != null) 8.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

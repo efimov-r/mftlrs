@@ -10,6 +10,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -25,12 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 // Ширина и форма всех меню: ⋮, меню файла (и в слое MftlrsContextMenuHost), меню крошки, меню в «Свойствах».
-// Ширина — наибольшая у пунктов M3, в неё влезает ряд из трёх кнопок с подписями меню файла; углы 16 dp (владелец,
-// 2026-11-30; у DropdownMenu M3 — 4 dp) — shapes.large темы
+// Ширина — наибольшая у пунктов M3, в неё влезает ряд из четырёх значков меню файла; углы 16 dp (владелец,
+// 2026-11-30; у DropdownMenu M3 — 4 dp) — shapes.large темы. Шире — только меню MftlrsSelectRow в узком окне
 val MFTLRS_MENU_WIDTH = 280.dp
 val MFTLRS_MENU_SHAPE: Shape
     @Composable
@@ -43,13 +45,14 @@ fun MftlrsDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    width: Dp = MFTLRS_MENU_WIDTH,
     offset: DpOffset = DpOffset.Zero,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.width(MFTLRS_MENU_WIDTH),
+        modifier = modifier.width(width),
         offset = offset,
         shape = MFTLRS_MENU_SHAPE,
         content = content,
@@ -94,6 +97,7 @@ fun MftlrsDropdownMenuItem(
     trailingIcon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     colors: MenuItemColors = MenuDefaults.itemColors(),
+    contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -105,6 +109,7 @@ fun MftlrsDropdownMenuItem(
         trailingIcon = trailingIcon,
         enabled = enabled,
         colors = colors,
+        contentPadding = contentPadding,
         interactionSource = interactionSource,
     )
 }
