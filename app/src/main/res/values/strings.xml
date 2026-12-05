@@ -787,6 +787,9 @@
     <string name="storage_edit_server_connect_error">Couldn\'t connect</string>
     <string name="storage_edit_server_connect_and_add">Connect and add</string>
     <string name="storage_edit_server_add">Add without checking</string>
+    <string name="storage_edit_server_save_unchecked">Save without checking</string>
+    <string name="storage_check_connection">Check connection</string>
+    <string name="storage_check_connection_ok">Connection OK · %1$s</string>
     <string name="storage_edit_server_cancel">Cancel</string>
     <string name="storage_edit_server_name">Server name</string>
     <string name="storage_edit_server_host">Server address</string>

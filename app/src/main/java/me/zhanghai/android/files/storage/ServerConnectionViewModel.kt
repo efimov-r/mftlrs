@@ -6,9 +6,11 @@
 package me.zhanghai.android.files.storage
 
 import android.net.InetAddresses
+import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import at.bitfire.dav4jvm.exception.DavException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,15 +22,28 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
-import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.provider.ftp.FtpPath
 import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
+import me.zhanghai.android.files.provider.ftp.toFileSystemExceptionForFtp
+import me.zhanghai.android.files.provider.sftp.SftpPath
 import me.zhanghai.android.files.provider.sftp.client.hostKeyChangedMessage
+import me.zhanghai.android.files.provider.smb.SmbPath
+import me.zhanghai.android.files.provider.webdav.WebDavPath
+import me.zhanghai.android.files.provider.webdav.toFileSystemException
+import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
+import me.zhanghai.android.files.provider.ftp.client.Client as FtpClient
+import me.zhanghai.android.files.provider.sftp.client.Client as SftpClient
+import me.zhanghai.android.files.provider.sftp.client.ClientException as SftpClientException
+import me.zhanghai.android.files.provider.smb.client.Client as SmbClient
+import me.zhanghai.android.files.provider.smb.client.ClientException as SmbClientException
+import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
 
-// «Соединиться и добавить» в форме сервера — ViewModel страницы: открыть корень сервера и прочитать список. На время
-// проверки сервер — во временных у своего аутентификатора (в списке хранилищ его ещё нет). «Отменить» и уход со
-// страницы отменяют проверку. Не вышло — почему (ServerConnectionProblem) и что видно по сети телефона
+// Проверка соединения с сервером — ViewModel страницы: формы («Соединиться и добавить», «Сохранить») и страницы сервера
+// («Проверить соединение»). Новое соединение мимо открытых (checkServerConnection), время — до ответа со списком папки.
+// «Отменить» и уход со страницы отменяют проверку. Не вышло — почему (ServerConnectionProblem) и что видно по сети
+// телефона
 internal class ServerConnectionViewModel : ViewModel() {
     private val _state = MutableStateFlow(ServerConnectionState())
     val state: StateFlow<ServerConnectionState> = _state.asStateFlow()
@@ -40,8 +55,12 @@ internal class ServerConnectionViewModel : ViewModel() {
         _state.value = ServerConnectionState(isConnecting = true)
         job = viewModelScope.launch {
             _state.value = try {
-                runInterruptible(Dispatchers.IO) { checkConnection(server) }
-                ServerConnectionState(connected = server)
+                val elapsedMillis = runInterruptible(Dispatchers.IO) {
+                    val startMillis = SystemClock.elapsedRealtime()
+                    checkServerConnection(server)
+                    SystemClock.elapsedRealtime() - startMillis
+                }
+                ServerConnectionState(connected = ServerConnected(server, elapsedMillis))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -67,42 +86,6 @@ internal class ServerConnectionViewModel : ViewModel() {
 
     fun consumeConnected() {
         _state.update { it.copy(connected = null) }
-    }
-
-    private fun checkConnection(server: Storage) {
-        setTransient(server, isAdded = true)
-        try {
-            val path = server.path!!
-            path.fileSystem.use { path.newDirectoryStream().use { it.toList() } }
-        } finally {
-            setTransient(server, isAdded = false)
-        }
-    }
-
-    private fun setTransient(server: Storage, isAdded: Boolean) {
-        when (server) {
-            is FtpServer -> if (isAdded) {
-                FtpServerAuthenticator.addTransientServer(server)
-            } else {
-                FtpServerAuthenticator.removeTransientServer(server)
-            }
-            is SftpServer -> if (isAdded) {
-                SftpServerAuthenticator.addTransientServer(server)
-            } else {
-                SftpServerAuthenticator.removeTransientServer(server)
-            }
-            is SmbServer -> if (isAdded) {
-                SmbServerAuthenticator.addTransientServer(server)
-            } else {
-                SmbServerAuthenticator.removeTransientServer(server)
-            }
-            is WebDavServer -> if (isAdded) {
-                WebDavServerAuthenticator.addTransientServer(server)
-            } else {
-                WebDavServerAuthenticator.removeTransientServer(server)
-            }
-            else -> error("Не сервер: $server")
-        }
     }
 
     // Ошибка для формы. Подсказки о сети — только к «не найден», «не ответил», «отказ» и только по частному адресу:
@@ -165,11 +148,46 @@ internal class ServerConnectionViewModel : ViewModel() {
     }
 }
 
+// Новое соединение с сервером мимо открытых (владелец, 2026-12-06, вариант «Б»): клиенты держат соединения по адресу и
+// пользователю — без пароля и ключа — и переиспользуют живые, через них вход, ключ SFTP и сертификат FTPS не
+// перепроверились бы. Пароль — прямо из сервера (его может ещё не быть в списке хранилищ); ошибки — такими же
+// FileSystemException, как у списка папки, чтобы ServerConnectionProblem узнал причину
+@Throws(IOException::class)
+private fun checkServerConnection(server: Storage) {
+    val path = server.path!!
+    when (server) {
+        is FtpServer -> try {
+            FtpClient.checkConnection(path as FtpPath, server.password)
+        } catch (e: IOException) {
+            throw e.toFileSystemExceptionForFtp(path.toString())
+        }
+        is SftpServer -> try {
+            SftpClient.checkConnection(path as SftpPath, server.authentication)
+        } catch (e: SftpClientException) {
+            throw e.toFileSystemException(path.toString())
+        }
+        is SmbServer -> try {
+            SmbClient.checkConnection(path as SmbPath, server.password)
+        } catch (e: SmbClientException) {
+            throw e.toFileSystemException(path.toString())
+        }
+        is WebDavServer -> try {
+            WebDavClient.checkConnection(path as WebDavPath, server.authentication)
+        } catch (e: DavException) {
+            throw e.toFileSystemException(path.toString())
+        }
+        else -> error("Не сервер: $server")
+    }
+}
+
 internal data class ServerConnectionState(
     val isConnecting: Boolean = false,
     val error: ServerConnectionError? = null,
-    val connected: Storage? = null, // соединение есть — страница добавляет сервер и уходит
+    val connected: ServerConnected? = null, // соединение есть — форма сохраняет сервер и уходит, страница показывает время
 )
+
+// Соединение есть: с каким сервером и за сколько пришёл ответ со списком папки
+internal data class ServerConnected(val server: Storage, val elapsedMillis: Long)
 
 // Не удалось соединиться: что случилось, ответ системы и то, к чему подставляются тексты (адрес, порт, путь, служба)
 internal data class ServerConnectionError(

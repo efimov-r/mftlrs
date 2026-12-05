@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.smb.client
@@ -85,8 +86,37 @@ object Client {
     }
 
     @Throws(ClientException::class)
-    fun openDirectoryIterator(path: Path): CloseableIterator<Path> {
-        val session = getSession(path.authority)
+    fun openDirectoryIterator(path: Path): CloseableIterator<Path> =
+        openDirectoryIterator(getSession(path.authority), path)
+
+    // Check connection (mftlrs): an SMBClient of its own, as the shared one reuses its connection to the same server,
+    // so that sign-in is checked anew; reads the directory (or the list of shares) and closes.
+    @Throws(ClientException::class)
+    fun checkConnection(path: Path, password: String) {
+        SMBClient().use { smbClient ->
+            val authority = path.authority
+            val connection = try {
+                smbClient.connect(resolveHostName(authority.host), authority.port)
+            } catch (e: IOException) {
+                throw ClientException(e)
+            }
+            val authenticationContext =
+                AuthenticationContext(authority.username, password.toCharArray(), authority.domain)
+            val session = try {
+                connection.authenticate(authenticationContext)
+            } catch (e: SMBRuntimeException) {
+                throw ClientException(e)
+            }
+            try {
+                openDirectoryIterator(session, path).use { iterator -> iterator.forEach {} }
+            } catch (e: SMBRuntimeException) {
+                throw ClientException(e)
+            }
+        }
+    }
+
+    @Throws(ClientException::class)
+    private fun openDirectoryIterator(session: Session, path: Path): CloseableIterator<Path> {
         val sharePath = path.sharePath
         if (sharePath == null) {
             val transport = try {

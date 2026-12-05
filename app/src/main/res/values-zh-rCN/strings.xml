@@ -658,6 +658,9 @@
     <string name="storage_edit_server_connect_error">无法连接</string>
     <string name="storage_edit_server_connect_and_add">连接并添加</string>
     <string name="storage_edit_server_add">不检查直接添加</string>
+    <string name="storage_edit_server_save_unchecked">不检查直接保存</string>
+    <string name="storage_check_connection">检查连接</string>
+    <string name="storage_check_connection_ok">连接正常 · %1$s</string>
     <string name="storage_edit_server_cancel">取消</string>
     <string name="storage_edit_server_name">服务器名称</string>
     <string name="storage_edit_server_host">服务器地址</string>

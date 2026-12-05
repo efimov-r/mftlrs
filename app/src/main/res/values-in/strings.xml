@@ -655,6 +655,9 @@
     <string name="storage_edit_server_connect_error">Tidak dapat terhubung</string>
     <string name="storage_edit_server_connect_and_add">Sambung dan tambah</string>
     <string name="storage_edit_server_add">Tambah tanpa memeriksa</string>
+    <string name="storage_edit_server_save_unchecked">Simpan tanpa memeriksa</string>
+    <string name="storage_check_connection">Periksa koneksi</string>
+    <string name="storage_check_connection_ok">Koneksi berhasil · %1$s</string>
     <string name="storage_edit_server_cancel">Batal</string>
     <string name="storage_edit_server_name">Nama server</string>
     <string name="storage_edit_server_host">Alamat server</string>

@@ -657,6 +657,9 @@
     <string name="storage_edit_server_connect_error">接続できませんでした</string>
     <string name="storage_edit_server_connect_and_add">接続して追加</string>
     <string name="storage_edit_server_add">確認せずに追加</string>
+    <string name="storage_edit_server_save_unchecked">確認せずに保存</string>
+    <string name="storage_check_connection">接続を確認</string>
+    <string name="storage_check_connection_ok">接続できました · %1$s</string>
     <string name="storage_edit_server_cancel">キャンセル</string>
     <string name="storage_edit_server_name">サーバー名</string>
     <string name="storage_edit_server_host">サーバーのアドレス</string>

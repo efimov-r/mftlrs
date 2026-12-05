@@ -746,6 +746,9 @@
     <string name="storage_edit_server_connect_error">Не удалось соединиться</string>
     <string name="storage_edit_server_connect_and_add">Соединиться и добавить</string>
     <string name="storage_edit_server_add">Добавить без проверки</string>
+    <string name="storage_edit_server_save_unchecked">Сохранить без проверки</string>
+    <string name="storage_check_connection">Проверить соединение</string>
+    <string name="storage_check_connection_ok">Соединение есть · %1$s</string>
     <string name="storage_edit_server_cancel">Отменить</string>
     <string name="storage_edit_server_name">Имя сервера</string>
     <string name="storage_edit_server_host">Адрес сервера</string>

@@ -240,29 +240,48 @@ object Client {
             }
             val authentication = authenticator.getAuthentication(authority)
                 ?: throw ClientException("No authentication found for $authority")
-            val hostKeyVerifier = StoreHostKeyVerifier(hostKeyStore)
-            val sshClient = SSHClient().apply { addHostKeyVerifier(hostKeyVerifier) }
-            try {
-                sshClient.connect(authority.host, authority.port)
-            } catch (e: IOException) {
-                sshClient.closeSafe()
-                // Host key changed: a message for people, shown by the file list and file jobs.
-                hostKeyVerifier.changedException?.let { throw ClientException(it.userMessage, it) }
-                throw ClientException(e)
-            }
-            try {
-                sshClient.auth(authority.username, authentication.toAuthMethod())
-            } catch (e: UserAuthException) {
-                sshClient.closeSafe()
-                throw ClientException(e)
-            } catch (e: TransportException) {
-                sshClient.closeSafe()
-                throw ClientException(e)
-            }
-            client = sshClient.newSFTPClient()
+            client = connect(authority, authentication).newSFTPClient()
             clients[authority] = client
             return client
         }
+    }
+
+    // Check connection (mftlrs): a new SSH connection besides the shared one, so that the host key and sign-in are
+    // checked anew; reads the directory and closes.
+    @Throws(ClientException::class)
+    fun checkConnection(path: Path, authentication: Authentication) {
+        val sshClient = connect(path.authority, authentication)
+        try {
+            sshClient.newSFTPClient().use { it.ls(path.remotePath) }
+        } catch (e: IOException) {
+            throw ClientException(e)
+        } finally {
+            sshClient.closeSafe()
+        }
+    }
+
+    @Throws(ClientException::class)
+    private fun connect(authority: Authority, authentication: Authentication): SSHClient {
+        val hostKeyVerifier = StoreHostKeyVerifier(hostKeyStore)
+        val sshClient = SSHClient().apply { addHostKeyVerifier(hostKeyVerifier) }
+        try {
+            sshClient.connect(authority.host, authority.port)
+        } catch (e: IOException) {
+            sshClient.closeSafe()
+            // Host key changed: a message for people, shown by the file list and file jobs.
+            hostKeyVerifier.changedException?.let { throw ClientException(it.userMessage, it) }
+            throw ClientException(e)
+        }
+        try {
+            sshClient.auth(authority.username, authentication.toAuthMethod())
+        } catch (e: UserAuthException) {
+            sshClient.closeSafe()
+            throw ClientException(e)
+        } catch (e: TransportException) {
+            sshClient.closeSafe()
+            throw ClientException(e)
+        }
+        return sshClient
     }
 
     interface Path {

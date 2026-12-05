@@ -686,6 +686,9 @@
     <string name="storage_edit_server_connect_error">Η σύνδεση απέτυχε</string>
     <string name="storage_edit_server_connect_and_add">Σύνδεση και προσθήκη</string>
     <string name="storage_edit_server_add">Προσθήκη χωρίς έλεγχο</string>
+    <string name="storage_edit_server_save_unchecked">Αποθήκευση χωρίς έλεγχο</string>
+    <string name="storage_check_connection">Έλεγχος σύνδεσης</string>
+    <string name="storage_check_connection_ok">Η σύνδεση λειτουργεί · %1$s</string>
     <string name="storage_edit_server_cancel">Ακύρωση</string>
     <string name="storage_edit_server_name">Όνομα διακομιστή</string>
     <string name="storage_edit_server_host">Διεύθυνση διακομιστή</string>

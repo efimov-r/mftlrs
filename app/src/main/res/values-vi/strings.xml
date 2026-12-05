@@ -591,6 +591,9 @@
     <string name="storage_edit_server_connect_error">Không thể kết nối</string>
     <string name="storage_edit_server_connect_and_add">Kết nối và thêm</string>
     <string name="storage_edit_server_add">Thêm mà không kiểm tra</string>
+    <string name="storage_edit_server_save_unchecked">Lưu mà không kiểm tra</string>
+    <string name="storage_check_connection">Kiểm tra kết nối</string>
+    <string name="storage_check_connection_ok">Kết nối hoạt động · %1$s</string>
     <string name="storage_edit_server_cancel">Huỷ</string>
     <string name="storage_edit_server_name">Tên máy chủ</string>
     <string name="storage_edit_server_host">Địa chỉ máy chủ</string>

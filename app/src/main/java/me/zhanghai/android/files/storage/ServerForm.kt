@@ -85,10 +85,11 @@ internal inline fun <reified T : Storage> MftlrsPageScope.observeServer(storageI
     return server
 }
 
-// Форма сервера целиком: поля, ошибка соединения и кнопки. Добавление — «Соединиться и добавить» (проверка
-// ServerConnectionViewModel; пока идёт — поля неактивны, «Отменить» её бросает) и «Добавить без проверки»; правка —
-// «Сохранить» без проверки. После — backPast(AddStoragePage) или back(). build — сервер из полей или null (ошибки — в
-// переданную карту)
+// Форма сервера целиком: поля, ошибка соединения и кнопки. Главная кнопка проверяет соединение и сохраняет —
+// «Соединиться и добавить» или «Сохранить» (владелец, 2026-12-06: проверка и в правке; ServerConnectionViewModel —
+// новое соединение, пока идёт — поля неактивны, «Отменить» её бросает), вторая сохраняет без проверки — «Добавить без
+// проверки» или «Сохранить без проверки». После — backPast(AddStoragePage) или back(). build — сервер из полей или null
+// (ошибки — в переданную карту)
 @Composable
 internal fun MftlrsPageScope.ServerFormContent(
     isAdding: Boolean,
@@ -98,12 +99,13 @@ internal fun MftlrsPageScope.ServerFormContent(
 ) {
     val connection = viewModel { ServerConnectionViewModel() }
     val connectionState by connection.state.collectAsState()
+    val onSaved = { if (isAdding) backPast(AddStoragePage) else back() }
 
     LaunchedEffect(connectionState.connected) {
         val connected = connectionState.connected ?: return@LaunchedEffect
-        Storages.addOrReplace(connected)
+        Storages.addOrReplace(connected.server)
         connection.consumeConnected()
-        backPast(AddStoragePage)
+        onSaved()
     }
 
     val buildServer = {
@@ -116,16 +118,20 @@ internal fun MftlrsPageScope.ServerFormContent(
     val onSave = {
         buildServer()?.let {
             Storages.addOrReplace(it)
-            if (isAdding) backPast(AddStoragePage) else back()
+            onSaved()
         }
         Unit
     }
     val isConnecting = connectionState.isConnecting
     val onConnect = { buildServer()?.let { connection.connect(it) } }
+    val saveUnchecked = MftlrsChoiceButton(
+        stringResource(if (isAdding) R.string.storage_edit_server_add else R.string.storage_edit_server_save_unchecked),
+        MftlrsChoiceRole.SECONDARY,
+        onSave,
+    )
     // Сертификат FTPS не подтверждён — главная кнопка доверяет ему и соединяется снова (вариант «А»)
     val certificateRejected = connectionState.error?.certificateRejected
     val buttons = when {
-        !isAdding -> listOf(MftlrsChoiceButton(stringResource(R.string.save), MftlrsChoiceRole.PRIMARY, onSave))
         isConnecting -> listOf(
             MftlrsChoiceButton(stringResource(R.string.storage_edit_server_connecting), MftlrsChoiceRole.PRIMARY, null),
             MftlrsChoiceButton(
@@ -140,13 +146,15 @@ internal fun MftlrsPageScope.ServerFormContent(
                     onConnect()
                 },
             ),
-            MftlrsChoiceButton(stringResource(R.string.storage_edit_server_add), MftlrsChoiceRole.SECONDARY, onSave),
+            saveUnchecked,
         )
         else -> listOf(
             MftlrsChoiceButton(
-                stringResource(R.string.storage_edit_server_connect_and_add), MftlrsChoiceRole.PRIMARY, { onConnect() },
+                stringResource(if (isAdding) R.string.storage_edit_server_connect_and_add else R.string.save),
+                MftlrsChoiceRole.PRIMARY,
+                { onConnect() },
             ),
-            MftlrsChoiceButton(stringResource(R.string.storage_edit_server_add), MftlrsChoiceRole.SECONDARY, onSave),
+            saveUnchecked,
         )
     }
     ServerForm(connectionError = connectionState.error, buttons = buttons) { fields(!isConnecting) }
@@ -190,9 +198,9 @@ private fun MftlrsPageScope.ServerForm(
     }
 }
 
-// «Не удалось соединиться», пояснение по причине, подсказки о сети, ответ системы
+// «Не удалось соединиться», пояснение по причине, подсказки о сети, ответ системы — в форме и на странице сервера
 @Composable
-private fun ServerConnectionErrorText(error: ServerConnectionError) {
+internal fun ServerConnectionErrorText(error: ServerConnectionError) {
     val details = buildList {
         when (error.problem) {
             ServerConnectionProblem.NOT_FOUND ->
@@ -228,7 +236,8 @@ private fun ServerConnectionErrorText(error: ServerConnectionError) {
     }
     MftlrsErrorText(
         message = stringResource(R.string.storage_edit_server_connect_error),
-        reason = stringResource(R.string.storage_edit_server_error_reason, error.reason),
+        reason = error.reason.takeIf { isServerConnectionReasonShown(it, error.host) }
+            ?.let { stringResource(R.string.storage_edit_server_error_reason, it) },
         modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
         details = details,
     )

@@ -716,6 +716,9 @@
     <string name="storage_edit_server_connect_error">Não foi possível conectar</string>
     <string name="storage_edit_server_connect_and_add">Conectar e adicionar</string>
     <string name="storage_edit_server_add">Adicionar sem verificar</string>
+    <string name="storage_edit_server_save_unchecked">Salvar sem verificar</string>
+    <string name="storage_check_connection">Verificar conexão</string>
+    <string name="storage_check_connection_ok">Conexão funcionando · %1$s</string>
     <string name="storage_edit_server_cancel">Cancelar</string>
     <string name="storage_edit_server_name">Nome do servidor</string>
     <string name="storage_edit_server_host">Endereço do servidor</string>

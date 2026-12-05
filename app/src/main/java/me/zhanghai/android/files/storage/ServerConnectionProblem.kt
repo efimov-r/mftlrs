@@ -59,4 +59,9 @@ internal fun Throwable.serverConnectionProblem(): ServerConnectionProblem {
 internal fun Throwable.serverConnectionReason(): String =
     causeChain().mapNotNull { e -> e.message?.takeIf { it.isNotBlank() } }.lastOrNull() ?: javaClass.simpleName
 
+// Показывать ли «Ответ системы»: не показывать, если он только повторяет адрес сервера — так Android отвечает на «имя не
+// найдено», а пояснение выше уже называет этот адрес (владелец, 2026-12-06)
+internal fun isServerConnectionReasonShown(reason: String, host: String): Boolean =
+    !reason.trim().equals(host.trim().removeSurrounding("[", "]"), ignoreCase = true)
+
 private fun Throwable.causeChain(): List<Throwable> = generateSequence(this) { it.cause }.take(MAX_CAUSES).toList()

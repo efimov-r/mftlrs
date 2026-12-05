@@ -69,4 +69,17 @@ class ServerConnectionProblemTest {
         assertEquals("530 Login incorrect.", wrapped(IOException("530 Login incorrect.")).serverConnectionReason())
         assertEquals("IOException", IOException().serverConnectionReason())
     }
+
+    @Test
+    fun reason_hiddenWhenOnlyHost() {
+        // Android на «имя не найдено» отвечает одним именем сервера
+        assertEquals(false, isServerConnectionReasonShown(UnknownHostException("dfdd").serverConnectionReason(), "dfdd"))
+        assertEquals(false, isServerConnectionReasonShown("NAS ", "nas"))
+        assertEquals(false, isServerConnectionReasonShown("fe80::1", "[fe80::1]"))
+        assertEquals(
+            true,
+            isServerConnectionReasonShown("Unable to resolve host \"dfdd\": No address associated with hostname", "dfdd"),
+        )
+        assertEquals(true, isServerConnectionReasonShown("HTTP 401 Unauthorized", "nas"))
+    }
 }

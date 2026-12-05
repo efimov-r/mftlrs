@@ -655,6 +655,9 @@
     <string name="storage_edit_server_connect_error">Nu s-a putut conecta</string>
     <string name="storage_edit_server_connect_and_add">Conectează și adaugă</string>
     <string name="storage_edit_server_add">Adaugă fără verificare</string>
+    <string name="storage_edit_server_save_unchecked">Salvează fără verificare</string>
+    <string name="storage_check_connection">Verifică conexiunea</string>
+    <string name="storage_check_connection_ok">Conexiunea funcționează · %1$s</string>
     <string name="storage_edit_server_cancel">Anulează</string>
     <string name="storage_edit_server_name">Numele serverului</string>
     <string name="storage_edit_server_host">Adresa serverului</string>

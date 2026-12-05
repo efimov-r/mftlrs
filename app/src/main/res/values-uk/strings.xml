@@ -746,6 +746,9 @@
     <string name="storage_edit_server_connect_error">Не вдалося з\'єднатися</string>
     <string name="storage_edit_server_connect_and_add">З\'єднатися та додати</string>
     <string name="storage_edit_server_add">Додати без перевірки</string>
+    <string name="storage_edit_server_save_unchecked">Зберегти без перевірки</string>
+    <string name="storage_check_connection">Перевірити з\'єднання</string>
+    <string name="storage_check_connection_ok">З\'єднання є · %1$s</string>
     <string name="storage_edit_server_cancel">Скасувати</string>
     <string name="storage_edit_server_name">Назва сервера</string>
     <string name="storage_edit_server_host">Адреса сервера</string>

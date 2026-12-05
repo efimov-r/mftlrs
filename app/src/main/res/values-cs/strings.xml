@@ -740,6 +740,9 @@
     <string name="storage_edit_server_connect_error">Nepodařilo se připojit</string>
     <string name="storage_edit_server_connect_and_add">Připojit a přidat</string>
     <string name="storage_edit_server_add">Přidat bez kontroly</string>
+    <string name="storage_edit_server_save_unchecked">Uložit bez kontroly</string>
+    <string name="storage_check_connection">Zkontrolovat připojení</string>
+    <string name="storage_check_connection_ok">Připojení funguje · %1$s</string>
     <string name="storage_edit_server_cancel">Zrušit</string>
     <string name="storage_edit_server_name">Název serveru</string>
     <string name="storage_edit_server_host">Adresa serveru</string>

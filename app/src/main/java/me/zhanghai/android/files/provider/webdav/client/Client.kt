@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2024 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.webdav.client
@@ -31,11 +32,13 @@ import java.net.HttpURLConnection
 import java.time.Instant
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.TimeUnit
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.app.okHttpClient
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
+import okhttp3.ConnectionPool
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -75,6 +78,27 @@ object Client {
                 clients[authority] = client
             }
             return client
+        }
+    }
+
+    // Check connection (mftlrs): a client of its own without connection reuse, so that sign-in and TLS are checked
+    // anew; reads the collection and closes.
+    @Throws(DavException::class)
+    fun checkConnection(path: Path, authentication: Authentication) {
+        val authenticatorInterceptor = authentication.createAuthenticatorInterceptor(path.authority)
+        val client = okHttpClient.newBuilder()
+            .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
+            .followRedirects(false)
+            .cookieJar(MemoryCookieJar())
+            .addNetworkInterceptor(authenticatorInterceptor)
+            .authenticator(authenticatorInterceptor)
+            .build()
+        try {
+            DavCollection(client, path.url).propfind(1, *FILE_PROPERTIES) { _, _ -> }
+        } catch (e: IOException) {
+            throw e.toDavException()
+        } finally {
+            client.connectionPool.evictAll()
         }
     }
 

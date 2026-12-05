@@ -6,6 +6,11 @@
 package me.zhanghai.android.files.storage
 
 import android.content.Context
+import android.icu.text.MeasureFormat
+import android.icu.text.NumberFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import android.icu.util.ULocale
 import android.os.storage.StorageVolume
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -15,16 +20,24 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -35,13 +48,16 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
@@ -72,28 +88,37 @@ import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
+import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.valueCompat
+import java.util.Locale
 
-private val FIELD_TOP_PADDING = 8.dp
+// Поле «Имя»: сверху и снизу поровну — под рамкой до текста следующей строки 16 dp, как над ней (владелец, 2026-12-06)
+private val FIELD_VERTICAL_PADDING = 8.dp
 // Подтверждение удаления в узком окне: карточка под строкой «Удалить»
 private val CONFIRM_TOP_PADDING = 8.dp
 private val CONFIRM_BOTTOM_PADDING = 16.dp
 private val CONFIRM_CARD_PADDING = 16.dp
 private val CONFIRM_TEXT_BOTTOM_PADDING = 8.dp // с отступом MftlrsChoice до кнопок — 16 dp
+// Проверка соединения: крутилка на месте значка строки
+private val PROGRESS_SIZE = 24.dp
+private val PROGRESS_STROKE_WIDTH = 2.dp
+private const val MILLIS_PER_SECOND = 1000L
 
 // Хранилище — страница поверх списка «Хранилища» или панели мест (карандаш): имя, путь (у серверов вместо адреса —
-// «Параметры подключения» с адресом под ним, тап — страница формы), «Показывать в панели мест», у добавленных —
-// «Удалить» с подтверждением на месте. Всё применяется сразу, как в остальных настройках. Хранилища нет (удалено) —
-// страница уходит сама
+// «Параметры подключения» с адресом под ним, тап — страница формы, и «Проверить соединение»), «Показывать в панели
+// мест», у добавленных — «Удалить» с подтверждением на месте. Всё применяется сразу, как в остальных настройках.
+// Хранилища нет (удалено) — страница уходит сама
 @Parcelize
 internal data class StoragePage(private val storageId: Long) : MftlrsPage {
     @Composable
     override fun title(): String? {
         val context = LocalContext.current
-        // Имя при открытии: заголовок не меняется на каждую букву в поле
-        return remember { Settings.STORAGES.valueCompat.find { it.id == storageId }?.getName(context) }
+        // Имя при открытии: заголовок не меняется на каждую букву в поле. Ключ — хранилище: заголовок у контейнера
+        // считается в одном месте композиции, и без ключа страница хранилища поверх другой взяла бы его имя
+        return remember(storageId) { Settings.STORAGES.valueCompat.find { it.id == storageId }?.getName(context) }
     }
 
     override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide)
@@ -123,6 +148,8 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
             val id = FtpsCertificates.id(it.authority.host, it.authority.port)
             StorageCertificates(ftpsCertificates.accepted[id], ftpsCertificates.rejected[id])
         }
+        val connection = viewModel { ServerConnectionViewModel() }
+        val connectionState by connection.state.collectAsState()
 
         // Имя сохраняется по мере ввода: пустое или как у системы — системное
         LaunchedEffect(nameField) {
@@ -152,19 +179,29 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
                 nameField = nameField,
                 isRemoveConfirming = isInlineConfirming,
                 onVisibleChange = { Storages.replace(storage.withSettings(storage.customName, it)) },
-                onConnectionSettings = { connectionSettingsPage(storage)?.let { open(it) } },
+                // Итог проверки — о прежних параметрах: уходя их править, сбросить
+                onConnectionSettings = {
+                    connection.cancel()
+                    connectionSettingsPage(storage)?.let { open(it) }
+                },
                 // Подтверждение на месте — только в узком окне; в широком — страница-вопрос в том же диалоге
                 onRemoveClick = {
                     if (isWide) open(RemoveStoragePage(storageId)) else isRemoveConfirming = !isRemoveConfirming
                 },
                 onRemoveCancel = { isRemoveConfirming = false },
                 onRemove = { Storages.remove(storage) }, // страница уйдёт сама: хранилища больше нет
+                // Доверились — сразу проверить снова (владелец, 2026-12-06)
                 onTrustNewHostKey = {
                     (storage as? SftpServer)?.let { SftpKnownHosts.acceptNewHostKey(it.authority.host, it.authority.port) }
+                    connection.connect(storage)
                 },
                 onTrustCertificate = {
                     (storage as? FtpServer)?.let { FtpsCertificates.accept(it.authority.host, it.authority.port) }
+                    connection.connect(storage)
                 },
+                connectionCheck = connectionState,
+                onCheckConnection = { connection.connect(storage) },
+                onCancelConnectionCheck = connection::cancel,
             )
         }
     }
@@ -179,7 +216,7 @@ private class StoragePageState(
     val accessText: String?, // Android/data и obb: каким путём откроется
     val isVisible: Boolean,
     val isVisibleWhenConnected: Boolean, // «Внешнее хранилище»: показывать — когда подключено
-    val hasConnectionSettings: Boolean,
+    val hasConnectionSettings: Boolean, // сервер: параметры подключения и проверка соединения
     val isRemovable: Boolean,
     val hostKeys: StorageHostKeys? = null, // ключ сервера SFTP; не SFTP — null
     val certificates: StorageCertificates? = null, // сертификат сервера FTPS; не FTPS — null
@@ -284,11 +321,14 @@ private fun StoragePageContent(
     onRemove: () -> Unit,
     onTrustNewHostKey: () -> Unit = {},
     onTrustCertificate: () -> Unit = {},
+    connectionCheck: ServerConnectionState = ServerConnectionState(),
+    onCheckConnection: () -> Unit = {},
+    onCancelConnectionCheck: () -> Unit = {},
 ) {
     if (state.defaultName != null) {
         MftlrsTextField(
             state = nameField,
-            modifier = Modifier.padding(start = MFTLRS_SIDE_PADDING, top = FIELD_TOP_PADDING, end = MFTLRS_SIDE_PADDING),
+            modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = FIELD_VERTICAL_PADDING),
             label = stringResource(R.string.storage_name),
             placeholder = state.defaultName,
         )
@@ -301,6 +341,9 @@ private fun StoragePageContent(
     }
     state.hostKeys?.let { HostKeyItems(it, onTrustNewHostKey) }
     state.certificates?.let { CertificateItems(it, onTrustCertificate) }
+    if (state.hasConnectionSettings) {
+        ConnectionCheckItems(connectionCheck, onCheckConnection, onCancelConnectionCheck)
+    }
     if (state.accessText != null) {
         FilePropertyItem(label = stringResource(R.string.storage_opens), text = state.accessText)
     }
@@ -422,6 +465,61 @@ private fun CertificateItems(certificates: StorageCertificates, onTrust: () -> U
             Icon(painter = painterResource(R.drawable.check_icon_control_normal_24dp), contentDescription = null)
         },
     )
+}
+
+// «Проверить соединение» (владелец, 2026-12-06, вариант «Б»): новое соединение мимо открытых — адрес, вход, ключ SFTP и
+// сертификат FTPS проверяются заново. Пока идёт — «Соединение…» с крутилкой и «Отменить» (отдельной кнопкой: двойной тап
+// по строке не отменит только что начатую проверку); итог под строкой — «Соединение есть · 120 мс» или та же ошибка, что
+// в форме. При открытии страницы сама не проверяет — только по тапу
+@Composable
+private fun ConnectionCheckItems(check: ServerConnectionState, onCheck: () -> Unit, onCancel: () -> Unit) {
+    if (check.isConnecting) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
+                .padding(start = MFTLRS_SIDE_PADDING, end = MFTLRS_SIDE_PADDING - 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(MFTLRS_ICON_TEXT_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.size(PROGRESS_SIZE), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(PROGRESS_SIZE - 4.dp), strokeWidth = PROGRESS_STROKE_WIDTH,
+                )
+            }
+            Text(
+                text = stringResource(R.string.storage_edit_server_connecting),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.storage_edit_server_cancel)) }
+        }
+        return
+    }
+    val locale = LocalConfiguration.current.locales[0]
+    MftlrsTextRow(
+        text = stringResource(R.string.storage_check_connection),
+        onClick = onCheck,
+        supportingText = check.connected?.let {
+            stringResource(R.string.storage_check_connection_ok, formatConnectionTime(it.elapsedMillis, locale))
+        },
+        leading = {
+            Icon(painter = painterResource(R.drawable.refresh_icon_control_normal_24dp), contentDescription = null)
+        },
+    )
+    check.error?.let { ServerConnectionErrorText(it) }
+}
+
+// Время до ответа сервера: «120 мс», «1,4 с» — единицы и запятая по языку (ICU)
+private fun formatConnectionTime(millis: Long, locale: Locale): String {
+    val uLocale = ULocale.forLocale(locale)
+    val measure = if (millis < MILLIS_PER_SECOND) {
+        Measure(millis, MeasureUnit.MILLISECOND)
+    } else {
+        Measure(millis.toDouble() / MILLIS_PER_SECOND, MeasureUnit.SECOND)
+    }
+    val numberFormat = NumberFormat.getInstance(uLocale).apply { maximumFractionDigits = 1 }
+    return MeasureFormat.getInstance(uLocale, MeasureFormat.FormatWidth.SHORT, numberFormat).format(measure)
 }
 
 private val PREVIEW_SERVER = StoragePageState(

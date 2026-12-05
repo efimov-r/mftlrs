@@ -686,6 +686,9 @@
     <string name="storage_edit_server_connect_error">Verbindung fehlgeschlagen</string>
     <string name="storage_edit_server_connect_and_add">Verbinden und hinzufügen</string>
     <string name="storage_edit_server_add">Ohne Prüfung hinzufügen</string>
+    <string name="storage_edit_server_save_unchecked">Ohne Prüfung speichern</string>
+    <string name="storage_check_connection">Verbindung prüfen</string>
+    <string name="storage_check_connection_ok">Verbindung steht · %1$s</string>
     <string name="storage_edit_server_cancel">Abbrechen</string>
     <string name="storage_edit_server_name">Servername</string>
     <string name="storage_edit_server_host">Serveradresse</string>

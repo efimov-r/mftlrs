@@ -607,6 +607,9 @@
     <string name="storage_edit_server_connect_error">Bağlanılamadı</string>
     <string name="storage_edit_server_connect_and_add">Bağlan ve ekle</string>
     <string name="storage_edit_server_add">Kontrol etmeden ekle</string>
+    <string name="storage_edit_server_save_unchecked">Kontrol etmeden kaydet</string>
+    <string name="storage_check_connection">Bağlantıyı denetle</string>
+    <string name="storage_check_connection_ok">Bağlantı çalışıyor · %1$s</string>
     <string name="storage_edit_server_cancel">İptal</string>
     <string name="storage_edit_server_name">Sunucu adı</string>
     <string name="storage_edit_server_host">Sunucu adresi</string>

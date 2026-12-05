@@ -657,6 +657,9 @@
     <string name="storage_edit_server_connect_error">연결할 수 없음</string>
     <string name="storage_edit_server_connect_and_add">연결 및 추가</string>
     <string name="storage_edit_server_add">확인하지 않고 추가</string>
+    <string name="storage_edit_server_save_unchecked">확인하지 않고 저장</string>
+    <string name="storage_check_connection">연결 확인</string>
+    <string name="storage_check_connection_ok">연결됨 · %1$s</string>
     <string name="storage_edit_server_cancel">취소</string>
     <string name="storage_edit_server_name">서버 이름</string>
     <string name="storage_edit_server_host">서버 주소</string>

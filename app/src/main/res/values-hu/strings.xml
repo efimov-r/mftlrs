@@ -686,6 +686,9 @@
     <string name="storage_edit_server_connect_error">Nem sikerült kapcsolódni</string>
     <string name="storage_edit_server_connect_and_add">Kapcsolódás és hozzáadás</string>
     <string name="storage_edit_server_add">Hozzáadás ellenőrzés nélkül</string>
+    <string name="storage_edit_server_save_unchecked">Mentés ellenőrzés nélkül</string>
+    <string name="storage_check_connection">Kapcsolat ellenőrzése</string>
+    <string name="storage_check_connection_ok">A kapcsolat működik · %1$s</string>
     <string name="storage_edit_server_cancel">Mégse</string>
     <string name="storage_edit_server_name">Kiszolgáló neve</string>
     <string name="storage_edit_server_host">Kiszolgáló címe</string>

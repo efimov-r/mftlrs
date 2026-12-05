@@ -686,6 +686,9 @@
     <string name="storage_edit_server_connect_error">Kan geen verbinding maken</string>
     <string name="storage_edit_server_connect_and_add">Verbinden en toevoegen</string>
     <string name="storage_edit_server_add">Toevoegen zonder controle</string>
+    <string name="storage_edit_server_save_unchecked">Opslaan zonder controle</string>
+    <string name="storage_check_connection">Verbinding controleren</string>
+    <string name="storage_check_connection_ok">Verbinding werkt · %1$s</string>
     <string name="storage_edit_server_cancel">Annuleren</string>
     <string name="storage_edit_server_name">Servernaam</string>
     <string name="storage_edit_server_host">Serveradres</string>

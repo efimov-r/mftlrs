@@ -686,6 +686,9 @@
     <string name="storage_edit_server_connect_error">Неуспешно свързване</string>
     <string name="storage_edit_server_connect_and_add">Свързване и добавяне</string>
     <string name="storage_edit_server_add">Добавяне без проверка</string>
+    <string name="storage_edit_server_save_unchecked">Запазване без проверка</string>
+    <string name="storage_check_connection">Проверка на връзката</string>
+    <string name="storage_check_connection_ok">Връзката работи · %1$s</string>
     <string name="storage_edit_server_cancel">Отказ</string>
     <string name="storage_edit_server_name">Име на сървъра</string>
     <string name="storage_edit_server_host">Адрес на сървъра</string>

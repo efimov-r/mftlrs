@@ -744,6 +744,9 @@
     <string name="storage_edit_server_connect_error">Nie udało się połączyć</string>
     <string name="storage_edit_server_connect_and_add">Połącz i dodaj</string>
     <string name="storage_edit_server_add">Dodaj bez sprawdzania</string>
+    <string name="storage_edit_server_save_unchecked">Zapisz bez sprawdzania</string>
+    <string name="storage_check_connection">Sprawdź połączenie</string>
+    <string name="storage_check_connection_ok">Połączenie działa · %1$s</string>
     <string name="storage_edit_server_cancel">Anuluj</string>
     <string name="storage_edit_server_name">Nazwa serwera</string>
     <string name="storage_edit_server_host">Adres serwera</string>

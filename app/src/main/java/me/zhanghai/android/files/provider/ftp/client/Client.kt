@@ -91,10 +91,28 @@ object Client {
             }
         }
 
+    // Check connection (mftlrs): a new client outside the pool, so that sign-in and the certificate are checked anew,
+    // as a pooled client is reused while alive. The final listing reply is checked too: FTPClient returns an empty array
+    // when the listing fails (no such directory, data connection refused).
     @Throws(IOException::class)
-    private fun createClient(authority: Authority): FTPClient {
-        val password = authenticator.getPassword(authority)
-            ?: throw IOException("No password found for $authority")
+    fun checkConnection(path: Path, password: String) {
+        val client = createClient(path.authority, password)
+        try {
+            client.mlistDirCompat(path.remotePath) ?: client.throwNegativeReplyCodeException()
+            if (!FTPReply.isPositiveCompletion(client.replyCode)) {
+                client.throwNegativeReplyCodeException()
+            }
+        } finally {
+            closeClient(client)
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun createClient(
+        authority: Authority,
+        password: String = authenticator.getPassword(authority)
+            ?: throw IOException("No password found for $authority"),
+    ): FTPClient {
         val client = authority.protocol.createClient()
         // FTPS: system trust and host name, or a certificate accepted by people (CertificateStore).
         val trustManager = (client as? FTPSClient)?.let { ftpsClient ->
