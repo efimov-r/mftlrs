@@ -742,7 +742,7 @@
     <string name="storage_add_lan_smb_server_add">Handmatig toevoegen</string>
     <string name="storage_add_lan_smb_server_add_summary">Voer het serveradres zelf in</string>
     <string name="storage_add_lan_smb_server_loading">Bezig met zoeken naar SMB-servers… Dit kan tot een minuut duren.</string>
-    <string name="storage_add_lan_smb_server_empty">Geen SMB-servers gevonden. De zoekopdracht vindt niet iedereen: Windows 10- en 11-computers en veel NAS-apparaten reageren er niet op, ook al kun je er wel mee verbinden. Voeg de server handmatig toe met de naam of het IP-adres.</string>
+    <string name="storage_add_lan_smb_server_empty">Geen SMB-servers gevonden. De zoekopdracht vindt niet iedereen: sommige Windows-computers en NAS-apparaten reageren er niet op, ook al kun je er wel mee verbinden. Voeg de server handmatig toe met de naam of het IP-adres.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Controleer het netwerk en zoek opnieuw</string>
     <string name="storage_add_lan_smb_server_network_wifi">De telefoon is verbonden met Wi-Fi. Er wordt gezocht naar servers in dit netwerk — %1$s, adres van de telefoon %2$s. De server moet met hetzelfde netwerk verbonden zijn.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">De telefoon is met een kabel met een netwerk verbonden. Er wordt gezocht naar servers in dit netwerk — %1$s, adres van de telefoon %2$s.</string>
@@ -752,7 +752,7 @@
     <string name="storage_add_lan_smb_server_network_none">De telefoon is met geen enkel netwerk verbonden. Verbind met de Wi-Fi waarin de server zit en tik op ‘Verversen’.</string>
     <string name="storage_add_lan_smb_server_network_hotspot">De telefoon deelt zelf kennelijk Wi-Fi. Er wordt gezocht tussen de apparaten die met de hotspot zijn verbonden — %1$s. Dit is niet zeker te zeggen: zit de server in een ander netwerk, verbind de telefoon er dan mee en tik op ‘Verversen’.</string>
     <string name="storage_add_lan_smb_server_network_unknown">Kon niet bepalen met welk netwerk de telefoon is verbonden. Er wordt gezocht op basis van het adres van de telefoon %1$s — mogelijk worden niet alle servers gevonden.</string>
-    <string name="storage_add_lan_smb_server_network_large">Het netwerk %1$s is groot — er wordt alleen gezocht tussen 254 adressen in de buurt van de telefoon. Staat de server die je zoekt niet in de lijst, voeg hem dan handmatig toe.</string>
+    <string name="storage_add_lan_smb_server_network_large">Het netwerk %1$s is groot. Servers die zichzelf aankondigen (veel NAS-apparaten, Mac) worden in het hele netwerk gevonden, andere alleen tussen 254 adressen in de buurt van de telefoon. Staat de server die je zoekt niet in de lijst, voeg hem dan handmatig toe.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">Privé-DNS is ingeschakeld (%1$s). Dit heeft geen invloed op het zoeken, maar bij handmatig toevoegen worden computernamen die alleen de router kent (bijv. nas.lan) mogelijk niet gevonden — voer het IP-adres in.</string>
     <string name="storage_edit_smb_server_title_add">SMB-server toevoegen</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

@@ -770,7 +770,7 @@
     <string name="storage_add_lan_smb_server_add">Aggiungi manualmente</string>
     <string name="storage_add_lan_smb_server_add_summary">Inserisci tu stesso l\'indirizzo del server</string>
     <string name="storage_add_lan_smb_server_loading">Ricerca di server SMB… Può richiedere fino a un minuto.</string>
-    <string name="storage_add_lan_smb_server_empty">Nessun server SMB trovato. La ricerca non trova tutti: i computer con Windows 10 e 11 e molti NAS non rispondono, anche se è possibile connettersi a essi. Aggiungi il server manualmente tramite nome o indirizzo IP.</string>
+    <string name="storage_add_lan_smb_server_empty">Nessun server SMB trovato. La ricerca non trova tutti: alcuni computer Windows e alcuni NAS non rispondono, anche se è possibile connettersi a essi. Aggiungi il server manualmente tramite nome o indirizzo IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Controlla la rete e cerca di nuovo</string>
     <string name="storage_add_lan_smb_server_network_wifi">Il telefono è collegato al Wi-Fi. Ricerca dei server in questa rete: %1$s, indirizzo del telefono %2$s. Il server deve essere collegato alla stessa rete.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Il telefono è collegato a una rete via cavo. Ricerca dei server in questa rete: %1$s, indirizzo del telefono %2$s.</string>
@@ -780,7 +780,7 @@
     <string name="storage_add_lan_smb_server_network_none">Il telefono non è collegato ad alcuna rete. Collegati al Wi-Fi in cui si trova il server e tocca «Aggiorna».</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Sembra che il telefono stia condividendo il Wi-Fi. Ricerca tra i dispositivi collegati al suo hotspot: %1$s. Non si può saperlo con certezza: se il server è in un\'altra rete, collega il telefono a quella rete e tocca «Aggiorna».</string>
     <string name="storage_add_lan_smb_server_network_unknown">Impossibile stabilire a quale rete è collegato il telefono. La ricerca avviene in base all\'indirizzo del telefono %1$s: potrebbero non essere trovati tutti i server.</string>
-    <string name="storage_add_lan_smb_server_network_large">La rete %1$s è grande: la ricerca avviene solo tra 254 indirizzi vicini al telefono. Se il server che ti serve non è nell\'elenco, aggiungilo manualmente.</string>
+    <string name="storage_add_lan_smb_server_network_large">La rete %1$s è grande. I server che si annunciano da soli (molti NAS, Mac) vengono trovati in tutta la rete, gli altri solo tra 254 indirizzi vicini al telefono. Se il server che ti serve non è nell\'elenco, aggiungilo manualmente.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">Il DNS privato è attivo (%1$s). Non influisce sulla ricerca, ma aggiungendo manualmente i nomi dei computer noti solo al router (ad es. nas.lan) potrebbero non essere trovati: inserisci l\'indirizzo IP.</string>
     <string name="storage_edit_smb_server_title_add">Aggiungi server SMB</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

@@ -713,7 +713,7 @@
     <string name="storage_add_lan_smb_server_add">手動で追加</string>
     <string name="storage_add_lan_smb_server_add_summary">サーバーのアドレスを自分で入力します</string>
     <string name="storage_add_lan_smb_server_loading">SMB サーバーを検索中… 最大 1 分ほどかかることがあります。</string>
-    <string name="storage_add_lan_smb_server_empty">SMB サーバーが見つかりませんでした。検索ですべてが見つかるわけではありません。Windows 10 / 11 のコンピューターや多くの NAS は検索に応答しませんが、接続自体はできます。名前または IP アドレスでサーバーを手動で追加してください。</string>
+    <string name="storage_add_lan_smb_server_empty">SMB サーバーが見つかりませんでした。検索ですべてが見つかるわけではありません。一部の Windows コンピューターや NAS は検索に応答しませんが、接続自体はできます。名前または IP アドレスでサーバーを手動で追加してください。</string>
     <string name="storage_add_lan_smb_server_refresh_summary">ネットワークを確認して再検索します</string>
     <string name="storage_add_lan_smb_server_network_wifi">スマートフォンは Wi-Fi に接続されています。このネットワーク（%1$s、スマートフォンのアドレス %2$s）でサーバーを検索しています。サーバーも同じネットワークに接続されている必要があります。</string>
     <string name="storage_add_lan_smb_server_network_ethernet">スマートフォンはケーブルでネットワークに接続されています。このネットワーク（%1$s、スマートフォンのアドレス %2$s）でサーバーを検索しています。</string>
@@ -723,7 +723,7 @@
     <string name="storage_add_lan_smb_server_network_none">スマートフォンはどのネットワークにも接続されていません。サーバーのある Wi-Fi に接続して「更新」をタップしてください。</string>
     <string name="storage_add_lan_smb_server_network_hotspot">スマートフォン自身が Wi-Fi を共有しているようです。テザリングのアクセスポイントに接続されている端末の中（%1$s）を検索しています。確実には判断できません。サーバーが別のネットワークにある場合は、スマートフォンをそのネットワークに接続して「更新」をタップしてください。</string>
     <string name="storage_add_lan_smb_server_network_unknown">スマートフォンがどのネットワークに接続されているか特定できませんでした。スマートフォンのアドレス %1$s をもとに検索しています。見つからないサーバーがある可能性があります。</string>
-    <string name="storage_add_lan_smb_server_network_large">ネットワーク %1$s は大規模なため、スマートフォンの近くにある 254 個のアドレスだけを検索します。目的のサーバーが一覧にない場合は、手動で追加してください。</string>
+    <string name="storage_add_lan_smb_server_network_large">ネットワーク %1$s は大規模です。自身の存在を通知するサーバー (多くの NAS、Mac) はネットワーク全体から見つかりますが、それ以外はスマートフォンの近くにある 254 個のアドレスだけを検索します。目的のサーバーが一覧にない場合は、手動で追加してください。</string>
     <string name="storage_add_lan_smb_server_network_private_dns">プライベート DNS がオンです（%1$s）。検索には影響しませんが、手動で追加するとき、ルーターしか知らないコンピューター名（例: nas.lan）は見つからないことがあります。その場合は IP アドレスを入力してください。</string>
     <string name="storage_edit_smb_server_title_add">SMB サーバーを追加</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

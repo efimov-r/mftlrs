@@ -772,7 +772,7 @@
     <string name="storage_add_lan_smb_server_add">Ajouter manuellement</string>
     <string name="storage_add_lan_smb_server_add_summary">Entrez vous-même l\'adresse du serveur</string>
     <string name="storage_add_lan_smb_server_loading">Recherche de serveurs SMB… Cela peut prendre jusqu\'à une minute.</string>
-    <string name="storage_add_lan_smb_server_empty">Aucun serveur SMB trouvé. La recherche ne trouve pas tout le monde : les ordinateurs Windows 10 et 11 et beaucoup de NAS n\'y répondent pas, bien qu\'on puisse s\'y connecter. Ajoutez le serveur manuellement par son nom ou son adresse IP.</string>
+    <string name="storage_add_lan_smb_server_empty">Aucun serveur SMB trouvé. La recherche ne trouve pas tout le monde : certains ordinateurs Windows et certains NAS n\'y répondent pas, bien qu\'on puisse s\'y connecter. Ajoutez le serveur manuellement par son nom ou son adresse IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Vérifier le réseau et relancer la recherche</string>
     <string name="storage_add_lan_smb_server_network_wifi">Le téléphone est connecté au Wi-Fi. Recherche de serveurs sur ce réseau — %1$s, adresse du téléphone %2$s. Le serveur doit être connecté au même réseau.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Le téléphone est connecté à un réseau par câble. Recherche de serveurs sur ce réseau — %1$s, adresse du téléphone %2$s.</string>
@@ -782,7 +782,7 @@
     <string name="storage_add_lan_smb_server_network_none">Le téléphone n\'est connecté à aucun réseau. Connectez-vous au Wi-Fi du serveur et appuyez sur « Rafraîchir ».</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Le téléphone semble partager lui-même le Wi-Fi. Recherche parmi les appareils connectés à son point d\'accès — %1$s. On ne peut pas en être sûr : si le serveur est sur un autre réseau, connectez-y le téléphone et appuyez sur « Rafraîchir ».</string>
     <string name="storage_add_lan_smb_server_network_unknown">Impossible de déterminer à quel réseau le téléphone est connecté. Recherche à partir de l\'adresse du téléphone %1$s — tous les serveurs ne seront peut-être pas trouvés.</string>
-    <string name="storage_add_lan_smb_server_network_large">Le réseau %1$s est grand — la recherche porte uniquement sur 254 adresses proches de celle du téléphone. Si le serveur voulu n\'est pas dans la liste, ajoutez-le manuellement.</string>
+    <string name="storage_add_lan_smb_server_network_large">Le réseau %1$s est grand. Les serveurs qui s\'annoncent eux-mêmes (beaucoup de NAS, Mac) sont trouvés sur tout le réseau, les autres seulement parmi 254 adresses proches de celle du téléphone. Si le serveur voulu n\'est pas dans la liste, ajoutez-le manuellement.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">Le DNS privé est activé (%1$s). Cela n\'affecte pas la recherche, mais lors d\'un ajout manuel, les noms d\'ordinateurs que seul le routeur connaît (par exemple nas.lan) risquent de ne pas être trouvés — entrez l\'adresse IP.</string>
     <string name="storage_edit_smb_server_title_add">Ajouter un serveur SMB</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

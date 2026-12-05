@@ -765,7 +765,7 @@
     <string name="storage_add_lan_smb_server_add">Adicionar manualmente</string>
     <string name="storage_add_lan_smb_server_add_summary">Introduzir o endereço do servidor manualmente</string>
     <string name="storage_add_lan_smb_server_loading">A procurar servidores SMB… Pode demorar até um minuto.</string>
-    <string name="storage_add_lan_smb_server_empty">Nenhum servidor SMB encontrado. A pesquisa não encontra todos: os computadores com Windows 10 e 11 e muitos dispositivos NAS não respondem a ela, embora seja possível ligar-se a eles. Adicione o servidor manualmente pelo nome ou pelo endereço IP.</string>
+    <string name="storage_add_lan_smb_server_empty">Nenhum servidor SMB encontrado. A pesquisa não encontra todos: alguns computadores com Windows e alguns dispositivos NAS não respondem a ela, embora seja possível ligar-se a eles. Adicione o servidor manualmente pelo nome ou pelo endereço IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Verificar a rede e procurar novamente</string>
     <string name="storage_add_lan_smb_server_network_wifi">O telemóvel está ligado ao Wi-Fi. A procurar servidores nesta rede — %1$s, endereço do telemóvel %2$s. O servidor tem de estar ligado à mesma rede.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">O telemóvel está ligado a uma rede por cabo. A procurar servidores nesta rede — %1$s, endereço do telemóvel %2$s.</string>
@@ -775,7 +775,7 @@
     <string name="storage_add_lan_smb_server_network_none">O telemóvel não está ligado a nenhuma rede. Ligue-se ao Wi-Fi em que está o servidor e toque em «Recarregar».</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Parece que o próprio telemóvel está a partilhar Wi-Fi. A procurar entre os dispositivos ligados ao seu ponto de acesso — %1$s. Não é possível ter a certeza: se o servidor estiver noutra rede, ligue o telemóvel a ela e toque em «Recarregar».</string>
     <string name="storage_add_lan_smb_server_network_unknown">Não foi possível determinar a que rede o telemóvel está ligado. A procurar pelo endereço do telemóvel %1$s — nem todos os servidores podem ser encontrados.</string>
-    <string name="storage_add_lan_smb_server_network_large">A rede %1$s é grande — a procurar apenas entre 254 endereços próximos do telemóvel. Se o servidor de que precisa não estiver na lista, adicione-o manualmente.</string>
+    <string name="storage_add_lan_smb_server_network_large">A rede %1$s é grande. Os servidores que se anunciam sozinhos (muitos dispositivos NAS, Mac) são encontrados em toda a rede; os restantes, apenas entre 254 endereços próximos do telemóvel. Se o servidor de que precisa não estiver na lista, adicione-o manualmente.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">O DNS privado está ativo (%1$s). Não afeta a procura, mas ao adicionar manualmente, os nomes de computadores que só o router conhece (p. ex. nas.lan) podem não ser encontrados — introduza o endereço IP.</string>
     <string name="storage_edit_smb_server_title_add">Adicionar servidor SMB</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

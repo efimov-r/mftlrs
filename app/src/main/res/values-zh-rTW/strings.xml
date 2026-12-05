@@ -714,7 +714,7 @@
     <string name="storage_add_lan_smb_server_add">手動新增</string>
     <string name="storage_add_lan_smb_server_add_summary">自行輸入伺服器位址</string>
     <string name="storage_add_lan_smb_server_loading">正在搜尋 SMB 伺服器…最久可能需要一分鐘。</string>
-    <string name="storage_add_lan_smb_server_empty">找不到 SMB 伺服器。搜尋並不能找到所有伺服器：Windows 10 和 11 電腦以及許多 NAS 裝置不會回應搜尋，但仍然可以連線。請透過名稱或 IP 位址手動新增伺服器。</string>
+    <string name="storage_add_lan_smb_server_empty">找不到 SMB 伺服器。搜尋並不能找到所有伺服器：部分 Windows 電腦和部分 NAS 裝置不會回應搜尋，但仍然可以連線。請透過名稱或 IP 位址手動新增伺服器。</string>
     <string name="storage_add_lan_smb_server_refresh_summary">檢查網路並重新搜尋</string>
     <string name="storage_add_lan_smb_server_network_wifi">手機已連線到 Wi-Fi。正在此網路中搜尋伺服器——%1$s，手機位址 %2$s。伺服器必須連接到同一個網路。</string>
     <string name="storage_add_lan_smb_server_network_ethernet">手機透過網路線連接到網路。正在此網路中搜尋伺服器——%1$s，手機位址 %2$s。</string>
@@ -724,7 +724,7 @@
     <string name="storage_add_lan_smb_server_network_none">手機未連接任何網路。請連線到伺服器所在的 Wi-Fi，然後點按「更新」。</string>
     <string name="storage_add_lan_smb_server_network_hotspot">手機似乎正在分享 Wi-Fi。正在連接到其無線基地台的裝置中搜尋——%1$s。這無法確定：如果伺服器在另一個網路中，請將手機連線到該網路，然後點按「更新」。</string>
     <string name="storage_add_lan_smb_server_network_unknown">無法確定手機連接的是哪個網路。正在依手機位址 %1$s 搜尋——可能無法找到所有伺服器。</string>
-    <string name="storage_add_lan_smb_server_network_large">網路 %1$s 很大——僅在手機附近的 254 個位址中搜尋。如果清單中沒有你需要的伺服器，請手動新增。</string>
+    <string name="storage_add_lan_smb_server_network_large">網路 %1$s 很大。會主動通告自身的伺服器（許多 NAS、Mac）可在整個網路中找到，其他伺服器僅在手機附近的 254 個位址中搜尋。如果清單中沒有你需要的伺服器，請手動新增。</string>
     <string name="storage_add_lan_smb_server_network_private_dns">私人 DNS 已開啟（%1$s）。它不影響搜尋，但手動新增時，只有路由器知道的電腦名稱（例如 nas.lan）可能找不到——請輸入 IP 位址。</string>
     <string name="storage_edit_smb_server_title_add">新增 SMB 伺服器</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

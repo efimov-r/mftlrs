@@ -663,7 +663,7 @@
     <string name="storage_add_lan_smb_server_add">Elle ekle</string>
     <string name="storage_add_lan_smb_server_add_summary">Sunucu adresini kendiniz girin</string>
     <string name="storage_add_lan_smb_server_loading">SMB sunucuları aranıyor… Bu bir dakikaya kadar sürebilir.</string>
-    <string name="storage_add_lan_smb_server_empty">SMB sunucusu bulunamadı. Arama herkesi bulamaz: Windows 10 ve 11 bilgisayarlar ile birçok NAS aramaya yanıt vermez, ancak onlara bağlanabilirsiniz. Sunucuyu ad ya da IP adresiyle elle ekleyin.</string>
+    <string name="storage_add_lan_smb_server_empty">SMB sunucusu bulunamadı. Arama herkesi bulamaz: bazı Windows bilgisayarlar ve bazı NAS cihazları aramaya yanıt vermez, ancak onlara bağlanabilirsiniz. Sunucuyu ad ya da IP adresiyle elle ekleyin.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Ağı kontrol et ve yeniden ara</string>
     <string name="storage_add_lan_smb_server_network_wifi">Telefon Wi-Fi\'ye bağlı. Bu ağdaki sunucular aranıyor — %1$s, telefon adresi %2$s. Sunucunun aynı ağa bağlı olması gerekir.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Telefon ağa kabloyla bağlı. Bu ağdaki sunucular aranıyor — %1$s, telefon adresi %2$s.</string>
@@ -673,7 +673,7 @@
     <string name="storage_add_lan_smb_server_network_none">Telefon hiçbir ağa bağlı değil. Sunucunun bulunduğu Wi-Fi\'ye bağlanın ve “Yenile”ye dokunun.</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Telefon Wi-Fi\'yi kendisi paylaşıyor gibi görünüyor. Erişim noktasına bağlı cihazlar arasında aranıyor — %1$s. Bu kesin olarak bilinemez: sunucu başka bir ağdaysa telefonu o ağa bağlayın ve “Yenile”ye dokunun.</string>
     <string name="storage_add_lan_smb_server_network_unknown">Telefonun hangi ağa bağlı olduğu belirlenemedi. Telefon adresine (%1$s) göre aranıyor — tüm sunucular bulunmayabilir.</string>
-    <string name="storage_add_lan_smb_server_network_large">%1$s ağı büyük — yalnızca telefonun yakınındaki 254 adres arasında aranıyor. Aradığınız sunucu listede yoksa elle ekleyin.</string>
+    <string name="storage_add_lan_smb_server_network_large">%1$s ağı büyük. Kendini duyuran sunucular (birçok NAS, Mac) ağın tamamında bulunur, diğerleri yalnızca telefonun yakınındaki 254 adres arasında aranır. Aradığınız sunucu listede yoksa elle ekleyin.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">Özel DNS açık (%1$s). Aramayı etkilemez, ancak elle eklerken yalnızca yönlendiricinin bildiği bilgisayar adları (örneğin nas.lan) bulunamayabilir — IP adresini girin.</string>
     <string name="storage_edit_smb_server_title_add">SMB sunucusu ekle</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

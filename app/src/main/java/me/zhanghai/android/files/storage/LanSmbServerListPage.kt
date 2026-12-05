@@ -58,9 +58,9 @@ private val PROGRESS_SIZE = 24.dp // как значок строки
 private val PROGRESS_STROKE_WIDTH = 2.dp
 
 // «Добавить хранилище» → SMB: сверху — к какой сети подключён телефон и где ищем (PhoneNetwork), «Добавить вручную»
-// (не съезжает, пока находятся серверы), под ней серверы из локальной сети — имя и адрес, тап — форма с этим хостом.
-// Поиск — сразу при открытии; закончился — «Обновить»: заново проверить сеть и искать. При смене сети сама не
-// обновляется (владелец)
+// (не съезжает, пока находятся серверы), под ней серверы из локальной сети (NetBIOS и mDNS) — имя и адрес, тап — форма
+// с этим хостом и портом. Поиск — сразу при открытии; закончился — «Обновить»: заново проверить сеть и искать. При
+// смене сети сама не обновляется (владелец)
 @Parcelize
 internal data object LanSmbServerListPage : MftlrsPage {
     @Composable
@@ -76,14 +76,14 @@ internal data object LanSmbServerListPage : MftlrsPage {
 
         LanSmbServerListPageContent(
             networkTexts = state.network?.let { phoneNetworkTexts(it) }.orEmpty(),
-            servers = state.servers.map { it.host to it.address.hostAddress.orEmpty() },
+            servers = state.servers,
             isSearching = state.isSearching,
             canSearch = state.network?.address != null, // есть адрес — есть где искать (PhoneNetwork.searchAddresses)
             listState = listState,
             isWide = isWide,
             bottomInset = contentPadding.calculateBottomPadding(),
             onAddManually = { open(SmbServerPage()) },
-            onServerClick = { host -> open(SmbServerPage(host = host)) },
+            onServerClick = { open(SmbServerPage(host = it.host, port = it.port)) },
             onRefresh = viewModel::search,
         )
     }
@@ -122,14 +122,14 @@ private fun phoneNetworkTexts(network: PhoneNetwork): List<String> {
 @Composable
 private fun LanSmbServerListPageContent(
     networkTexts: List<String>, // пусто — сеть ещё проверяется
-    servers: List<Pair<String, String>>, // имя и адрес
+    servers: List<LanSmbServer>,
     isSearching: Boolean,
     canSearch: Boolean, // искать негде (мобильная сеть, нет сети) — без текста «не найдены»
     listState: LazyListState,
     isWide: Boolean,
     bottomInset: Dp, // под панель навигации: прокрутка уходит под неё
     onAddManually: () -> Unit,
-    onServerClick: (String) -> Unit,
+    onServerClick: (LanSmbServer) -> Unit,
     onRefresh: () -> Unit,
 ) {
     Column(modifier = if (isWide) Modifier else Modifier.fillMaxSize()) {
@@ -162,12 +162,12 @@ private fun LanSmbServerListPageContent(
                     modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = MFTLRS_SECTION_DIVIDER_GAP),
                 )
             }
-            items(servers, key = { (host, address) -> "$host/$address" }) { (host, address) ->
+            items(servers, key = { "server/${it.address}" }) { server -> // имя может смениться: mDNS → NetBIOS
                 ServerListRow(
-                    text = host,
-                    supportingText = address,
+                    text = server.name,
+                    supportingText = server.address,
                     iconRes = R.drawable.computer_icon_white_24dp,
-                    onClick = { onServerClick(host) },
+                    onClick = { onServerClick(server) },
                     hasArrow = true,
                 )
             }
@@ -261,7 +261,10 @@ private fun LanSmbServerListPageSearchingPreview() {
                 networkTexts = listOf(
                     stringResource(R.string.storage_add_lan_smb_server_network_wifi, "192.168.1.0/24", "192.168.1.5"),
                 ),
-                servers = listOf("NAS" to "192.168.1.10", "DESKTOP-PC" to "192.168.1.23"),
+                servers = listOf(
+                    LanSmbServer(name = "NAS", address = "192.168.1.10", host = "nas.local", port = null),
+                    LanSmbServer(name = "DESKTOP-PC", address = "192.168.1.23", host = "DESKTOP-PC", port = null),
+                ),
                 isSearching = true,
                 canSearch = true,
                 listState = rememberLazyListState(),

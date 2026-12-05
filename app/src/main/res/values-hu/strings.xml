@@ -742,7 +742,7 @@
     <string name="storage_add_lan_smb_server_add">Hozzáadás kézzel</string>
     <string name="storage_add_lan_smb_server_add_summary">A kiszolgáló címének megadása kézzel</string>
     <string name="storage_add_lan_smb_server_loading">SMB-kiszolgálók keresése… Ez akár egy percig is eltarthat.</string>
-    <string name="storage_add_lan_smb_server_empty">Nem található SMB-kiszolgáló. A keresés nem talál meg mindenkit: a Windows 10-es és 11-es számítógépek és sok NAS nem válaszol rá, bár csatlakozni hozzájuk lehet. Adja hozzá a kiszolgálót kézzel, név vagy IP-cím alapján.</string>
+    <string name="storage_add_lan_smb_server_empty">Nem található SMB-kiszolgáló. A keresés nem talál meg mindenkit: egyes windowsos számítógépek és egyes NAS-ok nem válaszolnak rá, bár csatlakozni hozzájuk lehet. Adja hozzá a kiszolgálót kézzel, név vagy IP-cím alapján.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">A hálózat ellenőrzése és új keresés</string>
     <string name="storage_add_lan_smb_server_network_wifi">A telefon Wi-Fi-re csatlakozik. Kiszolgálók keresése ezen a hálózaton — %1$s, a telefon címe: %2$s. A kiszolgálónak ugyanarra a hálózatra kell csatlakoznia.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">A telefon kábellel csatlakozik a hálózathoz. Kiszolgálók keresése ezen a hálózaton — %1$s, a telefon címe: %2$s.</string>
@@ -752,7 +752,7 @@
     <string name="storage_add_lan_smb_server_network_none">A telefon nincs hálózatra csatlakoztatva. Csatlakozzon ahhoz a Wi-Fi-hálózathoz, amelyen a kiszolgáló van, és koppintson a „Frissítés” gombra.</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Úgy tűnik, a telefon maga osztja meg a Wi-Fi-t. Keresés a hozzáférési pontjára csatlakozott eszközök között — %1$s. Biztosan nem állapítható meg: ha a kiszolgáló másik hálózaton van, csatlakoztassa hozzá a telefont, és koppintson a „Frissítés” gombra.</string>
     <string name="storage_add_lan_smb_server_network_unknown">Nem sikerült megállapítani, melyik hálózatra csatlakozik a telefon. Keresés a telefon címe alapján: %1$s — lehet, hogy nem minden kiszolgáló található meg.</string>
-    <string name="storage_add_lan_smb_server_network_large">A(z) %1$s hálózat nagy — csak a telefonhoz közeli 254 cím között keresünk. Ha a keresett kiszolgáló nincs a listában, adja hozzá kézzel.</string>
+    <string name="storage_add_lan_smb_server_network_large">A(z) %1$s hálózat nagy. Az önmagukat bejelentő kiszolgálókat (sok NAS, Mac) a teljes hálózatban megtaláljuk, a többit csak a telefonhoz közeli 254 cím között. Ha a keresett kiszolgáló nincs a listában, adja hozzá kézzel.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">A privát DNS be van kapcsolva (%1$s). A keresést nem érinti, de kézi hozzáadáskor azok a számítógépnevek, amelyeket csak a router ismer (pl. nas.lan), lehet, hogy nem találhatók — adja meg az IP-címet.</string>
     <string name="storage_edit_smb_server_title_add">SMB-kiszolgáló hozzáadása</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

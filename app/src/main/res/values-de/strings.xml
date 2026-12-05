@@ -742,7 +742,7 @@
     <string name="storage_add_lan_smb_server_add">Manuell hinzufügen</string>
     <string name="storage_add_lan_smb_server_add_summary">Serveradresse selbst eingeben</string>
     <string name="storage_add_lan_smb_server_loading">Suche nach SMB-Servern… Das kann bis zu einer Minute dauern.</string>
-    <string name="storage_add_lan_smb_server_empty">Keine SMB-Server gefunden. Die Suche findet nicht alle: Windows-10- und -11-Computer sowie viele NAS-Geräte reagieren nicht darauf, auch wenn eine Verbindung zu ihnen möglich ist. Fügen Sie den Server manuell über Name oder IP-Adresse hinzu.</string>
+    <string name="storage_add_lan_smb_server_empty">Keine SMB-Server gefunden. Die Suche findet nicht alle: Manche Windows-Computer und NAS-Geräte reagieren nicht darauf, auch wenn eine Verbindung zu ihnen möglich ist. Fügen Sie den Server manuell über Name oder IP-Adresse hinzu.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Netzwerk prüfen und erneut suchen</string>
     <string name="storage_add_lan_smb_server_network_wifi">Das Smartphone ist mit Wi-Fi verbunden. Es wird nach Servern in diesem Netzwerk gesucht – %1$s, Adresse des Smartphones %2$s. Der Server muss mit demselben Netzwerk verbunden sein.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Das Smartphone ist per Kabel mit einem Netzwerk verbunden. Es wird nach Servern in diesem Netzwerk gesucht – %1$s, Adresse des Smartphones %2$s.</string>
@@ -752,7 +752,7 @@
     <string name="storage_add_lan_smb_server_network_none">Das Smartphone ist mit keinem Netzwerk verbunden. Verbinden Sie sich mit dem Wi-Fi, in dem sich der Server befindet, und tippen Sie auf „Aktualisieren“.</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Das Smartphone gibt anscheinend selbst Wi-Fi frei. Es wird unter den mit seinem Hotspot verbundenen Geräten gesucht – %1$s. Das lässt sich nicht sicher feststellen: Befindet sich der Server in einem anderen Netzwerk, verbinden Sie das Smartphone damit und tippen Sie auf „Aktualisieren“.</string>
     <string name="storage_add_lan_smb_server_network_unknown">Das Netzwerk, mit dem das Smartphone verbunden ist, konnte nicht ermittelt werden. Es wird anhand der Adresse des Smartphones %1$s gesucht – möglicherweise werden nicht alle Server gefunden.</string>
-    <string name="storage_add_lan_smb_server_network_large">Das Netzwerk %1$s ist groß – es werden nur 254 Adressen in der Nähe des Smartphones durchsucht. Wenn der gesuchte Server nicht in der Liste steht, fügen Sie ihn manuell hinzu.</string>
+    <string name="storage_add_lan_smb_server_network_large">Das Netzwerk %1$s ist groß. Server, die sich selbst bekannt machen (viele NAS-Geräte, Mac), werden im ganzen Netzwerk gefunden, andere nur unter 254 Adressen in der Nähe des Smartphones. Wenn der gesuchte Server nicht in der Liste steht, fügen Sie ihn manuell hinzu.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">Privates DNS ist aktiv (%1$s). Auf die Suche hat es keinen Einfluss, aber beim manuellen Hinzufügen werden Computernamen, die nur der Router kennt (z. B. nas.lan), möglicherweise nicht gefunden – geben Sie die IP-Adresse ein.</string>
     <string name="storage_edit_smb_server_title_add">SMB-Server hinzufügen</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

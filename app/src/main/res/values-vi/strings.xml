@@ -647,7 +647,7 @@
     <string name="storage_add_lan_smb_server_add">Thêm thủ công</string>
     <string name="storage_add_lan_smb_server_add_summary">Tự nhập địa chỉ máy chủ</string>
     <string name="storage_add_lan_smb_server_loading">Đang tìm kiếm máy chủ SMB… Việc này có thể mất tới một phút.</string>
-    <string name="storage_add_lan_smb_server_empty">Không tìm thấy máy chủ SMB. Tính năng tìm kiếm không thấy tất cả: máy tính Windows 10 và 11 cùng nhiều thiết bị NAS không phản hồi với nó, dù vẫn có thể kết nối được. Hãy thêm máy chủ thủ công bằng tên hoặc địa chỉ IP.</string>
+    <string name="storage_add_lan_smb_server_empty">Không tìm thấy máy chủ SMB. Tính năng tìm kiếm không thấy tất cả: một số máy tính Windows và một số thiết bị NAS không phản hồi với nó, dù vẫn có thể kết nối được. Hãy thêm máy chủ thủ công bằng tên hoặc địa chỉ IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Kiểm tra mạng và tìm lại</string>
     <string name="storage_add_lan_smb_server_network_wifi">Điện thoại đang kết nối Wi-Fi. Đang tìm máy chủ trong mạng này — %1$s, địa chỉ điện thoại %2$s. Máy chủ phải được kết nối cùng mạng.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Điện thoại đang kết nối mạng bằng cáp. Đang tìm máy chủ trong mạng này — %1$s, địa chỉ điện thoại %2$s.</string>
@@ -657,7 +657,7 @@
     <string name="storage_add_lan_smb_server_network_none">Điện thoại chưa kết nối mạng nào. Hãy kết nối Wi-Fi nơi có máy chủ rồi nhấn “Làm mới”.</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Có vẻ điện thoại đang tự phát Wi-Fi. Đang tìm trong các thiết bị kết nối với điểm phát của nó — %1$s. Không thể biết chắc: nếu máy chủ ở mạng khác, hãy kết nối điện thoại vào mạng đó rồi nhấn “Làm mới”.</string>
     <string name="storage_add_lan_smb_server_network_unknown">Không xác định được điện thoại đang kết nối mạng nào. Đang tìm theo địa chỉ điện thoại %1$s — có thể không tìm thấy tất cả máy chủ.</string>
-    <string name="storage_add_lan_smb_server_network_large">Mạng %1$s lớn — chỉ tìm trong 254 địa chỉ gần địa chỉ điện thoại. Nếu máy chủ bạn cần không có trong danh sách, hãy thêm thủ công.</string>
+    <string name="storage_add_lan_smb_server_network_large">Mạng %1$s lớn. Các máy chủ tự thông báo về mình (nhiều thiết bị NAS, Mac) được tìm thấy trong toàn mạng, các máy chủ khác chỉ trong 254 địa chỉ gần địa chỉ điện thoại. Nếu máy chủ bạn cần không có trong danh sách, hãy thêm thủ công.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">DNS riêng tư đang bật (%1$s). Điều này không ảnh hưởng đến việc tìm kiếm, nhưng khi thêm thủ công, các tên máy tính mà chỉ bộ định tuyến biết (ví dụ nas.lan) có thể không tìm thấy — hãy nhập địa chỉ IP.</string>
     <string name="storage_edit_smb_server_title_add">Thêm máy chủ SMB</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

@@ -30,10 +30,14 @@ import me.zhanghai.android.files.util.takeIfNotEmpty
 
 private const val KEY_DOMAIN = "domain"
 
-// SMB-сервер: добавление (storageId = null; со страницы поиска SMB — с найденным хостом или вручную) и параметры
-// подключения (со страницы хранилища). Имя — только при добавлении
+// SMB-сервер: добавление (storageId = null; со страницы поиска SMB — с найденным хостом и портом или вручную) и
+// параметры подключения (со страницы хранилища). Имя — только при добавлении
 @Parcelize
-internal data class SmbServerPage(private val storageId: Long? = null, private val host: String? = null) : MftlrsPage {
+internal data class SmbServerPage(
+    private val storageId: Long? = null,
+    private val host: String? = null,
+    private val port: Int? = null, // null — порт по умолчанию
+) : MftlrsPage {
     @Composable
     override fun title(): String =
         stringResource(
@@ -45,7 +49,7 @@ internal data class SmbServerPage(private val storageId: Long? = null, private v
     @Composable
     override fun MftlrsPageScope.Content() {
         val server = storageId?.let { observeServer<SmbServer>(it) ?: return }
-        val form = rememberSmbServerForm(server, host)
+        val form = rememberSmbServerForm(server, host, port)
         val errors = rememberServerFormErrors()
         val isAdding = server == null
 
@@ -128,7 +132,7 @@ private fun splitSmbUsername(text: String): Pair<String?, String> {
 }
 
 @Composable
-private fun rememberSmbServerForm(server: SmbServer?, host: String?): SmbServerForm {
+private fun rememberSmbServerForm(server: SmbServer?, host: String?, port: Int?): SmbServerForm {
     val authority = server?.authority
     val type = server?.let { s -> SmbAuthenticationType.entries.firstOrNull { it.matches(s.authority, s.password) } }
         ?: SmbAuthenticationType.PASSWORD
@@ -137,7 +141,10 @@ private fun rememberSmbServerForm(server: SmbServer?, host: String?): SmbServerF
     return SmbServerForm(
         name = rememberMftlrsPageTextFieldState(KEY_NAME, name),
         host = rememberMftlrsPageTextFieldState(KEY_HOST, authority?.host ?: host.orEmpty()),
-        port = rememberMftlrsPageTextFieldState(KEY_PORT, (authority?.port ?: Authority.DEFAULT_PORT).toString()),
+        port = rememberMftlrsPageTextFieldState(
+            KEY_PORT,
+            (authority?.port ?: port ?: Authority.DEFAULT_PORT).toString(),
+        ),
         path = rememberMftlrsPageTextFieldState(KEY_PATH, serverPathFieldText(server?.relativePath.orEmpty())),
         authenticationType = rememberMftlrsPageState("authenticationType") { type },
         username = rememberMftlrsPageTextFieldState(

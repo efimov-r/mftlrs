@@ -802,7 +802,7 @@
     <string name="storage_add_lan_smb_server_add">Добавить вручную</string>
     <string name="storage_add_lan_smb_server_add_summary">Ввести адрес сервера самому</string>
     <string name="storage_add_lan_smb_server_loading">Ищем SMB-серверы… Это может занять до минуты.</string>
-    <string name="storage_add_lan_smb_server_empty">SMB-серверы не найдены. Поиск находит не всех: компьютеры с Windows 10 и 11 и многие NAS на него не отвечают, хотя подключиться к ним можно. Добавьте сервер вручную по имени или IP-адресу.</string>
+    <string name="storage_add_lan_smb_server_empty">SMB-серверы не найдены. Поиск находит не всех: часть компьютеров с Windows и некоторые NAS на него не отвечают, хотя подключиться к ним можно. Добавьте сервер вручную по имени или IP-адресу.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Проверить сеть и искать снова</string>
     <string name="storage_add_lan_smb_server_network_wifi">Телефон подключён к Wi-Fi. Ищем серверы в этой сети — %1$s, адрес телефона %2$s. Сервер должен быть подключён к той же сети.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Телефон подключён к сети по кабелю. Ищем серверы в этой сети — %1$s, адрес телефона %2$s.</string>
@@ -812,7 +812,7 @@
     <string name="storage_add_lan_smb_server_network_none">Телефон не подключён ни к одной сети. Подключитесь к Wi-Fi, в которой находится сервер, и нажмите «Обновить».</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Похоже, телефон сам раздаёт Wi-Fi. Ищем среди устройств, подключённых к его точке доступа, — %1$s. Наверняка это определить нельзя: если сервер в другой сети, подключите телефон к ней и нажмите «Обновить».</string>
     <string name="storage_add_lan_smb_server_network_unknown">Не удалось определить, к какой сети подключён телефон. Ищем по адресу телефона %1$s — найдены могут быть не все серверы.</string>
-    <string name="storage_add_lan_smb_server_network_large">Сеть %1$s большая — ищем только среди 254 адресов рядом с телефоном. Если нужного сервера нет в списке, добавьте его вручную.</string>
+    <string name="storage_add_lan_smb_server_network_large">Сеть %1$s большая. Серверы, которые сами сообщают о себе (многие NAS, Mac), найдутся во всей сети, остальные — только среди 254 адресов рядом с телефоном. Если нужного сервера нет в списке, добавьте его вручную.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">Включён частный DNS (%1$s). Поиск это не затрагивает, но при добавлении вручную имена компьютеров, которые знает только роутер (например, nas.lan), могут не находиться — вводите IP-адрес.</string>
     <string name="storage_edit_smb_server_title_add">Добавить SMB сервер</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

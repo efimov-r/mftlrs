@@ -856,7 +856,7 @@
     <string name="storage_add_lan_smb_server_add">Add manually</string>
     <string name="storage_add_lan_smb_server_add_summary">Enter the server address yourself</string>
     <string name="storage_add_lan_smb_server_loading">Searching for SMB servers… This can take up to a minute.</string>
-    <string name="storage_add_lan_smb_server_empty">No SMB servers found. The search doesn\'t find everyone: Windows 10 and 11 computers and many NAS devices don\'t respond to it, although you can connect to them. Add the server manually by name or IP address.</string>
+    <string name="storage_add_lan_smb_server_empty">No SMB servers found. The search doesn\'t find everyone: some Windows computers and NAS devices don\'t respond to it, although you can connect to them. Add the server manually by name or IP address.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Check the network and search again</string>
     <!-- %1$s: network of the phone, e.g. 192.168.1.0/24; %2$s: phone address -->
     <string name="storage_add_lan_smb_server_network_wifi">The phone is connected to Wi-Fi. Searching for servers on this network — %1$s, phone address %2$s. The server must be connected to the same network.</string>
@@ -872,7 +872,7 @@
     <!-- %1$s: phone address -->
     <string name="storage_add_lan_smb_server_network_unknown">Couldn\'t determine which network the phone is connected to. Searching by the phone address %1$s — not all servers may be found.</string>
     <!-- %1$s: network of the phone -->
-    <string name="storage_add_lan_smb_server_network_large">The network %1$s is large — searching only among 254 addresses near the phone. If the server you need isn\'t in the list, add it manually.</string>
+    <string name="storage_add_lan_smb_server_network_large">The network %1$s is large. Servers that announce themselves (many NAS devices, Mac) are found across the whole network, others only among 254 addresses near the phone. If the server you need isn\'t in the list, add it manually.</string>
     <!-- %1$s: private DNS server -->
     <string name="storage_add_lan_smb_server_network_private_dns">Private DNS is on (%1$s). It doesn\'t affect the search, but when adding manually, computer names that only the router knows (e.g. nas.lan) may not be found — enter the IP address.</string>
     <string name="storage_edit_smb_server_title_add">Add SMB server</string>

@@ -12,6 +12,7 @@ import android.content.ContentResolver
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.net.nsd.NsdManager
 import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.storage.StorageManager
@@ -53,6 +54,10 @@ val mainExecutor: Executor by lazy { application.mainExecutorCompat }
 
 val notificationManager: NotificationManagerCompat by lazy {
     NotificationManagerCompat.from(application)
+}
+
+val nsdManager: NsdManager by lazy {
+    application.getSystemServiceCompat(NsdManager::class.java)
 }
 
 val packageManager: PackageManager by lazy { application.packageManager }

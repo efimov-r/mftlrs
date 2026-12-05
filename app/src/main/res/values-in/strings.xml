@@ -711,7 +711,7 @@
     <string name="storage_add_lan_smb_server_add">Tambah secara manual</string>
     <string name="storage_add_lan_smb_server_add_summary">Masukkan alamat server sendiri</string>
     <string name="storage_add_lan_smb_server_loading">Mencari server SMB… Ini bisa memakan waktu hingga satu menit.</string>
-    <string name="storage_add_lan_smb_server_empty">Tidak ada server SMB yang ditemukan. Pencarian tidak menemukan semuanya: komputer Windows 10 dan 11 serta banyak perangkat NAS tidak merespons pencarian, meskipun Anda tetap dapat terhubung ke sana. Tambahkan server secara manual dengan nama atau alamat IP.</string>
+    <string name="storage_add_lan_smb_server_empty">Tidak ada server SMB yang ditemukan. Pencarian tidak menemukan semuanya: sebagian komputer Windows dan sebagian perangkat NAS tidak merespons pencarian, meskipun Anda tetap dapat terhubung ke sana. Tambahkan server secara manual dengan nama atau alamat IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Periksa jaringan dan cari lagi</string>
     <string name="storage_add_lan_smb_server_network_wifi">Ponsel terhubung ke Wi-Fi. Mencari server di jaringan ini — %1$s, alamat ponsel %2$s. Server harus terhubung ke jaringan yang sama.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Ponsel terhubung ke jaringan melalui kabel. Mencari server di jaringan ini — %1$s, alamat ponsel %2$s.</string>
@@ -721,7 +721,7 @@
     <string name="storage_add_lan_smb_server_network_none">Ponsel tidak terhubung ke jaringan apa pun. Hubungkan ke Wi-Fi tempat server berada, lalu ketuk “Segarkan”.</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Ponsel tampaknya sedang membagikan Wi-Fi. Mencari di antara perangkat yang terhubung ke hotspot-nya — %1$s. Hal ini tidak dapat dipastikan: jika server berada di jaringan lain, hubungkan ponsel ke jaringan itu, lalu ketuk “Segarkan”.</string>
     <string name="storage_add_lan_smb_server_network_unknown">Tidak dapat menentukan jaringan mana yang terhubung dengan ponsel. Mencari berdasarkan alamat ponsel %1$s — mungkin tidak semua server ditemukan.</string>
-    <string name="storage_add_lan_smb_server_network_large">Jaringan %1$s besar — pencarian hanya di antara 254 alamat di dekat ponsel. Jika server yang Anda cari tidak ada dalam daftar, tambahkan secara manual.</string>
+    <string name="storage_add_lan_smb_server_network_large">Jaringan %1$s besar. Server yang mengumumkan dirinya sendiri (banyak NAS, Mac) ditemukan di seluruh jaringan, yang lain hanya di antara 254 alamat di dekat ponsel. Jika server yang Anda cari tidak ada dalam daftar, tambahkan secara manual.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">DNS pribadi aktif (%1$s). Ini tidak memengaruhi pencarian, tetapi saat menambahkan secara manual, nama komputer yang hanya dikenal router (mis. nas.lan) mungkin tidak ditemukan — masukkan alamat IP.</string>
     <string name="storage_edit_smb_server_title_add">Tambah server SMB</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">

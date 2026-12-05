@@ -711,7 +711,7 @@
     <string name="storage_add_lan_smb_server_add">Adaugă manual</string>
     <string name="storage_add_lan_smb_server_add_summary">Introdu singur adresa serverului</string>
     <string name="storage_add_lan_smb_server_loading">Se caută servere SMB… Poate dura până la un minut.</string>
-    <string name="storage_add_lan_smb_server_empty">Nu s-au găsit servere SMB. Căutarea nu le găsește pe toate: calculatoarele cu Windows 10 și 11 și multe dispozitive NAS nu răspund la ea, deși te poți conecta la ele. Adaugă serverul manual, după nume sau adresă IP.</string>
+    <string name="storage_add_lan_smb_server_empty">Nu s-au găsit servere SMB. Căutarea nu le găsește pe toate: unele calculatoare cu Windows și unele dispozitive NAS nu răspund la ea, deși te poți conecta la ele. Adaugă serverul manual, după nume sau adresă IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Verifică rețeaua și caută din nou</string>
     <string name="storage_add_lan_smb_server_network_wifi">Telefonul este conectat la Wi-Fi. Se caută servere în această rețea — %1$s, adresa telefonului %2$s. Serverul trebuie să fie conectat la aceeași rețea.</string>
     <string name="storage_add_lan_smb_server_network_ethernet">Telefonul este conectat la o rețea prin cablu. Se caută servere în această rețea — %1$s, adresa telefonului %2$s.</string>
@@ -721,7 +721,7 @@
     <string name="storage_add_lan_smb_server_network_none">Telefonul nu este conectat la nicio rețea. Conectează-te la Wi-Fi-ul în care se află serverul și atinge „Reîmprospătare”.</string>
     <string name="storage_add_lan_smb_server_network_hotspot">Se pare că telefonul însuși partajează Wi-Fi. Se caută printre dispozitivele conectate la hotspotul lui — %1$s. Nu se poate ști sigur: dacă serverul este în altă rețea, conectează telefonul la ea și atinge „Reîmprospătare”.</string>
     <string name="storage_add_lan_smb_server_network_unknown">Nu s-a putut stabili la ce rețea este conectat telefonul. Se caută după adresa telefonului %1$s — este posibil să nu fie găsite toate serverele.</string>
-    <string name="storage_add_lan_smb_server_network_large">Rețeaua %1$s este mare — se caută doar printre 254 de adrese din apropierea telefonului. Dacă serverul de care ai nevoie nu este în listă, adaugă-l manual.</string>
+    <string name="storage_add_lan_smb_server_network_large">Rețeaua %1$s este mare. Serverele care se anunță singure (multe dispozitive NAS, Mac) sunt găsite în toată rețeaua, celelalte doar printre 254 de adrese din apropierea telefonului. Dacă serverul de care ai nevoie nu este în listă, adaugă-l manual.</string>
     <string name="storage_add_lan_smb_server_network_private_dns">DNS privat este activat (%1$s). Nu afectează căutarea, dar la adăugarea manuală numele calculatoarelor pe care le știe doar routerul (de ex. nas.lan) pot să nu fie găsite — introdu adresa IP.</string>
     <string name="storage_edit_smb_server_title_add">Adaugă server SMB</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
