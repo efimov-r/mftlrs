@@ -679,6 +679,28 @@
     <string name="storage_edit_server_error_vpn">VPN がオンになっていて、サーバーへのリクエストがローカルネットワークではなく VPN に送られた可能性が高いです。VPN の設定でローカルネットワークへのアクセスを許可するか、VPN をオフにしてもう一度お試しください。</string>
     <string name="storage_edit_server_error_private_dns">プライベート DNS がオンになっています（%1$s）。ルーターしか知らないローカルネットワーク上の名前は、これでは見つかりません。サーバーの IP アドレスを入力してください。</string>
     <string name="storage_edit_server_error_reason">システムの応答: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">暗号化なし: パスワードとファイルは平文でネットワークを流れ、同じネットワーク上の誰でも見ることができます。サーバーが TLS に対応している場合は、FTPES または FTPS を選んでください。</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">暗号化なし: パスワードまたはトークンとファイルは平文でネットワークを流れ、同じネットワーク上の誰でも見ることができます。サーバーが HTTPS に対応している場合は、HTTPS を選んでください。</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">サーバー証明書</string>
+    <string name="storage_ftps_certificate_system">Android が検証</string>
+    <string name="storage_ftps_certificate_new">新しいサーバー証明書</string>
+    <string name="storage_ftps_certificate_trust">この証明書を信頼</string>
+    <string name="storage_ftps_certificate_new_hint">接続を停止しました: %1$s。自分のサーバーで、その理由がわかっている場合 (自己署名証明書の NAS や、新しい証明書を発行したサーバーなど) にのみ、この証明書を信頼してください。</string>
+    <string name="storage_ftps_certificate_rejected">サーバー %1$s の証明書を確認できません: %2$s。証明書: %3$s。自分のサーバー (自己署名証明書の NAS など) で、フィンガープリントがサーバー上の証明書と一致する場合は、サーバーのフォームまたはページで「この証明書を信頼」をタップしてください。</string>
+    <string name="storage_ftps_certificate_changed">サーバー %1$s の証明書が変わり、Android はそれを確認できません。サーバーが新しい自己署名証明書を発行した場合に起こりますが、ネットワーク上の誰かがそのサーバーになりすましている場合にも起こります。以前: %2$s、現在: %3$s。証明書が変わった理由がわかっている場合は、サーバーのページで新しい証明書を受け入れてください。</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">システムが知らない認証局が発行しています (自己署名など)</string>
+    <string name="storage_ftps_certificate_reason_expired">有効期限が切れているか、まだ有効になっていません</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">別のサーバー名に対して発行されています</string>
+    <string name="storage_ftps_certificate_reason_changed">以前に受け入れたものと異なります</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">サーバーの鍵</string>
+    <string name="storage_sftp_host_key_unknown">まだ不明です。初回接続時に記憶されます</string>
+    <string name="storage_sftp_host_key_new">新しいサーバーの鍵</string>
+    <string name="storage_sftp_host_key_new_hint">サーバーが別の鍵を送ってきたため、接続を停止しました。鍵が変わった理由 (サーバーの再インストールなど) がわかっている場合にのみ、新しい鍵を受け入れてください。</string>
+    <string name="storage_sftp_host_key_trust">新しい鍵を信頼</string>
+    <string name="storage_sftp_host_key_changed">サーバー %1$s の鍵が変わりました。サーバーを再インストールした場合に起こりますが、ネットワーク上の誰かがそのサーバーになりすましている場合にも起こります。以前: %2$s、現在: %3$s。鍵が変わった理由がわかっている場合は、このサーバーのページで新しい鍵を受け入れてください。</string>
     <string name="storage_edit_ftp_server_title_add">FTP サーバーを追加</string>
     <string name="storage_edit_ftp_server_protocol">プロトコル</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

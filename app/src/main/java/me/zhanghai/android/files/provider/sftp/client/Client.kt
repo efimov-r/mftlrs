@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.sftp.client
@@ -18,7 +19,6 @@ import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPClient
 import net.schmizz.sshj.sftp.SFTPException
 import net.schmizz.sshj.transport.TransportException
-import net.schmizz.sshj.transport.verification.PromiscuousVerifier
 import net.schmizz.sshj.userauth.UserAuthException
 import java.io.IOException
 import java.util.Collections
@@ -28,6 +28,9 @@ import java8.nio.file.Path as Java8Path
 object Client {
     @Volatile
     lateinit var authenticator: Authenticator
+
+    @Volatile
+    lateinit var hostKeyStore: HostKeyStore
 
     private val clients = mutableMapOf<Authority, SFTPClient>()
 
@@ -237,11 +240,14 @@ object Client {
             }
             val authentication = authenticator.getAuthentication(authority)
                 ?: throw ClientException("No authentication found for $authority")
-            val sshClient = SSHClient().apply { addHostKeyVerifier(PromiscuousVerifier()) }
+            val hostKeyVerifier = StoreHostKeyVerifier(hostKeyStore)
+            val sshClient = SSHClient().apply { addHostKeyVerifier(hostKeyVerifier) }
             try {
                 sshClient.connect(authority.host, authority.port)
             } catch (e: IOException) {
                 sshClient.closeSafe()
+                // Host key changed: a message for people, shown by the file list and file jobs.
+                hostKeyVerifier.changedException?.let { throw ClientException(it.userMessage, it) }
                 throw ClientException(e)
             }
             try {

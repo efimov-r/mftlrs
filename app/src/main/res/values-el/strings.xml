@@ -708,6 +708,28 @@
     <string name="storage_edit_server_error_vpn">Το VPN είναι ενεργό και το αίτημα προς τον διακομιστή πιθανότατα πέρασε μέσα από αυτό αντί για το τοπικό δίκτυο. Επιτρέψτε στις ρυθμίσεις του VPN την πρόσβαση στο τοπικό δίκτυο ή απενεργοποιήστε το VPN και δοκιμάστε ξανά.</string>
     <string name="storage_edit_server_error_private_dns">Το ιδιωτικό DNS είναι ενεργό (%1$s): τα ονόματα του τοπικού δικτύου που γνωρίζει μόνο ο δρομολογητής δεν βρίσκονται μέσω αυτού. Εισάγετε τη διεύθυνση IP του διακομιστή.</string>
     <string name="storage_edit_server_error_reason">Απάντηση του συστήματος: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Χωρίς κρυπτογράφηση: ο κωδικός και τα αρχεία περνούν από το δίκτυο ως απλό κείμενο και μπορεί να τα δει οποιοσδήποτε στο ίδιο δίκτυο. Αν ο διακομιστής υποστηρίζει TLS, επιλέξτε FTPES ή FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Χωρίς κρυπτογράφηση: ο κωδικός ή το διακριτικό και τα αρχεία περνούν από το δίκτυο ως απλό κείμενο και μπορεί να τα δει οποιοσδήποτε στο ίδιο δίκτυο. Αν ο διακομιστής υποστηρίζει HTTPS, επιλέξτε HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Πιστοποιητικό διακομιστή</string>
+    <string name="storage_ftps_certificate_system">Ελέγχεται από το Android</string>
+    <string name="storage_ftps_certificate_new">Νέο πιστοποιητικό διακομιστή</string>
+    <string name="storage_ftps_certificate_trust">Εμπιστοσύνη σε αυτό το πιστοποιητικό</string>
+    <string name="storage_ftps_certificate_new_hint">Η σύνδεση σταμάτησε: %1$s. Εμπιστευτείτε αυτό το πιστοποιητικό μόνο αν είναι ο διακομιστής σας και ξέρετε γιατί συμβαίνει, για παράδειγμα NAS με αυτοϋπογεγραμμένο πιστοποιητικό ή διακομιστής που εξέδωσε νέο.</string>
+    <string name="storage_ftps_certificate_rejected">Το πιστοποιητικό του διακομιστή %1$s δεν επιβεβαιώθηκε: %2$s. Πιστοποιητικό: %3$s. Αν είναι ο διακομιστής σας (για παράδειγμα NAS με αυτοϋπογεγραμμένο πιστοποιητικό) και το αποτύπωμα ταιριάζει με το πιστοποιητικό στον διακομιστή, πατήστε «Εμπιστοσύνη σε αυτό το πιστοποιητικό» στη φόρμα του διακομιστή ή στη σελίδα του.</string>
+    <string name="storage_ftps_certificate_changed">Το πιστοποιητικό του διακομιστή %1$s άλλαξε και το Android δεν το επιβεβαιώνει. Αυτό συμβαίνει όταν ο διακομιστής εκδίδει νέο αυτοϋπογεγραμμένο πιστοποιητικό, αλλά και όταν κάποιος στο δίκτυο παριστάνει τον διακομιστή. Ήταν: %2$s, τώρα: %3$s. Αν γνωρίζετε γιατί άλλαξε το πιστοποιητικό, αποδεχτείτε το νέο στη σελίδα του διακομιστή.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">το εξέδωσε αρχή πιστοποίησης άγνωστη στο σύστημα — για παράδειγμα είναι αυτοϋπογεγραμμένο</string>
+    <string name="storage_ftps_certificate_reason_expired">έχει λήξει ή δεν ισχύει ακόμη</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">έχει εκδοθεί για άλλο όνομα διακομιστή</string>
+    <string name="storage_ftps_certificate_reason_changed">διαφέρει από αυτό που είχε γίνει αποδεκτό πριν</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Κλειδί διακομιστή</string>
+    <string name="storage_sftp_host_key_unknown">Δεν είναι ακόμη γνωστό — θα αποθηκευτεί στην πρώτη σύνδεση</string>
+    <string name="storage_sftp_host_key_new">Νέο κλειδί διακομιστή</string>
+    <string name="storage_sftp_host_key_new_hint">Ο διακομιστής έστειλε διαφορετικό κλειδί, γι\' αυτό η σύνδεση σταμάτησε. Αποδεχτείτε το νέο κλειδί μόνο αν γνωρίζετε γιατί άλλαξε, για παράδειγμα επειδή έγινε επανεγκατάσταση του διακομιστή.</string>
+    <string name="storage_sftp_host_key_trust">Εμπιστοσύνη στο νέο κλειδί</string>
+    <string name="storage_sftp_host_key_changed">Το κλειδί του διακομιστή %1$s άλλαξε. Αυτό συμβαίνει μετά από επανεγκατάσταση του διακομιστή, αλλά και όταν κάποιος στο δίκτυο παριστάνει τον διακομιστή. Ήταν: %2$s, τώρα: %3$s. Αν γνωρίζετε γιατί άλλαξε το κλειδί, αποδεχτείτε το νέο κλειδί στη σελίδα αυτού του διακομιστή.</string>
     <string name="storage_edit_ftp_server_title_add">Προσθήκη διακομιστή FTP</string>
     <string name="storage_edit_ftp_server_protocol">Πρωτόκολλο</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

@@ -677,6 +677,28 @@
     <string name="storage_edit_server_error_vpn">VPN aktif, dan permintaan ke server kemungkinan besar masuk ke VPN, bukan ke jaringan lokal. Izinkan akses jaringan lokal di pengaturan VPN atau matikan VPN, lalu coba lagi.</string>
     <string name="storage_edit_server_error_private_dns">DNS pribadi aktif (%1$s): nama jaringan lokal yang hanya dikenal router tidak dapat ditemukan melaluinya. Masukkan alamat IP server.</string>
     <string name="storage_edit_server_error_reason">Respons sistem: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Tanpa enkripsi: kata sandi dan file dikirim melalui jaringan sebagai teks biasa, dan siapa pun di jaringan yang sama dapat melihatnya. Jika server mendukung TLS, pilih FTPES atau FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Tanpa enkripsi: kata sandi atau token dan file dikirim melalui jaringan sebagai teks biasa, dan siapa pun di jaringan yang sama dapat melihatnya. Jika server mendukung HTTPS, pilih HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Sertifikat server</string>
+    <string name="storage_ftps_certificate_system">Diperiksa oleh Android</string>
+    <string name="storage_ftps_certificate_new">Sertifikat server baru</string>
+    <string name="storage_ftps_certificate_trust">Percayai sertifikat ini</string>
+    <string name="storage_ftps_certificate_new_hint">Koneksi dihentikan: %1$s. Percayai sertifikat ini hanya jika ini server Anda dan Anda tahu alasannya, misalnya NAS dengan sertifikat yang ditandatangani sendiri atau server yang menerbitkan sertifikat baru.</string>
+    <string name="storage_ftps_certificate_rejected">Sertifikat server %1$s tidak terkonfirmasi: %2$s. Sertifikat: %3$s. Jika ini server Anda (misalnya NAS dengan sertifikat yang ditandatangani sendiri) dan sidik jarinya cocok dengan sertifikat di server, ketuk “Percayai sertifikat ini” di formulir server atau di halamannya.</string>
+    <string name="storage_ftps_certificate_changed">Sertifikat server %1$s telah berubah dan Android tidak mengonfirmasinya. Ini terjadi saat server menerbitkan sertifikat baru yang ditandatangani sendiri, tetapi juga saat seseorang di jaringan menyamar sebagai server tersebut. Sebelumnya: %2$s, sekarang: %3$s. Jika Anda tahu mengapa sertifikat berubah, terima yang baru di halaman server.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">diterbitkan oleh otoritas sertifikat yang tidak dikenal sistem, misalnya ditandatangani sendiri</string>
+    <string name="storage_ftps_certificate_reason_expired">sudah kedaluwarsa atau belum berlaku</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">diterbitkan untuk nama server lain</string>
+    <string name="storage_ftps_certificate_reason_changed">berbeda dari yang diterima sebelumnya</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Kunci server</string>
+    <string name="storage_sftp_host_key_unknown">Belum diketahui — akan diingat saat koneksi pertama</string>
+    <string name="storage_sftp_host_key_new">Kunci server baru</string>
+    <string name="storage_sftp_host_key_new_hint">Server mengirim kunci yang berbeda, sehingga koneksi dihentikan. Terima kunci baru hanya jika Anda tahu mengapa kunci berubah, misalnya karena server diinstal ulang.</string>
+    <string name="storage_sftp_host_key_trust">Percayai kunci baru</string>
+    <string name="storage_sftp_host_key_changed">Kunci server %1$s telah berubah. Ini terjadi setelah server diinstal ulang, tetapi juga saat seseorang di jaringan menyamar sebagai server tersebut. Sebelumnya: %2$s, sekarang: %3$s. Jika Anda tahu mengapa kunci berubah, terima kunci baru di halaman server ini.</string>
     <string name="storage_edit_ftp_server_title_add">Tambahkan server FTP</string>
     <string name="storage_edit_ftp_server_protocol">Protokol</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

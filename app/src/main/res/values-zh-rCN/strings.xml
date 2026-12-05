@@ -680,6 +680,28 @@
     <string name="storage_edit_server_error_vpn">VPN 已开启，发往服务器的请求很可能进入了 VPN，而不是本地网络。请在 VPN 设置中允许访问本地网络，或关闭 VPN 后重试。</string>
     <string name="storage_edit_server_error_private_dns">私人 DNS 已开启（%1$s）：只有路由器知道的本地网络名称无法通过它找到。请输入服务器的 IP 地址。</string>
     <string name="storage_edit_server_error_reason">系统返回：%1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">未加密：密码和文件以明文在网络上传输，同一网络中的任何人都能看到。如果服务器支持 TLS，请选择 FTPES 或 FTPS。</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">未加密：密码或令牌和文件以明文在网络上传输，同一网络中的任何人都能看到。如果服务器支持 HTTPS，请选择 HTTPS。</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">服务器证书</string>
+    <string name="storage_ftps_certificate_system">由 Android 检查</string>
+    <string name="storage_ftps_certificate_new">新的服务器证书</string>
+    <string name="storage_ftps_certificate_trust">信任此证书</string>
+    <string name="storage_ftps_certificate_new_hint">连接已停止：%1$s。只有在这是你的服务器并且你知道原因时（例如使用自签名证书的 NAS，或服务器签发了新证书），才信任此证书。</string>
+    <string name="storage_ftps_certificate_rejected">服务器 %1$s 的证书未经确认：%2$s。证书：%3$s。如果这是你的服务器（例如使用自签名证书的 NAS），并且指纹与服务器上的证书一致，请在服务器表单或其页面上点按“信任此证书”。</string>
+    <string name="storage_ftps_certificate_changed">服务器 %1$s 的证书已更改，且 Android 无法确认。服务器签发新的自签名证书时会出现这种情况，但网络中有人冒充该服务器时也会出现。之前：%2$s，现在：%3$s。如果你知道证书为何更改，请在服务器页面上接受新证书。</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">它由系统不认识的证书颁发机构签发，例如自签名证书</string>
+    <string name="storage_ftps_certificate_reason_expired">它已过期或尚未生效</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">它是为其他服务器名称签发的</string>
+    <string name="storage_ftps_certificate_reason_changed">它与之前接受的证书不同</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">服务器密钥</string>
+    <string name="storage_sftp_host_key_unknown">尚未知晓——将在首次连接时记住</string>
+    <string name="storage_sftp_host_key_new">新的服务器密钥</string>
+    <string name="storage_sftp_host_key_new_hint">服务器发送了不同的密钥，因此连接已停止。只有在知道密钥为何改变（例如服务器已重装）时，才接受新密钥。</string>
+    <string name="storage_sftp_host_key_trust">信任新密钥</string>
+    <string name="storage_sftp_host_key_changed">服务器 %1$s 的密钥已更改。重装服务器后会出现这种情况，但网络中有人冒充该服务器时也会出现。之前：%2$s，现在：%3$s。如果你知道密钥为何改变，请在此服务器的页面上接受新密钥。</string>
     <string name="storage_edit_ftp_server_title_add">添加 FTP 服务器</string>
     <string name="storage_edit_ftp_server_protocol">协议</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

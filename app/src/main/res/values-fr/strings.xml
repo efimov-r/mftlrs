@@ -737,6 +737,28 @@
     <string name="storage_edit_server_error_outside_network">L\'adresse %1$s ne fait pas partie du réseau auquel le téléphone est connecté actuellement (%2$s). Il est fort probable que le téléphone soit connecté à un autre réseau Wi-Fi que le serveur. Mais le serveur peut aussi être joignable via le routeur — dans ce cas, la cause est ailleurs.</string>
     <string name="storage_edit_server_error_vpn">Un VPN est activé, et la requête vers le serveur est très probablement passée par lui au lieu du réseau local. Autorisez l\'accès au réseau local dans les paramètres du VPN, ou désactivez le VPN et réessayez.</string>
     <string name="storage_edit_server_error_private_dns">Le DNS privé est activé (%1$s) : les noms du réseau local que seul le routeur connaît ne peuvent pas être trouvés par ce biais. Entrez l\'adresse IP du serveur.</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Sans chiffrement : le mot de passe et les fichiers passent sur le réseau en clair, et n\'importe qui sur le même réseau peut les voir. Si le serveur prend en charge TLS, choisissez FTPES ou FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Sans chiffrement : le mot de passe ou le jeton et les fichiers passent sur le réseau en clair, et n\'importe qui sur le même réseau peut les voir. Si le serveur prend en charge HTTPS, choisissez HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Certificat du serveur</string>
+    <string name="storage_ftps_certificate_system">Vérifié par Android</string>
+    <string name="storage_ftps_certificate_new">Nouveau certificat du serveur</string>
+    <string name="storage_ftps_certificate_trust">Faire confiance à ce certificat</string>
+    <string name="storage_ftps_certificate_new_hint">La connexion a été arrêtée : %1$s. Ne faites confiance à ce certificat que s\'il s\'agit de votre serveur et que vous savez pourquoi, par exemple un NAS avec un certificat autosigné ou un serveur qui en a émis un nouveau.</string>
+    <string name="storage_ftps_certificate_rejected">Le certificat du serveur %1$s n\'est pas confirmé : %2$s. Certificat : %3$s. S\'il s\'agit de votre serveur (par exemple un NAS avec un certificat autosigné) et que l\'empreinte correspond au certificat du serveur, appuyez sur « Faire confiance à ce certificat » dans le formulaire du serveur ou sur sa page.</string>
+    <string name="storage_ftps_certificate_changed">Le certificat du serveur %1$s a changé et Android ne le confirme pas. Cela arrive quand le serveur émet un nouveau certificat autosigné, mais aussi quand quelqu\'un sur le réseau se fait passer pour lui. Avant : %2$s, maintenant : %3$s. Si vous savez pourquoi le certificat a changé, acceptez le nouveau sur la page du serveur.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">il a été émis par une autorité de certification inconnue du système, par exemple il est autosigné</string>
+    <string name="storage_ftps_certificate_reason_expired">il a expiré ou n\'est pas encore valide</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">il a été émis pour un autre nom de serveur</string>
+    <string name="storage_ftps_certificate_reason_changed">il diffère de celui accepté auparavant</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Clé du serveur</string>
+    <string name="storage_sftp_host_key_unknown">Pas encore connue — elle sera mémorisée à la première connexion</string>
+    <string name="storage_sftp_host_key_new">Nouvelle clé du serveur</string>
+    <string name="storage_sftp_host_key_new_hint">Le serveur a envoyé une autre clé, la connexion a donc été arrêtée. N\'acceptez la nouvelle clé que si vous savez pourquoi elle a changé, par exemple parce que le serveur a été réinstallé.</string>
+    <string name="storage_sftp_host_key_trust">Faire confiance à la nouvelle clé</string>
+    <string name="storage_sftp_host_key_changed">La clé du serveur %1$s a changé. Cela arrive après une réinstallation du serveur, mais aussi quand quelqu\'un sur le réseau se fait passer pour lui. Avant : %2$s, maintenant : %3$s. Si vous savez pourquoi la clé a changé, acceptez la nouvelle clé sur la page de ce serveur.</string>
     <string name="storage_edit_server_error_reason">Réponse du système : %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Ajouter un serveur FTP</string>
     <string name="storage_edit_ftp_server_protocol">Protocole</string>

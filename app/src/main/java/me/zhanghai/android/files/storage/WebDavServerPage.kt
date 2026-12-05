@@ -185,6 +185,9 @@ private fun WebDavServerFields(
         optionLabel = { protocolLabels[it.ordinal] },
         onSelect = form::selectProtocol,
         isEnabled = isEnabled,
+        // HTTP без TLS: пароль или токен и файлы идут открытым текстом (владелец, 2026-12-06)
+        hint = if (protocol == Protocol.DAV) stringResource(R.string.storage_edit_webdav_server_cleartext_hint) else null,
+        isWarning = true,
     )
     ServerHostPortRow(
         hostField = form.host,

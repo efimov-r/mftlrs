@@ -21,6 +21,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
+import me.zhanghai.android.files.provider.sftp.client.hostKeyChangedMessage
 import java.net.Inet4Address
 import java.net.InetAddress
 
@@ -122,6 +124,10 @@ internal class ServerConnectionViewModel : ViewModel() {
             path = serverPathFieldText(target.relativePath),
             service = target.service,
             networkHints = hints,
+            hostKeyChangedMessage = exception.hostKeyChangedMessage(),
+            certificateRejected = exception.certificateRejectedException()?.let {
+                ServerCertificateRejected(it.rejection.host, it.rejection.port, it.userMessage)
+            },
         )
     }
 
@@ -174,7 +180,12 @@ internal data class ServerConnectionError(
     val path: String, // с «/» в начале
     val service: String, // SMB, FTP, SSH, WebDAV
     val networkHints: List<ServerNetworkHint>,
+    val hostKeyChangedMessage: String? = null, // HOST_KEY_CHANGED: текст с отпечатками (SftpKnownHosts)
+    val certificateRejected: ServerCertificateRejected? = null, // CERTIFICATE_REJECTED: форма даёт довериться
 )
+
+// Сертификат FTPS не подтверждён: чей и текст с причиной и отпечатком (FtpsCertificates)
+internal data class ServerCertificateRejected(val host: String, val port: Int, val message: String)
 
 internal sealed interface ServerNetworkHint {
     // Адрес сервера не из подсети телефона

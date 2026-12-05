@@ -27,6 +27,8 @@ import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CopyPathPage
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
+import me.zhanghai.android.files.provider.sftp.client.hostKeyChangedMessage
 import me.zhanghai.android.files.settings.FileSortOptions
 import me.zhanghai.android.files.storage.createOrLog
 import me.zhanghai.android.files.util.Failure
@@ -66,10 +68,15 @@ internal fun FileListUiState.Content.withStatus(
     return copy(
         isRefreshing = !isLoading && (stateful is Loading || isRefreshHeld),
         isLoading = isLoading,
-        errorText = if (hasFiles) null else throwable?.toString(),
+        errorText = if (hasFiles) null else throwable?.errorText(),
         isEmpty = stateful is Success && !hasFiles,
     )
 }
+
+// Текст ошибки чтения папки: смена ключа сервера SFTP и неподтверждённый сертификат FTPS — понятным текстом, остальное —
+// пока как есть (экран ошибки списка ещё не сделан — todo)
+internal fun Throwable.errorText(): String =
+    hostKeyChangedMessage() ?: certificateRejectedException()?.userMessage ?: toString()
 
 // searchDirectory — папка поиска, null вне поиска. Результаты поиска не сортируются: остаются в порядке
 // нахождения, «Папки первые» поиска только поднимает папки наверх

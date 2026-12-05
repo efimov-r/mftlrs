@@ -766,6 +766,28 @@
     <string name="storage_edit_server_error_vpn">Włączona jest sieć VPN i żądanie do serwera najprawdopodobniej poszło przez nią, a nie przez sieć lokalną. Zezwól na dostęp do sieci lokalnej w ustawieniach VPN albo wyłącz VPN i spróbuj ponownie.</string>
     <string name="storage_edit_server_error_private_dns">Włączony jest prywatny DNS (%1$s): nazw z sieci lokalnej, które zna tylko router, nie da się przez niego znaleźć. Wpisz adres IP serwera.</string>
     <string name="storage_edit_server_error_reason">Odpowiedź systemu: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Bez szyfrowania: hasło i pliki idą przez sieć jawnym tekstem i każdy w tej samej sieci może je zobaczyć. Jeśli serwer obsługuje TLS, wybierz FTPES lub FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Bez szyfrowania: hasło lub token i pliki idą przez sieć jawnym tekstem i każdy w tej samej sieci może je zobaczyć. Jeśli serwer obsługuje HTTPS, wybierz HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Certyfikat serwera</string>
+    <string name="storage_ftps_certificate_system">Sprawdzany przez Androida</string>
+    <string name="storage_ftps_certificate_new">Nowy certyfikat serwera</string>
+    <string name="storage_ftps_certificate_trust">Ufaj temu certyfikatowi</string>
+    <string name="storage_ftps_certificate_new_hint">Połączenie zostało przerwane: %1$s. Ufaj temu certyfikatowi tylko wtedy, gdy to Twój serwer i wiesz, dlaczego tak jest, na przykład NAS z certyfikatem samopodpisanym lub serwer, który wystawił nowy.</string>
+    <string name="storage_ftps_certificate_rejected">Certyfikat serwera %1$s nie został potwierdzony: %2$s. Certyfikat: %3$s. Jeśli to Twój serwer (na przykład NAS z certyfikatem samopodpisanym) i odcisk zgadza się z certyfikatem na serwerze, dotknij „Ufaj temu certyfikatowi” w formularzu serwera lub na jego stronie.</string>
+    <string name="storage_ftps_certificate_changed">Certyfikat serwera %1$s się zmienił, a Android go nie potwierdza. Tak bywa, gdy serwer wystawi nowy certyfikat samopodpisany, ale też wtedy, gdy ktoś w sieci podszywa się pod niego. Był: %2$s, teraz: %3$s. Jeśli wiesz, dlaczego certyfikat się zmienił, zaakceptuj nowy na stronie serwera.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">wystawił go nieznany systemowi urząd certyfikacji — na przykład jest samopodpisany</string>
+    <string name="storage_ftps_certificate_reason_expired">stracił ważność lub jeszcze nie jest ważny</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">wystawiono go dla innej nazwy serwera</string>
+    <string name="storage_ftps_certificate_reason_changed">różni się od zaakceptowanego wcześniej</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Klucz serwera</string>
+    <string name="storage_sftp_host_key_unknown">Jeszcze nieznany — zostanie zapamiętany przy pierwszym połączeniu</string>
+    <string name="storage_sftp_host_key_new">Nowy klucz serwera</string>
+    <string name="storage_sftp_host_key_new_hint">Serwer przysłał inny klucz, więc połączenie zostało przerwane. Zaakceptuj nowy klucz tylko wtedy, gdy wiesz, dlaczego się zmienił, na przykład serwer został przeinstalowany.</string>
+    <string name="storage_sftp_host_key_trust">Ufaj nowemu kluczowi</string>
+    <string name="storage_sftp_host_key_changed">Klucz serwera %1$s się zmienił. Tak bywa po ponownej instalacji serwera, ale też wtedy, gdy ktoś w sieci podszywa się pod niego. Było: %2$s, teraz: %3$s. Jeśli wiesz, dlaczego klucz się zmienił, zaakceptuj nowy klucz na stronie tego serwera.</string>
     <string name="storage_edit_ftp_server_title_add">Dodaj serwer FTP</string>
     <string name="storage_edit_ftp_server_protocol">Protokół</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

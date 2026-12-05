@@ -736,6 +736,28 @@
     <string name="storage_edit_server_error_vpn">Una VPN è attiva e molto probabilmente la richiesta al server è passata da essa invece che dalla rete locale. Consenti l\'accesso alla rete locale nelle impostazioni della VPN oppure disattivala e riprova.</string>
     <string name="storage_edit_server_error_private_dns">Il DNS privato è attivo (%1$s): tramite esso non è possibile trovare i nomi della rete locale noti solo al router. Inserisci l\'indirizzo IP del server.</string>
     <string name="storage_edit_server_error_reason">Risposta del sistema: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Senza crittografia: password e file viaggiano in rete in chiaro e chiunque sulla stessa rete può vederli. Se il server supporta TLS, scegli FTPES o FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Senza crittografia: password o token e file viaggiano in rete in chiaro e chiunque sulla stessa rete può vederli. Se il server supporta HTTPS, scegli HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Certificato del server</string>
+    <string name="storage_ftps_certificate_system">Verificato da Android</string>
+    <string name="storage_ftps_certificate_new">Nuovo certificato del server</string>
+    <string name="storage_ftps_certificate_trust">Fidati di questo certificato</string>
+    <string name="storage_ftps_certificate_new_hint">La connessione è stata interrotta: %1$s. Fidati di questo certificato solo se è il tuo server e sai perché, ad esempio un NAS con certificato autofirmato o un server che ne ha emesso uno nuovo.</string>
+    <string name="storage_ftps_certificate_rejected">Il certificato del server %1$s non è confermato: %2$s. Certificato: %3$s. Se è il tuo server (ad esempio un NAS con certificato autofirmato) e l\'impronta corrisponde al certificato sul server, tocca «Fidati di questo certificato» nel modulo del server o nella sua pagina.</string>
+    <string name="storage_ftps_certificate_changed">Il certificato del server %1$s è cambiato e Android non lo conferma. Succede quando il server emette un nuovo certificato autofirmato, ma anche quando qualcuno in rete si spaccia per esso. Prima: %2$s, ora: %3$s. Se sai perché il certificato è cambiato, accetta quello nuovo nella pagina del server.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">è stato emesso da un\'autorità di certificazione sconosciuta al sistema, ad esempio è autofirmato</string>
+    <string name="storage_ftps_certificate_reason_expired">è scaduto o non è ancora valido</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">è stato emesso per un altro nome di server</string>
+    <string name="storage_ftps_certificate_reason_changed">è diverso da quello accettato in precedenza</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Chiave del server</string>
+    <string name="storage_sftp_host_key_unknown">Non ancora nota: verrà memorizzata alla prima connessione</string>
+    <string name="storage_sftp_host_key_new">Nuova chiave del server</string>
+    <string name="storage_sftp_host_key_new_hint">Il server ha inviato una chiave diversa, quindi la connessione è stata interrotta. Accetta la nuova chiave solo se sai perché è cambiata, ad esempio perché il server è stato reinstallato.</string>
+    <string name="storage_sftp_host_key_trust">Fidati della nuova chiave</string>
+    <string name="storage_sftp_host_key_changed">La chiave del server %1$s è cambiata. Succede dopo la reinstallazione del server, ma anche quando qualcuno in rete si spaccia per esso. Prima: %2$s, ora: %3$s. Se sai perché la chiave è cambiata, accetta la nuova chiave nella pagina di questo server.</string>
     <string name="storage_edit_ftp_server_title_add">Aggiungi server FTP</string>
     <string name="storage_edit_ftp_server_protocol">Protocollo</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

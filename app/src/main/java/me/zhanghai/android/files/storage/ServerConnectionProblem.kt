@@ -8,6 +8,8 @@ package me.zhanghai.android.files.storage
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.NotDirectoryException
+import me.zhanghai.android.files.provider.ftp.client.CertificateRejectedException
+import me.zhanghai.android.files.provider.sftp.client.HostKeyChangedException
 import net.schmizz.sshj.userauth.UserAuthException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -25,7 +27,9 @@ internal enum class ServerConnectionProblem {
     NO_RESPONSE, // нет ответа: выключен, другая сеть, файрвол
     AUTHENTICATION, // вход не принят или нет доступа
     NO_FOLDER, // папки нет
-    CERTIFICATE, // сертификат не прошёл проверку
+    CERTIFICATE, // сертификат не прошёл проверку (WebDAV)
+    CERTIFICATE_REJECTED, // сертификат FTPS не подтверждён — можно довериться (FtpsCertificates)
+    HOST_KEY_CHANGED, // ключ сервера SSH сменился (SftpKnownHosts)
     OTHER,
 }
 
@@ -37,6 +41,8 @@ internal fun Throwable.serverConnectionProblem(): ServerConnectionProblem {
     fun messageHas(vararg parts: String): Boolean =
         chain.any { e -> e.message?.let { message -> parts.any { it in message } } == true }
     return when {
+        has { it is HostKeyChangedException } -> ServerConnectionProblem.HOST_KEY_CHANGED
+        has { it is CertificateRejectedException } -> ServerConnectionProblem.CERTIFICATE_REJECTED
         has { it is UnknownHostException } -> ServerConnectionProblem.NOT_FOUND
         has { it is CertificateException || it is CertPathValidatorException || it is SSLPeerUnverifiedException } ->
             ServerConnectionProblem.CERTIFICATE

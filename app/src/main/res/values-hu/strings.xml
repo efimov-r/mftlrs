@@ -708,6 +708,28 @@
     <string name="storage_edit_server_error_vpn">A VPN be van kapcsolva, és a kiszolgálóhoz küldött kérés valószínűleg a helyi hálózat helyett abba ment. Engedélyezze a helyi hálózat elérését a VPN beállításaiban, vagy kapcsolja ki a VPN-t, és próbálja újra.</string>
     <string name="storage_edit_server_error_private_dns">A privát DNS be van kapcsolva (%1$s): a helyi hálózat azon nevei, amelyeket csak a router ismer, nem oldhatók fel rajta keresztül. Adja meg a kiszolgáló IP-címét.</string>
     <string name="storage_edit_server_error_reason">A rendszer válasza: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Titkosítás nélkül: a jelszó és a fájlok egyszerű szövegként mennek át a hálózaton, így bárki láthatja őket ugyanazon a hálózaton. Ha a kiszolgáló támogatja a TLS-t, válassza az FTPES-t vagy az FTPS-t.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Titkosítás nélkül: a jelszó vagy a token és a fájlok egyszerű szövegként mennek át a hálózaton, így bárki láthatja őket ugyanazon a hálózaton. Ha a kiszolgáló támogatja a HTTPS-t, válassza a HTTPS-t.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Kiszolgálótanúsítvány</string>
+    <string name="storage_ftps_certificate_system">Az Android ellenőrzi</string>
+    <string name="storage_ftps_certificate_new">Új kiszolgálótanúsítvány</string>
+    <string name="storage_ftps_certificate_trust">A tanúsítvány megbízhatónak jelölése</string>
+    <string name="storage_ftps_certificate_new_hint">A kapcsolódás leállt: %1$s. Csak akkor bízzon meg ebben a tanúsítványban, ha ez az Ön kiszolgálója, és tudja, miért van így, például önaláírt tanúsítványú NAS vagy új tanúsítványt kiadó kiszolgáló.</string>
+    <string name="storage_ftps_certificate_rejected">A(z) %1$s kiszolgáló tanúsítványa nincs megerősítve: %2$s. Tanúsítvány: %3$s. Ha ez az Ön kiszolgálója (például önaláírt tanúsítványú NAS), és az ujjlenyomat egyezik a kiszolgálón lévő tanúsítványéval, koppintson „A tanúsítvány megbízhatónak jelölése” gombra a kiszolgáló űrlapján vagy oldalán.</string>
+    <string name="storage_ftps_certificate_changed">A(z) %1$s kiszolgáló tanúsítványa megváltozott, és az Android nem erősíti meg. Ez akkor fordul elő, ha a kiszolgáló új önaláírt tanúsítványt ad ki, de akkor is, ha valaki a hálózaton annak adja ki magát. Korábban: %2$s, most: %3$s. Ha tudja, miért változott meg a tanúsítvány, fogadja el az újat a kiszolgáló oldalán.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">a rendszer által nem ismert hitelesítésszolgáltató adta ki – például önaláírt</string>
+    <string name="storage_ftps_certificate_reason_expired">lejárt, vagy még nem érvényes</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">másik kiszolgálónévre állították ki</string>
+    <string name="storage_ftps_certificate_reason_changed">eltér a korábban elfogadottól</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Kiszolgálókulcs</string>
+    <string name="storage_sftp_host_key_unknown">Még nem ismert — az első kapcsolódáskor megjegyezzük</string>
+    <string name="storage_sftp_host_key_new">Új kiszolgálókulcs</string>
+    <string name="storage_sftp_host_key_new_hint">A kiszolgáló másik kulcsot küldött, ezért a kapcsolódás leállt. Csak akkor fogadja el az új kulcsot, ha tudja, miért változott meg, például mert újratelepítették a kiszolgálót.</string>
+    <string name="storage_sftp_host_key_trust">Új kulcs elfogadása</string>
+    <string name="storage_sftp_host_key_changed">A(z) %1$s kiszolgáló kulcsa megváltozott. Ez a kiszolgáló újratelepítése után fordul elő, de akkor is, ha valaki a hálózaton annak adja ki magát. Korábban: %2$s, most: %3$s. Ha tudja, miért változott meg a kulcs, fogadja el az új kulcsot ennek a kiszolgálónak az oldalán.</string>
     <string name="storage_edit_ftp_server_title_add">FTP-kiszolgáló hozzáadása</string>
     <string name="storage_edit_ftp_server_protocol">Protokoll</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

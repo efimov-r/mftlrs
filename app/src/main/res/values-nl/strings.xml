@@ -708,6 +708,28 @@
     <string name="storage_edit_server_error_vpn">Er is een VPN actief en het verzoek aan de server ging hoogstwaarschijnlijk het VPN in in plaats van het lokale netwerk. Sta toegang tot het lokale netwerk toe in de VPN-instellingen of schakel het VPN uit en probeer het opnieuw.</string>
     <string name="storage_edit_server_error_private_dns">Privé-DNS is ingeschakeld (%1$s): namen in het lokale netwerk die alleen de router kent, kunnen er niet mee worden gevonden. Voer het IP-adres van de server in.</string>
     <string name="storage_edit_server_error_reason">Antwoord van het systeem: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Zonder versleuteling: wachtwoord en bestanden gaan als platte tekst over het netwerk, en iedereen in hetzelfde netwerk kan ze zien. Als de server TLS ondersteunt, kies dan FTPES of FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Zonder versleuteling: wachtwoord of token en bestanden gaan als platte tekst over het netwerk, en iedereen in hetzelfde netwerk kan ze zien. Als de server HTTPS ondersteunt, kies dan HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Servercertificaat</string>
+    <string name="storage_ftps_certificate_system">Gecontroleerd door Android</string>
+    <string name="storage_ftps_certificate_new">Nieuw servercertificaat</string>
+    <string name="storage_ftps_certificate_trust">Dit certificaat vertrouwen</string>
+    <string name="storage_ftps_certificate_new_hint">De verbinding is gestopt: %1$s. Vertrouw dit certificaat alleen als het je eigen server is en je weet waarom, bijvoorbeeld een NAS met een zelfondertekend certificaat of een server die een nieuw certificaat heeft uitgegeven.</string>
+    <string name="storage_ftps_certificate_rejected">Het certificaat van server %1$s is niet bevestigd: %2$s. Certificaat: %3$s. Als het je eigen server is (bijvoorbeeld een NAS met een zelfondertekend certificaat) en de vingerafdruk overeenkomt met het certificaat op de server, tik dan op ‘Dit certificaat vertrouwen’ in het serverformulier of op de pagina van de server.</string>
+    <string name="storage_ftps_certificate_changed">Het certificaat van server %1$s is veranderd en Android bevestigt het niet. Dat gebeurt als de server een nieuw zelfondertekend certificaat uitgeeft, maar ook wanneer iemand in het netwerk zich voordoet als die server. Eerst: %2$s, nu: %3$s. Als je weet waarom het certificaat is veranderd, accepteer dan het nieuwe op de pagina van de server.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">het is uitgegeven door een certificeringsinstantie die het systeem niet kent, bijvoorbeeld zelfondertekend</string>
+    <string name="storage_ftps_certificate_reason_expired">het is verlopen of nog niet geldig</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">het is uitgegeven voor een andere servernaam</string>
+    <string name="storage_ftps_certificate_reason_changed">het verschilt van het eerder geaccepteerde</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Serversleutel</string>
+    <string name="storage_sftp_host_key_unknown">Nog onbekend — wordt onthouden bij de eerste verbinding</string>
+    <string name="storage_sftp_host_key_new">Nieuwe serversleutel</string>
+    <string name="storage_sftp_host_key_new_hint">De server stuurde een andere sleutel, daarom is de verbinding gestopt. Accepteer de nieuwe sleutel alleen als je weet waarom die is veranderd, bijvoorbeeld omdat de server opnieuw is geïnstalleerd.</string>
+    <string name="storage_sftp_host_key_trust">Nieuwe sleutel vertrouwen</string>
+    <string name="storage_sftp_host_key_changed">De sleutel van server %1$s is veranderd. Dat gebeurt na een herinstallatie van de server, maar ook wanneer iemand in het netwerk zich voordoet als die server. Eerst: %2$s, nu: %3$s. Als je weet waarom de sleutel is veranderd, accepteer dan de nieuwe sleutel op de pagina van deze server.</string>
     <string name="storage_edit_ftp_server_title_add">FTP-server toevoegen</string>
     <string name="storage_edit_ftp_server_protocol">Protocol</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

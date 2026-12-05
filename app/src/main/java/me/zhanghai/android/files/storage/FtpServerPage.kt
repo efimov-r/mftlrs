@@ -171,6 +171,9 @@ private fun FtpServerFields(
         optionLabel = { protocolLabels[it.ordinal] },
         onSelect = form::selectProtocol,
         isEnabled = isEnabled,
+        // FTP без TLS: пароль и файлы идут открытым текстом (владелец, 2026-12-06)
+        hint = if (protocol == Protocol.FTP) stringResource(R.string.storage_edit_ftp_server_cleartext_hint) else null,
+        isWarning = true,
     )
     ServerHostPortRow(
         hostField = form.host,

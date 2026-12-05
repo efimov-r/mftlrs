@@ -736,6 +736,28 @@
     <string name="storage_edit_server_error_vpn">Hay una VPN activada y lo más probable es que la solicitud al servidor haya ido por ella en lugar de por la red local. Permite el acceso a la red local en los ajustes de la VPN o desactívala e inténtalo de nuevo.</string>
     <string name="storage_edit_server_error_private_dns">El DNS privado está activado (%1$s): los nombres de la red local que solo conoce el router no se pueden encontrar a través de él. Ingresa la dirección IP del servidor.</string>
     <string name="storage_edit_server_error_reason">Respuesta del sistema: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Sin cifrado: la contraseña y los archivos viajan por la red como texto sin cifrar y cualquiera en la misma red puede verlos. Si el servidor admite TLS, elige FTPES o FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Sin cifrado: la contraseña o el token y los archivos viajan por la red como texto sin cifrar y cualquiera en la misma red puede verlos. Si el servidor admite HTTPS, elige HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Certificado del servidor</string>
+    <string name="storage_ftps_certificate_system">Lo comprueba Android</string>
+    <string name="storage_ftps_certificate_new">Nuevo certificado del servidor</string>
+    <string name="storage_ftps_certificate_trust">Confiar en este certificado</string>
+    <string name="storage_ftps_certificate_new_hint">La conexión se detuvo: %1$s. Confía en este certificado solo si es tu servidor y sabes por qué, por ejemplo, un NAS con certificado autofirmado o un servidor que emitió uno nuevo.</string>
+    <string name="storage_ftps_certificate_rejected">El certificado del servidor %1$s no está confirmado: %2$s. Certificado: %3$s. Si es tu servidor (por ejemplo, un NAS con certificado autofirmado) y la huella coincide con el certificado del servidor, toca «Confiar en este certificado» en el formulario del servidor o en su página.</string>
+    <string name="storage_ftps_certificate_changed">El certificado del servidor %1$s ha cambiado y Android no lo confirma. Esto pasa cuando el servidor emite un nuevo certificado autofirmado, pero también cuando alguien en la red se hace pasar por él. Antes: %2$s, ahora: %3$s. Si sabes por qué cambió el certificado, acepta el nuevo en la página del servidor.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">lo emitió una autoridad de certificación que el sistema no conoce; por ejemplo, es autofirmado</string>
+    <string name="storage_ftps_certificate_reason_expired">ha caducado o aún no es válido</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">se emitió para otro nombre de servidor</string>
+    <string name="storage_ftps_certificate_reason_changed">es distinto del aceptado antes</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Clave del servidor</string>
+    <string name="storage_sftp_host_key_unknown">Aún desconocida: se recordará en la primera conexión</string>
+    <string name="storage_sftp_host_key_new">Nueva clave del servidor</string>
+    <string name="storage_sftp_host_key_new_hint">El servidor envió una clave distinta, así que la conexión se detuvo. Acepta la nueva clave solo si sabes por qué cambió, por ejemplo, porque el servidor se reinstaló.</string>
+    <string name="storage_sftp_host_key_trust">Confiar en la nueva clave</string>
+    <string name="storage_sftp_host_key_changed">La clave del servidor %1$s ha cambiado. Esto pasa tras reinstalar el servidor, pero también cuando alguien en la red se hace pasar por él. Antes: %2$s, ahora: %3$s. Si sabes por qué cambió la clave, acepta la nueva clave en la página de este servidor.</string>
     <string name="storage_edit_ftp_server_title_add">Añadir servidor FTP</string>
     <string name="storage_edit_ftp_server_protocol">Protocolo</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

@@ -768,6 +768,28 @@
     <string name="storage_edit_server_error_vpn">Включён VPN, и запрос к серверу, скорее всего, ушёл в него, а не в локальную сеть. Разрешите в настройках VPN доступ к локальной сети или выключите VPN и попробуйте снова.</string>
     <string name="storage_edit_server_error_private_dns">Включён частный DNS (%1$s): имена из локальной сети, которые знает только роутер, через него не находятся. Введите IP-адрес сервера.</string>
     <string name="storage_edit_server_error_reason">Ответ системы: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Без шифрования: пароль и файлы идут по сети открытым текстом — их может увидеть любой в той же сети. Если сервер умеет TLS, выберите FTPES или FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Без шифрования: пароль или токен и файлы идут по сети открытым текстом — их может увидеть любой в той же сети. Если сервер умеет HTTPS, выберите HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Сертификат сервера</string>
+    <string name="storage_ftps_certificate_system">Проверяется системой Android</string>
+    <string name="storage_ftps_certificate_new">Новый сертификат сервера</string>
+    <string name="storage_ftps_certificate_trust">Доверять этому сертификату</string>
+    <string name="storage_ftps_certificate_new_hint">Подключение остановлено: %1$s. Доверяйте этому сертификату, только если это ваш сервер и вы знаете, почему так: например, у NAS самоподписанный сертификат или сервер выпустил новый.</string>
+    <string name="storage_ftps_certificate_rejected">Сертификат сервера %1$s не подтверждён: %2$s. Сертификат: %3$s. Если это ваш сервер (например, NAS с самоподписанным сертификатом) и отпечаток совпадает с сертификатом на сервере, нажмите «Доверять этому сертификату» в форме сервера или на его странице.</string>
+    <string name="storage_ftps_certificate_changed">Сертификат сервера %1$s изменился, и система его не подтверждает. Так бывает, когда сервер выпустил новый самоподписанный сертификат, а бывает, когда кто-то в сети выдаёт себя за него. Был: %2$s, сейчас: %3$s. Если знаете, почему сертификат сменился, примите новый на странице сервера.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">его выдал неизвестный системе центр сертификации — например, он самоподписанный</string>
+    <string name="storage_ftps_certificate_reason_expired">срок его действия истёк или ещё не начался</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">он выдан на другое имя сервера</string>
+    <string name="storage_ftps_certificate_reason_changed">он отличается от принятого раньше</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Ключ сервера</string>
+    <string name="storage_sftp_host_key_unknown">Ещё неизвестен — запомнится при первом подключении</string>
+    <string name="storage_sftp_host_key_new">Новый ключ сервера</string>
+    <string name="storage_sftp_host_key_new_hint">Сервер прислал другой ключ, и подключение остановлено. Примите новый ключ, только если знаете, почему он сменился: например, сервер переустановили.</string>
+    <string name="storage_sftp_host_key_trust">Доверять новому ключу</string>
+    <string name="storage_sftp_host_key_changed">Ключ сервера %1$s изменился. Так бывает после переустановки сервера, а бывает, когда кто-то в сети выдаёт себя за него. Было: %2$s, сейчас: %3$s. Если знаете, почему ключ сменился, примите новый ключ на странице этого сервера.</string>
     <string name="storage_edit_ftp_server_title_add">Добавить FTP сервер</string>
     <string name="storage_edit_ftp_server_protocol">Протокол</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

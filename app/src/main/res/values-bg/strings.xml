@@ -708,6 +708,28 @@
     <string name="storage_edit_server_error_vpn">Включена е VPN и заявката към сървъра най-вероятно е минала през нея, а не през локалната мрежа. Разрешете достъп до локалната мрежа в настройките на VPN или изключете VPN и опитайте отново.</string>
     <string name="storage_edit_server_error_private_dns">Включен е частен DNS (%1$s): имена от локалната мрежа, които знае само рутерът, не могат да бъдат намерени през него. Въведете IP адреса на сървъра.</string>
     <string name="storage_edit_server_error_reason">Отговор на системата: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Без шифроване: паролата и файловете минават през мрежата като обикновен текст — всеки в същата мрежа може да ги види. Ако сървърът поддържа TLS, изберете FTPES или FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Без шифроване: паролата или токенът и файловете минават през мрежата като обикновен текст — всеки в същата мрежа може да ги види. Ако сървърът поддържа HTTPS, изберете HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Сертификат на сървъра</string>
+    <string name="storage_ftps_certificate_system">Проверява се от Android</string>
+    <string name="storage_ftps_certificate_new">Нов сертификат на сървъра</string>
+    <string name="storage_ftps_certificate_trust">Доверяване на този сертификат</string>
+    <string name="storage_ftps_certificate_new_hint">Свързването е спряно: %1$s. Доверявайте се на този сертификат само ако това е вашият сървър и знаете защо е така, например NAS със самоподписан сертификат или сървър, издал нов.</string>
+    <string name="storage_ftps_certificate_rejected">Сертификатът на сървъра %1$s не е потвърден: %2$s. Сертификат: %3$s. Ако това е вашият сървър (например NAS със самоподписан сертификат) и отпечатъкът съвпада със сертификата на сървъра, докоснете „Доверяване на този сертификат“ във формата на сървъра или на страницата му.</string>
+    <string name="storage_ftps_certificate_changed">Сертификатът на сървъра %1$s се е сменил и Android не го потвърждава. Това се случва, когато сървърът издаде нов самоподписан сертификат, но и когато някой в мрежата се представя за него. Беше: %2$s, сега: %3$s. Ако знаете защо сертификатът се е сменил, приемете новия на страницата на сървъра.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">издаден е от непознат за системата сертифициращ орган — например е самоподписан</string>
+    <string name="storage_ftps_certificate_reason_expired">срокът му е изтекъл или още не е започнал</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">издаден е за друго име на сървър</string>
+    <string name="storage_ftps_certificate_reason_changed">различава се от приетия по-рано</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Ключ на сървъра</string>
+    <string name="storage_sftp_host_key_unknown">Още не е известен — ще бъде запомнен при първото свързване</string>
+    <string name="storage_sftp_host_key_new">Нов ключ на сървъра</string>
+    <string name="storage_sftp_host_key_new_hint">Сървърът изпрати различен ключ, затова свързването е спряно. Приемете новия ключ само ако знаете защо се е сменил, например сървърът е преинсталиран.</string>
+    <string name="storage_sftp_host_key_trust">Доверяване на новия ключ</string>
+    <string name="storage_sftp_host_key_changed">Ключът на сървъра %1$s се е сменил. Това се случва след преинсталиране на сървъра, но и когато някой в мрежата се представя за него. Беше: %2$s, сега: %3$s. Ако знаете защо ключът се е сменил, приемете новия ключ на страницата на този сървър.</string>
     <string name="storage_edit_ftp_server_title_add">Нов сървър за FTP</string>
     <string name="storage_edit_ftp_server_protocol">Протокол</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

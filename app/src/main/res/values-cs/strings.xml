@@ -762,6 +762,28 @@
     <string name="storage_edit_server_error_vpn">Je zapnutá VPN a požadavek na server nejspíš šel do ní, a ne do místní sítě. Povolte v nastavení VPN přístup k místní síti, nebo VPN vypněte a zkuste to znovu.</string>
     <string name="storage_edit_server_error_private_dns">Je zapnutý soukromý DNS (%1$s): názvy z místní sítě, které zná jen router, se přes něj nenajdou. Zadejte IP adresu serveru.</string>
     <string name="storage_edit_server_error_reason">Odpověď systému: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Bez šifrování: heslo a soubory jdou sítí jako prostý text a může je vidět kdokoli ve stejné síti. Pokud server podporuje TLS, zvolte FTPES nebo FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Bez šifrování: heslo nebo token a soubory jdou sítí jako prostý text a může je vidět kdokoli ve stejné síti. Pokud server podporuje HTTPS, zvolte HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Certifikát serveru</string>
+    <string name="storage_ftps_certificate_system">Ověřuje systém Android</string>
+    <string name="storage_ftps_certificate_new">Nový certifikát serveru</string>
+    <string name="storage_ftps_certificate_trust">Důvěřovat tomuto certifikátu</string>
+    <string name="storage_ftps_certificate_new_hint">Připojení bylo zastaveno: %1$s. Tomuto certifikátu důvěřujte, jen pokud je to váš server a víte proč, například NAS s certifikátem podepsaným sám sebou nebo server, který vydal nový.</string>
+    <string name="storage_ftps_certificate_rejected">Certifikát serveru %1$s není ověřen: %2$s. Certifikát: %3$s. Pokud je to váš server (například NAS s certifikátem podepsaným sám sebou) a otisk odpovídá certifikátu na serveru, klepněte na „Důvěřovat tomuto certifikátu“ ve formuláři serveru nebo na jeho stránce.</string>
+    <string name="storage_ftps_certificate_changed">Certifikát serveru %1$s se změnil a systém ho neověřil. To se stává, když server vydá nový certifikát podepsaný sám sebou, ale také když se za něj v síti někdo vydává. Byl: %2$s, nyní: %3$s. Pokud víte, proč se certifikát změnil, přijměte nový na stránce serveru.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">vydala ho systému neznámá certifikační autorita — například je podepsaný sám sebou</string>
+    <string name="storage_ftps_certificate_reason_expired">jeho platnost vypršela nebo ještě nezačala</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">je vydaný na jiný název serveru</string>
+    <string name="storage_ftps_certificate_reason_changed">liší se od dříve přijatého</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Klíč serveru</string>
+    <string name="storage_sftp_host_key_unknown">Zatím neznámý — zapamatuje se při prvním připojení</string>
+    <string name="storage_sftp_host_key_new">Nový klíč serveru</string>
+    <string name="storage_sftp_host_key_new_hint">Server poslal jiný klíč, proto bylo připojení zastaveno. Nový klíč přijměte, jen pokud víte, proč se změnil, například server byl přeinstalován.</string>
+    <string name="storage_sftp_host_key_trust">Důvěřovat novému klíči</string>
+    <string name="storage_sftp_host_key_changed">Klíč serveru %1$s se změnil. To se stává po přeinstalaci serveru, ale také když se za něj v síti někdo vydává. Bylo: %2$s, nyní: %3$s. Pokud víte, proč se klíč změnil, přijměte nový klíč na stránce tohoto serveru.</string>
     <string name="storage_edit_ftp_server_title_add">Přidat server FTP</string>
     <string name="storage_edit_ftp_server_protocol">Protokol</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

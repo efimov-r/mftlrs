@@ -681,7 +681,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (throwable != null) {
             throwable.printStackTrace()
             if (!files.isNullOrEmpty()) {
-                _events.trySend(FileListEvent.ShowError(throwable.toString()))
+                _events.trySend(FileListEvent.ShowError(throwable.errorText()))
             }
         }
         val isStorageAccessMissing = isStorageAccessMissing(currentPath)

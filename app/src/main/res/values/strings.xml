@@ -816,6 +816,28 @@
     <string name="storage_edit_server_error_private_dns">Private DNS is on (%1$s): local network names that only the router knows can\'t be found through it. Enter the server\'s IP address.</string>
     <!-- %1$s: error message from the system -->
     <string name="storage_edit_server_error_reason">System response: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Without encryption: the password and files go over the network as plain text, and anyone on the same network can see them. If the server supports TLS, choose FTPES or FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Without encryption: the password or token and files go over the network as plain text, and anyone on the same network can see them. If the server supports HTTPS, choose HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Server certificate</string>
+    <string name="storage_ftps_certificate_system">Checked by Android</string>
+    <string name="storage_ftps_certificate_new">New server certificate</string>
+    <string name="storage_ftps_certificate_trust">Trust this certificate</string>
+    <string name="storage_ftps_certificate_new_hint">The connection was stopped: %1$s. Trust this certificate only if it\'s your server and you know why, for example, a NAS with a self-signed certificate or a server that issued a new one.</string>
+    <string name="storage_ftps_certificate_rejected">The certificate of server %1$s is not confirmed: %2$s. Certificate: %3$s. If it\'s your server (for example, a NAS with a self-signed certificate) and the fingerprint matches the certificate on the server, tap “Trust this certificate” in the server form or on its page.</string>
+    <string name="storage_ftps_certificate_changed">The certificate of server %1$s has changed and Android doesn\'t confirm it. This happens when the server issues a new self-signed certificate, but also when someone on the network pretends to be it. Was: %2$s, now: %3$s. If you know why the certificate changed, accept the new one on the server\'s page.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">it was issued by an authority Android doesn\'t know, for example, it\'s self-signed</string>
+    <string name="storage_ftps_certificate_reason_expired">it has expired or is not valid yet</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">it was issued for a different server name</string>
+    <string name="storage_ftps_certificate_reason_changed">it differs from the one accepted earlier</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Server key</string>
+    <string name="storage_sftp_host_key_unknown">Not known yet — it will be remembered on the first connection</string>
+    <string name="storage_sftp_host_key_new">New server key</string>
+    <string name="storage_sftp_host_key_new_hint">The server sent a different key, so the connection was stopped. Accept the new key only if you know why it changed, for example, the server was reinstalled.</string>
+    <string name="storage_sftp_host_key_trust">Trust new key</string>
+    <string name="storage_sftp_host_key_changed">The key of server %1$s has changed. This happens after the server is reinstalled, but also when someone on the network pretends to be it. Was: %2$s, now: %3$s. If you know why the key changed, accept the new key on this server\'s page.</string>
     <string name="storage_edit_ftp_server_title_add">Add FTP server</string>
     <string name="storage_edit_ftp_server_protocol">Protocol</string>
     <string-array name="storage_edit_ftp_server_protocol_entries" translatable="false">

@@ -613,6 +613,28 @@
     <string name="storage_edit_server_error_vpn">VPN đang bật, và yêu cầu tới máy chủ rất có thể đã đi vào VPN thay vì mạng cục bộ. Hãy cho phép truy cập mạng cục bộ trong cài đặt VPN hoặc tắt VPN rồi thử lại.</string>
     <string name="storage_edit_server_error_private_dns">DNS riêng tư đang bật (%1$s): các tên trong mạng cục bộ mà chỉ bộ định tuyến biết sẽ không tìm thấy qua nó. Hãy nhập địa chỉ IP của máy chủ.</string>
     <string name="storage_edit_server_error_reason">Phản hồi của hệ thống: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Không mã hóa: mật khẩu và tệp đi qua mạng dưới dạng văn bản thuần, ai trong cùng mạng cũng có thể xem được. Nếu máy chủ hỗ trợ TLS, hãy chọn FTPES hoặc FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Không mã hóa: mật khẩu hoặc token và tệp đi qua mạng dưới dạng văn bản thuần, ai trong cùng mạng cũng có thể xem được. Nếu máy chủ hỗ trợ HTTPS, hãy chọn HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Chứng chỉ máy chủ</string>
+    <string name="storage_ftps_certificate_system">Do Android kiểm tra</string>
+    <string name="storage_ftps_certificate_new">Chứng chỉ máy chủ mới</string>
+    <string name="storage_ftps_certificate_trust">Tin tưởng chứng chỉ này</string>
+    <string name="storage_ftps_certificate_new_hint">Kết nối đã bị dừng: %1$s. Chỉ tin tưởng chứng chỉ này nếu đây là máy chủ của bạn và bạn biết lý do, ví dụ NAS dùng chứng chỉ tự ký hoặc máy chủ đã cấp chứng chỉ mới.</string>
+    <string name="storage_ftps_certificate_rejected">Chứng chỉ của máy chủ %1$s chưa được xác nhận: %2$s. Chứng chỉ: %3$s. Nếu đây là máy chủ của bạn (ví dụ NAS dùng chứng chỉ tự ký) và vân tay khớp với chứng chỉ trên máy chủ, hãy nhấn “Tin tưởng chứng chỉ này” trong biểu mẫu máy chủ hoặc trên trang của máy chủ.</string>
+    <string name="storage_ftps_certificate_changed">Chứng chỉ của máy chủ %1$s đã thay đổi và Android không xác nhận nó. Điều này xảy ra khi máy chủ cấp chứng chỉ tự ký mới, nhưng cũng xảy ra khi ai đó trong mạng giả mạo máy chủ. Trước: %2$s, hiện tại: %3$s. Nếu bạn biết vì sao chứng chỉ thay đổi, hãy chấp nhận chứng chỉ mới trên trang máy chủ.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">nó được cấp bởi một tổ chức chứng thực mà hệ thống không biết, ví dụ chứng chỉ tự ký</string>
+    <string name="storage_ftps_certificate_reason_expired">nó đã hết hạn hoặc chưa có hiệu lực</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">nó được cấp cho một tên máy chủ khác</string>
+    <string name="storage_ftps_certificate_reason_changed">nó khác với chứng chỉ đã chấp nhận trước đó</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Khóa máy chủ</string>
+    <string name="storage_sftp_host_key_unknown">Chưa biết — sẽ được ghi nhớ ở lần kết nối đầu tiên</string>
+    <string name="storage_sftp_host_key_new">Khóa máy chủ mới</string>
+    <string name="storage_sftp_host_key_new_hint">Máy chủ đã gửi một khóa khác nên kết nối đã bị dừng. Chỉ chấp nhận khóa mới nếu bạn biết vì sao khóa thay đổi, ví dụ máy chủ đã được cài đặt lại.</string>
+    <string name="storage_sftp_host_key_trust">Tin tưởng khóa mới</string>
+    <string name="storage_sftp_host_key_changed">Khóa của máy chủ %1$s đã thay đổi. Điều này xảy ra sau khi cài đặt lại máy chủ, nhưng cũng xảy ra khi ai đó trong mạng giả mạo máy chủ. Trước: %2$s, hiện tại: %3$s. Nếu bạn biết vì sao khóa thay đổi, hãy chấp nhận khóa mới trên trang của máy chủ này.</string>
     <string name="storage_edit_ftp_server_title_add">Thêm máy chủ FTP</string>
     <string name="storage_edit_ftp_server_protocol">Giao thức</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

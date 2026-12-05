@@ -121,6 +121,9 @@ internal fun MftlrsPageScope.ServerFormContent(
         Unit
     }
     val isConnecting = connectionState.isConnecting
+    val onConnect = { buildServer()?.let { connection.connect(it) } }
+    // Сертификат FTPS не подтверждён — главная кнопка доверяет ему и соединяется снова (вариант «А»)
+    val certificateRejected = connectionState.error?.certificateRejected
     val buttons = when {
         !isAdding -> listOf(MftlrsChoiceButton(stringResource(R.string.save), MftlrsChoiceRole.PRIMARY, onSave))
         isConnecting -> listOf(
@@ -129,10 +132,19 @@ internal fun MftlrsPageScope.ServerFormContent(
                 stringResource(R.string.storage_edit_server_cancel), MftlrsChoiceRole.CANCEL, connection::cancel,
             ),
         )
+        certificateRejected != null -> listOf(
+            MftlrsChoiceButton(
+                stringResource(R.string.storage_ftps_certificate_trust), MftlrsChoiceRole.PRIMARY,
+                {
+                    FtpsCertificates.accept(certificateRejected.host, certificateRejected.port)
+                    onConnect()
+                },
+            ),
+            MftlrsChoiceButton(stringResource(R.string.storage_edit_server_add), MftlrsChoiceRole.SECONDARY, onSave),
+        )
         else -> listOf(
             MftlrsChoiceButton(
-                stringResource(R.string.storage_edit_server_connect_and_add), MftlrsChoiceRole.PRIMARY,
-                { buildServer()?.let { connection.connect(it) } },
+                stringResource(R.string.storage_edit_server_connect_and_add), MftlrsChoiceRole.PRIMARY, { onConnect() },
             ),
             MftlrsChoiceButton(stringResource(R.string.storage_edit_server_add), MftlrsChoiceRole.SECONDARY, onSave),
         )
@@ -198,6 +210,8 @@ private fun ServerConnectionErrorText(error: ServerConnectionError) {
             ServerConnectionProblem.NO_FOLDER ->
                 add(stringResource(R.string.storage_edit_server_error_no_folder, error.path))
             ServerConnectionProblem.CERTIFICATE -> add(stringResource(R.string.storage_edit_server_error_certificate))
+            ServerConnectionProblem.HOST_KEY_CHANGED -> error.hostKeyChangedMessage?.let { add(it) }
+            ServerConnectionProblem.CERTIFICATE_REJECTED -> error.certificateRejected?.let { add(it.message) }
             ServerConnectionProblem.OTHER -> {}
         }
         for (hint in error.networkHints) {
@@ -411,7 +425,7 @@ internal fun ServerPathField(
 }
 
 // Выбор из 2–3 (протокол, вход, режим FTP) — сегменты с подписью сверху (своей у них нет) и пояснением к выбранному
-// снизу
+// снизу; isWarning — пояснение-предупреждение цветом ошибки (протокол без шифрования)
 @Composable
 internal fun <T> ServerFormSegments(
     label: String,
@@ -421,6 +435,7 @@ internal fun <T> ServerFormSegments(
     onSelect: (T) -> Unit,
     isEnabled: Boolean,
     hint: String? = null,
+    isWarning: Boolean = false,
 ) {
     Column(
         modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING),
@@ -438,17 +453,17 @@ internal fun <T> ServerFormSegments(
             onSelect = onSelect,
             isEnabled = isEnabled,
         )
-        hint?.let { ServerHint(it) }
+        hint?.let { ServerHint(it, isWarning = isWarning) }
     }
 }
 
-// Пояснение мелким серым: под сегментами, под строками «Дополнительно» у FTP
+// Пояснение мелким серым: под сегментами, под строками «Дополнительно» у FTP; предупреждение — цветом ошибки
 @Composable
-internal fun ServerHint(text: String, modifier: Modifier = Modifier) {
+internal fun ServerHint(text: String, modifier: Modifier = Modifier, isWarning: Boolean = false) {
     Text(
         text = text,
         modifier = modifier,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall,
     )
 }

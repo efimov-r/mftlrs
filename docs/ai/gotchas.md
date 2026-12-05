@@ -2,6 +2,11 @@
 
 На чём легко ошибиться и как правильно. Новые записи — сверху.
 
+## `FTPSClient` по умолчанию принимает почти любой сертификат
+- **Что случится:** FTPS работает с подменным сервером — канал шифруется, но с кем, не проверяется; пароль уходит подменному
+- **Причина:** commons-net (`FTPSClient`, 3.13) по умолчанию ставит `TrustManagerUtils.getValidateServerCertificateTrustManager()` — он проверяет только даты сертификата, без цепочки; имя хоста по умолчанию не проверяется (`setHostnameVerifier`, `setEndpointCheckingEnabled` выключены). Так было в upstream до 2026-12-06
+- **Как правильно:** каждому `FTPSClient` — свой `TrustManager` до `connect()`: в mftlrs это `StoreTrustManager` (`provider/ftp/client/CertificateStore.kt`, ставит `Client.createClient`). Новый код с `FTPSClient` — только через него
+
 ## mDNS: адреса службы приходят по частям, не все доступны, и Android их кеширует
 - **Что случится:** у одного сервера в поиске SMB две строки, одна — с адресом, до которого с телефона не достать (`10.0.2.15`); сервер, который перестал объявлять себя, ещё около минуты находится
 - **Причина:** проверено 2026-12-05 на телефоне (Android 15) со стендом [testing.md](testing.md), «Стенд поиска SMB». `NsdManager.ServiceInfoCallback.onServiceUpdated` приходит несколько раз, и каждый раз со своим набором адресов: сначала адрес NAT виртуальной машины и IPv6, потом адрес моста, потом только IPv6 — avahi объявляет адреса всех интерфейсов (так же у NAS с Docker или VPN). Android 14+ ведёт свой кеш mDNS (`MdnsDiscoveryManager`): после остановки avahi служба приходила ещё ~1 мин, имя `.local` при этом уже не разрешалось (`send_mdns: timeout`). Ещё: служба без TXT-записи даёт в логе системы `NsdService: Invalid attribute … Key cannot be empty` — это система, не mftlrs

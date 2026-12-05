@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -20,12 +21,14 @@ object Storages {
             }
         }
         Settings.STORAGES.putValue(storages)
+        forgetUnusedTrust()
     }
 
     fun replace(storage: Storage) {
         val storages = Settings.STORAGES.valueCompat.toMutableList()
             .apply { this[indexOfFirst { it.id == storage.id }] = storage }
         Settings.STORAGES.putValue(storages)
+        forgetUnusedTrust()
     }
 
     fun move(fromPosition: Int, toPosition: Int) {
@@ -38,5 +41,12 @@ object Storages {
         val bookmarkDirectories = Settings.STORAGES.valueCompat.toMutableList()
             .apply { removeFirst { it.id == storage.id } }
         Settings.STORAGES.putValue(bookmarkDirectories)
+        forgetUnusedTrust()
+    }
+
+    // Ключи SFTP и принятые сертификаты FTPS адресов, на которые не осталось серверов, — забыть
+    private fun forgetUnusedTrust() {
+        SftpKnownHosts.forgetUnused()
+        FtpsCertificates.forgetUnused()
     }
 }

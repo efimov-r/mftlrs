@@ -677,6 +677,28 @@
     <string name="storage_edit_server_error_vpn">Este pornit un VPN, iar cererea către server a ajuns cel mai probabil în el, nu în rețeaua locală. Permite accesul la rețeaua locală în setările VPN sau oprește VPN-ul și încearcă din nou.</string>
     <string name="storage_edit_server_error_private_dns">DNS privat este activat (%1$s): numele din rețeaua locală pe care le știe doar routerul nu pot fi găsite prin el. Introdu adresa IP a serverului.</string>
     <string name="storage_edit_server_error_reason">Răspunsul sistemului: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Fără criptare: parola și fișierele trec prin rețea ca text simplu și oricine din aceeași rețea le poate vedea. Dacă serverul acceptă TLS, alege FTPES sau FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Fără criptare: parola sau tokenul și fișierele trec prin rețea ca text simplu și oricine din aceeași rețea le poate vedea. Dacă serverul acceptă HTTPS, alege HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Certificatul serverului</string>
+    <string name="storage_ftps_certificate_system">Verificat de Android</string>
+    <string name="storage_ftps_certificate_new">Certificat nou al serverului</string>
+    <string name="storage_ftps_certificate_trust">Ai încredere în acest certificat</string>
+    <string name="storage_ftps_certificate_new_hint">Conectarea a fost oprită: %1$s. Ai încredere în acest certificat doar dacă este serverul tău și știi de ce, de exemplu un NAS cu certificat autosemnat sau un server care a emis unul nou.</string>
+    <string name="storage_ftps_certificate_rejected">Certificatul serverului %1$s nu este confirmat: %2$s. Certificat: %3$s. Dacă este serverul tău (de exemplu un NAS cu certificat autosemnat) și amprenta corespunde certificatului de pe server, atinge „Ai încredere în acest certificat” în formularul serverului sau pe pagina lui.</string>
+    <string name="storage_ftps_certificate_changed">Certificatul serverului %1$s s-a schimbat, iar Android nu îl confirmă. Se întâmplă când serverul emite un nou certificat autosemnat, dar și când cineva din rețea se dă drept el. Înainte: %2$s, acum: %3$s. Dacă știi de ce s-a schimbat certificatul, acceptă-l pe cel nou pe pagina serverului.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">a fost emis de o autoritate de certificare necunoscută sistemului, de exemplu este autosemnat</string>
+    <string name="storage_ftps_certificate_reason_expired">a expirat sau nu este încă valabil</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">a fost emis pentru alt nume de server</string>
+    <string name="storage_ftps_certificate_reason_changed">diferă de cel acceptat anterior</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Cheia serverului</string>
+    <string name="storage_sftp_host_key_unknown">Încă necunoscută — va fi reținută la prima conectare</string>
+    <string name="storage_sftp_host_key_new">Cheie nouă a serverului</string>
+    <string name="storage_sftp_host_key_new_hint">Serverul a trimis altă cheie, așa că conectarea a fost oprită. Acceptă cheia nouă doar dacă știi de ce s-a schimbat, de exemplu pentru că serverul a fost reinstalat.</string>
+    <string name="storage_sftp_host_key_trust">Ai încredere în cheia nouă</string>
+    <string name="storage_sftp_host_key_changed">Cheia serverului %1$s s-a schimbat. Se întâmplă după reinstalarea serverului, dar și când cineva din rețea se dă drept el. Înainte: %2$s, acum: %3$s. Dacă știi de ce s-a schimbat cheia, acceptă cheia nouă pe pagina acestui server.</string>
     <string name="storage_edit_ftp_server_title_add">Adaugă serverul FTP</string>
     <string name="storage_edit_ftp_server_protocol">Protocol</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

@@ -708,6 +708,28 @@
     <string name="storage_edit_server_error_vpn">Ein VPN ist aktiv, und die Anfrage an den Server ging höchstwahrscheinlich ins VPN statt ins lokale Netzwerk. Erlauben Sie in den VPN-Einstellungen den Zugriff auf das lokale Netzwerk oder schalten Sie das VPN aus und versuchen Sie es erneut.</string>
     <string name="storage_edit_server_error_private_dns">Privates DNS ist aktiv (%1$s): Namen im lokalen Netzwerk, die nur der Router kennt, können darüber nicht gefunden werden. Geben Sie die IP-Adresse des Servers ein.</string>
     <string name="storage_edit_server_error_reason">Antwort des Systems: %1$s</string>
+    <!-- Protocols without encryption -->
+    <string name="storage_edit_ftp_server_cleartext_hint">Ohne Verschlüsselung: Passwort und Dateien gehen als Klartext über das Netzwerk, und jeder im selben Netzwerk kann sie sehen. Wenn der Server TLS unterstützt, wählen Sie FTPES oder FTPS.</string>
+    <string name="storage_edit_webdav_server_cleartext_hint">Ohne Verschlüsselung: Passwort oder Token und Dateien gehen als Klartext über das Netzwerk, und jeder im selben Netzwerk kann sie sehen. Wenn der Server HTTPS unterstützt, wählen Sie HTTPS.</string>
+    <!-- FTPS server certificate accepted by people -->
+    <string name="storage_ftps_certificate">Serverzertifikat</string>
+    <string name="storage_ftps_certificate_system">Wird von Android geprüft</string>
+    <string name="storage_ftps_certificate_new">Neues Serverzertifikat</string>
+    <string name="storage_ftps_certificate_trust">Diesem Zertifikat vertrauen</string>
+    <string name="storage_ftps_certificate_new_hint">Die Verbindung wurde angehalten: %1$s. Vertrauen Sie diesem Zertifikat nur, wenn es Ihr Server ist und Sie wissen, warum, zum Beispiel ein NAS mit selbstsigniertem Zertifikat oder ein Server, der ein neues ausgestellt hat.</string>
+    <string name="storage_ftps_certificate_rejected">Das Zertifikat des Servers %1$s ist nicht bestätigt: %2$s. Zertifikat: %3$s. Wenn es Ihr Server ist (zum Beispiel ein NAS mit selbstsigniertem Zertifikat) und der Fingerabdruck mit dem Zertifikat auf dem Server übereinstimmt, tippen Sie im Serverformular oder auf seiner Seite auf „Diesem Zertifikat vertrauen“.</string>
+    <string name="storage_ftps_certificate_changed">Das Zertifikat des Servers %1$s hat sich geändert, und Android bestätigt es nicht. Das passiert, wenn der Server ein neues selbstsigniertes Zertifikat ausstellt, aber auch, wenn sich jemand im Netzwerk als dieser Server ausgibt. Vorher: %2$s, jetzt: %3$s. Wenn Sie wissen, warum sich das Zertifikat geändert hat, akzeptieren Sie das neue auf der Seite des Servers.</string>
+    <string name="storage_ftps_certificate_reason_not_trusted">es wurde von einer Zertifizierungsstelle ausgestellt, die Android nicht kennt – zum Beispiel ist es selbstsigniert</string>
+    <string name="storage_ftps_certificate_reason_expired">es ist abgelaufen oder noch nicht gültig</string>
+    <string name="storage_ftps_certificate_reason_wrong_name">es wurde für einen anderen Servernamen ausgestellt</string>
+    <string name="storage_ftps_certificate_reason_changed">es unterscheidet sich vom zuvor akzeptierten</string>
+    <!-- SFTP server key (known_hosts) -->
+    <string name="storage_sftp_host_key">Serverschlüssel</string>
+    <string name="storage_sftp_host_key_unknown">Noch unbekannt — wird bei der ersten Verbindung gespeichert</string>
+    <string name="storage_sftp_host_key_new">Neuer Serverschlüssel</string>
+    <string name="storage_sftp_host_key_new_hint">Der Server hat einen anderen Schlüssel gesendet, daher wurde die Verbindung angehalten. Akzeptieren Sie den neuen Schlüssel nur, wenn Sie wissen, warum er sich geändert hat, zum Beispiel weil der Server neu installiert wurde.</string>
+    <string name="storage_sftp_host_key_trust">Neuem Schlüssel vertrauen</string>
+    <string name="storage_sftp_host_key_changed">Der Schlüssel des Servers %1$s hat sich geändert. Das passiert nach einer Neuinstallation des Servers, aber auch, wenn sich jemand im Netzwerk als dieser Server ausgibt. Vorher: %2$s, jetzt: %3$s. Wenn Sie wissen, warum sich der Schlüssel geändert hat, akzeptieren Sie den neuen Schlüssel auf der Seite dieses Servers.</string>
     <string name="storage_edit_ftp_server_title_add">FTP-Server hinzufügen</string>
     <string name="storage_edit_ftp_server_protocol">Protokoll</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">

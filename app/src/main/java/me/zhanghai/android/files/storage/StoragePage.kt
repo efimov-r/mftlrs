@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.produceState
@@ -48,6 +49,10 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.provider.ftp.client.CertificateRejection
+import me.zhanghai.android.files.provider.ftp.client.Protocol
+import me.zhanghai.android.files.provider.ftp.client.ServerCertificate
+import me.zhanghai.android.files.provider.sftp.client.HostKey
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.compose.MftlrsCard
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
@@ -108,6 +113,16 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         val access = produceState<AndroidAppDirectoryAccess?>(null, storage) {
             if (storage is AndroidAppDirectory) value = withContext(Dispatchers.IO) { storage.getAccess() }
         }.value
+        val knownHosts by SftpKnownHosts.state.collectAsState()
+        val hostKeys = (storage as? SftpServer)?.let {
+            val id = SftpKnownHosts.id(it.authority.host, it.authority.port)
+            StorageHostKeys(knownHosts.knownKeys[id], knownHosts.newKeys[id])
+        }
+        val ftpsCertificates by FtpsCertificates.state.collectAsState()
+        val certificates = (storage as? FtpServer)?.takeIf { it.authority.protocol != Protocol.FTP }?.let {
+            val id = FtpsCertificates.id(it.authority.host, it.authority.port)
+            StorageCertificates(ftpsCertificates.accepted[id], ftpsCertificates.rejected[id])
+        }
 
         // Имя сохраняется по мере ввода: пустое или как у системы — системное
         LaunchedEffect(nameField) {
@@ -131,7 +146,9 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
             },
         ) {
             StoragePageContent(
-                state = storagePageState(storage, volumes.filter { !it.isPrimary && it.isMounted }, access, context),
+                state = storagePageState(
+                    storage, volumes.filter { !it.isPrimary && it.isMounted }, access, hostKeys, certificates, context,
+                ),
                 nameField = nameField,
                 isRemoveConfirming = isInlineConfirming,
                 onVisibleChange = { Storages.replace(storage.withSettings(storage.customName, it)) },
@@ -142,6 +159,12 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
                 },
                 onRemoveCancel = { isRemoveConfirming = false },
                 onRemove = { Storages.remove(storage) }, // страница уйдёт сама: хранилища больше нет
+                onTrustNewHostKey = {
+                    (storage as? SftpServer)?.let { SftpKnownHosts.acceptNewHostKey(it.authority.host, it.authority.port) }
+                },
+                onTrustCertificate = {
+                    (storage as? FtpServer)?.let { FtpsCertificates.accept(it.authority.host, it.authority.port) }
+                },
             )
         }
     }
@@ -158,13 +181,23 @@ private class StoragePageState(
     val isVisibleWhenConnected: Boolean, // «Внешнее хранилище»: показывать — когда подключено
     val hasConnectionSettings: Boolean,
     val isRemovable: Boolean,
+    val hostKeys: StorageHostKeys? = null, // ключ сервера SFTP; не SFTP — null
+    val certificates: StorageCertificates? = null, // сертификат сервера FTPS; не FTPS — null
 )
+
+// Ключ сервера SFTP: известный (null — ещё нет) и присланный вместо него (ждёт «Доверять новому ключу»)
+private class StorageHostKeys(val known: HostKey?, val newKey: HostKey?)
+
+// Сертификат сервера FTPS: принятый человеком (null — проверяет система) и неподтверждённый (ждёт «Доверять»)
+private class StorageCertificates(val accepted: ServerCertificate?, val rejected: CertificateRejection?)
 
 @Composable
 private fun storagePageState(
     storage: Storage,
     volumes: List<StorageVolume>,
     access: AndroidAppDirectoryAccess?,
+    hostKeys: StorageHostKeys?,
+    certificates: StorageCertificates?,
     context: Context,
 ): StoragePageState {
     val pathLabel = stringResource(
@@ -192,6 +225,8 @@ private fun storagePageState(
         isVisibleWhenConnected = storage is ExternalStorageVolumes,
         hasConnectionSettings = connectionSettingsPage(storage) != null,
         isRemovable = storage.isRemovable,
+        hostKeys = hostKeys,
+        certificates = certificates,
     )
 }
 
@@ -247,6 +282,8 @@ private fun StoragePageContent(
     onRemoveClick: () -> Unit,
     onRemoveCancel: () -> Unit,
     onRemove: () -> Unit,
+    onTrustNewHostKey: () -> Unit = {},
+    onTrustCertificate: () -> Unit = {},
 ) {
     if (state.defaultName != null) {
         MftlrsTextField(
@@ -262,6 +299,8 @@ private fun StoragePageContent(
     } else {
         FilePropertyItem(label = state.pathLabel, text = state.path)
     }
+    state.hostKeys?.let { HostKeyItems(it, onTrustNewHostKey) }
+    state.certificates?.let { CertificateItems(it, onTrustCertificate) }
     if (state.accessText != null) {
         FilePropertyItem(label = stringResource(R.string.storage_opens), text = state.accessText)
     }
@@ -331,6 +370,60 @@ private fun StoragePageContent(
     }
 }
 
+// Ключ сервера SFTP (владелец, 2026-12-06, вариант «А»): известный — тип и отпечаток с копированием, ещё нет —
+// «запомнится при первом подключении»; сменился — присланный ключ, пояснение цветом ошибки и «Доверять новому ключу».
+// Ошибка в списке и операциях только объясняет и отсылает сюда
+@Composable
+private fun HostKeyItems(hostKeys: StorageHostKeys, onTrustNewHostKey: () -> Unit) {
+    val known = hostKeys.known
+    FilePropertyItem(
+        label = stringResource(R.string.storage_sftp_host_key),
+        text = known?.displayText ?: stringResource(R.string.storage_sftp_host_key_unknown),
+        copyText = known?.fingerprint,
+    )
+    val newKey = hostKeys.newKey ?: return
+    FilePropertyItem(
+        label = stringResource(R.string.storage_sftp_host_key_new),
+        text = newKey.displayText,
+        copyText = newKey.fingerprint,
+        errorText = stringResource(R.string.storage_sftp_host_key_new_hint),
+    )
+    MftlrsTextRow(
+        text = stringResource(R.string.storage_sftp_host_key_trust),
+        onClick = onTrustNewHostKey,
+        leading = {
+            Icon(painter = painterResource(R.drawable.check_icon_control_normal_24dp), contentDescription = null)
+        },
+    )
+}
+
+// Сертификат сервера FTPS (владелец, 2026-12-06, вариант «А»): принятый человеком — кому выдан и отпечаток с копированием,
+// иначе — «проверяется системой»; не подтверждён — присланный сертификат, причина цветом ошибки и «Доверять этому
+// сертификату»
+@Composable
+private fun CertificateItems(certificates: StorageCertificates, onTrust: () -> Unit) {
+    val accepted = certificates.accepted
+    FilePropertyItem(
+        label = stringResource(R.string.storage_ftps_certificate),
+        text = accepted?.displayText ?: stringResource(R.string.storage_ftps_certificate_system),
+        copyText = accepted?.fingerprint,
+    )
+    val rejected = certificates.rejected ?: return
+    FilePropertyItem(
+        label = stringResource(R.string.storage_ftps_certificate_new),
+        text = rejected.certificate.displayText,
+        copyText = rejected.certificate.fingerprint,
+        errorText = stringResource(R.string.storage_ftps_certificate_new_hint, rejected.reason.text),
+    )
+    MftlrsTextRow(
+        text = stringResource(R.string.storage_ftps_certificate_trust),
+        onClick = onTrust,
+        leading = {
+            Icon(painter = painterResource(R.drawable.check_icon_control_normal_24dp), contentDescription = null)
+        },
+    )
+}
+
 private val PREVIEW_SERVER = StoragePageState(
     name = "NAS",
     defaultName = "nas.local",
@@ -341,6 +434,10 @@ private val PREVIEW_SERVER = StoragePageState(
     isVisibleWhenConnected = false,
     hasConnectionSettings = true,
     isRemovable = true,
+    hostKeys = StorageHostKeys(
+        known = HostKey("ssh-ed25519", "AAAAC3NzaC1lZDI1NTE5AAAAIP9s8pCKTBgWwKq6uRg8nrHTS45jUduLwlaSN+GTY6Z0"),
+        newKey = HostKey("ssh-rsa", "AAAAB3NzaC1yc2EAAAADAQABAAAAgQC7"),
+    ),
 )
 
 private val PREVIEW_ANDROID_DATA = StoragePageState(

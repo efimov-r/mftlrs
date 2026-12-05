@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2022 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.ftp.client
@@ -9,6 +10,7 @@ import java8.nio.file.Path as Java8Path
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.KeyStore
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.chrono.IsoChronology
@@ -16,6 +18,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Collections
 import java.util.Locale
 import java.util.WeakHashMap
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
@@ -37,6 +41,18 @@ object Client {
 
     @Volatile
     lateinit var authenticator: Authenticator
+
+    @Volatile
+    lateinit var certificateStore: CertificateStore
+
+    // The platform trust manager: system and user CAs, as allowed by the network security config.
+    private val systemTrustManager: X509TrustManager by lazy {
+        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            .apply { init(null as KeyStore?) }
+            .trustManagers
+            .filterIsInstance<X509TrustManager>()
+            .first()
+    }
 
     private val clientPool = mutableMapOf<Authority, MutableList<FTPClient>>()
 
@@ -79,7 +95,24 @@ object Client {
     private fun createClient(authority: Authority): FTPClient {
         val password = authenticator.getPassword(authority)
             ?: throw IOException("No password found for $authority")
-        return authority.protocol.createClient().apply {
+        val client = authority.protocol.createClient()
+        // FTPS: system trust and host name, or a certificate accepted by people (CertificateStore).
+        val trustManager = (client as? FTPSClient)?.let { ftpsClient ->
+            StoreTrustManager(authority.host, authority.port, certificateStore, systemTrustManager)
+                .also { ftpsClient.trustManager = it }
+        }
+        return try {
+            connectClient(client, authority, password)
+        } catch (e: IOException) {
+            // Certificate rejected: a message for people, shown by the file list and file jobs.
+            trustManager?.rejectedException?.let { throw IOException(it.userMessage, it) }
+            throw e
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun connectClient(client: FTPClient, authority: Authority, password: String): FTPClient {
+        return client.apply {
             configure(FTPClientConfig(""))
             // This has to be set before connect().
             controlEncoding = authority.encoding

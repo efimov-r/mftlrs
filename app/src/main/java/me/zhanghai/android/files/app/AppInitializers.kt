@@ -20,6 +20,8 @@ import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.provider.FileSystemProviders
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.FtpServerAuthenticator
+import me.zhanghai.android.files.storage.FtpsCertificates
+import me.zhanghai.android.files.storage.SftpKnownHosts
 import me.zhanghai.android.files.storage.SftpServerAuthenticator
 import me.zhanghai.android.files.storage.SmbServerAuthenticator
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
@@ -69,7 +71,9 @@ private fun initializeFileSystemProviders() {
         )
     }
     FtpClient.authenticator = FtpServerAuthenticator
+    FtpClient.certificateStore = FtpsCertificates
     SftpClient.authenticator = SftpServerAuthenticator
+    SftpClient.hostKeyStore = SftpKnownHosts
     SmbClient.authenticator = SmbServerAuthenticator
     WebDavClient.authenticator = WebDavServerAuthenticator
 }
