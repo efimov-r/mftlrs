@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -23,15 +24,17 @@ class SmbServer(
     override val customName: String?,
     val authority: Authority,
     val password: String,
-    val relativePath: String
+    val relativePath: String,
+    override val isVisible: Boolean
 ) : Storage() {
     constructor(
         id: Long?,
         customName: String?,
         authority: Authority,
         password: String,
-        relativePath: String
-    ) : this(id ?: Random.nextLong(), customName, authority, password, relativePath)
+        relativePath: String,
+        isVisible: Boolean = true
+    ) : this(id ?: Random.nextLong(), customName, authority, password, relativePath, isVisible)
 
     override val iconRes: Int
         @DrawableRes
@@ -46,6 +49,9 @@ class SmbServer(
     override val path: Path
         get() = authority.createSmbRootPath().resolve(relativePath)
 
-    override fun createEditIntent(): Intent =
+    override fun createConnectionSettingsIntent(): Intent =
         EditSmbServerActivity::class.createIntent().putArgs(EditSmbServerFragment.Args(this))
+
+    override fun withSettings(customName: String?, isVisible: Boolean): SmbServer =
+        SmbServer(id, customName, authority, password, relativePath, isVisible)
 }

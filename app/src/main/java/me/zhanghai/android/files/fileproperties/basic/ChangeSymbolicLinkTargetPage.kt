@@ -31,8 +31,8 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
 import me.zhanghai.android.files.file.toUserFriendlyString
-import me.zhanghai.android.files.fileproperties.FilePropertiesChildPageContent
-import me.zhanghai.android.files.fileproperties.filePropertiesChildPageHeight
+import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
+import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.provider.common.createSymbolicLink
 import me.zhanghai.android.files.provider.common.deleteIfExists
 import me.zhanghai.android.files.provider.common.moveTo
@@ -51,7 +51,7 @@ import java.io.IOException
 // страницы: получилось — назад к «Свойствам» (они перечитают файл), ошибка — тост, страница остаётся
 @Parcelize
 internal data class ChangeSymbolicLinkTargetPage(val file: FileItem) : MftlrsPage {
-    override fun height(isWide: Boolean): MftlrsPageHeight = filePropertiesChildPageHeight(isWide)
+    override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide)
 
     override val hasCancel: Boolean
         get() = true
@@ -66,7 +66,7 @@ internal data class ChangeSymbolicLinkTargetPage(val file: FileItem) : MftlrsPag
         val viewModel = viewModel { ChangeSymbolicLinkTargetViewModel() }
 
         val newTarget = state.text.toString()
-        FilePropertiesChildPageContent {
+        MftlrsChildPageContent {
             // finish — ничего: назад страница уходит сама — сразу (цель та же) или когда ссылка заменена
             MftlrsPageInput(
                 state = state,

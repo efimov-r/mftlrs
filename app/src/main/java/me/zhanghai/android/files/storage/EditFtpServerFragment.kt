@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2022 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -359,7 +360,7 @@ class EditFtpServerFragment : Fragment() {
             return null
         }
         val authority = Authority(protocol, host!!, port!!, username!!, mode, encoding)
-        return FtpServer(args.server?.id, name, authority, password, path)
+        return FtpServer(args.server?.id, name, authority, password, path, args.server?.isVisible ?: true)
     }
 
     @Parcelize

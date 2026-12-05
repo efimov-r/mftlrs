@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -318,7 +319,7 @@ class EditSmbServerFragment : Fragment() {
             return null
         }
         val authority = Authority(host!!, port!!, username!!, domain)
-        return SmbServer(args.server?.id, name, authority, password, path)
+        return SmbServer(args.server?.id, name, authority, password, path, args.server?.isVisible ?: true)
     }
 
     @Parcelize

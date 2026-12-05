@@ -48,6 +48,11 @@ interface MftlrsPage : Parcelable {
     val isDismissibleOutside: Boolean
         get() = true
 
+    // Тап мимо диалога или окна у кнопки (широкое окно) — шаг назад, а не закрыть окно целиком: вопрос поверх другой
+    // страницы (удаление хранилища, смена root) закрывается сам. Свайп панели вниз в узком окне по-прежнему закрывает
+    val isBackOnOutsideTap: Boolean
+        get() = false
+
     @Composable
     fun MftlrsPageScope.Content()
 }

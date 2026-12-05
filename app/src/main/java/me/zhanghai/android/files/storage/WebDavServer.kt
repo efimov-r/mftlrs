@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2024 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -24,15 +25,17 @@ class WebDavServer(
     override val customName: String?,
     val authority: Authority,
     val authentication: Authentication,
-    val relativePath: String
+    val relativePath: String,
+    override val isVisible: Boolean
 ) : Storage() {
     constructor(
         id: Long?,
         customName: String?,
         authority: Authority,
         authentication: Authentication,
-        relativePath: String
-    ) : this(id ?: Random.nextLong(), customName, authority, authentication, relativePath)
+        relativePath: String,
+        isVisible: Boolean = true
+    ) : this(id ?: Random.nextLong(), customName, authority, authentication, relativePath, isVisible)
 
     override val iconRes: Int
         @DrawableRes
@@ -47,6 +50,9 @@ class WebDavServer(
     override val path: Path
         get() = authority.createWebDavRootPath().resolve(relativePath)
 
-    override fun createEditIntent(): Intent =
+    override fun createConnectionSettingsIntent(): Intent =
         EditWebDavServerActivity::class.createIntent().putArgs(EditWebDavServerFragment.Args(this))
+
+    override fun withSettings(customName: String?, isVisible: Boolean): WebDavServer =
+        WebDavServer(id, customName, authority, authentication, relativePath, isVisible)
 }

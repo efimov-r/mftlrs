@@ -7,7 +7,6 @@
 package me.zhanghai.android.files.storage
 
 import android.content.Context
-import android.content.Intent
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.compat.pathCompat
@@ -15,21 +14,20 @@ import me.zhanghai.android.files.file.DocumentTreeUri
 import me.zhanghai.android.files.file.displayName
 import me.zhanghai.android.files.file.storageVolume
 import me.zhanghai.android.files.provider.document.createDocumentTreeRootPath
-import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.putArgs
 import kotlin.random.Random
 
 @Parcelize
 data class DocumentTree(
     override val id: Long,
     override val customName: String?,
-    val uri: DocumentTreeUri
+    val uri: DocumentTreeUri,
+    override val isVisible: Boolean
 ) : Storage() {
     constructor(
         id: Long?,
         customName: String?,
         uri: DocumentTreeUri
-    ) : this(id ?: Random.nextLong(), customName, uri)
+    ) : this(id ?: Random.nextLong(), customName, uri, true)
 
     override fun getDefaultName(context: Context): String =
         uri.storageVolume?.getDescription(context) ?: uri.displayName
@@ -44,7 +42,6 @@ data class DocumentTree(
     override val linuxPath: String?
         get() = uri.storageVolume?.pathCompat
 
-    override fun createEditIntent(): Intent =
-        EditDocumentTreeDialogActivity::class.createIntent()
-            .putArgs(EditDocumentTreeDialogFragment.Args(this))
+    override fun withSettings(customName: String?, isVisible: Boolean): DocumentTree =
+        copy(customName = customName, isVisible = isVisible)
 }

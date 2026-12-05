@@ -16,6 +16,8 @@ import me.zhanghai.android.files.compat.EnvironmentCompat2
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.provider.root.RootStrategy
+import me.zhanghai.android.files.storage.AndroidAppDirectory
+import me.zhanghai.android.files.storage.ExternalStorageVolumes
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.PrimaryStorageVolume
 import me.zhanghai.android.files.storage.Storage
@@ -23,10 +25,17 @@ import me.zhanghai.android.files.ui.theme.night.NightMode
 import java.io.File
 
 object Settings {
+    // Встроенные записи — всегда в списке (удалить нельзя), добавленные пользователем — после них
     val STORAGES: SettingLiveData<List<Storage>> =
         ParcelValueSettingLiveData(
             R.string.pref_key_storages,
-            listOf(FileSystemRoot(null, true), PrimaryStorageVolume(null, true))
+            listOf(
+                FileSystemRoot(null, true),
+                PrimaryStorageVolume(null, true),
+                ExternalStorageVolumes(true),
+                AndroidAppDirectory(AndroidAppDirectory.Type.DATA, null, false),
+                AndroidAppDirectory(AndroidAppDirectory.Type.OBB, null, false),
+            )
         )
 
     val FILE_LIST_DEFAULT_DIRECTORY: SettingLiveData<Path> =

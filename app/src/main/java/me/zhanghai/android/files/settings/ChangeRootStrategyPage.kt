@@ -21,32 +21,46 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
+import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
 import me.zhanghai.android.files.ui.page.MftlrsPage
+import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
+import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 
 // Смена root-доступа, пока идут файловые операции, — вопрос поверх настроек: «Да» — сменить и назад, «Возможно позже» —
-// назад без смены
+// назад без смены. В узком окне — на всю высоту, кнопки вверху под текстом: панель настроек не сжимается до вопроса
+// (владелец, 2026-12-05: окно редкое, пустое место не мешает)
 @Parcelize
 internal data class ChangeRootStrategyPage(private val rootStrategy: RootStrategy) : MftlrsPage {
+    @Composable
+    override fun title(): String = stringResource(R.string.settings_root_strategy_title)
+
+    override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide)
+
     override val dialogWidth: Dp
         get() = MFTLRS_QUESTION_DIALOG_WIDTH
 
     override val hasCancel: Boolean
         get() = true
 
+    override val isBackOnOutsideTap: Boolean
+        get() = true // тап мимо — к настройкам, а не закрыть их
+
     @Composable
     override fun MftlrsPageScope.Content() {
         val jobCount = remember { FileJobService.runningJobCount }
 
-        ChangeRootStrategyPageContent(
-            jobCount = jobCount,
-            onChange = {
-                Settings.ROOT_STRATEGY.putValue(rootStrategy)
-                back()
-            },
-            onLater = { back() },
-        )
+        MftlrsChildPageContent {
+            ChangeRootStrategyPageContent(
+                jobCount = jobCount,
+                onChange = {
+                    Settings.ROOT_STRATEGY.putValue(rootStrategy)
+                    back()
+                },
+                onLater = { back() },
+            )
+        }
     }
 }
 
@@ -68,7 +82,12 @@ private fun ChangeRootStrategyPageContent(jobCount: Int, onChange: () -> Unit, o
 @PreviewLightDark
 @Composable
 private fun ChangeRootStrategyPagePreview() {
-    PagePreview(title = null, isDialog = false, hasBack = true, hasCancel = true) {
+    PagePreview(
+        title = stringResource(R.string.settings_root_strategy_title),
+        isDialog = false,
+        hasBack = true,
+        hasCancel = true,
+    ) {
         ChangeRootStrategyPageContent(jobCount = 2, onChange = {}, onLater = {})
     }
 }

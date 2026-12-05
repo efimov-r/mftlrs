@@ -18,9 +18,9 @@ import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.fileproperties.FilePropertiesChildPageContent
+import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
-import me.zhanghai.android.files.fileproperties.filePropertiesChildPageHeight
+import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
@@ -42,7 +42,7 @@ internal data class PermissionListPage(
     val count: Int,
 ) : MftlrsPage {
     override fun height(isWide: Boolean): MftlrsPageHeight =
-        filePropertiesChildPageHeight(isWide, MftlrsPageHeight.BOUNDED)
+        mftlrsChildPageHeight(isWide, MftlrsPageHeight.BOUNDED)
 
     @Composable
     override fun title(): String =
@@ -58,7 +58,7 @@ internal data class PermissionListPage(
         }
         var expandedNames by rememberMftlrsPageState("expanded") { emptySet<String>() }
 
-        FilePropertiesChildPageContent(isScrollable = false) {
+        MftlrsChildPageContent(isScrollable = false) {
             MftlrsStatefulContent(stateful, isEmpty = { it.isEmpty() }) { permissions ->
                 LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
                     items(permissions) { permission ->

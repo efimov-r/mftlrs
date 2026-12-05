@@ -55,8 +55,8 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filejob.FileJobService
-import me.zhanghai.android.files.fileproperties.FilePropertiesChildPageContent
-import me.zhanghai.android.files.fileproperties.filePropertiesChildPageHeight
+import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
+import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -99,7 +99,7 @@ internal enum class PrincipalType(@StringRes val titleRes: Int, @DrawableRes val
 @Parcelize
 internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType) : MftlrsPage {
     override fun height(isWide: Boolean): MftlrsPageHeight =
-        filePropertiesChildPageHeight(isWide, MftlrsPageHeight.BOUNDED)
+        mftlrsChildPageHeight(isWide, MftlrsPageHeight.BOUNDED)
 
     override val hasCancel: Boolean
         get() = true
@@ -168,7 +168,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
                 PrincipalType.GROUP -> FileJobService.setGroup(file.path, PosixGroup(id, name), isRecursive, context)
             }
         }
-        FilePropertiesChildPageContent(isScrollable = false) {
+        MftlrsChildPageContent(isScrollable = false) {
             MftlrsChoice(
                 buttons = listOf(
                     MftlrsChoiceButton(stringResource(android.R.string.ok), MftlrsChoiceRole.PRIMARY, confirm),
@@ -352,7 +352,7 @@ private fun PrincipalItemRow(
 // поиск); под ней особые биты строками-флажками. У папки — «Рекурсивно» и «X только для папок»
 @Parcelize
 internal data class SetModePage(val file: FileItem) : MftlrsPage {
-    override fun height(isWide: Boolean): MftlrsPageHeight = filePropertiesChildPageHeight(isWide)
+    override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide)
 
     override val hasCancel: Boolean
         get() = true
@@ -378,7 +378,7 @@ internal data class SetModePage(val file: FileItem) : MftlrsPage {
         var isUppercaseX by rememberMftlrsPageState("isUppercaseX") { true }
         val context = LocalContext.current
 
-        FilePropertiesChildPageContent {
+        MftlrsChildPageContent {
             MftlrsChoice(
                 buttons = listOf(
                     MftlrsChoiceButton(stringResource(android.R.string.ok), MftlrsChoiceRole.PRIMARY) {
@@ -469,7 +469,7 @@ private fun ModeTable(mode: Set<PosixFileModeBit>, names: Array<String>, onToggl
 // Контекст SELinux: поле в фокусе с клавиатурой; под ним «Рекурсивно» (у папки) и «Восстановить» — restorecon
 @Parcelize
 internal data class SetSeLinuxContextPage(val file: FileItem) : MftlrsPage {
-    override fun height(isWide: Boolean): MftlrsPageHeight = filePropertiesChildPageHeight(isWide)
+    override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide)
 
     override val hasCancel: Boolean
         get() = true
@@ -484,7 +484,7 @@ internal data class SetSeLinuxContextPage(val file: FileItem) : MftlrsPage {
         var isRecursive by rememberMftlrsPageState("isRecursive") { false }
         val context = LocalContext.current
 
-        FilePropertiesChildPageContent {
+        MftlrsChildPageContent {
             MftlrsPageInput(
                 state = state,
                 confirmText = stringResource(android.R.string.ok),

@@ -168,36 +168,6 @@
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
 
         <activity
-            android:name="me.zhanghai.android.files.storage.AddStorageDialogActivity"
-            android:label="@string/storage_add_storage_title"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.EditDeviceStorageDialogActivity"
-            android:label="@string/storage_edit_device_storage_title"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.AddExternalStorageShortcutActivity"
-            android:label="@string/storage_add_external_storage_shortcut_title"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.EditExternalStorageShortcutDialogActivity"
-            android:label="@string/storage_edit_external_storage_shortcut_title"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.AddDocumentTreeActivity"
-            android:label="@string/storage_add_document_tree_title"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.EditDocumentTreeDialogActivity"
-            android:label="@string/storage_edit_document_tree_title"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
             android:name="me.zhanghai.android.files.storage.EditFtpServerActivity"
             android:label="@string/storage_edit_ftp_server_title_edit"
             android:theme="@style/Theme.MaterialFiles.Material3" />
@@ -254,12 +224,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.StorageListActivity"
-            android:label="@string/storage_list_title"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.MaterialFiles.Material3" />
 
         <activity
             android:name="me.zhanghai.android.files.settings.StandardDirectoryListActivity"

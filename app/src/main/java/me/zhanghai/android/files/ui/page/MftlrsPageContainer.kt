@@ -224,9 +224,11 @@ private fun PageContainer(
             close = close,
         )
     }
-    // Тап мимо и свайп вниз — по верхней странице (MftlrsPage.isDismissibleOutside)
+    // Тап мимо и свайп вниз — по верхней странице (MftlrsPage.isDismissibleOutside); в диалоге и окне у кнопки вопрос
+    // поверх другой страницы тапом мимо закрывается сам, а не всё окно (MftlrsPage.isBackOnOutsideTap)
     val isDismissible = top?.page?.isDismissibleOutside ?: true
     val dismiss = if (isDismissible) close else ({})
+    val outsideTap = if (isDismissible && top?.page?.isBackOnOutsideTap == true) back else dismiss
     when {
         !isWide ->
             PageSheet(
@@ -244,7 +246,7 @@ private fun PageContainer(
                 visible = visible,
                 anchor = anchor,
                 windowInsets = layerInsets,
-                onDismissRequest = dismiss,
+                onDismissRequest = outsideTap,
                 onBack = back,
             ) {
                 content(PageFrame.POPOVER)
@@ -253,7 +255,7 @@ private fun PageContainer(
             PageDialog(
                 visible = visible,
                 scrimAlpha = scrimAlpha,
-                onDismissRequest = dismiss,
+                onDismissRequest = outsideTap,
                 onBack = back,
             ) {
                 content(PageFrame.DIALOG)

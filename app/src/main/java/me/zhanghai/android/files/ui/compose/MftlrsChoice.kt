@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
@@ -29,6 +30,7 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 fun MftlrsChoice(
     buttons: List<MftlrsChoiceButton>,
     buttonsInRow: Boolean = false,
+    horizontalPadding: Dp = MFTLRS_SIDE_PADDING, // внутри карточки — её отступ
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     // Пустое content места не занимает: кнопки сразу под шапкой
@@ -50,7 +52,7 @@ fun MftlrsChoice(
                 }
             }
         },
-        modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING),
+        modifier = Modifier.padding(horizontal = horizontalPadding),
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val buttonsPlaceable = measurables[1].measure(Constraints(minWidth = width, maxWidth = width))

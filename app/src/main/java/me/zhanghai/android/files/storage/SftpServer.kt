@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -24,15 +25,17 @@ class SftpServer(
     override val customName: String?,
     val authority: Authority,
     val authentication: Authentication,
-    val relativePath: String
+    val relativePath: String,
+    override val isVisible: Boolean
 ) : Storage() {
     constructor(
         id: Long?,
         customName: String?,
         authority: Authority,
         authentication: Authentication,
-        relativePath: String
-    ) : this(id ?: Random.nextLong(), customName, authority, authentication, relativePath)
+        relativePath: String,
+        isVisible: Boolean = true
+    ) : this(id ?: Random.nextLong(), customName, authority, authentication, relativePath, isVisible)
 
     override val iconRes: Int
         @DrawableRes
@@ -47,6 +50,9 @@ class SftpServer(
     override val path: Path
         get() = authority.createSftpRootPath().resolve(relativePath)
 
-    override fun createEditIntent(): Intent =
+    override fun createConnectionSettingsIntent(): Intent =
         EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args(this))
+
+    override fun withSettings(customName: String?, isVisible: Boolean): SftpServer =
+        SftpServer(id, customName, authority, authentication, relativePath, isVisible)
 }

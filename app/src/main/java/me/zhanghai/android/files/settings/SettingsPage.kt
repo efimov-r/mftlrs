@@ -55,7 +55,7 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.provider.root.RootStrategy
-import me.zhanghai.android.files.storage.StorageListActivity
+import me.zhanghai.android.files.storage.StorageListPage
 import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.compose.MftlrsGroupHeader
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
@@ -214,7 +214,7 @@ internal data object SettingsPage : MftlrsPage {
                     }
                     is SettingsAction.SetFileNameEllipsize -> Settings.FILE_NAME_ELLIPSIZE.putValue(action.ellipsize)
                     SettingsAction.PickDefaultDirectory -> pickDefaultDirectoryLauncher.launch(defaultDirectory)
-                    SettingsAction.OpenStorages -> context.startActivitySafe(StorageListActivity::class.createIntent())
+                    SettingsAction.OpenStorages -> open(StorageListPage)
                     SettingsAction.OpenStandardDirectories ->
                         context.startActivitySafe(StandardDirectoryListActivity::class.createIntent())
                     SettingsAction.OpenBookmarkDirectories ->

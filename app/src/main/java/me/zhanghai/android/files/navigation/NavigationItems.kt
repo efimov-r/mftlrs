@@ -16,6 +16,7 @@ import androidx.annotation.StringRes
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.ui.page.about.AboutPage
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
@@ -25,21 +26,24 @@ import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsPage
-import me.zhanghai.android.files.storage.AddStorageDialogActivity
+import me.zhanghai.android.files.storage.AddStoragePage
+import me.zhanghai.android.files.storage.AndroidAppDirectory
+import me.zhanghai.android.files.storage.AndroidAppDirectoryAccess
+import me.zhanghai.android.files.storage.ExternalStorageVolumes
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
-import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storage.StoragePage
+import me.zhanghai.android.files.storage.mountedExternalStorageVolumes
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.putArgs
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
             addAll(storageItems)
-            addAll(storageVolumeItems) // SD и USB: с MANAGE_EXTERNAL_STORAGE — чтение и запись
             add(AddStorageItem())
             val standardDirectoryItems = standardDirectoryItems
             if (standardDirectoryItems.isNotEmpty()) {
@@ -55,11 +59,17 @@ val navigationItems: List<NavigationItem?>
             addAll(menuItems)
         }
 
+// Видимые хранилища по порядку списка; «Внешнее хранилище» — подключённые сейчас тома, каждый отдельно
 private val storageItems: List<NavigationItem>
     @Size(min = 0)
     get() =
-        Settings.STORAGES.valueCompat.filter { it.isVisible }.map {
-            if (it.path != null) PathStorageItem(it) else IntentStorageItem(it)
+        Settings.STORAGES.valueCompat.filter { it.isVisible }.flatMap { storage ->
+            when (storage) {
+                is ExternalStorageVolumes ->
+                    mountedExternalStorageVolumes.map { StorageVolumeItem(it, storage.id) }
+                is AndroidAppDirectory -> listOf(AndroidAppDirectoryItem(storage))
+                else -> listOf(PathStorageItem(storage))
+            }
         }
 
 private abstract class PathItem(val path: Path) : NavigationItem() {
@@ -98,19 +108,17 @@ private class PathStorageItem(
         get() = true
 
     override fun onEdit(listener: Listener) {
-        listener.launchIntent(storage.createEditIntent())
+        listener.openPage(StoragePage(storage.id))
     }
 
     override fun getName(context: Context): String = getTitle(context)
 }
 
-private class IntentStorageItem(
-    private val storage: Storage
-) : NavigationItem() {
-    init {
-        require(storage.isVisible)
-    }
-
+// Android/data и Android/obb: куда вести, решается при тапе — внутри mftlrs (напрямую, Shizuku, root), в системных
+// «Файлах» или никуда
+private class AndroidAppDirectoryItem(
+    private val storage: AndroidAppDirectory
+) : PathItem(storage.directoryPath), NavigationRoot {
     override val id: Long
         get() = storage.id
 
@@ -121,26 +129,31 @@ private class IntentStorageItem(
     override fun getTitle(context: Context): String = storage.getName(context)
 
     override fun onClick(listener: Listener) {
-        listener.launchIntent(storage.createIntent()!!)
-        listener.closeNavigationDrawer()
+        when (storage.getAccess()) {
+            AndroidAppDirectoryAccess.DIRECT, AndroidAppDirectoryAccess.SHIZUKU, AndroidAppDirectoryAccess.ROOT ->
+                super.onClick(listener)
+            AndroidAppDirectoryAccess.DOCUMENTS_UI -> {
+                listener.launchIntent(storage.createIntent())
+                listener.closeNavigationDrawer()
+            }
+            AndroidAppDirectoryAccess.NONE -> application.showToast(R.string.storage_access_none)
+        }
     }
 
     override val isEditable: Boolean
         get() = true
 
     override fun onEdit(listener: Listener) {
-        listener.launchIntent(storage.createEditIntent())
+        listener.openPage(StoragePage(storage.id))
     }
+
+    override fun getName(context: Context): String = getTitle(context)
 }
 
-private val storageVolumeItems: List<NavigationItem>
-    @Size(min = 0)
-    get() =
-        StorageVolumeListLiveData.valueCompat.filter { !it.isPrimary && it.isMounted }
-            .map { StorageVolumeItem(it) }
-
+// Подключённый том «Внешнего хранилища»: название и путь — от системы, правка — страница всей записи
 private class StorageVolumeItem(
-    private val storageVolume: StorageVolume
+    private val storageVolume: StorageVolume,
+    private val storageId: Long
 ) : PathItem(Paths.get(storageVolume.pathCompat)), NavigationRoot {
     override val id: Long
         get() = storageVolume.hashCode().toLong()
@@ -153,6 +166,13 @@ private class StorageVolumeItem(
 
     override fun getSubtitle(context: Context): String? =
         getStorageSubtitle(storageVolume.pathCompat, context)
+
+    override val isEditable: Boolean
+        get() = true
+
+    override fun onEdit(listener: Listener) {
+        listener.openPage(StoragePage(storageId))
+    }
 
     override fun getName(context: Context): String = getTitle(context)
 }
@@ -193,7 +213,7 @@ private class AddStorageItem : NavigationItem() {
         context.getString(R.string.navigation_add_storage)
 
     override fun onClick(listener: Listener) {
-        listener.launchIntent(AddStorageDialogActivity::class.createIntent())
+        listener.openPage(AddStoragePage)
     }
 }
 

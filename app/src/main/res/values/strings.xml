@@ -751,24 +751,38 @@
     <string name="storage_add_storage_title">Add storage</string>
     <string name="storage_add_storage_android_data" translatable="false">Android/data</string>
     <string name="storage_add_storage_android_obb" translatable="false">Android/obb</string>
-    <string name="storage_add_storage_document_tree">External storage</string>
+    <string name="storage_add_storage_document_tree">Folder via system picker</string>
     <string name="storage_add_storage_ftp_server">FTP server</string>
     <string name="storage_add_storage_sftp_server">SFTP server</string>
     <string name="storage_add_storage_smb_server">SMB server</string>
     <string name="storage_add_storage_webdav_server">WebDAV server</string>
-    <string name="storage_edit_device_storage_title">Edit device storage</string>
-    <string name="storage_edit_device_storage_name">Name</string>
-    <string name="storage_edit_device_storage_path">Path</string>
-    <string name="storage_add_external_storage_shortcut_title">Add external storage shortcut</string>
-    <string name="storage_edit_external_storage_shortcut_title">Edit external storage shortcut</string>
-    <string name="storage_edit_external_storage_shortcut_root_id">Storage volume</string>
-    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Enter a storage volume</string>
-    <string name="storage_edit_external_storage_shortcut_path">Path</string>
-    <string name="storage_add_document_tree_title">Add external storage</string>
-    <string name="storage_edit_document_tree_title">Edit external storage</string>
-    <string name="storage_edit_document_tree_name">Name</string>
-    <string name="storage_edit_document_tree_uri">URI</string>
-    <string name="storage_edit_document_tree_path">Path</string>
+    <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
+    <string name="storage_add_storage_document_tree_summary">A folder from a cloud, Termux or another app</string>
+    <string name="storage_add_storage_ftp_server_summary">FTP, FTPS or FTPES</string>
+    <string name="storage_add_storage_sftp_server_summary">Files over SSH</string>
+    <string name="storage_add_storage_smb_server_summary">Shared folder on Windows or a NAS</string>
+    <string name="storage_add_storage_webdav_server_summary">Nextcloud, ownCloud and other WebDAV servers</string>
+    <string name="storage_external_volumes_title">External storage</string>
+    <string name="storage_not_connected">Not connected</string>
+    <string name="storage_hidden">Hidden from the places panel</string>
+    <string name="storage_name">Name</string>
+    <string name="storage_path">Path</string>
+    <string name="storage_address">Address</string>
+    <string name="storage_connected">Connected</string>
+    <string name="storage_opens">Opens</string>
+    <string name="storage_access_shizuku">Via Shizuku</string>
+    <string name="storage_access_root">Via root</string>
+    <string name="storage_access_documents_ui">In the system Files app</string>
+    <string name="storage_access_none">Requires Shizuku or root</string>
+    <string name="storage_show_in_places">Show in the places panel</string>
+    <string name="storage_show_in_places_when_connected">When connected</string>
+    <string name="storage_connection_settings">Connection settings</string>
+    <!-- %1$s: storage name -->
+    <string name="storage_remove_message_format">Remove “%1$s” from the storage list? The files themselves won’t be deleted.</string>
+    <string name="storage_remove_title">Remove storage</string>
+    <string name="storage_remove_note">The files themselves won’t be deleted — only the entry in the storage list is removed.</string>
+    <string name="reorder_move_up">Move up</string>
+    <string name="reorder_move_down">Move down</string>
     <string name="storage_edit_ftp_server_title_edit">Edit FTP server</string>
     <string name="storage_edit_ftp_server_title_add">Add FTP server</string>
     <string name="storage_edit_ftp_server_host">Hostname</string>

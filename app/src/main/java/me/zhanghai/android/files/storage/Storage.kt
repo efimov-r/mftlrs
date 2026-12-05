@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -32,9 +33,18 @@ abstract class Storage : Parcelable {
 
     open val linuxPath: String? = null
 
-    open val isVisible: Boolean = true
+    abstract val isVisible: Boolean // показывать в панели мест
+
+    // Добавлено пользователем — можно удалить. Встроенные (Root, память, внешнее хранилище, Android/data и obb) — только
+    // скрыть
+    open val isRemovable: Boolean
+        get() = true
 
     open fun createIntent(): Intent? = null
 
-    abstract fun createEditIntent(): Intent
+    // Параметры подключения сервера — его прежняя форма
+    open fun createConnectionSettingsIntent(): Intent? = null
+
+    // Та же запись с другими именем и видимостью
+    abstract fun withSettings(customName: String?, isVisible: Boolean): Storage
 }

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
@@ -359,7 +360,7 @@ class EditSftpServerFragment : Fragment() {
             return null
         }
         val authority = Authority(host!!, port!!, username!!)
-        return SftpServer(args.server?.id, name, authority, authentication!!, path)
+        return SftpServer(args.server?.id, name, authority, authentication!!, path, args.server?.isVisible ?: true)
     }
 
     @Parcelize

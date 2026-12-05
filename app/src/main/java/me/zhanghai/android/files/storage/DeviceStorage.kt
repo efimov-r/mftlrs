@@ -7,7 +7,6 @@
 package me.zhanghai.android.files.storage
 
 import android.content.Context
-import android.content.Intent
 import android.os.storage.StorageVolume
 import androidx.annotation.DrawableRes
 import java8.nio.file.Path
@@ -15,8 +14,6 @@ import java8.nio.file.Paths
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.pathCompat
-import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.valueCompat
 
 sealed class DeviceStorage : Storage() {
@@ -28,14 +25,10 @@ sealed class DeviceStorage : Storage() {
 
     abstract override val linuxPath: String
 
-    override fun createEditIntent(): Intent =
-        EditDeviceStorageDialogActivity::class.createIntent()
-            .putArgs(EditDeviceStorageDialogFragment.Args(this))
+    override val isRemovable: Boolean
+        get() = false
 
-    fun copy_(
-        customName: String? = this.customName,
-        isVisible: Boolean = this.isVisible
-    ): DeviceStorage =
+    override fun withSettings(customName: String?, isVisible: Boolean): DeviceStorage =
         when (this) {
             is FileSystemRoot -> copy(customName, isVisible)
             is PrimaryStorageVolume -> copy(customName, isVisible)
