@@ -1,69 +1,34 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.storage
 
-import android.os.AsyncTask
 import java.net.Inet4Address
-import java.net.InetAddress
 import java.net.UnknownHostException
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-import java.util.concurrent.Future
 import jcifs.context.SingletonContext
 import jcifs.smb.SmbException
 import jcifs.smb.SmbFile
-import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import me.zhanghai.android.files.util.CloseableLiveData
-import me.zhanghai.android.files.util.Failure
-import me.zhanghai.android.files.util.Loading
-import me.zhanghai.android.files.util.Stateful
-import me.zhanghai.android.files.util.Success
-import me.zhanghai.android.files.util.getLocalAddress
 
-class LanSmbServerListLiveData : CloseableLiveData<Stateful<List<LanSmbServer>>>() {
-    private var loadFuture: Future<*>? = null
+// Поиск SMB-серверов в локальной сети: браузер сети и опрос имён NetBIOS по адресам подсети телефона (PhoneNetwork).
+// Серверы приходят по одному, по мере ответа, могут повторяться. Вызовы jCIFS блокирующие — каждый на своём потоке, до
+// PARALLELISM сразу; отмена сбора останавливает новые запросы, начатые доходят сами (таймауты jCIFS)
+object LanSmbServerSearch {
+    private const val PARALLELISM = 60
 
-    init {
-        loadValue()
-    }
+    private val dispatcher = Dispatchers.IO.limitedParallelism(PARALLELISM)
 
-    fun loadValue() {
-        cancelLoadingValue()
-        val oldServers = value?.value
-        value = Loading(oldServers)
-        loadFuture = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit {
-            // toMutableSet() preserves insertion order and thus UI stability.
-            val servers = oldServers?.toMutableSet() ?: mutableSetOf()
-            try {
-                val newServers = mutableSetOf<LanSmbServer>()
-                Executors.newFixedThreadPool(60).asCoroutineDispatcher().use { dispatcher ->
-                    runBlocking {
-                        merge(getServersByComputerBrowserService(), getServersByScanningSubnet())
-                            .flowOn(dispatcher)
-                            .collect {
-                                servers += it
-                                postValue(Loading(servers.toList()))
-                                newServers += it
-                            }
-                    }
-                }
-                // Remove old servers that aren't found anymore.
-                servers.retainAll(newServers)
-                postValue(Success(servers.toList()))
-            } catch (e: Exception) {
-                postValue(Failure(servers.toList(), e))
-            }
-        }
-    }
+    fun search(addresses: List<Inet4Address>): Flow<LanSmbServer> =
+        merge(getServersByComputerBrowserService(), getServersByScanningAddresses(addresses))
+            .flowOn(dispatcher)
 
     // If a computer running recent Windows 10 is elected the master browser, it won't actually
     // provide the service to others (jCIFS-NG NetServerEnumIterator gets
@@ -109,21 +74,16 @@ class LanSmbServerListLiveData : CloseableLiveData<Stateful<List<LanSmbServer>>>
             }
         }
 
-    private fun getServersByScanningSubnet(): Flow<LanSmbServer> =
+    private fun getServersByScanningAddresses(addresses: List<Inet4Address>): Flow<LanSmbServer> =
         channelFlow {
             launch {
-                val localAddress = InetAddress::class.getLocalAddress()
-                if (localAddress !is Inet4Address || !localAddress.isSiteLocalAddress) {
-                    return@launch
-                }
                 val nameServiceClient = SingletonContext.getInstance().nameServiceClient
-                for (address in localAddress.getSubnetAddresses()) {
+                for (address in addresses) {
                     launch {
                         val nbtAddresses = try {
                             nameServiceClient.getNbtAllByAddress(address.hostAddress)
                         } catch (e: UnknownHostException) {
-                            e.printStackTrace()
-                            return@launch
+                            return@launch // молчит — обычное дело, в лог не пишем: адресов сотни
                         }
                         val host = nbtAddresses.firstOrNull()?.hostName ?: return@launch
                         send(LanSmbServer(host, address))
@@ -131,28 +91,4 @@ class LanSmbServerListLiveData : CloseableLiveData<Stateful<List<LanSmbServer>>>
                 }
             }
         }
-
-    private fun Inet4Address.getSubnetAddresses(): Sequence<Inet4Address> =
-        sequence {
-            val addressBytes = address
-            for (i in 0..99) {
-                for (j in 0..2) {
-                    val lastBit = 100 * j + i
-                    if (lastBit > 255) {
-                        continue
-                    }
-                    addressBytes[3] = lastBit.toByte()
-                    yield(InetAddress.getByAddress(addressBytes) as Inet4Address)
-                }
-            }
-        }
-
-    override fun close() {
-        cancelLoadingValue()
-    }
-
-    private fun cancelLoadingValue() {
-        loadFuture?.cancel(true)
-        loadFuture = null
-    }
 }

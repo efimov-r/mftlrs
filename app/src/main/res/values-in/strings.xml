@@ -651,112 +651,101 @@
     <string name="storage_remove_note">File-nya sendiri tidak akan dihapus — hanya entri di daftar penyimpanan yang dihapus.</string>
     <string name="reorder_move_up">Pindah ke atas</string>
     <string name="reorder_move_down">Pindah ke bawah</string>
-    <string name="storage_edit_ftp_server_title_edit">Sunting server FTP</string>
+    <string name="storage_edit_server_connecting">Menghubungkan…</string>
+    <string name="storage_edit_server_connect_error">Tidak dapat terhubung</string>
+    <string name="storage_edit_server_connect_and_add">Sambung dan tambah</string>
+    <string name="storage_edit_server_add">Tambah tanpa memeriksa</string>
+    <string name="storage_edit_server_cancel">Batal</string>
+    <string name="storage_edit_server_name">Nama server</string>
+    <string name="storage_edit_server_host">Alamat server</string>
+    <string name="storage_edit_server_host_error_empty">Masukkan alamat server</string>
+    <string name="storage_edit_server_host_error_invalid">Alamat server tidak valid</string>
+    <string name="storage_edit_server_port">Port</string>
+    <string name="storage_edit_server_port_error_invalid">Port tidak valid</string>
+    <string name="storage_edit_server_path">Jalur di server</string>
+    <string name="storage_edit_server_authentication">Masuk</string>
+    <string name="storage_edit_server_username">Nama pengguna</string>
+    <string name="storage_edit_server_username_error_empty">Masukkan nama pengguna</string>
+    <string name="storage_edit_server_password">Sandi</string>
+    <string name="storage_edit_server_error_not_found">Server “%1$s” tidak ditemukan. Periksa apakah ada salah ketik. Jika itu nama komputer, kemungkinan besar ponsel tidak berada di jaringan yang sama dengan server, atau router tidak mengenal nama tersebut — coba masukkan alamat IP.</string>
+    <string name="storage_edit_server_error_refused">Komputer %1$s merespons, tetapi tidak menerima koneksi di port %2$d. Kemungkinan besar %3$s dimatikan di komputer itu atau port diblokir oleh firewall. Periksa port dan pengaturan server.</string>
+    <string name="storage_edit_server_error_no_response">Server %1$s tidak merespons. Kemungkinan besar komputer sedang mati, berada di jaringan lain, atau diblokir oleh firewall, tetapi penyebabnya bisa saja berbeda.</string>
+    <string name="storage_edit_server_error_authentication">Server tidak menerima proses masuk. Periksa nama pengguna dan sandi; bisa juga pengguna tidak memiliki akses ke folder ini.</string>
+    <string name="storage_edit_server_error_no_folder">Terhubung, tetapi folder “%1$s” tidak dapat dibuka: folder itu tidak ada di server atau tidak ada akses ke sana. Periksa jalur di server.</string>
+    <string name="storage_edit_server_error_certificate">Tidak dapat membuat koneksi aman: sertifikat server tidak lolos verifikasi. Hal ini terjadi pada server rumahan yang memakai sertifikat yang ditandatangani sendiri, atau saat sertifikat telah kedaluwarsa.</string>
+    <string name="storage_edit_server_error_outside_network">Alamat %1$s tidak berada di jaringan yang saat ini terhubung dengan ponsel (%2$s). Kemungkinan besar ponsel terhubung ke jaringan Wi-Fi yang berbeda dari server. Namun server mungkin juga dapat dijangkau lewat router — jika begitu, penyebabnya hal lain.</string>
+    <string name="storage_edit_server_error_vpn">VPN aktif, dan permintaan ke server kemungkinan besar masuk ke VPN, bukan ke jaringan lokal. Izinkan akses jaringan lokal di pengaturan VPN atau matikan VPN, lalu coba lagi.</string>
+    <string name="storage_edit_server_error_private_dns">DNS pribadi aktif (%1$s): nama jaringan lokal yang hanya dikenal router tidak dapat ditemukan melaluinya. Masukkan alamat IP server.</string>
+    <string name="storage_edit_server_error_reason">Respons sistem: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Tambahkan server FTP</string>
-    <string name="storage_edit_ftp_server_host">Nama hos</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Masukkan nama hos</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Nama hos tidak valid</string>
-    <string name="storage_edit_ftp_server_port">Port</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Port tidak valid</string>
-    <string name="storage_edit_ftp_server_path">Jalur</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Boleh dikosongkan</string>
-    <string name="storage_edit_ftp_server_name">Nama</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Gunakan nama hos</string>
     <string name="storage_edit_ftp_server_protocol">Protokol</string>
-    <string name="storage_edit_ftp_server_authentication_type">Otentikasi</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Sandi</item>
         <item>Anonim</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Nama pengguna</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Masukkan nama pengguna</string>
-    <string name="storage_edit_ftp_server_password">Sandi</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Masuk tanpa sandi sebagai anonymous. Hanya berfungsi jika server mengizinkan akses anonim.</string>
+    <string name="storage_edit_ftp_server_advanced">Lanjutan</string>
     <string name="storage_edit_ftp_server_mode">Mode</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Aktif</item>
         <item>Pasif</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">Mode pasif hampir selalu berfungsi. Pilih mode aktif hanya jika mode pasif tidak berfungsi: pada mode aktif server sendiri yang terhubung ke ponsel, dan router atau jaringan seluler biasanya menghalanginya.</string>
     <string name="storage_edit_ftp_server_encoding">Enkode</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Sambung dan tambah</string>
-    <string name="storage_edit_ftp_server_add">Tambah</string>
-    <string name="storage_edit_sftp_server_title_edit">Sunting server SFTP</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Cara server menulis nama file. Jika nama tampil sebagai karakter acak, coba yang lain — server lama sering memakai enkode lawas untuk bahasanya, mis. windows-1252 untuk bahasa Eropa Barat atau GBK untuk bahasa Mandarin.</string>
     <string name="storage_edit_sftp_server_title_add">Tambahkan server SFTP</string>
-    <string name="storage_edit_sftp_server_host">Nama hos</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Masukkan nama hos</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Nama hos tidak valid</string>
-    <string name="storage_edit_sftp_server_port">Port</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Port tidak valid</string>
-    <string name="storage_edit_sftp_server_path">Jalur</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Boleh dikosongkan</string>
-    <string name="storage_edit_sftp_server_name">Nama</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Gunakan nama hos</string>
-    <string name="storage_edit_sftp_server_authentication_type">Otentikasi</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Sandi</item>
-        <item>Kunci publik</item>
+        <item>Kunci</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Nama pengguna</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Masukkan nama pengguna</string>
-    <string name="storage_edit_sftp_server_password">Sandi</string>
     <string name="storage_edit_sftp_server_private_key">Kunci privat</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Tempel teks kunci privat (diawali “-----BEGIN”) atau pilih file kunci dengan ikon di sebelah kanan.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Membaca kunci dari file…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Buka berkas</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Masukkan kunci privat</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Kunci privat tidak valid</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Tidak dapat membaca file</string>
     <string name="storage_edit_sftp_server_private_key_password">Sandi kunci privat</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Boleh dikosongkan</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Jika kunci tidak memiliki sandi, biarkan kosong.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Sandi kunci privat tidak valid</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Sambung dan tambah</string>
-    <string name="storage_edit_sftp_server_add">Tambah</string>
-    <string name="storage_add_lan_smb_server_loading">Mencari server SMB…</string>
     <string name="storage_add_lan_smb_server_add">Tambah secara manual</string>
-    <string name="storage_edit_smb_server_title_edit">Sunting server SMB</string>
+    <string name="storage_add_lan_smb_server_add_summary">Masukkan alamat server sendiri</string>
+    <string name="storage_add_lan_smb_server_loading">Mencari server SMB… Ini bisa memakan waktu hingga satu menit.</string>
+    <string name="storage_add_lan_smb_server_empty">Tidak ada server SMB yang ditemukan. Pencarian tidak menemukan semuanya: komputer Windows 10 dan 11 serta banyak perangkat NAS tidak merespons pencarian, meskipun Anda tetap dapat terhubung ke sana. Tambahkan server secara manual dengan nama atau alamat IP.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Periksa jaringan dan cari lagi</string>
+    <string name="storage_add_lan_smb_server_network_wifi">Ponsel terhubung ke Wi-Fi. Mencari server di jaringan ini — %1$s, alamat ponsel %2$s. Server harus terhubung ke jaringan yang sama.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">Ponsel terhubung ke jaringan melalui kabel. Mencari server di jaringan ini — %1$s, alamat ponsel %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">Ponsel terhubung ke Wi-Fi, VPN aktif. VPN tampaknya membiarkan alamat jaringan lokal melewatinya, jadi kami mencari di jaringan Wi-Fi — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">VPN aktif, dan kemungkinan besar VPN mencegat alamat jaringan lokal: permintaan ke komputer di Wi-Fi Anda masuk ke VPN dan tidak sampai ke tujuan. Izinkan akses jaringan lokal di pengaturan VPN (opsinya mungkin bernama “Jaringan lokal”, LAN, atau “Kecualikan alamat lokal”) atau matikan VPN, lalu ketuk “Segarkan”. Kami tetap mencari — terkadang VPN meloloskan permintaan seperti itu.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">Ponsel saat ini tidak berada di jaringan lokal: internet melalui jaringan seluler, dan server di rumah atau kantor tidak terlihat dari sana. Hubungkan ke Wi-Fi tempat server berada, lalu ketuk “Segarkan”. Server dengan alamat internet dapat ditambahkan secara manual.</string>
+    <string name="storage_add_lan_smb_server_network_none">Ponsel tidak terhubung ke jaringan apa pun. Hubungkan ke Wi-Fi tempat server berada, lalu ketuk “Segarkan”.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Ponsel tampaknya sedang membagikan Wi-Fi. Mencari di antara perangkat yang terhubung ke hotspot-nya — %1$s. Hal ini tidak dapat dipastikan: jika server berada di jaringan lain, hubungkan ponsel ke jaringan itu, lalu ketuk “Segarkan”.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Tidak dapat menentukan jaringan mana yang terhubung dengan ponsel. Mencari berdasarkan alamat ponsel %1$s — mungkin tidak semua server ditemukan.</string>
+    <string name="storage_add_lan_smb_server_network_large">Jaringan %1$s besar — pencarian hanya di antara 254 alamat di dekat ponsel. Jika server yang Anda cari tidak ada dalam daftar, tambahkan secara manual.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">DNS pribadi aktif (%1$s). Ini tidak memengaruhi pencarian, tetapi saat menambahkan secara manual, nama komputer yang hanya dikenal router (mis. nas.lan) mungkin tidak ditemukan — masukkan alamat IP.</string>
     <string name="storage_edit_smb_server_title_add">Tambah server SMB</string>
-    <string name="storage_edit_smb_server_host">Nama hos</string>
-    <string name="storage_edit_smb_server_host_error_empty">Masukkan nama hos</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Nama hos tidak valid</string>
-    <string name="storage_edit_smb_server_port">Port</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Port tidak valid</string>
-    <string name="storage_edit_smb_server_path">Jalur</string>
-    <string name="storage_edit_smb_server_path_placeholder">Boleh dikosongkan</string>
-    <string name="storage_edit_smb_server_name">Nama</string>
-    <string name="storage_edit_smb_server_name_placeholder">Gunakan nama hos</string>
-    <string name="storage_edit_smb_server_authentication_type">Otentikasi</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Sandi</item>
         <item>Tamu</item>
         <item>Anonim</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Nama pengguna</string>
-    <string name="storage_edit_smb_server_username_error_empty">Masukkan nama pengguna</string>
-    <string name="storage_edit_smb_server_password">Sandi</string>
+    <string name="storage_edit_smb_server_guest_hint">Masuk sebagai tamu — jika akses tamu ke folder bersama diaktifkan di komputer. Versi Windows terbaru biasanya menonaktifkannya.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Tanpa nama pengguna dan sandi. Hanya sedikit server yang mengizinkannya; komputer Windows kemungkinan besar tidak.</string>
     <string name="storage_edit_smb_server_domain">Domain</string>
-    <string name="storage_edit_smb_server_connect_and_add">Sambung dan tambah</string>
-    <string name="storage_edit_smb_server_add">Tambah</string>
-    <string name="storage_edit_webdav_server_title_edit">Sunting peladen WebDAV</string>
-    <string name="storage_edit_webdav_server_title_add">Tambahkan peladen WebDAV</string>
-    <string name="storage_edit_webdav_server_host">Nama hos</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Masukkan nama hos</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Nama hos tidak valid</string>
-    <string name="storage_edit_webdav_server_port">Porta</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Porta tidak valid</string>
-    <string name="storage_edit_webdav_server_path">Jalur</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Boleh dikosongkan</string>
-    <string name="storage_edit_webdav_server_name">Nama</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Gunakan nama hos</string>
+    <string name="storage_edit_smb_server_domain_hint">Biasanya tidak diperlukan. Isi hanya jika komputer berada dalam domain Windows — biasanya itu adalah jaringan kerja suatu organisasi.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Jika itu komputer Windows: komputer tidak mengizinkan siapa pun masuk ke folder bersama jika jaringannya ditandai sebagai publik. Di komputer, buka Pengaturan → Jaringan &amp; internet dan jadikan jaringan itu pribadi.</string>
+    <string name="storage_edit_webdav_server_title_add">Tambahkan server WebDAV</string>
+    <string name="storage_edit_webdav_server_path_hint">Folder di server WebDAV. Untuk Nextcloud — /remote.php/dav/files/%1$s. “/” adalah awal situs.</string>
     <string name="storage_edit_webdav_server_protocol">Protokol</string>
-    <string name="storage_edit_webdav_server_authentication_type">Otentikasi</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Sandi</item>
-        <item>Token akses</item>
-        <item>Tidak ada</item>
+        <item>Token</item>
+        <item>Tanpa masuk</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Nama pengguna</string>
-    <string name="storage_edit_webdav_server_username_error_empty">Masukkan nama pengguna</string>
-    <string name="storage_edit_webdav_server_password">Sandi</string>
     <string name="storage_edit_webdav_server_access_token">Token akses</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Token yang diberikan server sebagai pengganti sandi. Nextcloud biasanya memerlukan sandi aplikasi, bukan token — sandi itu dimasukkan lewat metode masuk “Sandi”.</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">Masukkan token akses</string>
-    <string name="storage_edit_webdav_server_connect_and_add">Sambung dan tambahkan</string>
-    <string name="storage_edit_webdav_server_add">Tambahkan</string>
+    <string name="storage_edit_webdav_server_none_hint">Tanpa nama pengguna dan sandi — jika folder di server terbuka untuk semua orang.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s kosong dari %2$s</string>
     <string name="navigation_add_storage">Tambah penyimpanan…</string>
@@ -843,6 +832,8 @@
         <item>Hanya akses root</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Enkode nama berkas arsip</string>
+    <string name="encoding_list_frequent">Sering dipakai</string>
+    <string name="encoding_list_all">Semua enkode</string>
     <string name="settings_open_apk_default_action_title">Buka paket Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Pasang</item>

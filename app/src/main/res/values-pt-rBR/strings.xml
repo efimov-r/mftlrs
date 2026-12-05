@@ -712,112 +712,101 @@
     <string name="storage_remove_note">Os arquivos em si não serão excluídos — só a entrada na lista de armazenamento é removida.</string>
     <string name="reorder_move_up">Mover para cima</string>
     <string name="reorder_move_down">Mover para baixo</string>
-    <string name="storage_edit_ftp_server_title_edit">Editar servidor FTP</string>
+    <string name="storage_edit_server_connecting">Conectando…</string>
+    <string name="storage_edit_server_connect_error">Não foi possível conectar</string>
+    <string name="storage_edit_server_connect_and_add">Conectar e adicionar</string>
+    <string name="storage_edit_server_add">Adicionar sem verificar</string>
+    <string name="storage_edit_server_cancel">Cancelar</string>
+    <string name="storage_edit_server_name">Nome do servidor</string>
+    <string name="storage_edit_server_host">Endereço do servidor</string>
+    <string name="storage_edit_server_host_error_empty">Digite o endereço do servidor</string>
+    <string name="storage_edit_server_host_error_invalid">Endereço do servidor inválido</string>
+    <string name="storage_edit_server_port">Porta</string>
+    <string name="storage_edit_server_port_error_invalid">Porta inválida</string>
+    <string name="storage_edit_server_path">Caminho no servidor</string>
+    <string name="storage_edit_server_authentication">Login</string>
+    <string name="storage_edit_server_username">Nome do usuário</string>
+    <string name="storage_edit_server_username_error_empty">Digite o nome do usuário</string>
+    <string name="storage_edit_server_password">Senha</string>
+    <string name="storage_edit_server_error_not_found">Não foi possível encontrar o servidor “%1$s”. Verifique se não há erros de digitação. Se for o nome de um computador, o mais provável é que o telefone não esteja na mesma rede do servidor ou que o roteador não conheça esse nome — tente digitar o endereço IP.</string>
+    <string name="storage_edit_server_error_refused">O computador %1$s respondeu, mas não aceita conexões na porta %2$d. O mais provável é que %3$s esteja desativado nele ou que a porta esteja bloqueada por um firewall. Verifique a porta e as configurações do servidor.</string>
+    <string name="storage_edit_server_error_no_response">O servidor %1$s não respondeu. O mais provável é que o computador esteja desligado, em outra rede ou bloqueado por um firewall, mas a causa pode ser outra.</string>
+    <string name="storage_edit_server_error_authentication">O servidor não aceitou o login. Verifique o nome do usuário e a senha; também pode acontecer de o usuário não ter acesso a esta pasta.</string>
+    <string name="storage_edit_server_error_no_folder">Conectou, mas não foi possível abrir a pasta “%1$s”: ela não existe no servidor ou não há acesso a ela. Verifique o caminho no servidor.</string>
+    <string name="storage_edit_server_error_certificate">Não foi possível estabelecer uma conexão segura: o certificado do servidor não passou na verificação. Isso acontece com servidores domésticos que usam um certificado autoassinado ou quando o certificado está vencido.</string>
+    <string name="storage_edit_server_error_outside_network">O endereço %1$s não está na rede à qual o telefone está conectado agora (%2$s). O mais provável é que o telefone esteja conectado a uma rede Wi-Fi diferente da do servidor. Mas o servidor também pode estar acessível pelo roteador — nesse caso, a causa é outra.</string>
+    <string name="storage_edit_server_error_vpn">Uma VPN está ativada e, o mais provável, é que a solicitação ao servidor tenha ido por ela em vez de pela rede local. Permita o acesso à rede local nas configurações da VPN ou desative-a e tente novamente.</string>
+    <string name="storage_edit_server_error_private_dns">O DNS privado está ativado (%1$s): por ele não é possível encontrar nomes da rede local que só o roteador conhece. Digite o endereço IP do servidor.</string>
+    <string name="storage_edit_server_error_reason">Resposta do sistema: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Adicionar servidor FTP</string>
-    <string name="storage_edit_ftp_server_host">Nome do servidor</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Digite o nome de um servidor</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Nome do servidor inválido</string>
-    <string name="storage_edit_ftp_server_port">Porta</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Porta inválida</string>
-    <string name="storage_edit_ftp_server_path">Caminho</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Pode ser deixado vazio</string>
-    <string name="storage_edit_ftp_server_name">Nome</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Usar nome de servidor</string>
     <string name="storage_edit_ftp_server_protocol">Protocolo</string>
-    <string name="storage_edit_ftp_server_authentication_type">Autenticação</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Senha</item>
         <item>Anônimo</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Nome do usuário</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Digite o nome do usuário</string>
-    <string name="storage_edit_ftp_server_password">Senha</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Entra sem senha como anonymous. Funciona somente se o servidor permitir acesso anônimo.</string>
+    <string name="storage_edit_ftp_server_advanced">Avançado</string>
     <string name="storage_edit_ftp_server_mode">Modo</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Ativo</item>
         <item>Passivo</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">O modo passivo funciona quase sempre. Escolha o ativo somente se o passivo não funcionar: nele o próprio servidor se conecta ao telefone, e um roteador ou a rede móvel costumam atrapalhar.</string>
     <string name="storage_edit_ftp_server_encoding">Codificação</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Conectar e adicionar</string>
-    <string name="storage_edit_ftp_server_add">Adicionar</string>
-    <string name="storage_edit_sftp_server_title_edit">Editar servidor SFTP</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Como o servidor grava os nomes dos arquivos. Se os nomes aparecerem como caracteres ilegíveis, tente outra codificação — servidores antigos costumam usar a codificação antiga do próprio idioma, por exemplo windows-1252 ou ISO-8859-1 para nomes com acentos, ou GBK para chinês.</string>
     <string name="storage_edit_sftp_server_title_add">Adicionar servidor SFTP</string>
-    <string name="storage_edit_sftp_server_host">Nome do servidor</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Digite o nome de um servidor</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Nome do servidor inválido</string>
-    <string name="storage_edit_sftp_server_port">Porta</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Porta inválida</string>
-    <string name="storage_edit_sftp_server_path">Caminho</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Pode ser deixado vazio</string>
-    <string name="storage_edit_sftp_server_name">Nome</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Usar nome de servidor</string>
-    <string name="storage_edit_sftp_server_authentication_type">Autenticação</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Senha</item>
-        <item>Chave pública</item>
+        <item>Chave</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Nome do usuário</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Digite o nome do usuário</string>
-    <string name="storage_edit_sftp_server_password">Senha</string>
     <string name="storage_edit_sftp_server_private_key">Chave privada</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Cole o texto da chave privada (ele começa com “-----BEGIN”) ou escolha um arquivo de chave pelo ícone à direita.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Lendo a chave do arquivo…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Abrir arquivo</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Digite a chave privada</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Chave privada inválida</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Não foi possível ler o arquivo</string>
     <string name="storage_edit_sftp_server_private_key_password">Senha da chave privada</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Pode ser deixado vazio</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Se a chave não tiver senha, deixe vazio.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Senha da chave privada inválida</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Conectar e adicionar</string>
-    <string name="storage_edit_sftp_server_add">Adicionar</string>
-    <string name="storage_add_lan_smb_server_loading">Procurando servidores SMB…</string>
     <string name="storage_add_lan_smb_server_add">Adicionar manualmente</string>
-    <string name="storage_edit_smb_server_title_edit">Editar servidor SMB</string>
+    <string name="storage_add_lan_smb_server_add_summary">Digite você mesmo o endereço do servidor</string>
+    <string name="storage_add_lan_smb_server_loading">Procurando servidores SMB… Isso pode levar até um minuto.</string>
+    <string name="storage_add_lan_smb_server_empty">Nenhum servidor SMB encontrado. A busca não encontra todos: computadores com Windows 10 e 11 e muitos NAS não respondem a ela, embora seja possível se conectar a eles. Adicione o servidor manualmente pelo nome ou endereço IP.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Verifique a rede e pesquise novamente</string>
+    <string name="storage_add_lan_smb_server_network_wifi">O telefone está conectado ao Wi-Fi. Procurando servidores nesta rede — %1$s, endereço do telefone %2$s. O servidor deve estar conectado à mesma rede.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">O telefone está conectado a uma rede por cabo. Procurando servidores nesta rede — %1$s, endereço do telefone %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">O telefone está conectado ao Wi-Fi e uma VPN está ativada. Parece que a VPN deixa os endereços da rede local passarem por fora dela, então a busca é feita na rede Wi-Fi — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">Uma VPN está ativada e, o mais provável, é que ela intercepte os endereços da rede local: as solicitações aos computadores do seu Wi-Fi vão para a VPN e não chegam a eles. Permita o acesso à rede local nas configurações da VPN (a opção pode se chamar “Rede local”, “LAN” ou “Excluir endereços locais”) ou desative a VPN e toque em “Recarregar”. A busca é feita mesmo assim — às vezes a VPN deixa essas solicitações passarem.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">O telefone não está em uma rede local no momento: a internet vem pela rede móvel, e os servidores de casa ou do escritório não podem ser vistos por ela. Conecte-se ao Wi-Fi em que o servidor está e toque em “Recarregar”. Um servidor com endereço na internet pode ser adicionado manualmente.</string>
+    <string name="storage_add_lan_smb_server_network_none">O telefone não está conectado a nenhuma rede. Conecte-se ao Wi-Fi em que o servidor está e toque em “Recarregar”.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Parece que o próprio telefone está compartilhando o Wi-Fi. Procurando entre os dispositivos conectados ao ponto de acesso dele — %1$s. Não dá para saber com certeza: se o servidor estiver em outra rede, conecte o telefone a ela e toque em “Recarregar”.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Não foi possível determinar a qual rede o telefone está conectado. Procurando pelo endereço do telefone %1$s — talvez nem todos os servidores sejam encontrados.</string>
+    <string name="storage_add_lan_smb_server_network_large">A rede %1$s é grande — a busca é feita só entre 254 endereços próximos ao telefone. Se o servidor de que você precisa não estiver na lista, adicione-o manualmente.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">O DNS privado está ativado (%1$s). Ele não afeta a busca, mas, ao adicionar manualmente, nomes de computador que só o roteador conhece (por exemplo, nas.lan) podem não ser encontrados — digite o endereço IP.</string>
     <string name="storage_edit_smb_server_title_add">Adicionar servidor SMB</string>
-    <string name="storage_edit_smb_server_host">Nome do servidor</string>
-    <string name="storage_edit_smb_server_host_error_empty">Digite o nome de um servidor</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Nome do servidor inválido</string>
-    <string name="storage_edit_smb_server_port">Porta</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Porta inválida</string>
-    <string name="storage_edit_smb_server_path">Caminho</string>
-    <string name="storage_edit_smb_server_path_placeholder">Pode ser deixado vazio</string>
-    <string name="storage_edit_smb_server_name">Nome</string>
-    <string name="storage_edit_smb_server_name_placeholder">Usar nome de servidor</string>
-    <string name="storage_edit_smb_server_authentication_type">Autenticação</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Senha</item>
         <item>Visitante</item>
         <item>Anônimo</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Nome do usuário</string>
-    <string name="storage_edit_smb_server_username_error_empty">Digite o nome do usuário</string>
-    <string name="storage_edit_smb_server_password">Senha</string>
+    <string name="storage_edit_smb_server_guest_hint">Entra como visitante — se o acesso de visitantes às pastas compartilhadas estiver ativado no computador. Nas versões recentes do Windows, geralmente fica desativado.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Sem nome de usuário e senha. Poucos servidores permitem isso; um computador com Windows provavelmente não.</string>
     <string name="storage_edit_smb_server_domain">Domínio</string>
-    <string name="storage_edit_smb_server_connect_and_add">Conectar e adicionar</string>
-    <string name="storage_edit_smb_server_add">Adicionar</string>
-    <string name="storage_edit_webdav_server_title_edit">Editar servidor WebDAV</string>
+    <string name="storage_edit_smb_server_domain_hint">Geralmente não é necessário. Preencha somente se o computador estiver em um domínio do Windows — em regra, é a rede de trabalho de uma organização.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Se for um computador com Windows: ele não deixa ninguém acessar as pastas compartilhadas quando a rede dele está marcada como pública. No computador, abra Configurações → Rede e Internet e torne a rede privada.</string>
     <string name="storage_edit_webdav_server_title_add">Adicionar servidor WebDAV</string>
-    <string name="storage_edit_webdav_server_host">Nome do servidor</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Digite o nome de um servidor</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Nome do servidor inválido</string>
-    <string name="storage_edit_webdav_server_port">Porta</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Porta inválida</string>
-    <string name="storage_edit_webdav_server_path">Caminho</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Pode ser deixado vazio</string>
-    <string name="storage_edit_webdav_server_name">Nome</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Usar nome de servidor</string>
+    <string name="storage_edit_webdav_server_path_hint">A pasta no servidor WebDAV. Para o Nextcloud — /remote.php/dav/files/%1$s. “/” é o início do site.</string>
     <string name="storage_edit_webdav_server_protocol">Protocolo</string>
-    <string name="storage_edit_webdav_server_authentication_type">Autenticação</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Senha</item>
-        <item>Token de acesso</item>
-        <item>Nenhuma</item>
+        <item>Token</item>
+        <item>Sem login</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Nome de usuário</string>
-    <string name="storage_edit_webdav_server_username_error_empty">Digite o nome do usuário</string>
-    <string name="storage_edit_webdav_server_password">Senha</string>
     <string name="storage_edit_webdav_server_access_token">Token de acesso</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Um token que o servidor emite no lugar de uma senha. O Nextcloud geralmente exige uma senha de aplicativo, não um token — ela é digitada no login “Senha”.</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">Digite o token de acesso</string>
-    <string name="storage_edit_webdav_server_connect_and_add">Conectar e adicionar</string>
-    <string name="storage_edit_webdav_server_add">Adicionar</string>
+    <string name="storage_edit_webdav_server_none_hint">Sem nome de usuário e senha — se a pasta no servidor estiver aberta a todos.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s livre dos %2$s</string>
     <string name="navigation_add_storage">Adicionar armazenamento…</string>
@@ -906,6 +895,8 @@
         <item>Apenas acesso root</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Codificação do nome do arquivo</string>
+    <string name="encoding_list_frequent">Mais usadas</string>
+    <string name="encoding_list_all">Todas as codificações</string>
     <string name="settings_open_apk_default_action_title">Abrir pacote do Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Instalar</item>

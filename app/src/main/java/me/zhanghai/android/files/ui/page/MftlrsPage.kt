@@ -86,5 +86,13 @@ interface MftlrsPageScope {
 
     fun back() // на страницу назад; с первой — закрыть
 
+    fun backPast(page: MftlrsPage) // назад, сняв и эту страницу (последнюю такую в стеке); её нет — как back()
+
+    fun backWithResult(result: Any) // назад, отдав результат странице, которая открыла эту (PageResultEffect)
+
     fun close() // закрыть окно целиком
+
+    // Результат от страницы, открытой отсюда (backWithResult): onResult — один раз, когда эта страница снова на экране
+    @Composable
+    fun PageResultEffect(onResult: (Any) -> Unit)
 }

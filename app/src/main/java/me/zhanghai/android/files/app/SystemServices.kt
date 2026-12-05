@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.app
@@ -10,6 +11,7 @@ import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.storage.StorageManager
@@ -29,6 +31,10 @@ val appOpsManager: AppOpsManager by lazy {
 
 val clipboardManager: ClipboardManager by lazy {
     application.getSystemServiceCompat(ClipboardManager::class.java)
+}
+
+val connectivityManager: ConnectivityManager by lazy {
+    application.getSystemServiceCompat(ConnectivityManager::class.java)
 }
 
 val contentResolver: ContentResolver by lazy { application.contentResolver }

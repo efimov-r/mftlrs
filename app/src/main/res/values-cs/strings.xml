@@ -736,112 +736,101 @@
     <string name="storage_remove_note">Samotné soubory se nesmažou — zmizí jen záznam v seznamu úložišť.</string>
     <string name="reorder_move_up">Přesunout výš</string>
     <string name="reorder_move_down">Přesunout níž</string>
-    <string name="storage_edit_ftp_server_title_edit">Upravit server FTP</string>
+    <string name="storage_edit_server_connecting">Připojování…</string>
+    <string name="storage_edit_server_connect_error">Nepodařilo se připojit</string>
+    <string name="storage_edit_server_connect_and_add">Připojit a přidat</string>
+    <string name="storage_edit_server_add">Přidat bez kontroly</string>
+    <string name="storage_edit_server_cancel">Zrušit</string>
+    <string name="storage_edit_server_name">Název serveru</string>
+    <string name="storage_edit_server_host">Adresa serveru</string>
+    <string name="storage_edit_server_host_error_empty">Zadejte adresu serveru</string>
+    <string name="storage_edit_server_host_error_invalid">Neplatná adresa serveru</string>
+    <string name="storage_edit_server_port">Port</string>
+    <string name="storage_edit_server_port_error_invalid">Neplatný port</string>
+    <string name="storage_edit_server_path">Cesta na serveru</string>
+    <string name="storage_edit_server_authentication">Přihlášení</string>
+    <string name="storage_edit_server_username">Uživatelské jméno</string>
+    <string name="storage_edit_server_username_error_empty">Zadejte uživatelské jméno</string>
+    <string name="storage_edit_server_password">Heslo</string>
+    <string name="storage_edit_server_error_not_found">Server „%1$s“ se nepodařilo najít. Zkontrolujte, zda v něm není překlep. Pokud jde o název počítače, nejspíš telefon není ve stejné síti jako server nebo router tento název nezná — zkuste zadat IP adresu.</string>
+    <string name="storage_edit_server_error_refused">Počítač %1$s odpověděl, ale nepřijímá připojení na portu %2$d. Nejspíš je na něm vypnutá služba %3$s nebo je port blokován firewallem. Zkontrolujte port a nastavení serveru.</string>
+    <string name="storage_edit_server_error_no_response">Server %1$s neodpověděl. Nejspíš je počítač vypnutý, je v jiné síti nebo ho blokuje firewall, ale příčina může být i jiná.</string>
+    <string name="storage_edit_server_error_authentication">Server nepřijal přihlášení. Zkontrolujte uživatelské jméno a heslo; stává se také, že uživatel k této složce nemá přístup.</string>
+    <string name="storage_edit_server_error_no_folder">Připojení proběhlo, ale složku „%1$s“ se nepodařilo otevřít: na serveru neexistuje nebo k ní není přístup. Zkontrolujte cestu na serveru.</string>
+    <string name="storage_edit_server_error_certificate">Nepodařilo se navázat zabezpečené připojení: certifikát serveru neprošel ověřením. To se stává u domácích serverů s vlastnoručně podepsaným certifikátem nebo když certifikátu vypršela platnost.</string>
+    <string name="storage_edit_server_error_outside_network">Adresa %1$s není v síti, ke které je telefon právě připojen (%2$s). Nejspíš je telefon připojen k jiné síti Wi-Fi než server. Server ale může být dostupný i přes router — pak je příčina jinde.</string>
+    <string name="storage_edit_server_error_vpn">Je zapnutá VPN a požadavek na server nejspíš šel do ní, a ne do místní sítě. Povolte v nastavení VPN přístup k místní síti, nebo VPN vypněte a zkuste to znovu.</string>
+    <string name="storage_edit_server_error_private_dns">Je zapnutý soukromý DNS (%1$s): názvy z místní sítě, které zná jen router, se přes něj nenajdou. Zadejte IP adresu serveru.</string>
+    <string name="storage_edit_server_error_reason">Odpověď systému: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Přidat server FTP</string>
-    <string name="storage_edit_ftp_server_host">Název hostitele</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Zadejte název hostitele</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Neplatný název hostitele</string>
-    <string name="storage_edit_ftp_server_port">Port</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Neplatný port</string>
-    <string name="storage_edit_ftp_server_path">Cesta</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Může zůstat prázdná</string>
-    <string name="storage_edit_ftp_server_name">Název</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Použít název hostitele</string>
     <string name="storage_edit_ftp_server_protocol">Protokol</string>
-    <string name="storage_edit_ftp_server_authentication_type">Oveření</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Heslo</item>
         <item>Anonymní</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Uživatelské jméno</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Zadejte uživatelské jméno</string>
-    <string name="storage_edit_ftp_server_password">Heslo</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Přihlášení bez hesla jako anonymous. Funguje jen tehdy, když server anonymní přístup povoluje.</string>
+    <string name="storage_edit_ftp_server_advanced">Pokročilé</string>
     <string name="storage_edit_ftp_server_mode">Režim</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Aktivní</item>
         <item>Pasivní</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">Pasivní režim funguje téměř vždy. Aktivní zvolte, jen když pasivní nefunguje: v něm se server připojuje k telefonu sám a router nebo mobilní síť tomu obvykle brání.</string>
     <string name="storage_edit_ftp_server_encoding">Kódování</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Připojit a přidat</string>
-    <string name="storage_edit_ftp_server_add">Přidat</string>
-    <string name="storage_edit_sftp_server_title_edit">Upravit server SFTP</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Jak server zapisuje názvy souborů. Pokud se názvy zobrazují jako změť znaků, zkuste jiné kódování — staré servery často používají starší kódování svého jazyka, např. windows-1250 pro češtinu nebo GBK pro čínštinu.</string>
     <string name="storage_edit_sftp_server_title_add">Přidat server SFTP</string>
-    <string name="storage_edit_sftp_server_host">Název hostitele</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Vložit název hostitele</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Neplatný název hostitele</string>
-    <string name="storage_edit_sftp_server_port">Port</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Neplatný port</string>
-    <string name="storage_edit_sftp_server_path">Cesta</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Může být prázdné</string>
-    <string name="storage_edit_sftp_server_name">Název</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Použít název hostitele</string>
-    <string name="storage_edit_sftp_server_authentication_type">Ověření</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Heslo</item>
-        <item>Veřejný klíč</item>
+        <item>Klíč</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Uživatelské jméno</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Vložit uživatelské jméno</string>
-    <string name="storage_edit_sftp_server_password">Heslo</string>
     <string name="storage_edit_sftp_server_private_key">Soukromý klíč</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Vložte text soukromého klíče (začíná „-----BEGIN“) nebo vyberte soubor s klíčem ikonou vpravo.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Načítání klíče ze souboru…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Otevřít soubor</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Vložit soukromý klíč</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Neplatný soukromý klíč</string>
-    <string name="storage_edit_sftp_server_private_key_password">Heslo soukromého kliče</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Může zůstat prázné</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Soubor nelze přečíst</string>
+    <string name="storage_edit_sftp_server_private_key_password">Heslo soukromého klíče</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Pokud klíč nemá heslo, nechte pole prázdné.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Neplatné heslo soukromého klíče</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Připojit se a přidat</string>
-    <string name="storage_edit_sftp_server_add">Přidat</string>
-    <string name="storage_add_lan_smb_server_loading">Hledání SMB serverů…</string>
     <string name="storage_add_lan_smb_server_add">Přidat manuálně</string>
-    <string name="storage_edit_smb_server_title_edit">Upravit server SMB</string>
+    <string name="storage_add_lan_smb_server_add_summary">Zadejte adresu serveru sami</string>
+    <string name="storage_add_lan_smb_server_loading">Hledání SMB serverů… Může to trvat až minutu.</string>
+    <string name="storage_add_lan_smb_server_empty">Nenalezeny žádné SMB servery. Hledání nenajde všechny: počítače s Windows 10 a 11 a mnoho zařízení NAS na něj neodpovídá, i když se k nim připojit lze. Přidejte server ručně podle názvu nebo IP adresy.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Zkontrolovat síť a hledat znovu</string>
+    <string name="storage_add_lan_smb_server_network_wifi">Telefon je připojen k Wi-Fi. Hledají se servery v této síti — %1$s, adresa telefonu %2$s. Server musí být připojen ke stejné síti.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">Telefon je k síti připojen kabelem. Hledají se servery v této síti — %1$s, adresa telefonu %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">Telefon je připojen k Wi-Fi, je zapnutá VPN. Zdá se, že VPN adresy místní sítě obchází, proto se hledá v síti Wi-Fi — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">Je zapnutá VPN a nejspíš zachytává adresy místní sítě: požadavky na počítače ve vaší síti Wi-Fi jdou do VPN a nedorazí k nim. Povolte v nastavení VPN přístup k místní síti (volba se může jmenovat „Místní síť“, „LAN“ nebo „Vyloučit místní adresy“), nebo VPN vypněte a klepněte na „Obnovit“. Hledá se přesto — někdy VPN takové požadavky propustí.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">Telefon teď není v místní síti: internet jde přes mobilní síť a domácí nebo firemní servery z ní nejsou vidět. Připojte se k Wi-Fi, ve které je server, a klepněte na „Obnovit“. Server s internetovou adresou lze přidat ručně.</string>
+    <string name="storage_add_lan_smb_server_network_none">Telefon není připojen k žádné síti. Připojte se k Wi-Fi, ve které je server, a klepněte na „Obnovit“.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Telefon zřejmě sám sdílí Wi-Fi. Hledá se mezi zařízeními připojenými k jeho hotspotu — %1$s. Jistě to vědět nelze: pokud je server v jiné síti, připojte k ní telefon a klepněte na „Obnovit“.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Nepodařilo se zjistit, ke které síti je telefon připojen. Hledá se podle adresy telefonu %1$s — nemusí se najít všechny servery.</string>
+    <string name="storage_add_lan_smb_server_network_large">Síť %1$s je velká — hledá se jen mezi 254 adresami v blízkosti telefonu. Pokud server, který potřebujete, v seznamu není, přidejte ho ručně.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">Je zapnutý soukromý DNS (%1$s). Na hledání nemá vliv, ale při ručním přidání se názvy počítačů, které zná jen router (např. nas.lan), nemusí najít — zadejte IP adresu.</string>
     <string name="storage_edit_smb_server_title_add">Přidat server SMB</string>
-    <string name="storage_edit_smb_server_host">Název hostitele</string>
-    <string name="storage_edit_smb_server_host_error_empty">Vložit název hostitele</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Neplatný název hostitele</string>
-    <string name="storage_edit_smb_server_port">Port</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Neplatný port</string>
-    <string name="storage_edit_smb_server_path">Cesta</string>
-    <string name="storage_edit_smb_server_path_placeholder">Může být prázdné</string>
-    <string name="storage_edit_smb_server_name">Název</string>
-    <string name="storage_edit_smb_server_name_placeholder">Použít název hostitele</string>
-    <string name="storage_edit_smb_server_authentication_type">Ověření</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Heslo</item>
         <item>Host</item>
         <item>Anonymní</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Uživatelské jméno</string>
-    <string name="storage_edit_smb_server_username_error_empty">Vložit uživatelské jméno</string>
-    <string name="storage_edit_smb_server_password">Heslo</string>
+    <string name="storage_edit_smb_server_guest_hint">Přihlášení jako host — pokud je na počítači zapnutý přístup hostů ke sdíleným složkám. Novější verze Windows ho mívají vypnutý.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Bez uživatelského jména a hesla. Málo serverů to povoluje; počítač s Windows to nejspíš nedovolí.</string>
     <string name="storage_edit_smb_server_domain">Doména</string>
-    <string name="storage_edit_smb_server_connect_and_add">Připojit se a přidat</string>
-    <string name="storage_edit_smb_server_add">Přidat</string>
-    <string name="storage_edit_webdav_server_title_edit">Upravit server WebDAV</string>
+    <string name="storage_edit_smb_server_domain_hint">Obvykle není potřeba. Vyplňte jen tehdy, když je počítač ve windowsové doméně — zpravidla jde o pracovní síť organizace.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Pokud jde o počítač s Windows: nepustí nikoho ke sdíleným složkám, když je jeho síť označena jako veřejná. Na počítači otevřete Nastavení → Síť a internet a nastavte síť jako soukromou.</string>
     <string name="storage_edit_webdav_server_title_add">Přidat server WebDAV</string>
-    <string name="storage_edit_webdav_server_host">Název hostitele</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Zadejte název hostitele</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Neplatný název hostitele</string>
-    <string name="storage_edit_webdav_server_port">Port</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Neplatný port</string>
-    <string name="storage_edit_webdav_server_path">Cesta</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Může být vynechána</string>
-    <string name="storage_edit_webdav_server_name">Název</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Použít název hostitele</string>
+    <string name="storage_edit_webdav_server_path_hint">Složka na serveru WebDAV. Pro Nextcloud — /remote.php/dav/files/%1$s. „/“ je začátek webu.</string>
     <string name="storage_edit_webdav_server_protocol">Protokol</string>
-    <string name="storage_edit_webdav_server_authentication_type">Ověření</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Heslo</item>
-        <item>Přístupový token</item>
-        <item>Žádné</item>
+        <item>Token</item>
+        <item>Bez přihlášení</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Uživatelské jméno</string>
-    <string name="storage_edit_webdav_server_username_error_empty">Zadejte uživatelské jméno</string>
-    <string name="storage_edit_webdav_server_password">Heslo</string>
     <string name="storage_edit_webdav_server_access_token">Přístupový token</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Token, který server vydává místo hesla. Nextcloud obvykle vyžaduje heslo aplikace, ne token — zadává se při přihlášení „Heslo“.</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">Zadejte přístupový token</string>
-    <string name="storage_edit_webdav_server_connect_and_add">Připojit a přidat</string>
-    <string name="storage_edit_webdav_server_add">Přidat</string>
+    <string name="storage_edit_webdav_server_none_hint">Bez uživatelského jména a hesla — pokud je složka na serveru otevřená všem.</string>
 
     <string name="navigation_storage_subtitle_format">%1$svolných z %2$s</string>
     <string name="navigation_add_storage">Přidat úložiště…</string>
@@ -931,6 +920,8 @@
         <item>Pouze přístup root</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Kódování názvu archivovaného souboru</string>
+    <string name="encoding_list_frequent">Časté</string>
+    <string name="encoding_list_all">Všechna kódování</string>
     <string name="settings_open_apk_default_action_title">Otevírání balíčku Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Nainstalovat</item>

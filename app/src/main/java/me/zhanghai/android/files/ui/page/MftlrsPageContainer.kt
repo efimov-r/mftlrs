@@ -441,8 +441,30 @@ private class PageActions(
         if (stack.top?.id == entryId) onBack()
     }
 
+    fun backPast(page: MftlrsPage) {
+        if (stack.top?.id != entryId) return
+        if (!stack.backPast(page)) onBack()
+    }
+
+    fun backWithResult(result: Any) {
+        if (stack.top?.id != entryId) return
+        stack.putResultBelow(entryId, result)
+        onBack()
+    }
+
     fun close() {
         if (stack.entries.value.any { it.id == entryId }) onClose()
+    }
+
+    @Composable
+    fun ResultEffect(onResult: (Any) -> Unit) {
+        val results by stack.results.collectAsState()
+        val result = results[entryId] ?: return
+        val currentOnResult by rememberUpdatedState(onResult)
+        LaunchedEffect(result) {
+            stack.takeResult(entryId)
+            currentOnResult(result)
+        }
     }
 }
 
@@ -459,5 +481,12 @@ private class PageScopeImpl(
 
     override fun back() = actions.back()
 
+    override fun backPast(page: MftlrsPage) = actions.backPast(page)
+
+    override fun backWithResult(result: Any) = actions.backWithResult(result)
+
     override fun close() = actions.close()
+
+    @Composable
+    override fun PageResultEffect(onResult: (Any) -> Unit) = actions.ResultEffect(onResult)
 }

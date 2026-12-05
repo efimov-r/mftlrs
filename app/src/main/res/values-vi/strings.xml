@@ -587,87 +587,101 @@
     <string name="storage_remove_note">Bản thân các tệp sẽ không bị xoá — chỉ mục trong danh sách kho lưu trữ bị xoá.</string>
     <string name="reorder_move_up">Di chuyển lên</string>
     <string name="reorder_move_down">Di chuyển xuống</string>
-    <string name="storage_edit_ftp_server_title_edit">Chỉnh sửa máy chủ FTP</string>
+    <string name="storage_edit_server_connecting">Đang kết nối…</string>
+    <string name="storage_edit_server_connect_error">Không thể kết nối</string>
+    <string name="storage_edit_server_connect_and_add">Kết nối và thêm</string>
+    <string name="storage_edit_server_add">Thêm mà không kiểm tra</string>
+    <string name="storage_edit_server_cancel">Huỷ</string>
+    <string name="storage_edit_server_name">Tên máy chủ</string>
+    <string name="storage_edit_server_host">Địa chỉ máy chủ</string>
+    <string name="storage_edit_server_host_error_empty">Nhập địa chỉ máy chủ</string>
+    <string name="storage_edit_server_host_error_invalid">Địa chỉ máy chủ không hợp lệ</string>
+    <string name="storage_edit_server_port">Cổng</string>
+    <string name="storage_edit_server_port_error_invalid">Cổng không hợp lệ</string>
+    <string name="storage_edit_server_path">Đường dẫn trên máy chủ</string>
+    <string name="storage_edit_server_authentication">Đăng nhập</string>
+    <string name="storage_edit_server_username">Tên người dùng</string>
+    <string name="storage_edit_server_username_error_empty">Nhập tên người dùng</string>
+    <string name="storage_edit_server_password">Mật khẩu</string>
+    <string name="storage_edit_server_error_not_found">Không tìm thấy máy chủ “%1$s”. Hãy kiểm tra xem có gõ sai không. Nếu đó là tên máy tính, rất có thể điện thoại không cùng mạng với máy chủ hoặc bộ định tuyến không biết tên này — hãy thử nhập địa chỉ IP.</string>
+    <string name="storage_edit_server_error_refused">Máy tính %1$s có phản hồi nhưng không nhận kết nối ở cổng %2$d. Rất có thể %3$s trên máy đã bị tắt hoặc cổng bị tường lửa chặn. Hãy kiểm tra cổng và cài đặt máy chủ.</string>
+    <string name="storage_edit_server_error_no_response">Máy chủ %1$s không phản hồi. Rất có thể máy tính đã tắt, đang ở mạng khác hoặc bị tường lửa chặn, nhưng nguyên nhân cũng có thể khác.</string>
+    <string name="storage_edit_server_error_authentication">Máy chủ không chấp nhận thông tin đăng nhập. Hãy kiểm tra tên người dùng và mật khẩu; cũng có trường hợp người dùng không có quyền truy cập thư mục này.</string>
+    <string name="storage_edit_server_error_no_folder">Đã kết nối nhưng không mở được thư mục “%1$s”: thư mục không tồn tại trên máy chủ hoặc không có quyền truy cập. Hãy kiểm tra đường dẫn trên máy chủ.</string>
+    <string name="storage_edit_server_error_certificate">Không thể thiết lập kết nối an toàn: chứng chỉ của máy chủ không vượt qua bước xác minh. Điều này hay gặp ở máy chủ gia đình dùng chứng chỉ tự ký hoặc khi chứng chỉ đã hết hạn.</string>
+    <string name="storage_edit_server_error_outside_network">Địa chỉ %1$s không thuộc mạng mà điện thoại đang kết nối (%2$s). Rất có thể điện thoại đang dùng mạng Wi-Fi khác với máy chủ. Nhưng máy chủ cũng có thể truy cập được qua bộ định tuyến — khi đó nguyên nhân nằm ở chỗ khác.</string>
+    <string name="storage_edit_server_error_vpn">VPN đang bật, và yêu cầu tới máy chủ rất có thể đã đi vào VPN thay vì mạng cục bộ. Hãy cho phép truy cập mạng cục bộ trong cài đặt VPN hoặc tắt VPN rồi thử lại.</string>
+    <string name="storage_edit_server_error_private_dns">DNS riêng tư đang bật (%1$s): các tên trong mạng cục bộ mà chỉ bộ định tuyến biết sẽ không tìm thấy qua nó. Hãy nhập địa chỉ IP của máy chủ.</string>
+    <string name="storage_edit_server_error_reason">Phản hồi của hệ thống: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Thêm máy chủ FTP</string>
-    <string name="storage_edit_ftp_server_host">Tên miền</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Nhập tên miền</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Tên miền không hợp lệ</string>
-    <string name="storage_edit_ftp_server_port">Cổng</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Cổng không hợp lệ</string>
-    <string name="storage_edit_ftp_server_path">Đường dẫn</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Có thể để trống</string>
-    <string name="storage_edit_ftp_server_name">Tên</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Dùng tên miền</string>
     <string name="storage_edit_ftp_server_protocol">Giao thức</string>
-    <string name="storage_edit_ftp_server_authentication_type">Xác thực</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Mật khẩu</item>
         <item>Ẩn danh</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Tên người dùng</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Nhập tên người dùng</string>
-    <string name="storage_edit_ftp_server_password">Mật khẩu</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Đăng nhập không cần mật khẩu với tên anonymous. Chỉ hoạt động nếu máy chủ cho phép truy cập ẩn danh.</string>
+    <string name="storage_edit_ftp_server_advanced">Nâng cao</string>
     <string name="storage_edit_ftp_server_mode">Chế độ</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Hoạt động</item>
         <item>Bị động</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">Chế độ bị động gần như luôn hoạt động. Chỉ chọn chế độ hoạt động nếu chế độ bị động không được: ở chế độ hoạt động máy chủ tự kết nối tới điện thoại, và bộ định tuyến hoặc mạng di động thường cản trở việc này.</string>
     <string name="storage_edit_ftp_server_encoding">Mã hoá</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Kết nối và thêm</string>
-    <string name="storage_edit_ftp_server_add">Thêm</string>
-    <string name="storage_edit_sftp_server_title_edit">Chỉnh sửa máy chủ SFTP</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Cách máy chủ ghi tên tệp. Nếu tên hiển thị thành ký tự lạ, hãy thử bảng mã khác — các máy chủ cũ thường dùng bảng mã cũ của ngôn ngữ mình, ví dụ windows-1258 cho tiếng Việt.</string>
     <string name="storage_edit_sftp_server_title_add">Thêm máy chủ SFTP</string>
-    <string name="storage_edit_sftp_server_host">Tên máy chủ</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Nhập tên máy chủ</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Tên miền không hợp lệ</string>
-    <string name="storage_edit_sftp_server_port">Cổng</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Cổng không hợp lệ</string>
-    <string name="storage_edit_sftp_server_path">Đường dẫn</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Có thể để trống</string>
-    <string name="storage_edit_sftp_server_name">Tên</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Sử dụng tên máy chủ</string>
-    <string name="storage_edit_sftp_server_authentication_type">Xác thực</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Mật khẩu</item>
-        <item>Mã khóa công khai</item>
+        <item>Mã khóa</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Tên người dùng</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Nhập tên người dùng</string>
-    <string name="storage_edit_sftp_server_password">Mật khẩu</string>
     <string name="storage_edit_sftp_server_private_key">Mã khóa riêng</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Dán nội dung mã khóa riêng (bắt đầu bằng “-----BEGIN”) hoặc chọn tệp mã khóa bằng biểu tượng bên phải.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Đang đọc mã khóa từ tệp…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Mở tệp</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Nhập mã khóa riêng</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Mã khóa riêng không hợp lệ</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Không thể đọc tệp</string>
     <string name="storage_edit_sftp_server_private_key_password">Mật khẩu mã riêng tư</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Có thể để trống</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Nếu mã khóa không có mật khẩu, hãy để trống.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Mật khẩu mã riêng tư không hợp lệ</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Kết nối và thêm</string>
-    <string name="storage_edit_sftp_server_add">Thêm</string>
-    <string name="storage_add_lan_smb_server_loading">Đang tìm kiếm máy chủ SMB…</string>
     <string name="storage_add_lan_smb_server_add">Thêm thủ công</string>
-    <string name="storage_edit_smb_server_title_edit">Chỉnh sửa máy chủ SMB</string>
+    <string name="storage_add_lan_smb_server_add_summary">Tự nhập địa chỉ máy chủ</string>
+    <string name="storage_add_lan_smb_server_loading">Đang tìm kiếm máy chủ SMB… Việc này có thể mất tới một phút.</string>
+    <string name="storage_add_lan_smb_server_empty">Không tìm thấy máy chủ SMB. Tính năng tìm kiếm không thấy tất cả: máy tính Windows 10 và 11 cùng nhiều thiết bị NAS không phản hồi với nó, dù vẫn có thể kết nối được. Hãy thêm máy chủ thủ công bằng tên hoặc địa chỉ IP.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Kiểm tra mạng và tìm lại</string>
+    <string name="storage_add_lan_smb_server_network_wifi">Điện thoại đang kết nối Wi-Fi. Đang tìm máy chủ trong mạng này — %1$s, địa chỉ điện thoại %2$s. Máy chủ phải được kết nối cùng mạng.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">Điện thoại đang kết nối mạng bằng cáp. Đang tìm máy chủ trong mạng này — %1$s, địa chỉ điện thoại %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">Điện thoại đang kết nối Wi-Fi, VPN đang bật. Có vẻ VPN để các địa chỉ mạng cục bộ đi vòng qua nó, nên đang tìm trong mạng Wi-Fi — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">VPN đang bật và rất có thể chặn các địa chỉ mạng cục bộ: yêu cầu tới các máy tính trong Wi-Fi của bạn đi vào VPN và không tới được chúng. Hãy cho phép truy cập mạng cục bộ trong cài đặt VPN (mục này có thể có tên “Mạng cục bộ”, “LAN” hoặc “Loại trừ địa chỉ cục bộ”) hoặc tắt VPN rồi nhấn “Làm mới”. Vẫn đang tìm — đôi khi VPN vẫn cho các yêu cầu như vậy đi qua.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">Hiện điện thoại không ở trong mạng cục bộ: internet đi qua mạng di động, và không thấy được các máy chủ ở nhà hay văn phòng từ đó. Hãy kết nối Wi-Fi nơi có máy chủ rồi nhấn “Làm mới”. Máy chủ có địa chỉ trên internet có thể thêm thủ công.</string>
+    <string name="storage_add_lan_smb_server_network_none">Điện thoại chưa kết nối mạng nào. Hãy kết nối Wi-Fi nơi có máy chủ rồi nhấn “Làm mới”.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Có vẻ điện thoại đang tự phát Wi-Fi. Đang tìm trong các thiết bị kết nối với điểm phát của nó — %1$s. Không thể biết chắc: nếu máy chủ ở mạng khác, hãy kết nối điện thoại vào mạng đó rồi nhấn “Làm mới”.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Không xác định được điện thoại đang kết nối mạng nào. Đang tìm theo địa chỉ điện thoại %1$s — có thể không tìm thấy tất cả máy chủ.</string>
+    <string name="storage_add_lan_smb_server_network_large">Mạng %1$s lớn — chỉ tìm trong 254 địa chỉ gần địa chỉ điện thoại. Nếu máy chủ bạn cần không có trong danh sách, hãy thêm thủ công.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">DNS riêng tư đang bật (%1$s). Điều này không ảnh hưởng đến việc tìm kiếm, nhưng khi thêm thủ công, các tên máy tính mà chỉ bộ định tuyến biết (ví dụ nas.lan) có thể không tìm thấy — hãy nhập địa chỉ IP.</string>
     <string name="storage_edit_smb_server_title_add">Thêm máy chủ SMB</string>
-    <string name="storage_edit_smb_server_host">Tên máy chủ</string>
-    <string name="storage_edit_smb_server_host_error_empty">Nhập tên máy chủ</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Tên miền không hợp lệ</string>
-    <string name="storage_edit_smb_server_port">Cổng</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Cổng không hợp lệ</string>
-    <string name="storage_edit_smb_server_path">Đường dẫn</string>
-    <string name="storage_edit_smb_server_path_placeholder">Có thể để trống</string>
-    <string name="storage_edit_smb_server_name">Tên</string>
-    <string name="storage_edit_smb_server_name_placeholder">Sử dụng tên máy chủ</string>
-    <string name="storage_edit_smb_server_authentication_type">Xác thực</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Mật khẩu</item>
         <item>Khách</item>
         <item>Nặc danh</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Tên người dùng</string>
-    <string name="storage_edit_smb_server_username_error_empty">Nhập tên người dùng</string>
-    <string name="storage_edit_smb_server_password">Mật khẩu</string>
+    <string name="storage_edit_smb_server_guest_hint">Đăng nhập với tư cách khách — nếu trên máy tính đã bật truy cập khách vào các thư mục chia sẻ. Các phiên bản Windows gần đây thường tắt tính năng này.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Không cần tên người dùng và mật khẩu. Ít máy chủ cho phép như vậy; máy tính Windows rất có thể sẽ không cho.</string>
     <string name="storage_edit_smb_server_domain">Miền</string>
-    <string name="storage_edit_smb_server_connect_and_add">Kết nối và thêm</string>
-    <string name="storage_edit_smb_server_add">Thêm</string>
+    <string name="storage_edit_smb_server_domain_hint">Thường không cần. Chỉ điền nếu máy tính thuộc một miền Windows — thông thường đó là mạng làm việc của một tổ chức.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Nếu đó là máy tính Windows: máy không cho ai vào các thư mục chia sẻ khi mạng của nó được đặt là công cộng. Trên máy tính, hãy mở Cài đặt → Mạng &amp; internet và chuyển mạng sang riêng tư.</string>
+    <string name="storage_edit_webdav_server_title_add">Thêm máy chủ WebDAV</string>
+    <string name="storage_edit_webdav_server_path_hint">Thư mục trên máy chủ WebDAV. Với Nextcloud — /remote.php/dav/files/%1$s. “/” là điểm bắt đầu của trang web.</string>
+    <string name="storage_edit_webdav_server_protocol">Giao thức</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Mật khẩu</item>
+        <item>Token</item>
+        <item>Không đăng nhập</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_access_token">Token truy cập</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Token do máy chủ cấp thay cho mật khẩu. Nextcloud thường cần mật khẩu ứng dụng chứ không phải token — mật khẩu đó được nhập ở mục đăng nhập “Mật khẩu”.</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Nhập token truy cập</string>
+    <string name="storage_edit_webdav_server_none_hint">Không cần tên người dùng và mật khẩu — nếu thư mục trên máy chủ mở cho mọi người.</string>
     <string name="navigation_storage_subtitle_format">%1$s trống trong số %2$s</string>
     <string name="navigation_add_storage">Thêm kho lưu trữ…</string>
     <string name="navigation_standard_directory_alarms">Báo thức</string>
@@ -744,6 +758,8 @@
         <item>Chỉ dùng quyền truy cập root</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Bảng mã kí tự của tên tệp nén</string>
+    <string name="encoding_list_frequent">Thường dùng</string>
+    <string name="encoding_list_all">Tất cả bảng mã</string>
     <string name="settings_open_apk_default_action_title">Mở gói cài đặt Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Cài đặt</item>

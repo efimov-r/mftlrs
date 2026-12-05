@@ -24,7 +24,7 @@ private val MIN_FONT_SIZE = 11.sp
 // Выбор одного из нескольких — ряд сегментов во всю ширину. Галочка — только в ряду из двух (правило владельца,
 // compose.md): из двух без неё не видно, какой выбран; от трёх выбранный виден по заливке, а галочка отняла бы место у
 // текста. Длинный текст уменьшается до MIN_FONT_SIZE, дальше — многоточие. Нажатый сегмент темнеет (MftlrsPress.kt).
-// Отступы по бокам ставит вызывающий
+// Отступы по бокам ставит вызывающий; isEnabled = false — пока идёт соединение в форме сервера
 @Composable
 fun <T> MftlrsSegmentedRow(
     options: List<T>,
@@ -32,6 +32,7 @@ fun <T> MftlrsSegmentedRow(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
 ) {
     val hasCheckmark = options.size <= 2
     val colors = SegmentedButtonDefaults.colors()
@@ -44,6 +45,7 @@ fun <T> MftlrsSegmentedRow(
                 selected = isSelected,
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                enabled = isEnabled,
                 colors = colors.copy(
                     activeContainerColor = mftlrsPressedColor(colors.activeContainerColor, interactionSource),
                     inactiveContainerColor = mftlrsPressedColor(colors.inactiveContainerColor, interactionSource),

@@ -7,7 +7,6 @@
 package me.zhanghai.android.files.storage
 
 import android.content.Context
-import android.content.Intent
 import androidx.annotation.DrawableRes
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
@@ -15,8 +14,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.sftp.client.Authentication
 import me.zhanghai.android.files.provider.sftp.client.Authority
 import me.zhanghai.android.files.provider.sftp.createSftpRootPath
-import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.putArgs
 import kotlin.random.Random
 
 @Parcelize
@@ -41,17 +38,13 @@ class SftpServer(
         @DrawableRes
         get() = R.drawable.computer_icon_white_24dp
 
-    override fun getDefaultName(context: Context): String =
-        if (relativePath.isNotEmpty()) "$authority/$relativePath" else authority.toString()
+    override fun getDefaultName(context: Context): String = serverDefaultName(authority.host, relativePath)
 
     override val description: String
         get() = authority.toString()
 
     override val path: Path
         get() = authority.createSftpRootPath().resolve(relativePath)
-
-    override fun createConnectionSettingsIntent(): Intent =
-        EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args(this))
 
     override fun withSettings(customName: String?, isVisible: Boolean): SftpServer =
         SftpServer(id, customName, authority, authentication, relativePath, isVisible)

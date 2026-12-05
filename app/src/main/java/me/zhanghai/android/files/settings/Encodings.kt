@@ -9,9 +9,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.charset.Charset
 
-// Кодировки для имён файлов в архивах: имя для настройки и название для показа. Charset.availableCharsets() создаёт все
-// ~170 кодировок (на Android — конвертеры ICU), поэтому список собирается один раз на процесс и в фоне, а не в кадре
-internal object ArchiveEncodings {
+// Все кодировки Java: имя (для настройки и FTP-сервера) и название для показа. Имена файлов в архивах, кодировка
+// FTP-сервера. Charset.availableCharsets() создаёт все ~170 кодировок (на Android — конвертеры ICU), поэтому список
+// собирается один раз на процесс и в фоне, а не в кадре
+internal object Encodings {
     @Volatile
     var list: List<Pair<String, String>>? = null
         private set

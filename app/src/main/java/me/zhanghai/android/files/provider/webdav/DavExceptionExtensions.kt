@@ -1,3 +1,7 @@
+/*
+ * Modified for mftlrs, 2026.
+ */
+
 package me.zhanghai.android.files.provider.webdav
 
 import at.bitfire.dav4jvm.exception.ConflictException
@@ -16,8 +20,10 @@ fun DavException.toFileSystemException(
     other: String? = null
 ): FileSystemException {
     return when (this) {
+        // Причина — исключение сети (таймаут, отказ): по нему форма сервера объясняет ошибку. Внутри apply «cause» —
+        // причина нового исключения (null), поэтому — явно
         is DavIOException ->
-            return FileSystemException(file, other, message).apply { initCause(cause) }
+            return FileSystemException(file, other, message).apply { initCause(this@toFileSystemException.cause) }
         is UnauthorizedException, is ForbiddenException ->
             AccessDeniedException(file, other, message)
         is NotFoundException -> NoSuchFileException(file, other, message)

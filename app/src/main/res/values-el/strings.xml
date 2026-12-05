@@ -682,112 +682,101 @@
     <string name="storage_remove_note">Τα ίδια τα αρχεία δεν θα διαγραφούν — αφαιρείται μόνο η καταχώριση από τη λίστα χώρων αποθήκευσης.</string>
     <string name="reorder_move_up">Μετακίνηση πάνω</string>
     <string name="reorder_move_down">Μετακίνηση κάτω</string>
-    <string name="storage_edit_ftp_server_title_edit">Επεξεργασία διακομιστή FTP</string>
+    <string name="storage_edit_server_connecting">Σύνδεση…</string>
+    <string name="storage_edit_server_connect_error">Η σύνδεση απέτυχε</string>
+    <string name="storage_edit_server_connect_and_add">Σύνδεση και προσθήκη</string>
+    <string name="storage_edit_server_add">Προσθήκη χωρίς έλεγχο</string>
+    <string name="storage_edit_server_cancel">Ακύρωση</string>
+    <string name="storage_edit_server_name">Όνομα διακομιστή</string>
+    <string name="storage_edit_server_host">Διεύθυνση διακομιστή</string>
+    <string name="storage_edit_server_host_error_empty">Εισάγετε τη διεύθυνση του διακομιστή</string>
+    <string name="storage_edit_server_host_error_invalid">Μη έγκυρη διεύθυνση διακομιστή</string>
+    <string name="storage_edit_server_port">Θύρα</string>
+    <string name="storage_edit_server_port_error_invalid">Μη έγκυρη θύρα</string>
+    <string name="storage_edit_server_path">Διαδρομή στον διακομιστή</string>
+    <string name="storage_edit_server_authentication">Είσοδος</string>
+    <string name="storage_edit_server_username">Όνομα χρήστη</string>
+    <string name="storage_edit_server_username_error_empty">Εισάγετε ένα όνομα χρήστη</string>
+    <string name="storage_edit_server_password">Κωδικός</string>
+    <string name="storage_edit_server_error_not_found">Δεν βρέθηκε ο διακομιστής «%1$s». Ελέγξτε για ορθογραφικά λάθη. Αν πρόκειται για όνομα υπολογιστή, πιθανότατα το τηλέφωνο δεν βρίσκεται στο ίδιο δίκτυο με τον διακομιστή ή ο δρομολογητής δεν γνωρίζει το όνομα — δοκιμάστε να εισαγάγετε τη διεύθυνση IP.</string>
+    <string name="storage_edit_server_error_refused">Ο υπολογιστής %1$s απάντησε, αλλά δεν δέχεται συνδέσεις στη θύρα %2$d. Πιθανότατα το %3$s είναι απενεργοποιημένο σε αυτόν ή η θύρα είναι μπλοκαρισμένη από τείχος προστασίας. Ελέγξτε τη θύρα και τις ρυθμίσεις του διακομιστή.</string>
+    <string name="storage_edit_server_error_no_response">Ο διακομιστής %1$s δεν απάντησε. Πιθανότατα ο υπολογιστής είναι απενεργοποιημένος, βρίσκεται σε άλλο δίκτυο ή μπλοκάρεται από τείχος προστασίας, αλλά η αιτία μπορεί να είναι και άλλη.</string>
+    <string name="storage_edit_server_error_authentication">Ο διακομιστής δεν δέχτηκε την είσοδο. Ελέγξτε το όνομα χρήστη και τον κωδικό· συμβαίνει επίσης ο χρήστης να μην έχει πρόσβαση σε αυτόν τον φάκελο.</string>
+    <string name="storage_edit_server_error_no_folder">Η σύνδεση έγινε, αλλά δεν ήταν δυνατό να ανοιχτεί ο φάκελος «%1$s»: δεν υπάρχει στον διακομιστή ή δεν υπάρχει πρόσβαση σε αυτόν. Ελέγξτε τη διαδρομή στον διακομιστή.</string>
+    <string name="storage_edit_server_error_certificate">Δεν ήταν δυνατή η δημιουργία ασφαλούς σύνδεσης: το πιστοποιητικό του διακομιστή δεν πέρασε τον έλεγχο. Αυτό συμβαίνει με οικιακούς διακομιστές που χρησιμοποιούν αυτο-υπογεγραμμένο πιστοποιητικό ή όταν το πιστοποιητικό έχει λήξει.</string>
+    <string name="storage_edit_server_error_outside_network">Η διεύθυνση %1$s δεν ανήκει στο δίκτυο στο οποίο είναι τώρα συνδεδεμένο το τηλέφωνο (%2$s). Πιθανότατα το τηλέφωνο είναι συνδεδεμένο σε διαφορετικό δίκτυο Wi-Fi από τον διακομιστή. Ο διακομιστής όμως μπορεί να είναι προσβάσιμος και μέσω του δρομολογητή — τότε η αιτία είναι άλλη.</string>
+    <string name="storage_edit_server_error_vpn">Το VPN είναι ενεργό και το αίτημα προς τον διακομιστή πιθανότατα πέρασε μέσα από αυτό αντί για το τοπικό δίκτυο. Επιτρέψτε στις ρυθμίσεις του VPN την πρόσβαση στο τοπικό δίκτυο ή απενεργοποιήστε το VPN και δοκιμάστε ξανά.</string>
+    <string name="storage_edit_server_error_private_dns">Το ιδιωτικό DNS είναι ενεργό (%1$s): τα ονόματα του τοπικού δικτύου που γνωρίζει μόνο ο δρομολογητής δεν βρίσκονται μέσω αυτού. Εισάγετε τη διεύθυνση IP του διακομιστή.</string>
+    <string name="storage_edit_server_error_reason">Απάντηση του συστήματος: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Προσθήκη διακομιστή FTP</string>
-    <string name="storage_edit_ftp_server_host">Όνομα υπολογιστή</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Εισάγετε ένα όνομα υπολογιστή</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Μη έγκυρο όνομα υπολογιστή</string>
-    <string name="storage_edit_ftp_server_port">Θύρα</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Μη έγκυρη θύρα</string>
-    <string name="storage_edit_ftp_server_path">Διαδρομή</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Μπορεί να μείνει κενό</string>
-    <string name="storage_edit_ftp_server_name">Όνομα</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Χρήση ονόματος υπολογιστή</string>
     <string name="storage_edit_ftp_server_protocol">Πρωτόκολλο</string>
-    <string name="storage_edit_ftp_server_authentication_type">Αυθεντικοποίηση</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Κωδικός</item>
         <item>Ανώνυμα</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Όνομα χρήστη</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Εισάγετε ένα όνομα χρήστη</string>
-    <string name="storage_edit_ftp_server_password">Κωδικός</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Είσοδος χωρίς κωδικό με το όνομα anonymous. Λειτουργεί μόνο αν ο διακομιστής επιτρέπει ανώνυμη πρόσβαση.</string>
+    <string name="storage_edit_ftp_server_advanced">Για προχωρημένους</string>
     <string name="storage_edit_ftp_server_mode">Λειτουργία</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Ενεργός</item>
         <item>Παθητικός</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">Ο παθητικός τρόπος λειτουργεί σχεδόν πάντα. Επιλέξτε τον ενεργό μόνο αν ο παθητικός δεν λειτουργεί: σε αυτόν ο διακομιστής συνδέεται μόνος του στο τηλέφωνο και ο δρομολογητής ή το δίκτυο κινητής συνήθως το εμποδίζουν.</string>
     <string name="storage_edit_ftp_server_encoding">Κωδικοποίηση</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Σύνδεση και προσθήκη</string>
-    <string name="storage_edit_ftp_server_add">Προσθήκη</string>
-    <string name="storage_edit_sftp_server_title_edit">Επεξεργασία διακομιστή SFTP</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Πώς γράφει ο διακομιστής τα ονόματα αρχείων. Αν τα ονόματα εμφανίζονται ως ακατανόητοι χαρακτήρες, δοκιμάστε άλλη — οι παλιοί διακομιστές συχνά χρησιμοποιούν την παλαιά κωδικοποίηση της γλώσσας τους, π.χ. windows-1253 για τα ελληνικά ή GBK για τα κινεζικά.</string>
     <string name="storage_edit_sftp_server_title_add">Προσθήκη διακομιστή SFTP</string>
-    <string name="storage_edit_sftp_server_host">Όνομα υπολογιστή</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Εισάγετε ένα όνομα υπολογιστή</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Μη έγκυρο όνομα υπολογιστή</string>
-    <string name="storage_edit_sftp_server_port">Θύρα</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Μη έγκυρη θύρα</string>
-    <string name="storage_edit_sftp_server_path">Διαδρομή</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Μπορεί να μείνει κενό</string>
-    <string name="storage_edit_sftp_server_name">Όνομα</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Χρήση ονόματος υπολογιστή</string>
-    <string name="storage_edit_sftp_server_authentication_type">Αυθεντικοποίηση</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Κωδικός</item>
-        <item>Δημόσιο κλειδί</item>
+        <item>Κλειδί</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Όνομα χρήστη</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Εισάγετε ένα όνομα χρήστη</string>
-    <string name="storage_edit_sftp_server_password">Κωδικός</string>
     <string name="storage_edit_sftp_server_private_key">Ιδιωτικό κλειδί</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Επικολλήστε το κείμενο του ιδιωτικού κλειδιού (ξεκινά με «-----BEGIN») ή επιλέξτε αρχείο κλειδιού με το εικονίδιο στα δεξιά.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Ανάγνωση του κλειδιού από το αρχείο…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Άνοιγμα αρχείου</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Εισάγετε ένα ιδιωτικό κλειδί</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Μη έγκυρο ιδιωτικό κλειδί</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Δεν ήταν δυνατή η ανάγνωση του αρχείου</string>
     <string name="storage_edit_sftp_server_private_key_password">Κωδικός ιδιωτικού κλειδιού</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Μπορεί να μείνει κενό</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Αν το κλειδί δεν έχει κωδικό, αφήστε το πεδίο κενό.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Μη έγκυρος κωδικός ιδιωτικού κλειδιού</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Σύνδεση και προσθήκη</string>
-    <string name="storage_edit_sftp_server_add">Προσθήκη</string>
-    <string name="storage_add_lan_smb_server_loading">Αναζήτηση για διακομιστές SMB…</string>
     <string name="storage_add_lan_smb_server_add">Χειροκίνητη προσθήκη</string>
-    <string name="storage_edit_smb_server_title_edit">Επεξεργασία διακομιστή SMB</string>
+    <string name="storage_add_lan_smb_server_add_summary">Εισάγετε μόνοι σας τη διεύθυνση του διακομιστή</string>
+    <string name="storage_add_lan_smb_server_loading">Αναζήτηση για διακομιστές SMB… Μπορεί να διαρκέσει έως και ένα λεπτό.</string>
+    <string name="storage_add_lan_smb_server_empty">Δεν βρέθηκαν διακομιστές SMB. Η αναζήτηση δεν βρίσκει όλους: οι υπολογιστές με Windows 10 και 11 και πολλά NAS δεν ανταποκρίνονται σε αυτήν, παρόλο που μπορείτε να συνδεθείτε σε αυτούς. Προσθέστε τον διακομιστή χειροκίνητα με όνομα ή διεύθυνση IP.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Έλεγχος του δικτύου και νέα αναζήτηση</string>
+    <string name="storage_add_lan_smb_server_network_wifi">Το τηλέφωνο είναι συνδεδεμένο σε Wi-Fi. Αναζήτηση διακομιστών σε αυτό το δίκτυο — %1$s, διεύθυνση τηλεφώνου %2$s. Ο διακομιστής πρέπει να είναι συνδεδεμένος στο ίδιο δίκτυο.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">Το τηλέφωνο είναι συνδεδεμένο σε δίκτυο με καλώδιο. Αναζήτηση διακομιστών σε αυτό το δίκτυο — %1$s, διεύθυνση τηλεφώνου %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">Το τηλέφωνο είναι συνδεδεμένο σε Wi-Fi και το VPN είναι ενεργό. Το VPN φαίνεται να αφήνει τις διευθύνσεις του τοπικού δικτύου να το προσπερνούν, γι\' αυτό η αναζήτηση γίνεται στο δίκτυο Wi-Fi — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">Το VPN είναι ενεργό και πιθανότατα αναχαιτίζει τις διευθύνσεις του τοπικού δικτύου: τα αιτήματα προς υπολογιστές στο Wi-Fi σας πηγαίνουν στο VPN και δεν τους φτάνουν. Επιτρέψτε στις ρυθμίσεις του VPN την πρόσβαση στο τοπικό δίκτυο (η επιλογή μπορεί να ονομάζεται «Τοπικό δίκτυο», «LAN» ή «Εξαίρεση τοπικών διευθύνσεων») ή απενεργοποιήστε το VPN και πατήστε «Ανανέωση». Η αναζήτηση γίνεται ούτως ή άλλως — μερικές φορές το VPN αφήνει τέτοια αιτήματα να περάσουν.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">Το τηλέφωνο δεν βρίσκεται αυτή τη στιγμή σε τοπικό δίκτυο: το διαδίκτυο περνά από το δίκτυο κινητής τηλεφωνίας και οι διακομιστές στο σπίτι ή στο γραφείο δεν φαίνονται από αυτό. Συνδεθείτε στο Wi-Fi όπου βρίσκεται ο διακομιστής και πατήστε «Ανανέωση». Διακομιστής με διεύθυνση στο διαδίκτυο μπορεί να προστεθεί χειροκίνητα.</string>
+    <string name="storage_add_lan_smb_server_network_none">Το τηλέφωνο δεν είναι συνδεδεμένο σε κανένα δίκτυο. Συνδεθείτε στο Wi-Fi όπου βρίσκεται ο διακομιστής και πατήστε «Ανανέωση».</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Φαίνεται ότι το ίδιο το τηλέφωνο μοιράζεται Wi-Fi. Η αναζήτηση γίνεται ανάμεσα στις συσκευές που είναι συνδεδεμένες στο σημείο πρόσβασής του — %1$s. Αυτό δεν μπορεί να είναι βέβαιο: αν ο διακομιστής βρίσκεται σε άλλο δίκτυο, συνδέστε το τηλέφωνο σε αυτό και πατήστε «Ανανέωση».</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Δεν ήταν δυνατό να προσδιοριστεί σε ποιο δίκτυο είναι συνδεδεμένο το τηλέφωνο. Η αναζήτηση γίνεται με βάση τη διεύθυνση του τηλεφώνου %1$s — μπορεί να μη βρεθούν όλοι οι διακομιστές.</string>
+    <string name="storage_add_lan_smb_server_network_large">Το δίκτυο %1$s είναι μεγάλο — η αναζήτηση γίνεται μόνο σε 254 διευθύνσεις κοντά στο τηλέφωνο. Αν ο διακομιστής που χρειάζεστε δεν υπάρχει στη λίστα, προσθέστε τον χειροκίνητα.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">Το ιδιωτικό DNS είναι ενεργό (%1$s). Δεν επηρεάζει την αναζήτηση, αλλά κατά τη χειροκίνητη προσθήκη τα ονόματα υπολογιστών που γνωρίζει μόνο ο δρομολογητής (π.χ. nas.lan) μπορεί να μη βρεθούν — εισάγετε τη διεύθυνση IP.</string>
     <string name="storage_edit_smb_server_title_add">Προσθήκη διακομιστή SMB</string>
-    <string name="storage_edit_smb_server_host">Όνομα υπολογιστή</string>
-    <string name="storage_edit_smb_server_host_error_empty">Εισάγετε ένα όνομα υπολογιστή</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Μη έγκυρο όνομα υπολογιστή</string>
-    <string name="storage_edit_smb_server_port">Θύρα</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Μη έγκυρη θύρα</string>
-    <string name="storage_edit_smb_server_path">Διαδρομή</string>
-    <string name="storage_edit_smb_server_path_placeholder">Μπορεί να μείνει κενό</string>
-    <string name="storage_edit_smb_server_name">Όνομα</string>
-    <string name="storage_edit_smb_server_name_placeholder">Χρήση ονόματος υπολογιστή</string>
-    <string name="storage_edit_smb_server_authentication_type">Αυθεντικοποίηση</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Κωδικός</item>
         <item>Επισκέπτης</item>
         <item>Ανώνυμα</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Όνομα χρήστη</string>
-    <string name="storage_edit_smb_server_username_error_empty">Εισάγετε ένα όνομα χρήστη</string>
-    <string name="storage_edit_smb_server_password">Κωδικός</string>
+    <string name="storage_edit_smb_server_guest_hint">Είσοδος ως επισκέπτης — αν στον υπολογιστή είναι ενεργοποιημένη η πρόσβαση επισκέπτη στους κοινόχρηστους φακέλους. Στις πρόσφατες εκδόσεις των Windows είναι συνήθως απενεργοποιημένη.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Χωρίς όνομα χρήστη και κωδικό. Λίγοι διακομιστές το επιτρέπουν· ένας υπολογιστής με Windows πιθανότατα δεν θα το επιτρέψει.</string>
     <string name="storage_edit_smb_server_domain">Τομέας</string>
-    <string name="storage_edit_smb_server_connect_and_add">Σύνδεση και προσθήκη</string>
-    <string name="storage_edit_smb_server_add">Προσθήκη</string>
-    <string name="storage_edit_webdav_server_title_edit">Επεξεργασία διακομιστή WebDAV</string>
+    <string name="storage_edit_smb_server_domain_hint">Συνήθως δεν χρειάζεται. Συμπληρώστε το μόνο αν ο υπολογιστής ανήκει σε τομέα Windows — κατά κανόνα, πρόκειται για το δίκτυο εργασίας ενός οργανισμού.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Αν πρόκειται για υπολογιστή με Windows: δεν αφήνει κανέναν να μπει στους κοινόχρηστους φακέλους όταν το δίκτυό του έχει οριστεί ως δημόσιο. Στον υπολογιστή ανοίξτε «Ρυθμίσεις → Δίκτυο και Διαδίκτυο» και κάντε το δίκτυο ιδιωτικό.</string>
     <string name="storage_edit_webdav_server_title_add">Προσθήκη διακομιστή WebDAV</string>
-    <string name="storage_edit_webdav_server_host">Όνομα υπολογιστή</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Εισάγετε ένα όνομα υπολογιστή</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Μη έγκυρο όνομα υπολογιστή</string>
-    <string name="storage_edit_webdav_server_port">Θύρα</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Μη έγκυρη θύρα</string>
-    <string name="storage_edit_webdav_server_path">Διαδρομή</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Μπορεί να μείνει κενό</string>
-    <string name="storage_edit_webdav_server_name">Όνομα</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Χρήση ονόματος υπολογιστή</string>
+    <string name="storage_edit_webdav_server_path_hint">Ο φάκελος στον διακομιστή WebDAV. Για το Nextcloud — /remote.php/dav/files/%1$s. Το «/» είναι η αρχή του ιστότοπου.</string>
     <string name="storage_edit_webdav_server_protocol">Πρωτόκολλο</string>
-    <string name="storage_edit_webdav_server_authentication_type">Αυθεντικοποίηση</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Κωδικός</item>
-        <item>Διακριτικό πρόσβασης</item>
-        <item>Κανένα</item>
+        <item>Διακριτικό</item>
+        <item>Χωρίς είσοδο</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Όνομα χρήστη</string>
-    <string name="storage_edit_webdav_server_username_error_empty">Εισάγετε ένα όνομα χρήστη</string>
-    <string name="storage_edit_webdav_server_password">Κωδικός</string>
     <string name="storage_edit_webdav_server_access_token">Διακριτικό πρόσβασης</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Διακριτικό που εκδίδει ο διακομιστής αντί για κωδικό. Για το Nextcloud συνήθως χρειάζεται κωδικός εφαρμογής, όχι διακριτικό — εισάγεται με την είσοδο «Κωδικός».</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">Εισάγετε ένα διακριτικό πρόσβασης</string>
-    <string name="storage_edit_webdav_server_connect_and_add">Σύνδεση και προσθήκη</string>
-    <string name="storage_edit_webdav_server_add">Προσθήκη</string>
+    <string name="storage_edit_webdav_server_none_hint">Χωρίς όνομα χρήστη και κωδικό — αν ο φάκελος στον διακομιστή είναι ανοιχτός σε όλους.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s ελεύθερα από %2$s</string>
     <string name="navigation_add_storage">Προσθήκη χώρου αποθήκευσης…</string>
@@ -875,6 +864,8 @@
         <item>Μόνο πρόσβαση ρίζας</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Κωδικοποίηση ονόματος αρχείου αρχειοθήκης</string>
+    <string name="encoding_list_frequent">Συχνές</string>
+    <string name="encoding_list_all">Όλες οι κωδικοποιήσεις</string>
     <string name="settings_open_apk_default_action_title">Άνοιγμα πακέτου Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Εγκατάσταση</item>

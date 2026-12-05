@@ -5,16 +5,15 @@
 
 package me.zhanghai.android.files.filelist.ui
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.CreateSymbolicLinksError
+import me.zhanghai.android.files.ui.compose.MftlrsErrorText
 import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
 
 // Общее у окна «Создать ссылки здесь» (page/CreateLinksPage) и «+» → «Ссылка» (page/CreateLinkPage)
@@ -61,17 +60,5 @@ internal fun CreateLinksErrorText(error: CreateSymbolicLinksError) {
             error.failedNames.joinToString(", "),
         )
     }
-    Text(
-        text = message,
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyLarge,
-    )
-    error.reason?.let {
-        Text(
-            text = it,
-            modifier = Modifier.padding(bottom = 8.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
+    MftlrsErrorText(message = message, reason = error.reason)
 }

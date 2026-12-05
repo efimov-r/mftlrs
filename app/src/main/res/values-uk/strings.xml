@@ -742,112 +742,101 @@
     <string name="storage_remove_note">Самі файли не видаляться — зникне лише запис у списку сховищ.</string>
     <string name="reorder_move_up">Перемістити вище</string>
     <string name="reorder_move_down">Перемістити нижче</string>
-    <string name="storage_edit_ftp_server_title_edit">Змінити FTP-сервер</string>
+    <string name="storage_edit_server_connecting">З\'єднання…</string>
+    <string name="storage_edit_server_connect_error">Не вдалося з\'єднатися</string>
+    <string name="storage_edit_server_connect_and_add">З\'єднатися та додати</string>
+    <string name="storage_edit_server_add">Додати без перевірки</string>
+    <string name="storage_edit_server_cancel">Скасувати</string>
+    <string name="storage_edit_server_name">Назва сервера</string>
+    <string name="storage_edit_server_host">Адреса сервера</string>
+    <string name="storage_edit_server_host_error_empty">Введіть адресу сервера</string>
+    <string name="storage_edit_server_host_error_invalid">Недійсна адреса сервера</string>
+    <string name="storage_edit_server_port">Порт</string>
+    <string name="storage_edit_server_port_error_invalid">Недійсний порт</string>
+    <string name="storage_edit_server_path">Шлях на сервері</string>
+    <string name="storage_edit_server_authentication">Вхід</string>
+    <string name="storage_edit_server_username">Імʼя користувача</string>
+    <string name="storage_edit_server_username_error_empty">Введіть імʼя користувача</string>
+    <string name="storage_edit_server_password">Пароль</string>
+    <string name="storage_edit_server_error_not_found">Не вдалося знайти сервер «%1$s». Перевірте, чи немає помилки в написанні. Якщо це назва комп\'ютера, то, найімовірніше, телефон не в тій самій мережі, що й сервер, або роутер не знає цієї назви — спробуйте ввести IP-адресу.</string>
+    <string name="storage_edit_server_error_refused">Комп\'ютер %1$s відповів, але не приймає з\'єднання на порту %2$d. Найімовірніше, на ньому вимкнено %3$s або порт закрито файрволом. Перевірте порт і налаштування сервера.</string>
+    <string name="storage_edit_server_error_no_response">Сервер %1$s не відповів. Найімовірніше, комп\'ютер вимкнено, він в іншій мережі або його закриває файрвол, але причина може бути й іншою.</string>
+    <string name="storage_edit_server_error_authentication">Сервер не прийняв вхід. Перевірте імʼя користувача й пароль; буває й так, що в користувача немає доступу до цієї папки.</string>
+    <string name="storage_edit_server_error_no_folder">З\'єднання є, але відкрити папку «%1$s» не вдалося: її немає на сервері або до неї немає доступу. Перевірте шлях на сервері.</string>
+    <string name="storage_edit_server_error_certificate">Не вдалося встановити захищене з\'єднання: сертифікат сервера не пройшов перевірку. Так буває на домашніх серверах із самопідписаним сертифікатом або якщо термін дії сертифіката минув.</string>
+    <string name="storage_edit_server_error_outside_network">Адреса %1$s не з мережі, до якої зараз підключено телефон (%2$s). Найімовірніше, телефон підключено не до тієї мережі Wi-Fi, що й сервер. Але сервер може бути доступним і через роутер — тоді причина в іншому.</string>
+    <string name="storage_edit_server_error_vpn">Увімкнено VPN, і запит до сервера, найімовірніше, пішов у нього, а не в локальну мережу. Дозвольте в налаштуваннях VPN доступ до локальної мережі або вимкніть VPN і спробуйте знову.</string>
+    <string name="storage_edit_server_error_private_dns">Увімкнено приватний DNS (%1$s): назви з локальної мережі, які знає лише роутер, через нього не знаходяться. Введіть IP-адресу сервера.</string>
+    <string name="storage_edit_server_error_reason">Відповідь системи: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Додати FTP-сервер</string>
-    <string name="storage_edit_ftp_server_host">Назва хоста</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Уведіть назву хоста</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Недійсна назва хоста</string>
-    <string name="storage_edit_ftp_server_port">Порт</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Недійсний порт</string>
-    <string name="storage_edit_ftp_server_path">Шлях</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Може бути порожнім</string>
-    <string name="storage_edit_ftp_server_name">Назва</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Використовувати назву хоста</string>
     <string name="storage_edit_ftp_server_protocol">Протокол</string>
-    <string name="storage_edit_ftp_server_authentication_type">Автентифікація</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Пароль</item>
         <item>Анонім</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Імʼя користувача</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Уведіть імʼя користувача</string>
-    <string name="storage_edit_ftp_server_password">Пароль</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Вхід без пароля під іменем anonymous. Працює, лише якщо сервер дозволяє анонімний доступ.</string>
+    <string name="storage_edit_ftp_server_advanced">Додатково</string>
     <string name="storage_edit_ftp_server_mode">Режим</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Активний</item>
         <item>Пасивний</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">Пасивний підходить майже завжди. Активний обирайте, лише якщо пасивний не працює: у ньому сервер сам підключається до телефону, а роутер або мобільна мережа зазвичай цьому заважають.</string>
     <string name="storage_edit_ftp_server_encoding">Кодування</string>
-    <string name="storage_edit_ftp_server_connect_and_add">З\'єднатися та додати</string>
-    <string name="storage_edit_ftp_server_add">Додати</string>
-    <string name="storage_edit_sftp_server_title_edit">Змінити SFTP-сервер</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Як сервер записує назви файлів. Якщо назви показуються незрозумілими символами, спробуйте інше кодування — на старих серверах для українських назв часто підходить windows-1251.</string>
     <string name="storage_edit_sftp_server_title_add">Додати SFTP-сервер</string>
-    <string name="storage_edit_sftp_server_host">Назва хоста</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Уведіть назву хоста</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Недійсна назва хоста</string>
-    <string name="storage_edit_sftp_server_port">Порт</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Недійсний порт</string>
-    <string name="storage_edit_sftp_server_path">Шлях</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Може бути порожнім</string>
-    <string name="storage_edit_sftp_server_name">Назва</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Використовувати назву хоста</string>
-    <string name="storage_edit_sftp_server_authentication_type">Автентифікація</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Пароль</item>
-        <item>Відкритий ключ</item>
+        <item>Ключ</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Імʼя користувача</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Уведіть імʼя користувача</string>
-    <string name="storage_edit_sftp_server_password">Пароль</string>
     <string name="storage_edit_sftp_server_private_key">Закритий ключ</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Вставте текст закритого ключа (він починається з «-----BEGIN») або виберіть файл із ключем значком праворуч.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Читаємо ключ із файлу…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Відкрити файл</string>
-    <string name="storage_edit_sftp_server_private_key_error_empty">Уведіть закритий ключ</string>
+    <string name="storage_edit_sftp_server_private_key_error_empty">Введіть закритий ключ</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Недійсний закритий ключ</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Не вдалося прочитати файл</string>
     <string name="storage_edit_sftp_server_private_key_password">Пароль закритого ключа</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Може бути порожнім</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Якщо ключ без пароля, залиште поле порожнім.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Недійсний пароль закритого ключа</string>
-    <string name="storage_edit_sftp_server_connect_and_add">З\'єднатися та додати</string>
-    <string name="storage_edit_sftp_server_add">Додати</string>
-    <string name="storage_add_lan_smb_server_loading">Пошук SMB-серверів…</string>
     <string name="storage_add_lan_smb_server_add">Додати вручну</string>
-    <string name="storage_edit_smb_server_title_edit">Змінити SMB-сервер</string>
+    <string name="storage_add_lan_smb_server_add_summary">Увести адресу сервера самостійно</string>
+    <string name="storage_add_lan_smb_server_loading">Пошук SMB-серверів… Це може тривати до хвилини.</string>
+    <string name="storage_add_lan_smb_server_empty">SMB-серверів не знайдено. Пошук знаходить не всіх: комп\'ютери з Windows 10 і 11 та багато NAS на нього не відповідають, хоча підключитися до них можна. Додайте сервер вручну за назвою або IP-адресою.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Перевірити мережу й шукати знову</string>
+    <string name="storage_add_lan_smb_server_network_wifi">Телефон підключено до Wi-Fi. Шукаємо сервери в цій мережі — %1$s, адреса телефона %2$s. Сервер має бути підключений до тієї самої мережі.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">Телефон підключено до мережі кабелем. Шукаємо сервери в цій мережі — %1$s, адреса телефона %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">Телефон підключено до Wi-Fi, увімкнено VPN. Адреси локальної мережі VPN, схоже, пропускає повз себе, тому шукаємо в мережі Wi-Fi — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">Увімкнено VPN, і він, найімовірніше, перехоплює адреси локальної мережі: запити до комп\'ютерів у вашій мережі Wi-Fi йдуть у VPN і до них не доходять. Дозвольте в налаштуваннях VPN доступ до локальної мережі (пункт може називатися «Локальна мережа», «LAN» або «Виключити локальні адреси») або вимкніть VPN і натисніть «Оновити». Шукаємо все одно — буває, що VPN такі запити пропускає.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">Телефон зараз не в локальній мережі: інтернет іде через мобільний зв\'язок, а сервери вдома чи в офісі з неї не видно. Підключіться до Wi-Fi, у якій перебуває сервер, і натисніть «Оновити». Сервер з адресою в інтернеті можна додати вручну.</string>
+    <string name="storage_add_lan_smb_server_network_none">Телефон не підключено до жодної мережі. Підключіться до Wi-Fi, у якій перебуває сервер, і натисніть «Оновити».</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Схоже, телефон сам роздає Wi-Fi. Шукаємо серед пристроїв, підключених до його точки доступу, — %1$s. Напевно це визначити не можна: якщо сервер в іншій мережі, підключіть телефон до неї й натисніть «Оновити».</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Не вдалося визначити, до якої мережі підключено телефон. Шукаємо за адресою телефона %1$s — знайдено можуть бути не всі сервери.</string>
+    <string name="storage_add_lan_smb_server_network_large">Мережа %1$s велика — шукаємо лише серед 254 адрес поруч із телефоном. Якщо потрібного сервера немає в списку, додайте його вручну.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">Увімкнено приватний DNS (%1$s). Пошук це не зачіпає, але під час додавання вручну назви комп\'ютерів, які знає лише роутер (наприклад, nas.lan), можуть не знаходитися — вводьте IP-адресу.</string>
     <string name="storage_edit_smb_server_title_add">Додати SMB-сервер</string>
-    <string name="storage_edit_smb_server_host">Назва хоста</string>
-    <string name="storage_edit_smb_server_host_error_empty">Уведіть назву хоста</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Недійсна назва хоста</string>
-    <string name="storage_edit_smb_server_port">Порт</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Недійсний порт</string>
-    <string name="storage_edit_smb_server_path">Шлях</string>
-    <string name="storage_edit_smb_server_path_placeholder">Може бути порожнім</string>
-    <string name="storage_edit_smb_server_name">Назва</string>
-    <string name="storage_edit_smb_server_name_placeholder">Використовувати назву хоста</string>
-    <string name="storage_edit_smb_server_authentication_type">Автентифікація</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Пароль</item>
         <item>Гість</item>
         <item>Анонім</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Імʼя користувача</string>
-    <string name="storage_edit_smb_server_username_error_empty">Введіть ім\'я користувача</string>
-    <string name="storage_edit_smb_server_password">Пароль</string>
+    <string name="storage_edit_smb_server_guest_hint">Вхід гостем — якщо на комп\'ютері ввімкнено гостьовий доступ до спільних папок. У нових версіях Windows його зазвичай вимкнено.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Без імені та пароля. Так пускають небагато серверів; комп\'ютер із Windows, найімовірніше, не пустить.</string>
     <string name="storage_edit_smb_server_domain">Домен</string>
-    <string name="storage_edit_smb_server_connect_and_add">З\'єднатися та додати</string>
-    <string name="storage_edit_smb_server_add">Додати</string>
-    <string name="storage_edit_webdav_server_title_edit">Змінити WebDAV сервер</string>
+    <string name="storage_edit_smb_server_domain_hint">Зазвичай не потрібен. Заповніть, лише якщо комп\'ютер входить до домену Windows — як правило, це робоча мережа організації.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Якщо це комп\'ютер із Windows: він не пускає до спільних папок, коли мережу на ньому позначено як загальнодоступну. Відкрийте на комп\'ютері «Параметри → Мережа й Інтернет» і зробіть мережу приватною.</string>
     <string name="storage_edit_webdav_server_title_add">Додати WebDAV сервер</string>
-    <string name="storage_edit_webdav_server_host">Назва хоста</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Уведіть назву хоста</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Недійсна назва хоста</string>
-    <string name="storage_edit_webdav_server_port">Порт</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Недійсний порт</string>
-    <string name="storage_edit_webdav_server_path">Шлях</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Може бути порожнім</string>
-    <string name="storage_edit_webdav_server_name">Назва</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Використовувати назву хоста</string>
+    <string name="storage_edit_webdav_server_path_hint">Папка на сервері WebDAV. Для Nextcloud — /remote.php/dav/files/%1$s. «/» — початок сайту.</string>
     <string name="storage_edit_webdav_server_protocol">Протокол</string>
-    <string name="storage_edit_webdav_server_authentication_type">Автентифікація</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Пароль</item>
-        <item>Токен доступу</item>
-        <item>Жодного</item>
+        <item>Токен</item>
+        <item>Без входу</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Імʼя користувача</string>
-    <string name="storage_edit_webdav_server_username_error_empty">Введіть ім\'я користувача</string>
-    <string name="storage_edit_webdav_server_password">Пароль</string>
     <string name="storage_edit_webdav_server_access_token">Токен доступу</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Токен, який сервер видає замість пароля. Для Nextcloud зазвичай потрібен не токен, а пароль застосунку — його вводять у вході «Пароль».</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">Введіть токен доступу</string>
-    <string name="storage_edit_webdav_server_connect_and_add">З\'єднатися та додати</string>
-    <string name="storage_edit_webdav_server_add">Додати</string>
+    <string name="storage_edit_webdav_server_none_hint">Без імені та пароля — якщо папка на сервері відкрита всім.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s вільно з %2$s</string>
     <string name="navigation_add_storage">Додати сховище…</string>
@@ -937,6 +926,8 @@
         <item>Лише доступ root</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Кодування назви файлу для архіву</string>
+    <string name="encoding_list_frequent">Часті</string>
+    <string name="encoding_list_all">Усі кодування</string>
     <string name="settings_open_apk_default_action_title">Відкривати пакунок Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Встановити</item>

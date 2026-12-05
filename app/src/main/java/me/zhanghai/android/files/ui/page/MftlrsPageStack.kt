@@ -18,6 +18,11 @@ class MftlrsPageStack(val id: String) {
     private val _entries = MutableStateFlow<List<MftlrsPageEntry>>(emptyList())
     val entries: StateFlow<List<MftlrsPageEntry>> = _entries.asStateFlow()
 
+    // Результаты страниц (MftlrsPageScope.backWithResult): id записи, которой отдали, → значение. Запись забирает его
+    // takeResult; ушла из стека — результат снимается
+    private val _results = MutableStateFlow<Map<Long, Any>>(emptyMap())
+    val results: StateFlow<Map<Long, Any>> = _results.asStateFlow()
+
     private var nextEntryId = 0L
 
     val top: MftlrsPageEntry?
@@ -28,7 +33,7 @@ class MftlrsPageStack(val id: String) {
 
     // Окно заново с этой страницей; прежние снимаются
     fun reset(page: MftlrsPage) {
-        _entries.value = listOf(newEntry(page))
+        setEntries(listOf(newEntry(page)))
     }
 
     fun open(page: MftlrsPage) {
@@ -38,16 +43,45 @@ class MftlrsPageStack(val id: String) {
 
     // С первой страницы — закрыть
     fun back() {
-        _entries.update { it.dropLast(1) }
+        setEntries(_entries.value.dropLast(1))
+    }
+
+    // Снять страницы сверху вместе с этой (последней такой в стеке): после добавления сервера уходит и «Добавить
+    // хранилище». Её нет — стек как был, false
+    fun backPast(page: MftlrsPage): Boolean {
+        val index = _entries.value.indexOfLast { it.page == page }
+        if (index == -1) return false
+        setEntries(_entries.value.take(index))
+        return true
     }
 
     fun close() {
-        _entries.value = emptyList()
+        setEntries(emptyList())
     }
 
     // Снять всё выше первой страницы: окно стека с постоянным корнем (MftlrsRootPageContainer) закрывается
     fun backToRoot() {
-        _entries.update { it.take(1) }
+        setEntries(_entries.value.take(1))
+    }
+
+    // Результат записи под entryId — той, что её открыла; под ней ничего — некому
+    fun putResultBelow(entryId: Long, result: Any) {
+        val entries = _entries.value
+        val target = entries.getOrNull(entries.indexOfFirst { it.id == entryId } - 1) ?: return
+        _results.update { it + (target.id to result) }
+    }
+
+    fun takeResult(entryId: Long): Any? {
+        val result = _results.value[entryId] ?: return null
+        _results.update { it - entryId }
+        return result
+    }
+
+    private fun setEntries(entries: List<MftlrsPageEntry>) {
+        _entries.value = entries
+        if (_results.value.isEmpty()) return
+        val ids = entries.mapTo(HashSet()) { it.id }
+        _results.update { results -> results.filterKeys { it in ids } }
     }
 
     private fun newEntry(page: MftlrsPage) = MftlrsPageEntry(nextEntryId++, page)

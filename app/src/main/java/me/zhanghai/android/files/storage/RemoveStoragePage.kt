@@ -55,7 +55,7 @@ internal data class RemoveStoragePage(private val storageId: Long) : MftlrsPage 
 
         RemoveStoragePageContent(
             name = remember { storage.getName(context) },
-            address = remember { storageAddress(storage, context) },
+            address = remember { storageAddress(storage) },
             buttonsInRow = isWide,
             onRemove = {
                 Storages.remove(storage)

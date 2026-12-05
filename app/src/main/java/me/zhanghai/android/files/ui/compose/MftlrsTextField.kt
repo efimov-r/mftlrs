@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -40,14 +42,16 @@ import androidx.compose.ui.text.input.VisualTransformation
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 
 // Текстовые поля приложения — только эти обёртки, не OutlinedTextField / BasicTextField / TextField M3 напрямую: вид
-// и поведение меняются в одном месте. Все однострочные, состояние — TextFieldState вызывающего, рисуются старым полем на
-// TextFieldValue (TextFieldStateValue внизу): выделенный при открытии текст не даёт ручек и рывков (gotchas.md).
-// Enter: imeAction — кнопка клавиатуры, onImeAction — что она делает (null — по умолчанию: Next — к следующему полю,
-// остальные — спрятать клавиатуру)
+// и поведение меняются в одном месте. Однострочные, кроме поля формы с maxLines > 1; состояние — TextFieldState
+// вызывающего, рисуются старым полем на TextFieldValue (TextFieldStateValue внизу): выделенный при открытии текст не
+// даёт ручек и рывков (gotchas.md). Enter: imeAction — кнопка клавиатуры, onImeAction — что она делает (null — по
+// умолчанию: Next — к следующему полю, остальные — спрятать клавиатуру)
 
 // Поле формы с рамкой. placeholder — в пустом поле, когда подпись (label) ушла на рамку: при фокусе (у старого поля нет
 // labelPosition — подпись над рамкой всегда). supportingText — строка под полем (ошибка, подсказка): null — строки нет,
-// "" — пустая строка держит место, чтобы окно не прыгало при появлении ошибки; isError — красная
+// "" — пустая строка держит место, чтобы окно не прыгало при появлении ошибки; isError — красная. keyboardType и
+// autoCorrectEnabled — адреса, порты, имена пользователей: клавиатура не правит их. minLines и maxLines больше 1 —
+// многострочное (ключ SFTP), isMonospace — моноширинный шрифт
 @Composable
 fun MftlrsTextField(
     state: TextFieldState,
@@ -56,7 +60,54 @@ fun MftlrsTextField(
     placeholder: String? = null,
     supportingText: String? = null,
     isError: Boolean = false,
+    isEnabled: Boolean = true,
     trailingIcon: (@Composable () -> Unit)? = null,
+    keyboardType: KeyboardType = KeyboardType.Unspecified,
+    autoCorrectEnabled: Boolean? = null,
+    minLines: Int = 1,
+    maxLines: Int = 1,
+    isMonospace: Boolean = false,
+    imeAction: ImeAction = ImeAction.Default,
+    onImeAction: (() -> Unit)? = null,
+) {
+    val field = rememberTextFieldStateValue(state)
+    val textStyle = LocalTextStyle.current
+    OutlinedTextField(
+        value = field.value,
+        onValueChange = field::onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        enabled = isEnabled,
+        textStyle = if (isMonospace) textStyle.copy(fontFamily = FontFamily.Monospace) else textStyle,
+        label = label?.let { { Text(it) } },
+        placeholder = placeholder?.let { { Text(it) } },
+        trailingIcon = trailingIcon,
+        supportingText = supportingText?.let { { Text(it) } },
+        isError = isError,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType,
+            autoCorrectEnabled = autoCorrectEnabled,
+            imeAction = imeAction,
+        ),
+        keyboardActions = keyboardActions(onImeAction),
+        singleLine = maxLines == 1,
+        maxLines = maxLines,
+        minLines = minLines,
+    )
+}
+
+// Пароль: поле формы с точками вместо символов и глазом справа; копировать и вырезать нельзя. Видимость — у
+// вызывающего (переживает смену ширины окна). placeholder, supportingText, isError — как у MftlrsTextField
+@Composable
+fun MftlrsPasswordField(
+    state: TextFieldState,
+    label: String,
+    isVisible: Boolean,
+    onVisibleChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    isError: Boolean = false,
+    isEnabled: Boolean = true,
     imeAction: ImeAction = ImeAction.Default,
     onImeAction: (() -> Unit)? = null,
 ) {
@@ -65,33 +116,11 @@ fun MftlrsTextField(
         value = field.value,
         onValueChange = field::onValueChange,
         modifier = modifier.fillMaxWidth(),
-        label = label?.let { { Text(it) } },
+        enabled = isEnabled,
+        label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
-        trailingIcon = trailingIcon,
         supportingText = supportingText?.let { { Text(it) } },
         isError = isError,
-        keyboardOptions = KeyboardOptions(imeAction = imeAction),
-        keyboardActions = keyboardActions(onImeAction),
-        singleLine = true,
-    )
-}
-
-// Пароль: поле формы с точками вместо символов и глазом справа; копировать и вырезать нельзя. Видимость — у
-// вызывающего (переживает смену ширины окна)
-@Composable
-fun MftlrsPasswordField(
-    state: TextFieldState,
-    label: String,
-    isVisible: Boolean,
-    onVisibleChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val field = rememberTextFieldStateValue(state)
-    OutlinedTextField(
-        value = field.value,
-        onValueChange = field::onValueChange,
-        modifier = modifier.fillMaxWidth(),
-        label = { Text(label) },
         trailingIcon = {
             MftlrsIconButton(onClick = { onVisibleChange(!isVisible) }) {
                 Icon(
@@ -109,7 +138,12 @@ fun MftlrsPasswordField(
             }
         },
         visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            autoCorrectEnabled = false,
+            imeAction = imeAction,
+        ),
+        keyboardActions = keyboardActions(onImeAction),
         singleLine = true,
     )
 }

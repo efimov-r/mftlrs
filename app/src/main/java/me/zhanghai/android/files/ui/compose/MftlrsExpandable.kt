@@ -65,12 +65,14 @@ fun MftlrsSectionHeader(
 }
 
 // Сворачиваемая строка списка: название bodyLarge и стрелка, без разделителя; раскрытое — content под ней. Спокойнее
-// раздела: таких строк в списке десятки (разрешения APK)
+// раздела: таких строк в списке десятки (разрешения APK). supportingText — под названием, bodyMedium onSurfaceVariant:
+// что внутри свёрнутого («Дополнительно» формы FTP — «Пассивный · UTF-8»)
 @Composable
 fun MftlrsExpandableRow(
     title: String,
     isExpanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
+    supportingText: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ExpandableTitleRow(
@@ -79,6 +81,7 @@ fun MftlrsExpandableRow(
         onExpandedChange = onExpandedChange,
         textStyle = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
+        supportingText = supportingText,
     )
     MftlrsExpandableContent(isExpanded, content)
 }
@@ -103,6 +106,7 @@ private fun ExpandableTitleRow(
     onExpandedChange: (Boolean) -> Unit,
     textStyle: TextStyle,
     modifier: Modifier,
+    supportingText: String? = null,
 ) {
     val arrowRotation by animateFloatAsState(if (isExpanded) 180f else 0f, label = "arrow")
 
@@ -114,7 +118,16 @@ private fun ExpandableTitleRow(
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = title, modifier = Modifier.weight(1f), style = textStyle)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = textStyle)
+            supportingText?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
         Icon(
             painter = painterResource(R.drawable.expand_more_icon_control_normal_24dp),
             contentDescription = null,

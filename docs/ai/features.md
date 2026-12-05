@@ -18,7 +18,7 @@
 | Фоновые операции | 3110 (5,7%) | 0 | `filejob/` | **Оставить**; доработать: экран прогресса, корзина |
 | SAF | 2750 (5,0%) | 0 | `provider/document/`, `provider/content/`, `storage/*DocumentTree*` | **Оставить** — SD и USB, где нет прямого доступа |
 | Root и Shizuku | 2590 (4,8%) | 3 | `provider/root/`, `provider/remote/`, `aidl/` | **Оставить** — Shizuku даёт `Android/data` без root |
-| FTP-клиент | 2520 (4,6%) | 1 | `provider/ftp/`, `storage/*FtpServer*` | **По желанию** — изолирован, убирается вместе с `commons-net` |
+| FTP-клиент | 2520 (4,6%) | 1 | `provider/ftp/`, `storage/*FtpServer*` | **Оставить** (владелец, 2026-12-05) — нужен обмену между профилями ([decisions.md](decisions.md)); изолирован, убирается вместе с `commons-net` |
 | WebDAV | 2210 (4,1%) | 1 | `provider/webdav/`, `storage/*WebDavServer*`, `java/at/bitfire/` | **Оставить** — Nextcloud и облака без закрытых SDK; минус — JitPack |
 | Архивы | 1870 (3,4%) | 1 | `provider/archive/`, `fileaction/`, `filelist/data/CreateArchiveType.kt` | **Оставить** |
 | Настройки | 1660 (3,1%) | 3 | `settings/` | **Оставить**; при редизайне проверить библиотеки настроек |
@@ -49,7 +49,7 @@
 
 - **Инфраструктура (15):** `kotlin-stdlib-jdk8`, `kotlinx-coroutines-android`, `kotlinx-coroutines-core`, `activity-ktx`, `appcompat`, `core-ktx`, `fragment-ktx`, `lifecycle-common-java8`, `lifecycle-livedata-ktx`, `lifecycle-process`, `lifecycle-runtime-ktx`, `lifecycle-viewmodel-ktx`, `recyclerview`, `material`, `foregroundcompat`.
 - **Ядро ФС (2):** `retrofile` (бэкпорт `java.nio.file`), `desugar_jdk_libs`.
-- **Другие экраны на Views (2):** `fastscroll` (текстовый редактор), `swiperefreshlayout` (поиск SMB).
+- **Другие экраны на Views (1):** `fastscroll` (текстовый редактор); `swiperefreshlayout` (поиск SMB) убран 2026-12-05 — поиск на Compose.
 - **Локальные файлы (1):** `libselinux`.
 - **SMB (7):** `smbj` 0.11.5, `dcerpc`, `guava-android`, `listenablefuture` (заглушка от конфликта Guava с AndroidX), `jcifs-ng` (имена NetBIOS, поиск в сети; инициализируется при старте приложения), `slf4j-android`, BouncyCastle `bcprov`.
 - **Root и Shizuku (3):** `libsu:service`, Shizuku `api`, Shizuku `provider`.

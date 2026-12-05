@@ -168,31 +168,6 @@
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
 
         <activity
-            android:name="me.zhanghai.android.files.storage.EditFtpServerActivity"
-            android:label="@string/storage_edit_ftp_server_title_edit"
-            android:theme="@style/Theme.MaterialFiles.Material3" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.EditSftpServerActivity"
-            android:label="@string/storage_edit_sftp_server_title_edit"
-            android:theme="@style/Theme.MaterialFiles.Material3" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.AddLanSmbServerActivity"
-            android:label="@string/storage_add_lan_smb_server_title"
-            android:theme="@style/Theme.MaterialFiles.Material3" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.EditSmbServerActivity"
-            android:label="@string/storage_edit_smb_server_title_edit"
-            android:theme="@style/Theme.MaterialFiles.Material3" />
-
-        <activity
-            android:name="me.zhanghai.android.files.storage.EditWebDavServerActivity"
-            android:label="@string/storage_edit_webdav_server_title_edit"
-            android:theme="@style/Theme.MaterialFiles.Material3" />
-
-        <activity
             android:name="me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogActivity"
             android:label="@string/navigation_edit_bookmark_directory_title"
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />

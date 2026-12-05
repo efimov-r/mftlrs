@@ -653,112 +653,101 @@
     <string name="storage_remove_note">파일 자체는 삭제되지 않으며 저장소 목록의 항목만 제거됩니다.</string>
     <string name="reorder_move_up">위로 이동</string>
     <string name="reorder_move_down">아래로 이동</string>
-    <string name="storage_edit_ftp_server_title_edit">FTP 서버 편집</string>
+    <string name="storage_edit_server_connecting">연결 중…</string>
+    <string name="storage_edit_server_connect_error">연결할 수 없음</string>
+    <string name="storage_edit_server_connect_and_add">연결 및 추가</string>
+    <string name="storage_edit_server_add">확인하지 않고 추가</string>
+    <string name="storage_edit_server_cancel">취소</string>
+    <string name="storage_edit_server_name">서버 이름</string>
+    <string name="storage_edit_server_host">서버 주소</string>
+    <string name="storage_edit_server_host_error_empty">서버 주소를 입력하세요</string>
+    <string name="storage_edit_server_host_error_invalid">올바르지 않은 서버 주소</string>
+    <string name="storage_edit_server_port">포트</string>
+    <string name="storage_edit_server_port_error_invalid">올바르지 않은 포트</string>
+    <string name="storage_edit_server_path">서버의 경로</string>
+    <string name="storage_edit_server_authentication">로그인</string>
+    <string name="storage_edit_server_username">사용자 이름</string>
+    <string name="storage_edit_server_username_error_empty">사용자 이름을 입력하세요</string>
+    <string name="storage_edit_server_password">비밀번호</string>
+    <string name="storage_edit_server_error_not_found">서버 “%1$s”을(를) 찾을 수 없습니다. 오타가 없는지 확인하세요. 컴퓨터 이름이라면 휴대전화가 서버와 같은 네트워크에 있지 않거나 공유기가 그 이름을 모르고 있을 가능성이 높습니다. IP 주소를 입력해 보세요.</string>
+    <string name="storage_edit_server_error_refused">컴퓨터 %1$s이(가) 응답했지만 포트 %2$d에서 연결을 받지 않습니다. 컴퓨터에서 %3$s이(가) 꺼져 있거나 방화벽이 포트를 막고 있을 가능성이 높습니다. 포트와 서버 설정을 확인하세요.</string>
+    <string name="storage_edit_server_error_no_response">서버 %1$s이(가) 응답하지 않습니다. 컴퓨터가 꺼져 있거나, 다른 네트워크에 있거나, 방화벽에 막혀 있을 가능성이 높지만 다른 원인일 수도 있습니다.</string>
+    <string name="storage_edit_server_error_authentication">서버가 로그인을 받아들이지 않았습니다. 사용자 이름과 비밀번호를 확인하세요. 사용자에게 이 폴더에 대한 권한이 없는 경우도 있습니다.</string>
+    <string name="storage_edit_server_error_no_folder">연결은 되었지만 폴더 “%1$s”을(를) 열 수 없습니다. 서버에 없거나 접근 권한이 없습니다. 서버의 경로를 확인하세요.</string>
+    <string name="storage_edit_server_error_certificate">보안 연결을 만들 수 없습니다. 서버 인증서가 검증을 통과하지 못했습니다. 자체 서명 인증서를 쓰는 가정용 서버이거나 인증서가 만료된 경우에 이런 일이 생깁니다.</string>
+    <string name="storage_edit_server_error_outside_network">주소 %1$s은(는) 휴대전화가 현재 연결된 네트워크(%2$s)에 속하지 않습니다. 휴대전화가 서버와 다른 Wi-Fi 네트워크에 연결되어 있을 가능성이 높습니다. 다만 공유기를 거쳐 서버에 접근할 수 있는 경우도 있으며, 그럴 때는 원인이 다른 데 있습니다.</string>
+    <string name="storage_edit_server_error_vpn">VPN이 켜져 있어서 서버로 가는 요청이 로컬 네트워크가 아니라 VPN으로 들어갔을 가능성이 높습니다. VPN 설정에서 로컬 네트워크 접근을 허용하거나, VPN을 끄고 다시 시도하세요.</string>
+    <string name="storage_edit_server_error_private_dns">개인 DNS가 켜져 있습니다(%1$s). 공유기만 아는 로컬 네트워크의 이름은 이를 통해 찾을 수 없습니다. 서버의 IP 주소를 입력하세요.</string>
+    <string name="storage_edit_server_error_reason">시스템 응답: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">FTP 서버 추가</string>
-    <string name="storage_edit_ftp_server_host">호스트 이름</string>
-    <string name="storage_edit_ftp_server_host_error_empty">호스트 이름을 입력하세요</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">올바르지 않은 호스트 이름</string>
-    <string name="storage_edit_ftp_server_port">포트</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">올바르지 않은 포트</string>
-    <string name="storage_edit_ftp_server_path">경로</string>
-    <string name="storage_edit_ftp_server_path_placeholder">비워둘 수 없음</string>
-    <string name="storage_edit_ftp_server_name">이름</string>
-    <string name="storage_edit_ftp_server_name_placeholder">호스트 이름 사용</string>
     <string name="storage_edit_ftp_server_protocol">프로토콜</string>
-    <string name="storage_edit_ftp_server_authentication_type">인증</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>비밀번호</item>
         <item>익명</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">사용자 이름</string>
-    <string name="storage_edit_ftp_server_username_error_empty">사용자 이름을 입력하세요</string>
-    <string name="storage_edit_ftp_server_password">비밀번호</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">비밀번호 없이 anonymous로 로그인합니다. 서버가 익명 접속을 허용할 때만 동작합니다.</string>
+    <string name="storage_edit_ftp_server_advanced">고급</string>
     <string name="storage_edit_ftp_server_mode">모드</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>액티브</item>
         <item>패시브</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">패시브는 거의 항상 동작합니다. 패시브가 안 될 때만 액티브를 고르세요. 액티브에서는 서버가 휴대전화에 직접 연결하는데, 공유기나 모바일 네트워크가 대개 이를 방해합니다.</string>
     <string name="storage_edit_ftp_server_encoding">인코딩</string>
-    <string name="storage_edit_ftp_server_connect_and_add">연결 및 추가</string>
-    <string name="storage_edit_ftp_server_add">추가</string>
-    <string name="storage_edit_sftp_server_title_edit">SFTP 서버 편집</string>
+    <string name="storage_edit_ftp_server_encoding_hint">서버가 파일 이름을 기록하는 방식입니다. 이름이 깨져 보이면 다른 것을 시도해 보세요. 오래된 서버는 흔히 해당 언어의 예전 인코딩을 씁니다(예: 한글 이름은 EUC-KR).</string>
     <string name="storage_edit_sftp_server_title_add">SFTP 서버 추가</string>
-    <string name="storage_edit_sftp_server_host">호스트 이름</string>
-    <string name="storage_edit_sftp_server_host_error_empty">호스트 이름을 입력하세요</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">올바르지 않은 호스트 이름</string>
-    <string name="storage_edit_sftp_server_port">포트</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">올바르지 않은 포트</string>
-    <string name="storage_edit_sftp_server_path">경로</string>
-    <string name="storage_edit_sftp_server_path_placeholder">비워둘 수 있음</string>
-    <string name="storage_edit_sftp_server_name">이름</string>
-    <string name="storage_edit_sftp_server_name_placeholder">호스트 이름 사용</string>
-    <string name="storage_edit_sftp_server_authentication_type">인증</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>비밀번호</item>
-        <item>공개 키</item>
+        <item>키</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">사용자 이름</string>
-    <string name="storage_edit_sftp_server_username_error_empty">사용자 이름을 입력하세요</string>
-    <string name="storage_edit_sftp_server_password">비밀번호</string>
     <string name="storage_edit_sftp_server_private_key">개인 키</string>
+    <string name="storage_edit_sftp_server_private_key_hint">개인 키 텍스트(“-----BEGIN”으로 시작합니다)를 붙여넣거나 오른쪽 아이콘으로 키 파일을 선택하세요.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">파일에서 키를 읽는 중…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">파일 열기</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">개인 키를 입력하세요</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">올바르지 않은 개인 키</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">파일을 읽을 수 없음</string>
     <string name="storage_edit_sftp_server_private_key_password">개인 키 비밀번호</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">비워둘 수 없음</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">키에 비밀번호가 없으면 비워 두세요.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">올바르지 않은 개인 키 비밀번호</string>
-    <string name="storage_edit_sftp_server_connect_and_add">연결 및 추가</string>
-    <string name="storage_edit_sftp_server_add">추가</string>
-    <string name="storage_add_lan_smb_server_loading">SMB 서버 검색 중…</string>
     <string name="storage_add_lan_smb_server_add">직접 추가</string>
-    <string name="storage_edit_smb_server_title_edit">SMB 서버 편집</string>
+    <string name="storage_add_lan_smb_server_add_summary">서버 주소를 직접 입력합니다</string>
+    <string name="storage_add_lan_smb_server_loading">SMB 서버를 검색하는 중… 최대 1분 정도 걸릴 수 있습니다.</string>
+    <string name="storage_add_lan_smb_server_empty">SMB 서버를 찾을 수 없습니다. 검색으로 모든 서버가 찾아지는 것은 아닙니다. Windows 10, 11 컴퓨터와 많은 NAS는 검색에 응답하지 않지만 연결은 할 수 있습니다. 이름이나 IP 주소로 서버를 직접 추가하세요.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">네트워크를 확인하고 다시 검색합니다</string>
+    <string name="storage_add_lan_smb_server_network_wifi">휴대전화가 Wi-Fi에 연결되어 있습니다. 이 네트워크(%1$s, 휴대전화 주소 %2$s)에서 서버를 검색합니다. 서버도 같은 네트워크에 연결되어 있어야 합니다.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">휴대전화가 케이블로 네트워크에 연결되어 있습니다. 이 네트워크(%1$s, 휴대전화 주소 %2$s)에서 서버를 검색합니다.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">휴대전화가 Wi-Fi에 연결되어 있고 VPN이 켜져 있습니다. VPN이 로컬 네트워크 주소는 거치지 않는 것으로 보여, Wi-Fi 네트워크(%1$s)에서 검색합니다.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">VPN이 켜져 있으며, 로컬 네트워크 주소로 가는 요청을 가로채고 있을 가능성이 높습니다. Wi-Fi에 있는 컴퓨터로 가는 요청이 VPN으로 들어가 컴퓨터에 닿지 않습니다. VPN 설정에서 로컬 네트워크 접근을 허용하거나(항목 이름은 “로컬 네트워크”, “LAN”, “로컬 주소 제외” 등일 수 있습니다) VPN을 끄고 “새로고침”을 누르세요. 그래도 검색은 계속합니다. VPN이 이런 요청을 통과시키는 경우도 있기 때문입니다.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">휴대전화가 지금 로컬 네트워크에 있지 않습니다. 인터넷은 모바일 네트워크로 연결되어 있으며, 집이나 사무실의 서버는 여기서 보이지 않습니다. 서버가 있는 Wi-Fi에 연결하고 “새로고침”을 누르세요. 인터넷 주소가 있는 서버는 직접 추가할 수 있습니다.</string>
+    <string name="storage_add_lan_smb_server_network_none">휴대전화가 어떤 네트워크에도 연결되어 있지 않습니다. 서버가 있는 Wi-Fi에 연결하고 “새로고침”을 누르세요.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">휴대전화가 직접 Wi-Fi를 공유하고 있는 것 같습니다. 핫스팟에 연결된 기기(%1$s) 중에서 검색합니다. 확실하게 알 수는 없습니다. 서버가 다른 네트워크에 있다면 휴대전화를 그 네트워크에 연결하고 “새로고침”을 누르세요.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">휴대전화가 어느 네트워크에 연결되어 있는지 확인하지 못했습니다. 휴대전화 주소(%1$s)를 기준으로 검색합니다. 찾지 못하는 서버가 있을 수 있습니다.</string>
+    <string name="storage_add_lan_smb_server_network_large">네트워크 %1$s은(는) 크기 때문에 휴대전화 주소 근처의 254개 주소에서만 검색합니다. 원하는 서버가 목록에 없으면 직접 추가하세요.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">개인 DNS가 켜져 있습니다(%1$s). 검색에는 영향을 주지 않지만, 직접 추가할 때 공유기만 아는 컴퓨터 이름(예: nas.lan)은 찾지 못할 수 있습니다. 그럴 때는 IP 주소를 입력하세요.</string>
     <string name="storage_edit_smb_server_title_add">SMB 서버 추가</string>
-    <string name="storage_edit_smb_server_host">호스트 이름</string>
-    <string name="storage_edit_smb_server_host_error_empty">호스트 이름을 입력하세요</string>
-    <string name="storage_edit_smb_server_host_error_invalid">올바르지 않은 호스트 이름</string>
-    <string name="storage_edit_smb_server_port">포트</string>
-    <string name="storage_edit_smb_server_port_error_invalid">올바르지 않은 포트</string>
-    <string name="storage_edit_smb_server_path">경로</string>
-    <string name="storage_edit_smb_server_path_placeholder">비워둘 수 있음</string>
-    <string name="storage_edit_smb_server_name">이름</string>
-    <string name="storage_edit_smb_server_name_placeholder">호스트 이름 사용</string>
-    <string name="storage_edit_smb_server_authentication_type">인증</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>비밀번호</item>
         <item>게스트</item>
         <item>익명</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">사용자 이름</string>
-    <string name="storage_edit_smb_server_username_error_empty">사용자 이름을 입력하세요</string>
-    <string name="storage_edit_smb_server_password">비밀번호</string>
+    <string name="storage_edit_smb_server_guest_hint">게스트로 로그인합니다. 컴퓨터에서 공유 폴더에 대한 게스트 접근이 켜져 있어야 합니다. 최근 Windows 버전에서는 보통 꺼져 있습니다.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">사용자 이름과 비밀번호 없이 접속합니다. 이를 허용하는 서버는 많지 않으며, Windows 컴퓨터는 아마 허용하지 않을 것입니다.</string>
     <string name="storage_edit_smb_server_domain">도메인</string>
-    <string name="storage_edit_smb_server_connect_and_add">연결 및 추가</string>
-    <string name="storage_edit_smb_server_add">추가</string>
-    <string name="storage_edit_webdav_server_title_edit">WebDAV 서버 편집</string>
+    <string name="storage_edit_smb_server_domain_hint">보통은 필요 없습니다. 컴퓨터가 Windows 도메인에 속해 있을 때만 입력하세요. 대체로 회사나 단체의 업무용 네트워크입니다.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Windows 컴퓨터라면: 네트워크가 “공용”으로 지정되어 있을 때는 공유 폴더 접근을 허용하지 않습니다. 컴퓨터에서 “설정 → 네트워크 및 인터넷”을 열어 네트워크를 개인용으로 바꾸세요.</string>
     <string name="storage_edit_webdav_server_title_add">WebDAV 서버 추가</string>
-    <string name="storage_edit_webdav_server_host">호스트 이름</string>
-    <string name="storage_edit_webdav_server_host_error_empty">호스트 이름을 입력하세요</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">올바르지 않은 호스트 이름</string>
-    <string name="storage_edit_webdav_server_port">포트</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">올바르지 않은 포트</string>
-    <string name="storage_edit_webdav_server_path">경로</string>
-    <string name="storage_edit_webdav_server_path_placeholder">비워둘 수 있음</string>
-    <string name="storage_edit_webdav_server_name">이름</string>
-    <string name="storage_edit_webdav_server_name_placeholder">호스트 이름 사용</string>
+    <string name="storage_edit_webdav_server_path_hint">WebDAV 서버의 폴더입니다. Nextcloud의 경우: /remote.php/dav/files/%1$s. “/”는 사이트의 시작 위치입니다.</string>
     <string name="storage_edit_webdav_server_protocol">프로토콜</string>
-    <string name="storage_edit_webdav_server_authentication_type">인증</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>비밀번호</item>
-        <item>액세스 토큰</item>
-        <item>없음</item>
+        <item>토큰</item>
+        <item>로그인 안 함</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">사용자 이름</string>
-    <string name="storage_edit_webdav_server_username_error_empty">사용자 이름을 입력하세요</string>
-    <string name="storage_edit_webdav_server_password">비밀번호</string>
     <string name="storage_edit_webdav_server_access_token">액세스 토큰</string>
+    <string name="storage_edit_webdav_server_access_token_hint">비밀번호 대신 서버가 발급하는 토큰입니다. Nextcloud에서는 보통 토큰이 아니라 앱 비밀번호가 필요하며, “비밀번호” 로그인으로 입력합니다.</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">액세스 토큰을 입력하세요</string>
-    <string name="storage_edit_webdav_server_connect_and_add">연결 및 추가</string>
-    <string name="storage_edit_webdav_server_add">추가</string>
+    <string name="storage_edit_webdav_server_none_hint">사용자 이름과 비밀번호 없이 접속합니다. 서버의 폴더가 모두에게 공개되어 있을 때 씁니다.</string>
 
     <string name="navigation_storage_subtitle_format">%2$s 중 %1$s 남음</string>
     <string name="navigation_add_storage">저장소 추가…</string>
@@ -845,6 +834,8 @@
         <item>루트 액세스만</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">압축 파일 이름 인코딩</string>
+    <string name="encoding_list_frequent">자주 쓰는 인코딩</string>
+    <string name="encoding_list_all">모든 인코딩</string>
     <string name="settings_open_apk_default_action_title">Android 패키지(APK)를 열 때 작업</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>설치</item>

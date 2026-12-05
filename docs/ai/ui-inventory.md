@@ -6,14 +6,14 @@
 
 | Группа | Кол-во |
 |---|---|
-| Activity | 20 + база `AppActivity` (`AboutActivity` удалена 2026-11-28: «О программе» — страница стека мест; `StorageListActivity` и 6 Activity окон хранилищ — 2026-12-05: страницы `StorageListPage`, `StoragePage`, `AddStoragePage`) |
-| Fragment полноэкранные | 10 (`SettingsFragment` удалён 2026-12-04: настройки — страница `SettingsPage` на Compose; `StorageListFragment` и 2 без UI — 2026-12-05) |
+| Activity | 15 + база `AppActivity` (`AboutActivity` удалена 2026-11-28: «О программе» — страница стека мест; `StorageListActivity` и 6 Activity окон хранилищ — 2026-12-05: страницы `StorageListPage`, `StoragePage`, `AddStoragePage`; 5 Activity форм серверов — 2026-12-05: страницы `FtpServerPage`, `SftpServerPage`, `SmbServerPage`, `WebDavServerPage`, `LanSmbServerListPage`) |
+| Fragment полноэкранные | 5 (`SettingsFragment` удалён 2026-12-04: настройки — страница `SettingsPage` на Compose; `StorageListFragment` и 2 без UI, 5 фрагментов форм серверов — 2026-12-05) |
 | PreferenceFragment | 2 + база |
 | DialogFragment | 9 + 1 база (4 окна хранилищ удалены 2026-12-05) |
 | Свои Preference | 8 |
-| Адаптеры | 3 + 5 баз в `ui/view/` |
+| Адаптеры | 2 + 4 базы в `ui/view/` |
 | Свои View и помощники в `ui/view/` | 33 + 5 на Compose в `ui/compose/` |
-| Разметка `res/` | layout 22, menu 2, XML настроек 1 |
+| Разметка `res/` | layout 12, menu 2, XML настроек 1 |
 
 Объём: Kotlin в пакете приложения — ~59 тыс. строк; пакеты с экранами (`filelist`, `storage`, `fileproperties`, `viewer`, `settings`, `navigation`, `ftpserver`, `about`) — ~17,5 тыс. вместе с ViewModel и моделями; `ui/` — ~4,3 тыс.; `layout`, `menu`, `xml` — ~4,6 тыс.
 
@@ -21,7 +21,7 @@
 
 Все наследуют `app/AppActivity` (`AppCompatActivity`). Объявлены в `AndroidManifest.xml`.
 
-### Экраны (12)
+### Экраны (7)
 
 Тема `Theme.MaterialFiles.Material3`, у просмотра картинок — `.Immersive`.
 
@@ -34,11 +34,8 @@
 | `StandardDirectoryListActivity` | `settings` | `StandardDirectoryListFragment` | настройки |
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
 | `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | меню; долгое нажатие на плитку в шторке |
-| `AddLanSmbServerActivity` | `storage` | `AddLanSmbServerFragment` | «Добавить хранилище» → SMB |
-| `EditSmbServerActivity` | `storage` | `EditSmbServerFragment` | добавление и правка SMB |
-| `EditFtpServerActivity` | `storage` | `EditFtpServerFragment` | добавление и правка FTP |
-| `EditSftpServerActivity` | `storage` | `EditSftpServerFragment` | добавление и правка SFTP |
-| `EditWebDavServerActivity` | `storage` | `EditWebDavServerFragment` | добавление и правка WebDAV |
+
+Формы серверов (FTP, SFTP, SMB, WebDAV) и поиск SMB в сети — страницы на Compose с 2026-12-05 ([compose.md](compose.md)).
 
 ### Хосты диалогов (5)
 
@@ -64,7 +61,7 @@
 
 ## Fragment
 
-### Полноэкранные (10)
+### Полноэкранные (5)
 
 Наследуют `androidx.fragment.app.Fragment`, разметка через ViewBinding.
 
@@ -75,11 +72,6 @@
 | `StandardDirectoryListFragment` | `settings` | `standard_directory_list_fragment` | обёртка над `StandardDirectoryListPreferenceFragment` |
 | `BookmarkDirectoryListFragment` | `settings` | `bookmark_directory_list_fragment` | перетаскивание (`advrecyclerview`) |
 | `FtpServerFragment` | `ftpserver` | `ftp_server_fragment` | обёртка над `FtpServerPreferenceFragment` |
-| `AddLanSmbServerFragment` | `storage` | `add_lan_smb_server_fragment` | поиск SMB в локальной сети |
-| `EditSmbServerFragment` | `storage` | `edit_smb_server_fragment` | |
-| `EditFtpServerFragment` | `storage` | `edit_ftp_server_fragment` | |
-| `EditSftpServerFragment` | `storage` | `edit_sftp_server_fragment` | |
-| `EditWebDavServerFragment` | `storage` | `edit_webdav_server_fragment` | |
 
 ### Настройки — PreferenceFragment (2)
 
@@ -152,19 +144,18 @@
 
 ## Адаптеры
 
-### Экранные (3)
+### Экранные (2)
 
-Список файлов, боковая панель, списки «Свойств» и хранилищ — на Compose, адаптеров у них нет.
+Список файлов, боковая панель, списки «Свойств», хранилищ и найденных SMB-серверов — на Compose, адаптеров у них нет.
 
 | Адаптер | Пакет | База | Где |
 |---|---|---|---|
 | `BookmarkDirectoryListAdapter` | `settings` | `SimpleAdapter` + `DraggableItemAdapter` | список закладок |
-| `LanSmbServerListAdapter` | `storage` | `SimpleAdapter` | найденные SMB-серверы |
 | `ImageViewerAdapter` | `viewer.image` | `SimpleAdapter` | страницы просмотра картинок |
 
-### Базы в `ui/view/` (5)
+### Базы в `ui/view/` (4)
 
-`SimpleAdapter`, `ListAdapter`, `StaticAdapter`, `UnfilteredArrayAdapter`, `ViewPagerAdapter`; к ним — `ListDiffer`.
+`SimpleAdapter`, `ListAdapter`, `StaticAdapter`, `ViewPagerAdapter`; к ним — `ListDiffer`. `UnfilteredArrayAdapter` (выпадающие списки форм серверов) удалён 2026-12-05.
 
 ## Свои View и помощники UI
 
@@ -175,10 +166,10 @@
 | Панели и прокрутка других экранов | `CoordinatorAppBarLayout`, `FitsSystemWindowsAppBarLayout`, `CoordinatorScrollingFrameLayout`, `CoordinatorScrollingLinearLayout`, `ScrollingViewOnApplyWindowInsetsListener` |
 | Fast scroll | `ThemedFastScroller` (текстовый редактор) |
 | Элементы списка | `CheckableFrameLayout`, `CheckableForegroundLinearLayout`, `AspectRatioImageView`, `DisabledAlphaImageView`, `AutoGoneTextView` |
-| Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` (диалоги хранилищ и закладок), `ScrollingChildEditText`, `FixLayoutSearchView`, `AllowSoftInputHackAlertDialogCustomView` |
+| Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` (диалог закладок), `ScrollingChildEditText`, `FixLayoutSearchView`, `AllowSoftInputHackAlertDialogCustomView` |
 | Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `ViewPagerTransformers` |
 
-Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание в списке закладок; у хранилищ — свой `ui/compose/MftlrsReorder.kt`), `subsampling-scale-image-view` и PhotoView (картинки), `preferencex`, `simplemenu-preference`, `insetter`, `swiperefreshlayout`. `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
+Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание в списке закладок; у хранилищ — свой `ui/compose/MftlrsReorder.kt`), `subsampling-scale-image-view` и PhotoView (картинки), `preferencex`, `simplemenu-preference`, `insetter` (`swiperefreshlayout` убран 2026-12-05 вместе с поиском SMB на Views). `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
 
 ## Прочий UI вне экранов
 
@@ -193,6 +184,6 @@
 
 | Папка | Кол-во | Что |
 |---|---|---|
-| `res/layout/` | 22 | экраны, диалоги, элементы списков; у главного экрана, «Свойств», настроек и страниц хранилищ разметки нет |
+| `res/layout/` | 12 | экраны, диалоги, элементы списков; у главного экрана, «Свойств», настроек, страниц хранилищ и форм серверов разметки нет |
 | `res/menu/` | 2 | `text_editor`, `image_viewer`; меню главного экрана — на Compose |
 | `res/xml/` | 1 настроек | `ftp_server.xml`; ещё `shortcuts.xml`, `netework_security_config.xml` |

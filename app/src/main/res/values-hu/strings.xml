@@ -682,112 +682,101 @@
     <string name="storage_remove_note">Maguk a fájlok nem törlődnek – csak a bejegyzés tűnik el a tárolók listájából.</string>
     <string name="reorder_move_up">Mozgatás feljebb</string>
     <string name="reorder_move_down">Mozgatás lejjebb</string>
-    <string name="storage_edit_ftp_server_title_edit">FTP-kiszolgáló szerkesztése</string>
+    <string name="storage_edit_server_connecting">Kapcsolódás…</string>
+    <string name="storage_edit_server_connect_error">Nem sikerült kapcsolódni</string>
+    <string name="storage_edit_server_connect_and_add">Kapcsolódás és hozzáadás</string>
+    <string name="storage_edit_server_add">Hozzáadás ellenőrzés nélkül</string>
+    <string name="storage_edit_server_cancel">Mégse</string>
+    <string name="storage_edit_server_name">Kiszolgáló neve</string>
+    <string name="storage_edit_server_host">Kiszolgáló címe</string>
+    <string name="storage_edit_server_host_error_empty">Adja meg a kiszolgáló címét</string>
+    <string name="storage_edit_server_host_error_invalid">Érvénytelen kiszolgálócím</string>
+    <string name="storage_edit_server_port">Port</string>
+    <string name="storage_edit_server_port_error_invalid">Érvénytelen port</string>
+    <string name="storage_edit_server_path">Útvonal a kiszolgálón</string>
+    <string name="storage_edit_server_authentication">Bejelentkezés</string>
+    <string name="storage_edit_server_username">Felhasználónév</string>
+    <string name="storage_edit_server_username_error_empty">Adjon meg egy felhasználónevet</string>
+    <string name="storage_edit_server_password">Jelszó</string>
+    <string name="storage_edit_server_error_not_found">Nem található a(z) „%1$s” kiszolgáló. Ellenőrizze, nincs-e elírás. Ha ez egy számítógép neve, valószínűleg a telefon nincs ugyanazon a hálózaton, mint a kiszolgáló, vagy a router nem ismeri a nevet — próbálja meg az IP-címet megadni.</string>
+    <string name="storage_edit_server_error_refused">A(z) %1$s számítógép válaszolt, de nem fogad kapcsolatokat a(z) %2$d porton. Valószínűleg ki van kapcsolva rajta a(z) %3$s szolgáltatás, vagy a portot tűzfal blokkolja. Ellenőrizze a portot és a kiszolgáló beállításait.</string>
+    <string name="storage_edit_server_error_no_response">A(z) %1$s kiszolgáló nem válaszolt. Valószínűleg a számítógép ki van kapcsolva, másik hálózaton van, vagy tűzfal blokkolja, de az ok más is lehet.</string>
+    <string name="storage_edit_server_error_authentication">A kiszolgáló nem fogadta el a bejelentkezést. Ellenőrizze a felhasználónevet és a jelszót; az is előfordul, hogy a felhasználónak nincs hozzáférése ehhez a mappához.</string>
+    <string name="storage_edit_server_error_no_folder">A kapcsolat létrejött, de a(z) „%1$s” mappát nem sikerült megnyitni: nem létezik a kiszolgálón, vagy nincs hozzáférés hozzá. Ellenőrizze a kiszolgálón lévő útvonalat.</string>
+    <string name="storage_edit_server_error_certificate">Nem sikerült biztonságos kapcsolatot létesíteni: a kiszolgáló tanúsítványa nem felelt meg az ellenőrzésen. Ez előfordul az önaláírt tanúsítványt használó otthoni kiszolgálóknál, vagy ha a tanúsítvány lejárt.</string>
+    <string name="storage_edit_server_error_outside_network">A(z) %1$s cím nem abban a hálózatban van, amelyhez a telefon most csatlakozik (%2$s). Valószínűleg a telefon más Wi-Fi-hálózatra csatlakozik, mint a kiszolgáló. De a kiszolgáló a routeren keresztül is elérhető lehet — akkor az ok más.</string>
+    <string name="storage_edit_server_error_vpn">A VPN be van kapcsolva, és a kiszolgálóhoz küldött kérés valószínűleg a helyi hálózat helyett abba ment. Engedélyezze a helyi hálózat elérését a VPN beállításaiban, vagy kapcsolja ki a VPN-t, és próbálja újra.</string>
+    <string name="storage_edit_server_error_private_dns">A privát DNS be van kapcsolva (%1$s): a helyi hálózat azon nevei, amelyeket csak a router ismer, nem oldhatók fel rajta keresztül. Adja meg a kiszolgáló IP-címét.</string>
+    <string name="storage_edit_server_error_reason">A rendszer válasza: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">FTP-kiszolgáló hozzáadása</string>
-    <string name="storage_edit_ftp_server_host">Gépnév</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Gépnév megadása</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Érvénytelen gépnév</string>
-    <string name="storage_edit_ftp_server_port">Port</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Érvénytelen port</string>
-    <string name="storage_edit_ftp_server_path">Útvonal</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Üresen hagyható</string>
-    <string name="storage_edit_ftp_server_name">Név</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Gépnév használata</string>
     <string name="storage_edit_ftp_server_protocol">Protokoll</string>
-    <string name="storage_edit_ftp_server_authentication_type">Hitelesítés</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Jelszó</item>
         <item>Névtelen</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Felhasználónév</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Felhasználónév megadása</string>
-    <string name="storage_edit_ftp_server_password">Jelszó</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Bejelentkezés jelszó nélkül, anonymous néven. Csak akkor működik, ha a kiszolgáló engedélyezi a névtelen hozzáférést.</string>
+    <string name="storage_edit_ftp_server_advanced">Speciális</string>
     <string name="storage_edit_ftp_server_mode">Átviteli mód</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Aktív</item>
         <item>Passzív</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">A passzív szinte mindig működik. Az aktívat csak akkor válassza, ha a passzív nem működik: abban a kiszolgáló maga csatlakozik a telefonhoz, ezt pedig a router vagy a mobilhálózat általában akadályozza.</string>
     <string name="storage_edit_ftp_server_encoding">Kódolás</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Hozzáadás és csatlakozás</string>
-    <string name="storage_edit_ftp_server_add">Hozzáadás</string>
-    <string name="storage_edit_sftp_server_title_edit">SFTP-kiszolgáló szerkesztése</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Így írja a kiszolgáló a fájlneveket. Ha a nevek értelmetlen karakterekként jelennek meg, próbáljon másikat — a régi kiszolgálók gyakran a nyelvük régi kódolását használják, pl. a windows-1250-et a magyar ékezetes betűkhöz.</string>
     <string name="storage_edit_sftp_server_title_add">SFTP-kiszolgáló hozzáadása</string>
-    <string name="storage_edit_sftp_server_host">Gépnév</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Adjon meg egy gépnevet</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Érvénytelen gépnév</string>
-    <string name="storage_edit_sftp_server_port">Port</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Érvénytelen port</string>
-    <string name="storage_edit_sftp_server_path">Útvonal</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Üresen hagyható</string>
-    <string name="storage_edit_sftp_server_name">Név</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Gépnév használata</string>
-    <string name="storage_edit_sftp_server_authentication_type">Hitelesítés</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Jelszó</item>
-        <item>Nyilvános kulcs</item>
+        <item>Kulcs</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Felhasználónév</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Adjon meg egy felhasználónevet</string>
-    <string name="storage_edit_sftp_server_password">Jelszó</string>
     <string name="storage_edit_sftp_server_private_key">Privát kulcs</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Illessze be a privát kulcs szövegét („-----BEGIN” kezdetű), vagy válasszon kulcsfájlt a jobb oldali ikonnal.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">A kulcs beolvasása a fájlból…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Fájl megnyitása</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Adjon meg egy privát kulcsot</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Érvénytelen privát kulcs</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">A fájl nem olvasható</string>
     <string name="storage_edit_sftp_server_private_key_password">Privát kulcs jelszava</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Üresen hagyható</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Ha a kulcsnak nincs jelszava, hagyja üresen.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Privát kulcs jelszava érvénytelen</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Kapcsolódás és hozzáadás</string>
-    <string name="storage_edit_sftp_server_add">Hozzáadása</string>
-    <string name="storage_add_lan_smb_server_loading">SMB-kiszolgálók keresése…</string>
     <string name="storage_add_lan_smb_server_add">Hozzáadás kézzel</string>
-    <string name="storage_edit_smb_server_title_edit">SMB-kiszolgáló szerkesztése</string>
+    <string name="storage_add_lan_smb_server_add_summary">A kiszolgáló címének megadása kézzel</string>
+    <string name="storage_add_lan_smb_server_loading">SMB-kiszolgálók keresése… Ez akár egy percig is eltarthat.</string>
+    <string name="storage_add_lan_smb_server_empty">Nem található SMB-kiszolgáló. A keresés nem talál meg mindenkit: a Windows 10-es és 11-es számítógépek és sok NAS nem válaszol rá, bár csatlakozni hozzájuk lehet. Adja hozzá a kiszolgálót kézzel, név vagy IP-cím alapján.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">A hálózat ellenőrzése és új keresés</string>
+    <string name="storage_add_lan_smb_server_network_wifi">A telefon Wi-Fi-re csatlakozik. Kiszolgálók keresése ezen a hálózaton — %1$s, a telefon címe: %2$s. A kiszolgálónak ugyanarra a hálózatra kell csatlakoznia.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">A telefon kábellel csatlakozik a hálózathoz. Kiszolgálók keresése ezen a hálózaton — %1$s, a telefon címe: %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">A telefon Wi-Fi-re csatlakozik, a VPN be van kapcsolva. A VPN úgy tűnik, kihagyja a helyi hálózat címeit, ezért a Wi-Fi-hálózatban keresünk — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">A VPN be van kapcsolva, és valószínűleg elfogja a helyi hálózat címeit: a Wi-Fi-hálózaton lévő számítógépekhez küldött kérések a VPN-be kerülnek, és nem érnek el hozzájuk. Engedélyezze a helyi hálózat elérését a VPN beállításaiban (a beállítás neve lehet „Helyi hálózat”, „LAN” vagy „Helyi címek kizárása”), vagy kapcsolja ki a VPN-t, és koppintson a „Frissítés” gombra. Így is keresünk — előfordul, hogy a VPN átengedi az ilyen kéréseket.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">A telefon most nincs helyi hálózaton: az internet a mobilhálózaton keresztül megy, és az otthoni vagy irodai kiszolgálók onnan nem láthatók. Csatlakozzon ahhoz a Wi-Fi-hálózathoz, amelyen a kiszolgáló van, és koppintson a „Frissítés” gombra. Az internetes címmel rendelkező kiszolgáló kézzel hozzáadható.</string>
+    <string name="storage_add_lan_smb_server_network_none">A telefon nincs hálózatra csatlakoztatva. Csatlakozzon ahhoz a Wi-Fi-hálózathoz, amelyen a kiszolgáló van, és koppintson a „Frissítés” gombra.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Úgy tűnik, a telefon maga osztja meg a Wi-Fi-t. Keresés a hozzáférési pontjára csatlakozott eszközök között — %1$s. Biztosan nem állapítható meg: ha a kiszolgáló másik hálózaton van, csatlakoztassa hozzá a telefont, és koppintson a „Frissítés” gombra.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Nem sikerült megállapítani, melyik hálózatra csatlakozik a telefon. Keresés a telefon címe alapján: %1$s — lehet, hogy nem minden kiszolgáló található meg.</string>
+    <string name="storage_add_lan_smb_server_network_large">A(z) %1$s hálózat nagy — csak a telefonhoz közeli 254 cím között keresünk. Ha a keresett kiszolgáló nincs a listában, adja hozzá kézzel.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">A privát DNS be van kapcsolva (%1$s). A keresést nem érinti, de kézi hozzáadáskor azok a számítógépnevek, amelyeket csak a router ismer (pl. nas.lan), lehet, hogy nem találhatók — adja meg az IP-címet.</string>
     <string name="storage_edit_smb_server_title_add">SMB-kiszolgáló hozzáadása</string>
-    <string name="storage_edit_smb_server_host">Gépnév</string>
-    <string name="storage_edit_smb_server_host_error_empty">Adjon meg egy gépnevet</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Érvénytelen gépnév</string>
-    <string name="storage_edit_smb_server_port">Port</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Érvénytelen port</string>
-    <string name="storage_edit_smb_server_path">Útvonal</string>
-    <string name="storage_edit_smb_server_path_placeholder">Üresen hagyható</string>
-    <string name="storage_edit_smb_server_name">Név</string>
-    <string name="storage_edit_smb_server_name_placeholder">Gépnév használata</string>
-    <string name="storage_edit_smb_server_authentication_type">Hitelesítés</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Jelszó</item>
         <item>Vendég</item>
         <item>Névtelen</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Felhasználónév</string>
-    <string name="storage_edit_smb_server_username_error_empty">Adjon meg egy felhasználónevet</string>
-    <string name="storage_edit_smb_server_password">Jelszót</string>
+    <string name="storage_edit_smb_server_guest_hint">Bejelentkezés vendégként — ha a számítógépen be van kapcsolva a vendég hozzáférés a megosztott mappákhoz. A Windows újabb verzióiban ez általában ki van kapcsolva.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Felhasználónév és jelszó nélkül. Kevés kiszolgáló engedi ezt; egy Windows számítógép valószínűleg nem.</string>
     <string name="storage_edit_smb_server_domain">Domain</string>
-    <string name="storage_edit_smb_server_connect_and_add">Kapcsolódás és hozzáadás</string>
-    <string name="storage_edit_smb_server_add">Hozzáadás</string>
-    <string name="storage_edit_webdav_server_title_edit">WebDAV kiszolgáló szerkesztése</string>
+    <string name="storage_edit_smb_server_domain_hint">Általában nem szükséges. Csak akkor töltse ki, ha a számítógép egy Windows-domain tagja — általában ez egy szervezet munkahelyi hálózata.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Ha ez egy Windows számítógép: nem enged hozzáférést a megosztott mappákhoz, ha a hálózata nyilvánosként van megjelölve. A számítógépen nyissa meg a Beállítások → Hálózat és internet részt, és állítsa a hálózatot magánjellegűre.</string>
     <string name="storage_edit_webdav_server_title_add">WebDAV kiszolgáló hozzáadása</string>
-    <string name="storage_edit_webdav_server_host">Állomásnév</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Írj be egy állomásnevet</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Érvénytelen állomásnév</string>
-    <string name="storage_edit_webdav_server_port">Port</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Érvénytelen port</string>
-    <string name="storage_edit_webdav_server_path">Útvonal</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Üresen hagyható</string>
-    <string name="storage_edit_webdav_server_name">Név</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Állomásnév használata</string>
+    <string name="storage_edit_webdav_server_path_hint">A WebDAV-kiszolgálón lévő mappa. Nextcloud esetén — /remote.php/dav/files/%1$s. A „/” a webhely eleje.</string>
     <string name="storage_edit_webdav_server_protocol">Protokoll</string>
-    <string name="storage_edit_webdav_server_authentication_type">Hitelesítés</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Jelszó</item>
-        <item>Hozzáférési token</item>
-        <item>Nincs</item>
+        <item>Token</item>
+        <item>Nincs bejelentkezés</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Felhasználónév</string>
-    <string name="storage_edit_webdav_server_username_error_empty">Adj meg egy felhasználónevet</string>
-    <string name="storage_edit_webdav_server_password">Jelszó</string>
     <string name="storage_edit_webdav_server_access_token">Hozzáférési token</string>
-    <string name="storage_edit_webdav_server_access_token_error_empty">Hozzáférési token megadása</string>
-    <string name="storage_edit_webdav_server_connect_and_add">Csatlakozás és hozzáadás</string>
-    <string name="storage_edit_webdav_server_add">Hozzáadás</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Jelszó helyett a kiszolgáló által kiadott token. Nextcloudhoz általában nem token, hanem alkalmazásjelszó kell — ezt a „Jelszó” bejelentkezésnél kell megadni.</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Adja meg a hozzáférési tokent</string>
+    <string name="storage_edit_webdav_server_none_hint">Felhasználónév és jelszó nélkül — ha a kiszolgálón lévő mappa mindenki számára nyitott.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s szabad ennyiből: %2$s</string>
     <string name="navigation_add_storage">Tároló hozzáadása…</string>
@@ -875,6 +864,8 @@
         <item>Csak root hozzéférés</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Archívum fájlnévkódolása</string>
+    <string name="encoding_list_frequent">Gyakoriak</string>
+    <string name="encoding_list_all">Minden kódolás</string>
     <string name="settings_open_apk_default_action_title">Androidos csomag megnyitása</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Telepítés</item>

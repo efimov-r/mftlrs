@@ -603,84 +603,101 @@
     <string name="storage_remove_note">Dosyaların kendisi silinmeyecek — yalnızca depolama listesindeki kayıt kaldırılır.</string>
     <string name="reorder_move_up">Yukarı taşı</string>
     <string name="reorder_move_down">Aşağı taşı</string>
-    <string name="storage_edit_ftp_server_title_edit">FTP sunucuyu düzenle</string>
-    <string name="storage_edit_ftp_server_title_add">FTP sunucu ekle</string>
-    <string name="storage_edit_ftp_server_host">Cihaz adı</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Cihaz adı gir</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Geçersiz cihaz adı</string>
-    <string name="storage_edit_ftp_server_port">Bağlantı noktası</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Geçersiz bağlantı noktası</string>
-    <string name="storage_edit_ftp_server_path">Yol</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Boş bırakılabilir</string>
-    <string name="storage_edit_ftp_server_name">İsim</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Cihaz adını kullan</string>
+    <string name="storage_edit_server_connecting">Bağlanılıyor…</string>
+    <string name="storage_edit_server_connect_error">Bağlanılamadı</string>
+    <string name="storage_edit_server_connect_and_add">Bağlan ve ekle</string>
+    <string name="storage_edit_server_add">Kontrol etmeden ekle</string>
+    <string name="storage_edit_server_cancel">İptal</string>
+    <string name="storage_edit_server_name">Sunucu adı</string>
+    <string name="storage_edit_server_host">Sunucu adresi</string>
+    <string name="storage_edit_server_host_error_empty">Sunucu adresini gir</string>
+    <string name="storage_edit_server_host_error_invalid">Geçersiz sunucu adresi</string>
+    <string name="storage_edit_server_port">Port</string>
+    <string name="storage_edit_server_port_error_invalid">Geçersiz port</string>
+    <string name="storage_edit_server_path">Sunucudaki yol</string>
+    <string name="storage_edit_server_authentication">Oturum açma</string>
+    <string name="storage_edit_server_username">Kullanıcı adı</string>
+    <string name="storage_edit_server_username_error_empty">Bir kullanıcı adı gir</string>
+    <string name="storage_edit_server_password">Parola</string>
+    <string name="storage_edit_server_error_not_found">“%1$s” sunucusu bulunamadı. Yazım hatası olup olmadığını kontrol edin. Bu bir bilgisayar adıysa büyük olasılıkla telefon sunucuyla aynı ağda değil ya da yönlendirici bu adı bilmiyor — IP adresini girmeyi deneyin.</string>
+    <string name="storage_edit_server_error_refused">%1$s bilgisayarı yanıt verdi ama %2$d numaralı portta bağlantı kabul etmiyor. Büyük olasılıkla üzerinde %3$s kapalı ya da port güvenlik duvarı tarafından engelleniyor. Portu ve sunucu ayarlarını kontrol edin.</string>
+    <string name="storage_edit_server_error_no_response">%1$s sunucusu yanıt vermedi. Büyük olasılıkla bilgisayar kapalı, başka bir ağda ya da güvenlik duvarının arkasında, ancak neden başka da olabilir.</string>
+    <string name="storage_edit_server_error_authentication">Sunucu girişi kabul etmedi. Kullanıcı adını ve parolayı kontrol edin; ayrıca kullanıcının bu klasöre erişiminin olmaması da mümkündür.</string>
+    <string name="storage_edit_server_error_no_folder">Bağlantı kuruldu ama “%1$s” klasörü açılamadı: sunucuda yok ya da erişim izni yok. Sunucudaki yolu kontrol edin.</string>
+    <string name="storage_edit_server_error_certificate">Güvenli bağlantı kurulamadı: sunucu sertifikası doğrulamadan geçemedi. Bu, kendinden imzalı sertifika kullanan ev sunucularında veya sertifikanın süresi dolduğunda olur.</string>
+    <string name="storage_edit_server_error_outside_network">%1$s adresi telefonun şu an bağlı olduğu ağda (%2$s) değil. Büyük olasılıkla telefon, sunucudan farklı bir Wi-Fi ağına bağlı. Ancak sunucuya yönlendirici üzerinden de ulaşılabilir; o durumda neden başkadır.</string>
+    <string name="storage_edit_server_error_vpn">VPN açık ve sunucuya giden istek büyük olasılıkla yerel ağa değil VPN\'e gitti. VPN ayarlarında yerel ağa erişime izin verin ya da VPN\'i kapatıp tekrar deneyin.</string>
+    <string name="storage_edit_server_error_private_dns">Özel DNS açık (%1$s): yalnızca yönlendiricinin bildiği yerel ağ adları bu yolla bulunamaz. Sunucunun IP adresini girin.</string>
+    <string name="storage_edit_server_error_reason">Sistem yanıtı: %1$s</string>
+    <string name="storage_edit_ftp_server_title_add">FTP sunucusu ekle</string>
     <string name="storage_edit_ftp_server_protocol">Protokol</string>
-    <string name="storage_edit_ftp_server_authentication_type">Doğrulama</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Parola</item>
         <item>Anonim</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Kullanıcı adı</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Bir kullanıcı adı gir</string>
-    <string name="storage_edit_ftp_server_password">Parola</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Parolasız, anonymous adıyla giriş. Yalnızca sunucu anonim erişime izin veriyorsa çalışır.</string>
+    <string name="storage_edit_ftp_server_advanced">Gelişmiş</string>
     <string name="storage_edit_ftp_server_mode">Mod</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Aktif</item>
         <item>Pasif</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">Pasif mod neredeyse her zaman çalışır. Aktif modu yalnızca pasif mod çalışmazsa seçin: bu modda sunucu telefona kendisi bağlanır ve yönlendirici ya da mobil ağ genellikle buna engel olur.</string>
     <string name="storage_edit_ftp_server_encoding">Kodlama</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Bağlan ve ekle</string>
-    <string name="storage_edit_ftp_server_add">Ekle</string>
-    <string name="storage_edit_sftp_server_title_edit">SFTP sunucusunu düzenle</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Sunucunun dosya adlarını nasıl yazdığı. Adlar anlamsız karakterlerle görünüyorsa başka bir kodlama deneyin — eski sunucular çoğu zaman dillerinin eski kodlamasını kullanır, örneğin Türkçe için windows-1254 ya da Çince için GBK.</string>
     <string name="storage_edit_sftp_server_title_add">SFTP sunucusu ekle</string>
-    <string name="storage_edit_sftp_server_host">Hostname</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Hostname gir</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Geçersiz cihaz adı</string>
-    <string name="storage_edit_sftp_server_port">Port</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Geçersiz port</string>
-    <string name="storage_edit_sftp_server_path">Yol</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Boş bırakılabilir</string>
-    <string name="storage_edit_sftp_server_name">Ad</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Hostname`i kullan</string>
-    <string name="storage_edit_sftp_server_authentication_type">Doğrulama</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Şifre</item>
-        <item>Genel anahtar</item>
+        <item>Parola</item>
+        <item>Anahtar</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Kullanıcı adı</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Bir kullanıcı adı gir</string>
-    <string name="storage_edit_sftp_server_password">Şifre</string>
     <string name="storage_edit_sftp_server_private_key">Özel anahtar</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Özel anahtarın metnini yapıştırın (“-----BEGIN” ile başlar) ya da sağdaki simgeyle bir anahtar dosyası seçin.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Anahtar dosyadan okunuyor…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Dosya aç</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Bir özel anahtar gir</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Geçersiz özel anahtar</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Bağlan ve ekle</string>
-    <string name="storage_edit_sftp_server_add">Ekle</string>
-    <string name="storage_add_lan_smb_server_loading">SMB sunucuları aranıyor…</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Dosya okunamadı</string>
+    <string name="storage_edit_sftp_server_private_key_password">Özel anahtar parolası</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Anahtarın parolası yoksa burayı boş bırakın.</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Geçersiz özel anahtar parolası</string>
     <string name="storage_add_lan_smb_server_add">Elle ekle</string>
-    <string name="storage_edit_smb_server_title_edit">SMB sunucusunu düzenle</string>
+    <string name="storage_add_lan_smb_server_add_summary">Sunucu adresini kendiniz girin</string>
+    <string name="storage_add_lan_smb_server_loading">SMB sunucuları aranıyor… Bu bir dakikaya kadar sürebilir.</string>
+    <string name="storage_add_lan_smb_server_empty">SMB sunucusu bulunamadı. Arama herkesi bulamaz: Windows 10 ve 11 bilgisayarlar ile birçok NAS aramaya yanıt vermez, ancak onlara bağlanabilirsiniz. Sunucuyu ad ya da IP adresiyle elle ekleyin.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Ağı kontrol et ve yeniden ara</string>
+    <string name="storage_add_lan_smb_server_network_wifi">Telefon Wi-Fi\'ye bağlı. Bu ağdaki sunucular aranıyor — %1$s, telefon adresi %2$s. Sunucunun aynı ağa bağlı olması gerekir.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">Telefon ağa kabloyla bağlı. Bu ağdaki sunucular aranıyor — %1$s, telefon adresi %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">Telefon Wi-Fi\'ye bağlı, VPN açık. VPN yerel ağ adreslerini kendi dışında bırakıyor gibi görünüyor, bu yüzden Wi-Fi ağında aranıyor — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">VPN açık ve büyük olasılıkla yerel ağ adreslerini yakalıyor: Wi-Fi ağınızdaki bilgisayarlara giden istekler VPN\'e gidiyor ve onlara ulaşmıyor. VPN ayarlarında yerel ağa erişime izin verin (seçenek “Yerel ağ”, “LAN” veya “Yerel adresleri hariç tut” adıyla geçebilir) ya da VPN\'i kapatıp “Yenile”ye dokunun. Arama yine de yapılıyor — VPN bazen bu tür istekleri geçirir.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">Telefon şu an yerel bir ağda değil: internet mobil ağ üzerinden gidiyor ve evdeki ya da ofisteki sunucular buradan görünmez. Sunucunun bulunduğu Wi-Fi\'ye bağlanın ve “Yenile”ye dokunun. İnternet adresi olan bir sunucu elle eklenebilir.</string>
+    <string name="storage_add_lan_smb_server_network_none">Telefon hiçbir ağa bağlı değil. Sunucunun bulunduğu Wi-Fi\'ye bağlanın ve “Yenile”ye dokunun.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Telefon Wi-Fi\'yi kendisi paylaşıyor gibi görünüyor. Erişim noktasına bağlı cihazlar arasında aranıyor — %1$s. Bu kesin olarak bilinemez: sunucu başka bir ağdaysa telefonu o ağa bağlayın ve “Yenile”ye dokunun.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Telefonun hangi ağa bağlı olduğu belirlenemedi. Telefon adresine (%1$s) göre aranıyor — tüm sunucular bulunmayabilir.</string>
+    <string name="storage_add_lan_smb_server_network_large">%1$s ağı büyük — yalnızca telefonun yakınındaki 254 adres arasında aranıyor. Aradığınız sunucu listede yoksa elle ekleyin.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">Özel DNS açık (%1$s). Aramayı etkilemez, ancak elle eklerken yalnızca yönlendiricinin bildiği bilgisayar adları (örneğin nas.lan) bulunamayabilir — IP adresini girin.</string>
     <string name="storage_edit_smb_server_title_add">SMB sunucusu ekle</string>
-    <string name="storage_edit_smb_server_host">Hostname</string>
-    <string name="storage_edit_smb_server_host_error_empty">Hostname gir</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Geçersiz cihaz adı</string>
-    <string name="storage_edit_smb_server_port">Port</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Geçersiz port</string>
-    <string name="storage_edit_smb_server_path">Yol</string>
-    <string name="storage_edit_smb_server_path_placeholder">Boş bırakılabilir</string>
-    <string name="storage_edit_smb_server_name">İsim</string>
-    <string name="storage_edit_smb_server_name_placeholder">Hostname kullan</string>
-    <string name="storage_edit_smb_server_authentication_type">Yetkilendirme</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
-        <item>Şifre</item>
+        <item>Parola</item>
         <item>Misafir</item>
         <item>Anonim</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Kullanıcı adı</string>
-    <string name="storage_edit_smb_server_username_error_empty">Bir kullanıcı adı gir</string>
-    <string name="storage_edit_smb_server_password">Şifre</string>
+    <string name="storage_edit_smb_server_guest_hint">Misafir olarak giriş — bilgisayarda paylaşılan klasörlere misafir erişimi açıksa. Windows\'un yeni sürümlerinde genellikle kapalıdır.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Kullanıcı adı ve parola olmadan. Bunu çok az sunucu kabul eder; Windows bilgisayar büyük olasılıkla kabul etmez.</string>
     <string name="storage_edit_smb_server_domain">Alan adı</string>
-    <string name="storage_edit_smb_server_connect_and_add">Bağlan ve ekle</string>
-    <string name="storage_edit_smb_server_add">Ekle</string>
+    <string name="storage_edit_smb_server_domain_hint">Genellikle gerekmez. Yalnızca bilgisayar bir Windows etki alanındaysa doldurun — bu, kural olarak bir kurumun iş ağıdır.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Windows bilgisayarsa: ağı herkese açık olarak işaretlenmişse paylaşılan klasörlere kimseyi almaz. Bilgisayarda “Ayarlar → Ağ ve İnternet” bölümünü açıp ağı özel yapın.</string>
+    <string name="storage_edit_webdav_server_title_add">WebDAV sunucusu ekle</string>
+    <string name="storage_edit_webdav_server_path_hint">WebDAV sunucusundaki klasör. Nextcloud için — /remote.php/dav/files/%1$s. “/” sitenin başlangıcıdır.</string>
+    <string name="storage_edit_webdav_server_protocol">Protokol</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Parola</item>
+        <item>Belirteç</item>
+        <item>Oturum açmadan</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_access_token">Erişim belirteci</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Sunucunun parola yerine verdiği bir belirteç. Nextcloud için genellikle belirteç değil, uygulama parolası gerekir — o, “Parola” seçeneğiyle girilir.</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Bir erişim belirteci gir</string>
+    <string name="storage_edit_webdav_server_none_hint">Kullanıcı adı ve parola olmadan — sunucudaki klasör herkese açıksa.</string>
     <string name="navigation_storage_subtitle_format">%2$s alandan %1$s boş</string>
     <string name="navigation_add_storage">Depolama ekle…</string>
     <string name="navigation_standard_directory_alarms">Alarmlar</string>
@@ -758,6 +775,8 @@
         <item>Yalnızca kök erişimi</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Arşiv dosya adı kodlaması</string>
+    <string name="encoding_list_frequent">Sık kullanılanlar</string>
+    <string name="encoding_list_all">Tüm kodlamalar</string>
     <string name="settings_open_apk_default_action_title">Android paketini aç</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Yükle</item>

@@ -69,7 +69,6 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.isMounted
-import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 
 private val FIELD_TOP_PADDING = 8.dp
@@ -79,9 +78,10 @@ private val CONFIRM_BOTTOM_PADDING = 16.dp
 private val CONFIRM_CARD_PADDING = 16.dp
 private val CONFIRM_TEXT_BOTTOM_PADDING = 8.dp // с отступом MftlrsChoice до кнопок — 16 dp
 
-// Хранилище — страница поверх списка «Хранилища» или панели мест (карандаш): имя, путь или адрес, «Показывать в
-// панели мест», у серверов — прежняя форма подключения, у добавленных — «Удалить» с подтверждением на месте. Всё
-// применяется сразу, как в остальных настройках. Хранилища нет (удалено) — страница уходит сама
+// Хранилище — страница поверх списка «Хранилища» или панели мест (карандаш): имя, путь (у серверов вместо адреса —
+// «Параметры подключения» с адресом под ним, тап — страница формы), «Показывать в панели мест», у добавленных —
+// «Удалить» с подтверждением на месте. Всё применяется сразу, как в остальных настройках. Хранилища нет (удалено) —
+// страница уходит сама
 @Parcelize
 internal data class StoragePage(private val storageId: Long) : MftlrsPage {
     @Composable
@@ -135,7 +135,7 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
                 nameField = nameField,
                 isRemoveConfirming = isInlineConfirming,
                 onVisibleChange = { Storages.replace(storage.withSettings(storage.customName, it)) },
-                onConnectionSettings = { storage.createConnectionSettingsIntent()?.let { context.startActivitySafe(it) } },
+                onConnectionSettings = { connectionSettingsPage(storage)?.let { open(it) } },
                 // Подтверждение на месте — только в узком окне; в широком — страница-вопрос в том же диалоге
                 onRemoveClick = {
                     if (isWide) open(RemoveStoragePage(storageId)) else isRemoveConfirming = !isRemoveConfirming
@@ -180,7 +180,7 @@ private fun storagePageState(
         } else {
             volumes.joinToString("\n") { "${it.getDescription(context)} — ${it.pathCompat}" }
         }
-        else -> storageAddress(storage, context)
+        else -> storageAddress(storage)
     }
     return StoragePageState(
         name = storage.getName(context),
@@ -190,23 +190,32 @@ private fun storagePageState(
         accessText = access?.let { androidAppDirectoryAccessText(it) },
         isVisible = storage.isVisible,
         isVisibleWhenConnected = storage is ExternalStorageVolumes,
-        hasConnectionSettings = storage.createConnectionSettingsIntent() != null,
+        hasConnectionSettings = connectionSettingsPage(storage) != null,
         isRemovable = storage.isRemovable,
     )
 }
 
-// Путь или адрес хранилища: у серверов — с протоколом («SFTP · user@host»), у папки через системный выбор — путь тома
-// или адрес провайдера
-internal fun storageAddress(storage: Storage, context: Context): String {
-    val protocol = when (storage) {
-        is FtpServer -> storage.authority.protocol.name
-        is SftpServer -> "SFTP"
-        is SmbServer -> "SMB"
-        is WebDavServer -> "WebDAV"
+// Форма параметров подключения сервера; не сервер — null
+private fun connectionSettingsPage(storage: Storage): MftlrsPage? =
+    when (storage) {
+        is FtpServer -> FtpServerPage(storage.id)
+        is SftpServer -> SftpServerPage(storage.id)
+        is SmbServer -> SmbServerPage(storage.id)
+        is WebDavServer -> WebDavServerPage(storage.id)
         else -> null
     }
-    if (protocol != null) return "$protocol · ${storage.getDefaultName(context)}"
-    return storage.linuxPath ?: storage.description
+
+// Путь или адрес хранилища: у серверов — с протоколом, пользователем, портом и папкой («SFTP · user@host:2222/Photos»;
+// имя по умолчанию — короче, без пользователя и порта), у папки через системный выбор — путь тома или адрес провайдера
+internal fun storageAddress(storage: Storage): String {
+    val (protocol, relativePath) = when (storage) {
+        is FtpServer -> storage.authority.protocol.name to storage.relativePath
+        is SftpServer -> "SFTP" to storage.relativePath
+        is SmbServer -> "SMB" to storage.relativePath
+        is WebDavServer -> "WebDAV" to storage.relativePath
+        else -> return storage.linuxPath ?: storage.description
+    }
+    return "$protocol · ${serverDefaultName(storage.description, relativePath)}"
 }
 
 // Вторая строка в списке: как storageAddress, но у папки через системный выбор вместо адреса провайдера
@@ -215,7 +224,7 @@ internal fun storageListDetail(storage: Storage, context: Context): String =
     if (storage is DocumentTree && storage.linuxPath == null) {
         context.getString(R.string.storage_add_storage_document_tree)
     } else {
-        storageAddress(storage, context)
+        storageAddress(storage)
     }
 
 @Composable
@@ -247,7 +256,12 @@ private fun StoragePageContent(
             placeholder = state.defaultName,
         )
     }
-    FilePropertyItem(label = state.pathLabel, text = state.path)
+    if (state.hasConnectionSettings) {
+        // Сервер: адрес и вход в его параметры — одна строка сразу под именем (владелец, 2026-12-05, вариант «Б»)
+        MftlrsNavigationRow(stringResource(R.string.storage_connection_settings), state.path, onConnectionSettings)
+    } else {
+        FilePropertyItem(label = state.pathLabel, text = state.path)
+    }
     if (state.accessText != null) {
         FilePropertyItem(label = stringResource(R.string.storage_opens), text = state.accessText)
     }
@@ -257,9 +271,6 @@ private fun StoragePageContent(
         supportingText = if (state.isVisibleWhenConnected) stringResource(R.string.storage_show_in_places_when_connected) else null,
         onCheckedChange = onVisibleChange,
     )
-    if (state.hasConnectionSettings) {
-        MftlrsNavigationRow(stringResource(R.string.storage_connection_settings), onClick = onConnectionSettings)
-    }
     if (state.isRemovable) {
         // Подтверждение в узком окне — здесь же, под строкой: панель не сжимается, как с отдельной страницей-вопросом.
         // Кнопки — ниже текста, не под пальцем; пока подтверждение открыто, строка серая, повторный тап сворачивает
@@ -322,9 +333,9 @@ private fun StoragePageContent(
 
 private val PREVIEW_SERVER = StoragePageState(
     name = "NAS",
-    defaultName = "user@nas.local",
+    defaultName = "nas.local",
     pathLabel = "Адрес",
-    path = "SFTP · user@nas.local",
+    path = "SFTP · user@nas.local:2222/Photos",
     accessText = null,
     isVisible = true,
     isVisibleWhenConnected = false,
@@ -344,7 +355,7 @@ private val PREVIEW_ANDROID_DATA = StoragePageState(
     isRemovable = false,
 )
 
-// Панель снизу: сервер — имя, адрес, переключатель, параметры подключения, «Удалить» с раскрытым подтверждением
+// Панель снизу: сервер — имя, параметры подключения с адресом, переключатель, «Удалить» с раскрытым подтверждением
 @PreviewLightDark
 @Composable
 private fun StoragePageSheetPreview() {

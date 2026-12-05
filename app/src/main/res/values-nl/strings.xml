@@ -682,112 +682,101 @@
     <string name="storage_remove_note">De bestanden zelf worden niet verwijderd — alleen het item in de opslaglijst verdwijnt.</string>
     <string name="reorder_move_up">Omhoog verplaatsen</string>
     <string name="reorder_move_down">Omlaag verplaatsen</string>
-    <string name="storage_edit_ftp_server_title_edit">FTP-server bewerken</string>
+    <string name="storage_edit_server_connecting">Verbinden…</string>
+    <string name="storage_edit_server_connect_error">Kan geen verbinding maken</string>
+    <string name="storage_edit_server_connect_and_add">Verbinden en toevoegen</string>
+    <string name="storage_edit_server_add">Toevoegen zonder controle</string>
+    <string name="storage_edit_server_cancel">Annuleren</string>
+    <string name="storage_edit_server_name">Servernaam</string>
+    <string name="storage_edit_server_host">Serveradres</string>
+    <string name="storage_edit_server_host_error_empty">Voer het serveradres in</string>
+    <string name="storage_edit_server_host_error_invalid">Ongeldig serveradres</string>
+    <string name="storage_edit_server_port">Poort</string>
+    <string name="storage_edit_server_port_error_invalid">Ongeldig poortnummer</string>
+    <string name="storage_edit_server_path">Pad op de server</string>
+    <string name="storage_edit_server_authentication">Aanmelden</string>
+    <string name="storage_edit_server_username">Gebruikersnaam</string>
+    <string name="storage_edit_server_username_error_empty">Voer een gebruikersnaam in</string>
+    <string name="storage_edit_server_password">Wachtwoord</string>
+    <string name="storage_edit_server_error_not_found">De server ‘%1$s’ is niet gevonden. Controleer de spelling. Bij een computernaam zit de telefoon hoogstwaarschijnlijk niet in hetzelfde netwerk als de server, of kent de router de naam niet — probeer het IP-adres in te voeren.</string>
+    <string name="storage_edit_server_error_refused">De computer %1$s heeft gereageerd, maar accepteert geen verbindingen op poort %2$d. Hoogstwaarschijnlijk is %3$s erop uitgeschakeld of wordt de poort door een firewall geblokkeerd. Controleer de poort en de serverinstellingen.</string>
+    <string name="storage_edit_server_error_no_response">De server %1$s reageert niet. Hoogstwaarschijnlijk staat de computer uit, zit hij in een ander netwerk of wordt hij door een firewall geblokkeerd, maar de oorzaak kan ook een andere zijn.</string>
+    <string name="storage_edit_server_error_authentication">De server heeft het aanmelden niet geaccepteerd. Controleer de gebruikersnaam en het wachtwoord; het komt ook voor dat de gebruiker geen toegang heeft tot deze map.</string>
+    <string name="storage_edit_server_error_no_folder">Verbonden, maar de map ‘%1$s’ kon niet worden geopend: die bestaat niet op de server of er is geen toegang toe. Controleer het pad op de server.</string>
+    <string name="storage_edit_server_error_certificate">Er kon geen beveiligde verbinding worden gemaakt: het servercertificaat is niet door de controle gekomen. Dat gebeurt bij thuisservers met een zelfondertekend certificaat of als het certificaat is verlopen.</string>
+    <string name="storage_edit_server_error_outside_network">Het adres %1$s zit niet in het netwerk waarmee de telefoon nu verbonden is (%2$s). Hoogstwaarschijnlijk is de telefoon verbonden met een ander Wi-Fi-netwerk dan de server. Maar de server kan ook via de router bereikbaar zijn — dan ligt de oorzaak ergens anders.</string>
+    <string name="storage_edit_server_error_vpn">Er is een VPN actief en het verzoek aan de server ging hoogstwaarschijnlijk het VPN in in plaats van het lokale netwerk. Sta toegang tot het lokale netwerk toe in de VPN-instellingen of schakel het VPN uit en probeer het opnieuw.</string>
+    <string name="storage_edit_server_error_private_dns">Privé-DNS is ingeschakeld (%1$s): namen in het lokale netwerk die alleen de router kent, kunnen er niet mee worden gevonden. Voer het IP-adres van de server in.</string>
+    <string name="storage_edit_server_error_reason">Antwoord van het systeem: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">FTP-server toevoegen</string>
-    <string name="storage_edit_ftp_server_host">Hostnaam</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Voer een hostnaam in</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Ongeldige hostnaam</string>
-    <string name="storage_edit_ftp_server_port">Poort</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Ongeldig poortnummer</string>
-    <string name="storage_edit_ftp_server_path">Locatie</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Mag leeg worden gelaten</string>
-    <string name="storage_edit_ftp_server_name">Naam</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Hostnaam gebruiken</string>
     <string name="storage_edit_ftp_server_protocol">Protocol</string>
-    <string name="storage_edit_ftp_server_authentication_type">Authenticatie</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Wachtwoord</item>
         <item>Anoniem</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Gebruikersnaam</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Voer een gebruikersnaam in</string>
-    <string name="storage_edit_ftp_server_password">Wachtwoord</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Aanmelden zonder wachtwoord als anonymous. Werkt alleen als de server anonieme toegang toestaat.</string>
+    <string name="storage_edit_ftp_server_advanced">Geavanceerd</string>
     <string name="storage_edit_ftp_server_mode">Modus</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Actief</item>
         <item>Passief</item>
     </string-array>
-    <string name="storage_edit_ftp_server_encoding">Versleuteling</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Verbinden en toevoegen</string>
-    <string name="storage_edit_ftp_server_add">Toevoegen</string>
-    <string name="storage_edit_sftp_server_title_edit">SFTP-server bewerken</string>
+    <string name="storage_edit_ftp_server_mode_hint">Passief werkt bijna altijd. Kies actief alleen als passief niet werkt: dan maakt de server zelf verbinding met de telefoon, en een router of mobiel netwerk zit daarbij meestal in de weg.</string>
+    <string name="storage_edit_ftp_server_encoding">Tekencodering</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Hoe de server bestandsnamen schrijft. Als namen als wartaal worden weergegeven, probeer dan een andere codering — oude servers gebruiken vaak de oude codering van hun taal, bijv. windows-1252 voor letters met accenten of GBK voor Chinees.</string>
     <string name="storage_edit_sftp_server_title_add">SFTP-server toevoegen</string>
-    <string name="storage_edit_sftp_server_host">Hostnaam</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Voer een hostnaam in</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Ongeldige hostnaam</string>
-    <string name="storage_edit_sftp_server_port">Poort</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Ongeldig poortnummer</string>
-    <string name="storage_edit_sftp_server_path">Locatie</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Mag leeg worden gelaten</string>
-    <string name="storage_edit_sftp_server_name">Naam</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Hostnaam gebruiken</string>
-    <string name="storage_edit_sftp_server_authentication_type">Authenticatie</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Wachtwoord</item>
-        <item>Publieke sleutel</item>
+        <item>Sleutel</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Gebruikersnaam</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Voer een gebruikersnaam in</string>
-    <string name="storage_edit_sftp_server_password">Wachtwoord</string>
     <string name="storage_edit_sftp_server_private_key">Privésleutel</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Plak de tekst van de privésleutel (die begint met ‘-----BEGIN’) of kies een sleutelbestand met het pictogram rechts.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Sleutel wordt uit het bestand gelezen…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Bestand openen</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Voer een privésleutel in</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Ongeldige privésleutel</string>
-    <string name="storage_edit_sftp_server_private_key_password">Privésleutel</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Mag leeg worden gelaten</string>
-    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Ongeldige privésleutel</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Verbinden en toevoegen</string>
-    <string name="storage_edit_sftp_server_add">Toevoegen</string>
-    <string name="storage_add_lan_smb_server_loading">Bezig met zoeken naar smb-servers…</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Kan bestand niet lezen</string>
+    <string name="storage_edit_sftp_server_private_key_password">Wachtwoord van de privésleutel</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Heeft de sleutel geen wachtwoord, laat dit veld dan leeg.</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Ongeldig wachtwoord voor de privésleutel</string>
     <string name="storage_add_lan_smb_server_add">Handmatig toevoegen</string>
-    <string name="storage_edit_smb_server_title_edit">SMB-server bewerken</string>
+    <string name="storage_add_lan_smb_server_add_summary">Voer het serveradres zelf in</string>
+    <string name="storage_add_lan_smb_server_loading">Bezig met zoeken naar SMB-servers… Dit kan tot een minuut duren.</string>
+    <string name="storage_add_lan_smb_server_empty">Geen SMB-servers gevonden. De zoekopdracht vindt niet iedereen: Windows 10- en 11-computers en veel NAS-apparaten reageren er niet op, ook al kun je er wel mee verbinden. Voeg de server handmatig toe met de naam of het IP-adres.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Controleer het netwerk en zoek opnieuw</string>
+    <string name="storage_add_lan_smb_server_network_wifi">De telefoon is verbonden met Wi-Fi. Er wordt gezocht naar servers in dit netwerk — %1$s, adres van de telefoon %2$s. De server moet met hetzelfde netwerk verbonden zijn.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">De telefoon is met een kabel met een netwerk verbonden. Er wordt gezocht naar servers in dit netwerk — %1$s, adres van de telefoon %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">De telefoon is verbonden met Wi-Fi en er is een VPN actief. Het VPN lijkt adressen van het lokale netwerk er omheen te laten gaan, daarom wordt in het Wi-Fi-netwerk gezocht — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">Er is een VPN actief en dat onderschept hoogstwaarschijnlijk adressen van het lokale netwerk: verzoeken aan computers in je Wi-Fi gaan het VPN in en bereiken ze niet. Sta toegang tot het lokale netwerk toe in de VPN-instellingen (de optie heet mogelijk ‘Lokaal netwerk’, ‘LAN’ of ‘Lokale adressen uitsluiten’) of schakel het VPN uit en tik op ‘Verversen’. Er wordt toch gezocht — soms laat het VPN zulke verzoeken door.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">De telefoon zit nu niet in een lokaal netwerk: het internet loopt via het mobiele netwerk en servers thuis of op kantoor zijn daarmee niet te zien. Verbind met de Wi-Fi waarin de server zit en tik op ‘Verversen’. Een server met een internetadres kan handmatig worden toegevoegd.</string>
+    <string name="storage_add_lan_smb_server_network_none">De telefoon is met geen enkel netwerk verbonden. Verbind met de Wi-Fi waarin de server zit en tik op ‘Verversen’.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">De telefoon deelt zelf kennelijk Wi-Fi. Er wordt gezocht tussen de apparaten die met de hotspot zijn verbonden — %1$s. Dit is niet zeker te zeggen: zit de server in een ander netwerk, verbind de telefoon er dan mee en tik op ‘Verversen’.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Kon niet bepalen met welk netwerk de telefoon is verbonden. Er wordt gezocht op basis van het adres van de telefoon %1$s — mogelijk worden niet alle servers gevonden.</string>
+    <string name="storage_add_lan_smb_server_network_large">Het netwerk %1$s is groot — er wordt alleen gezocht tussen 254 adressen in de buurt van de telefoon. Staat de server die je zoekt niet in de lijst, voeg hem dan handmatig toe.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">Privé-DNS is ingeschakeld (%1$s). Dit heeft geen invloed op het zoeken, maar bij handmatig toevoegen worden computernamen die alleen de router kent (bijv. nas.lan) mogelijk niet gevonden — voer het IP-adres in.</string>
     <string name="storage_edit_smb_server_title_add">SMB-server toevoegen</string>
-    <string name="storage_edit_smb_server_host">Hostnaam</string>
-    <string name="storage_edit_smb_server_host_error_empty">Voer een hostnaam in</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Ongeldige hostnaam</string>
-    <string name="storage_edit_smb_server_port">Poort</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Ongeldig poortnummer</string>
-    <string name="storage_edit_smb_server_path">Locatie</string>
-    <string name="storage_edit_smb_server_path_placeholder">Mag leeg worden gelaten</string>
-    <string name="storage_edit_smb_server_name">Naam</string>
-    <string name="storage_edit_smb_server_name_placeholder">Hostnaam gebruiken</string>
-    <string name="storage_edit_smb_server_authentication_type">Authenticatie</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Wachtwoord</item>
         <item>Gast</item>
         <item>Anoniem</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Gebruikersnaam</string>
-    <string name="storage_edit_smb_server_username_error_empty">Voer een gebruikersnaam in</string>
-    <string name="storage_edit_smb_server_password">Wachtwoord</string>
+    <string name="storage_edit_smb_server_guest_hint">Aanmelden als gast — als gasttoegang tot gedeelde mappen op de computer is ingeschakeld. Recente Windows-versies hebben dit meestal uitgeschakeld.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Zonder gebruikersnaam en wachtwoord. Weinig servers staan dit toe; een Windows-computer hoogstwaarschijnlijk niet.</string>
     <string name="storage_edit_smb_server_domain">Domein</string>
-    <string name="storage_edit_smb_server_connect_and_add">Verbinden en toevoegen</string>
-    <string name="storage_edit_smb_server_add">Toevoegen</string>
-    <string name="storage_edit_webdav_server_title_edit">WebDAV-server bewerken</string>
+    <string name="storage_edit_smb_server_domain_hint">Meestal niet nodig. Vul dit alleen in als de computer in een Windows-domein zit — meestal is dat het werknetwerk van een organisatie.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Als het een Windows-computer is: die laat niemand toe tot gedeelde mappen als het netwerk als openbaar is ingesteld. Open op de computer Instellingen → Netwerk en internet en maak het netwerk privé.</string>
     <string name="storage_edit_webdav_server_title_add">WebDAV-server toevoegen</string>
-    <string name="storage_edit_webdav_server_host">Hostnaam</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Voer een hostnaam in</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Ongeldige hostnaam</string>
-    <string name="storage_edit_webdav_server_port">Poort</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Ongeldig poortnummer</string>
-    <string name="storage_edit_webdav_server_path">Locatie</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Mag leeg worden gelaten</string>
-    <string name="storage_edit_webdav_server_name">Naam</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Hostnaam gebruiken</string>
+    <string name="storage_edit_webdav_server_path_hint">De map op de WebDAV-server. Voor Nextcloud — /remote.php/dav/files/%1$s. ‘/’ is het begin van de site.</string>
     <string name="storage_edit_webdav_server_protocol">Protocol</string>
-    <string name="storage_edit_webdav_server_authentication_type">Authenticatie</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Wachtwoord</item>
-        <item>Toegangssleutel</item>
-        <item>Geen</item>
+        <item>Token</item>
+        <item>Zonder aanmelding</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Gebruikersnaam</string>
-    <string name="storage_edit_webdav_server_username_error_empty">Voer een gebruikersnaam in</string>
-    <string name="storage_edit_webdav_server_password">Wachtwoord</string>
     <string name="storage_edit_webdav_server_access_token">Toegangssleutel</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Een token dat de server uitgeeft in plaats van een wachtwoord. Nextcloud heeft meestal een app-wachtwoord nodig, geen token — dat voer je in bij het aanmelden met ‘Wachtwoord’.</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">Voer een toegangssleutel in</string>
-    <string name="storage_edit_webdav_server_connect_and_add">Verbinden en toevoegen</string>
-    <string name="storage_edit_webdav_server_add">Toevoegen</string>
+    <string name="storage_edit_webdav_server_none_hint">Zonder gebruikersnaam en wachtwoord — als de map op de server voor iedereen open is.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s van %2$s vrij</string>
     <string name="navigation_add_storage">Opslagmedium toevoegen…</string>
@@ -875,6 +864,8 @@
         <item>Alleen roottoegang</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Tekenreeks van archiefbestandsnaam</string>
+    <string name="encoding_list_frequent">Veelgebruikt</string>
+    <string name="encoding_list_all">Alle coderingen</string>
     <string name="settings_open_apk_default_action_title">Android-pakket openen</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Installeren</item>

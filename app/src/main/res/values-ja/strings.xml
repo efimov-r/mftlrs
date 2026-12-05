@@ -653,112 +653,101 @@
     <string name="storage_remove_note">ファイル自体は削除されません。ストレージの一覧から項目が消えるだけです。</string>
     <string name="reorder_move_up">上へ移動</string>
     <string name="reorder_move_down">下へ移動</string>
-    <string name="storage_edit_ftp_server_title_edit">FTP サーバーを編集</string>
+    <string name="storage_edit_server_connecting">接続中…</string>
+    <string name="storage_edit_server_connect_error">接続できませんでした</string>
+    <string name="storage_edit_server_connect_and_add">接続して追加</string>
+    <string name="storage_edit_server_add">確認せずに追加</string>
+    <string name="storage_edit_server_cancel">キャンセル</string>
+    <string name="storage_edit_server_name">サーバー名</string>
+    <string name="storage_edit_server_host">サーバーのアドレス</string>
+    <string name="storage_edit_server_host_error_empty">サーバーのアドレスを入力してください</string>
+    <string name="storage_edit_server_host_error_invalid">サーバーのアドレスが無効です</string>
+    <string name="storage_edit_server_port">ポート</string>
+    <string name="storage_edit_server_port_error_invalid">無効なポートです</string>
+    <string name="storage_edit_server_path">サーバー上のパス</string>
+    <string name="storage_edit_server_authentication">ログイン方法</string>
+    <string name="storage_edit_server_username">ユーザー名</string>
+    <string name="storage_edit_server_username_error_empty">ユーザー名を入力してください</string>
+    <string name="storage_edit_server_password">パスワード</string>
+    <string name="storage_edit_server_error_not_found">「%1$s」というサーバーが見つかりませんでした。入力ミスがないか確認してください。コンピューター名の場合、スマートフォンがサーバーと同じネットワークに接続されていないか、ルーターがその名前を認識していない可能性が高いです。IP アドレスを入力してみてください。</string>
+    <string name="storage_edit_server_error_refused">コンピューター %1$s から応答はありましたが、ポート %2$d への接続を受け付けていません。%3$s が無効になっているか、ポートがファイアウォールでブロックされている可能性が高いです。ポートとサーバーの設定を確認してください。</string>
+    <string name="storage_edit_server_error_no_response">サーバー %1$s から応答がありません。コンピューターの電源が切れている、別のネットワークにある、ファイアウォールでブロックされているといった可能性が高いですが、原因は別のことかもしれません。</string>
+    <string name="storage_edit_server_error_authentication">サーバーがログインを受け付けませんでした。ユーザー名とパスワードを確認してください。ユーザーにこのフォルダーへのアクセス権がない場合もあります。</string>
+    <string name="storage_edit_server_error_no_folder">接続はできましたが、フォルダー「%1$s」を開けませんでした。サーバー上に存在しないか、アクセス権がありません。サーバー上のパスを確認してください。</string>
+    <string name="storage_edit_server_error_certificate">安全な接続を確立できませんでした。サーバー証明書の検証に失敗しました。自己署名証明書を使っている自宅のサーバーや、証明書の有効期限が切れている場合に起こります。</string>
+    <string name="storage_edit_server_error_outside_network">アドレス %1$s は、スマートフォンが現在接続しているネットワーク（%2$s）に含まれていません。スマートフォンがサーバーとは別の Wi-Fi ネットワークに接続している可能性が高いです。ただし、ルーター経由でサーバーに届く場合もあり、その場合は原因が別にあります。</string>
+    <string name="storage_edit_server_error_vpn">VPN がオンになっていて、サーバーへのリクエストがローカルネットワークではなく VPN に送られた可能性が高いです。VPN の設定でローカルネットワークへのアクセスを許可するか、VPN をオフにしてもう一度お試しください。</string>
+    <string name="storage_edit_server_error_private_dns">プライベート DNS がオンになっています（%1$s）。ルーターしか知らないローカルネットワーク上の名前は、これでは見つかりません。サーバーの IP アドレスを入力してください。</string>
+    <string name="storage_edit_server_error_reason">システムの応答: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">FTP サーバーを追加</string>
-    <string name="storage_edit_ftp_server_host">ホスト名</string>
-    <string name="storage_edit_ftp_server_host_error_empty">ホスト名を入力してください</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">無効なホスト名です</string>
-    <string name="storage_edit_ftp_server_port">ポート</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">無効なポートです</string>
-    <string name="storage_edit_ftp_server_path">パス</string>
-    <string name="storage_edit_ftp_server_path_placeholder">空白にもできます</string>
-    <string name="storage_edit_ftp_server_name">名前</string>
-    <string name="storage_edit_ftp_server_name_placeholder">ホスト名を使用する</string>
     <string name="storage_edit_ftp_server_protocol">プロトコル</string>
-    <string name="storage_edit_ftp_server_authentication_type">認証</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>パスワード</item>
         <item>匿名</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">ユーザー名</string>
-    <string name="storage_edit_ftp_server_username_error_empty">ユーザー名を入力してください</string>
-    <string name="storage_edit_ftp_server_password">パスワード</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">パスワードなしで anonymous としてログインします。サーバーが匿名アクセスを許可している場合のみ使えます。</string>
+    <string name="storage_edit_ftp_server_advanced">詳細設定</string>
     <string name="storage_edit_ftp_server_mode">モード</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>アクティブ</item>
         <item>パッシブ</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">パッシブはほとんどの場合で使えます。パッシブでうまくいかない場合のみアクティブを選んでください。アクティブではサーバーがスマートフォンへ自分で接続するため、ルーターやモバイル回線が妨げになることがよくあります。</string>
     <string name="storage_edit_ftp_server_encoding">文字コード</string>
-    <string name="storage_edit_ftp_server_connect_and_add">接続して追加</string>
-    <string name="storage_edit_ftp_server_add">追加</string>
-    <string name="storage_edit_sftp_server_title_edit">SFTP サーバーを編集</string>
+    <string name="storage_edit_ftp_server_encoding_hint">サーバーがファイル名をどの文字コードで扱うかを指定します。ファイル名が文字化けする場合は別のものを試してください。古いサーバーでは、その言語の従来の文字コードが使われていることがよくあります（例: 日本語なら Shift_JIS）。</string>
     <string name="storage_edit_sftp_server_title_add">SFTP サーバーを追加</string>
-    <string name="storage_edit_sftp_server_host">ホスト名</string>
-    <string name="storage_edit_sftp_server_host_error_empty">ホスト名を入力してください</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">無効なホスト名です</string>
-    <string name="storage_edit_sftp_server_port">ポート</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">無効なポートです</string>
-    <string name="storage_edit_sftp_server_path">パス</string>
-    <string name="storage_edit_sftp_server_path_placeholder">空白にもできます</string>
-    <string name="storage_edit_sftp_server_name">名前</string>
-    <string name="storage_edit_sftp_server_name_placeholder">ホスト名を使用する</string>
-    <string name="storage_edit_sftp_server_authentication_type">認証</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>パスワード</item>
-        <item>公開鍵</item>
+        <item>鍵</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">ユーザー名</string>
-    <string name="storage_edit_sftp_server_username_error_empty">ユーザー名を入力してください</string>
-    <string name="storage_edit_sftp_server_password">パスワード</string>
     <string name="storage_edit_sftp_server_private_key">秘密鍵</string>
+    <string name="storage_edit_sftp_server_private_key_hint">秘密鍵のテキスト（「-----BEGIN」で始まります）を貼り付けるか、右のアイコンで鍵ファイルを選択してください。</string>
+    <string name="storage_edit_sftp_server_private_key_reading">ファイルから鍵を読み込み中…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">ファイルを開く</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">秘密鍵を入力してください</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">無効な秘密鍵です</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">ファイルを読み込めませんでした</string>
     <string name="storage_edit_sftp_server_private_key_password">秘密鍵のパスワード</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">空白にもできます</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">鍵にパスワードがない場合は、空のままにしてください。</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">無効な秘密鍵のパスワードです</string>
-    <string name="storage_edit_sftp_server_connect_and_add">接続して追加</string>
-    <string name="storage_edit_sftp_server_add">追加</string>
-    <string name="storage_add_lan_smb_server_loading">SMB サーバーを検索中…</string>
     <string name="storage_add_lan_smb_server_add">手動で追加</string>
-    <string name="storage_edit_smb_server_title_edit">SMB サーバーを編集</string>
+    <string name="storage_add_lan_smb_server_add_summary">サーバーのアドレスを自分で入力します</string>
+    <string name="storage_add_lan_smb_server_loading">SMB サーバーを検索中… 最大 1 分ほどかかることがあります。</string>
+    <string name="storage_add_lan_smb_server_empty">SMB サーバーが見つかりませんでした。検索ですべてが見つかるわけではありません。Windows 10 / 11 のコンピューターや多くの NAS は検索に応答しませんが、接続自体はできます。名前または IP アドレスでサーバーを手動で追加してください。</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">ネットワークを確認して再検索します</string>
+    <string name="storage_add_lan_smb_server_network_wifi">スマートフォンは Wi-Fi に接続されています。このネットワーク（%1$s、スマートフォンのアドレス %2$s）でサーバーを検索しています。サーバーも同じネットワークに接続されている必要があります。</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">スマートフォンはケーブルでネットワークに接続されています。このネットワーク（%1$s、スマートフォンのアドレス %2$s）でサーバーを検索しています。</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">スマートフォンは Wi-Fi に接続されていて、VPN がオンです。VPN はローカルネットワークのアドレスを経由しないようなので、Wi-Fi ネットワーク（%1$s）を検索しています。</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">VPN がオンになっていて、ローカルネットワークのアドレス宛ての通信を VPN が横取りしている可能性が高いです。Wi-Fi 上のコンピューターへのリクエストが VPN に送られ、届いていません。VPN の設定でローカルネットワークへのアクセスを許可するか（項目名は「ローカルネットワーク」、「LAN」、「ローカルアドレスを除外」などの場合があります）、VPN をオフにして「更新」をタップしてください。このまま検索は続けます。VPN がこうしたリクエストを通す場合もあるためです。</string>
+    <string name="storage_add_lan_smb_server_network_mobile">スマートフォンは現在ローカルネットワークに接続されていません。インターネットはモバイル回線を使っているため、自宅やオフィスのサーバーは見えません。サーバーのある Wi-Fi に接続して「更新」をタップしてください。インターネット上のアドレスを持つサーバーは手動で追加できます。</string>
+    <string name="storage_add_lan_smb_server_network_none">スマートフォンはどのネットワークにも接続されていません。サーバーのある Wi-Fi に接続して「更新」をタップしてください。</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">スマートフォン自身が Wi-Fi を共有しているようです。テザリングのアクセスポイントに接続されている端末の中（%1$s）を検索しています。確実には判断できません。サーバーが別のネットワークにある場合は、スマートフォンをそのネットワークに接続して「更新」をタップしてください。</string>
+    <string name="storage_add_lan_smb_server_network_unknown">スマートフォンがどのネットワークに接続されているか特定できませんでした。スマートフォンのアドレス %1$s をもとに検索しています。見つからないサーバーがある可能性があります。</string>
+    <string name="storage_add_lan_smb_server_network_large">ネットワーク %1$s は大規模なため、スマートフォンの近くにある 254 個のアドレスだけを検索します。目的のサーバーが一覧にない場合は、手動で追加してください。</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">プライベート DNS がオンです（%1$s）。検索には影響しませんが、手動で追加するとき、ルーターしか知らないコンピューター名（例: nas.lan）は見つからないことがあります。その場合は IP アドレスを入力してください。</string>
     <string name="storage_edit_smb_server_title_add">SMB サーバーを追加</string>
-    <string name="storage_edit_smb_server_host">ホスト名</string>
-    <string name="storage_edit_smb_server_host_error_empty">ホスト名を入力してください</string>
-    <string name="storage_edit_smb_server_host_error_invalid">無効なホスト名です</string>
-    <string name="storage_edit_smb_server_port">ポート</string>
-    <string name="storage_edit_smb_server_port_error_invalid">無効なポートです</string>
-    <string name="storage_edit_smb_server_path">パス</string>
-    <string name="storage_edit_smb_server_path_placeholder">空白にもできます</string>
-    <string name="storage_edit_smb_server_name">名前</string>
-    <string name="storage_edit_smb_server_name_placeholder">ホスト名を使用する</string>
-    <string name="storage_edit_smb_server_authentication_type">認証</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>パスワード</item>
         <item>ゲスト</item>
         <item>匿名</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">ユーザー名</string>
-    <string name="storage_edit_smb_server_username_error_empty">ユーザー名を入力してください</string>
-    <string name="storage_edit_smb_server_password">パスワード</string>
+    <string name="storage_edit_smb_server_guest_hint">ゲストとしてログインします。コンピューターで共有フォルダーへのゲストアクセスが有効になっている場合に限ります。最近の Windows では、通常は無効になっています。</string>
+    <string name="storage_edit_smb_server_anonymous_hint">ユーザー名とパスワードなしです。許可しているサーバーは少なく、Windows のコンピューターでは、おそらく許可されません。</string>
     <string name="storage_edit_smb_server_domain">ドメイン</string>
-    <string name="storage_edit_smb_server_connect_and_add">接続して追加</string>
-    <string name="storage_edit_smb_server_add">追加</string>
-    <string name="storage_edit_webdav_server_title_edit">WebDAV サーバーを編集</string>
+    <string name="storage_edit_smb_server_domain_hint">通常は不要です。コンピューターが Windows のドメインに参加している場合のみ入力してください。たいていは組織の業務用ネットワークです。</string>
+    <string name="storage_edit_smb_server_error_windows_public">Windows のコンピューターの場合: ネットワークが「パブリック」に設定されていると、共有フォルダーへのアクセスが許可されません。コンピューターで「設定 → ネットワークとインターネット」を開き、ネットワークをプライベートにしてください。</string>
     <string name="storage_edit_webdav_server_title_add">WebDAV サーバーを追加</string>
-    <string name="storage_edit_webdav_server_host">ホスト名</string>
-    <string name="storage_edit_webdav_server_host_error_empty">ホスト名を入力してください</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">無効なホスト名です</string>
-    <string name="storage_edit_webdav_server_port">ポート</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">無効なポートです</string>
-    <string name="storage_edit_webdav_server_path">パス</string>
-    <string name="storage_edit_webdav_server_path_placeholder">空白にもできます</string>
-    <string name="storage_edit_webdav_server_name">名前</string>
-    <string name="storage_edit_webdav_server_name_placeholder">ホスト名を使用する</string>
+    <string name="storage_edit_webdav_server_path_hint">WebDAV サーバー上のフォルダーです。Nextcloud の場合は /remote.php/dav/files/%1$s です。「/」はサイトの先頭です。</string>
     <string name="storage_edit_webdav_server_protocol">プロトコル</string>
-    <string name="storage_edit_webdav_server_authentication_type">認証</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>パスワード</item>
-        <item>アクセストークン</item>
-        <item>なし</item>
+        <item>トークン</item>
+        <item>ログインなし</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">ユーザー名</string>
-    <string name="storage_edit_webdav_server_username_error_empty">ユーザー名を入力してください</string>
-    <string name="storage_edit_webdav_server_password">パスワード</string>
     <string name="storage_edit_webdav_server_access_token">アクセストークン</string>
+    <string name="storage_edit_webdav_server_access_token_hint">パスワードの代わりにサーバーが発行するトークンです。Nextcloud ではたいていトークンではなくアプリパスワードが必要で、「パスワード」でのログインで入力します。</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">アクセストークンを入力してください</string>
-    <string name="storage_edit_webdav_server_connect_and_add">接続して追加</string>
-    <string name="storage_edit_webdav_server_add">追加</string>
+    <string name="storage_edit_webdav_server_none_hint">ユーザー名とパスワードなしです。サーバー上のフォルダーが誰にでも公開されている場合に使います。</string>
 
     <string name="navigation_storage_subtitle_format">空き容量 %1$s / %2$s</string>
     <string name="navigation_add_storage">ストレージを追加…</string>
@@ -845,6 +834,8 @@
         <item>Root アクセスのみ</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">アーカイブのファイル名のエンコーディング</string>
+    <string name="encoding_list_frequent">よく使うもの</string>
+    <string name="encoding_list_all">すべてのエンコーディング</string>
     <string name="settings_open_apk_default_action_title">Android パッケージを開く</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>インストール</item>

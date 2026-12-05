@@ -110,7 +110,7 @@ internal data object SettingsPage : MftlrsPage {
             if (wasPaused) returnCount++
             onPauseOrDispose { wasPaused = true }
         }
-        LaunchedEffect(Unit) { ArchiveEncodings.load() } // заранее, в фоне: страница кодировок откроется сразу со списком
+        LaunchedEffect(Unit) { Encodings.load() } // заранее, в фоне: страница кодировок откроется сразу со списком
         val recommendations = remember(returnCount) { readRecommendations(context) }
         val locale = remember(returnCount) { applicationLocaleTag }
         val localeOptions = remember { if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) supportedLocaleTags(context) else null }
@@ -176,7 +176,7 @@ internal data object SettingsPage : MftlrsPage {
                 stringResource(R.string.settings_bookmark_directories_summary_empty),
             ),
             rootStrategy = rootStrategy,
-            archiveEncodingText = remember(archiveEncoding) { ArchiveEncodings.displayName(archiveEncoding) },
+            archiveEncodingText = remember(archiveEncoding) { Encodings.displayName(archiveEncoding) },
             openApkDefaultAction = openApkDefaultAction,
             isReadRemoteFilesForThumbnail = isReadRemoteFilesForThumbnail,
             rootBackActionNarrow = rootBackActionNarrow,

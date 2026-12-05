@@ -651,87 +651,101 @@
     <string name="storage_remove_note">Fișierele în sine nu vor fi șterse — dispare doar intrarea din lista de stocare.</string>
     <string name="reorder_move_up">Mută mai sus</string>
     <string name="reorder_move_down">Mută mai jos</string>
-    <string name="storage_edit_ftp_server_title_edit">Editează serverul FTP</string>
+    <string name="storage_edit_server_connecting">Se conectează…</string>
+    <string name="storage_edit_server_connect_error">Nu s-a putut conecta</string>
+    <string name="storage_edit_server_connect_and_add">Conectează și adaugă</string>
+    <string name="storage_edit_server_add">Adaugă fără verificare</string>
+    <string name="storage_edit_server_cancel">Anulează</string>
+    <string name="storage_edit_server_name">Numele serverului</string>
+    <string name="storage_edit_server_host">Adresa serverului</string>
+    <string name="storage_edit_server_host_error_empty">Introdu adresa serverului</string>
+    <string name="storage_edit_server_host_error_invalid">Adresă de server invalidă</string>
+    <string name="storage_edit_server_port">Port</string>
+    <string name="storage_edit_server_port_error_invalid">Port invalid</string>
+    <string name="storage_edit_server_path">Calea de pe server</string>
+    <string name="storage_edit_server_authentication">Autentificare</string>
+    <string name="storage_edit_server_username">Nume de utilizator</string>
+    <string name="storage_edit_server_username_error_empty">Introdu un nume de utilizator</string>
+    <string name="storage_edit_server_password">Parolă</string>
+    <string name="storage_edit_server_error_not_found">Nu s-a putut găsi serverul „%1$s”. Verifică dacă ai greșit la scriere. Dacă este numele unui calculator, cel mai probabil telefonul nu este în aceeași rețea cu serverul sau routerul nu cunoaște numele — încearcă să introduci adresa IP.</string>
+    <string name="storage_edit_server_error_refused">Calculatorul %1$s a răspuns, dar nu acceptă conexiuni pe portul %2$d. Cel mai probabil %3$s este oprit pe el sau portul este blocat de un firewall. Verifică portul și setările serverului.</string>
+    <string name="storage_edit_server_error_no_response">Serverul %1$s nu a răspuns. Cel mai probabil calculatorul este oprit, se află în altă rețea sau este blocat de un firewall, dar cauza poate fi alta.</string>
+    <string name="storage_edit_server_error_authentication">Serverul nu a acceptat autentificarea. Verifică numele de utilizator și parola; se întâmplă și ca utilizatorul să nu aibă acces la acest dosar.</string>
+    <string name="storage_edit_server_error_no_folder">Conectarea a reușit, dar dosarul „%1$s” nu a putut fi deschis: nu există pe server sau nu ai acces la el. Verifică calea de pe server.</string>
+    <string name="storage_edit_server_error_certificate">Nu s-a putut stabili o conexiune sigură: certificatul serverului nu a trecut verificarea. Se întâmplă cu serverele de acasă care folosesc un certificat autosemnat sau când certificatul a expirat.</string>
+    <string name="storage_edit_server_error_outside_network">Adresa %1$s nu se află în rețeaua la care este conectat acum telefonul (%2$s). Cel mai probabil telefonul este conectat la altă rețea Wi-Fi decât serverul. Dar serverul poate fi accesibil și prin router — atunci cauza este alta.</string>
+    <string name="storage_edit_server_error_vpn">Este pornit un VPN, iar cererea către server a ajuns cel mai probabil în el, nu în rețeaua locală. Permite accesul la rețeaua locală în setările VPN sau oprește VPN-ul și încearcă din nou.</string>
+    <string name="storage_edit_server_error_private_dns">DNS privat este activat (%1$s): numele din rețeaua locală pe care le știe doar routerul nu pot fi găsite prin el. Introdu adresa IP a serverului.</string>
+    <string name="storage_edit_server_error_reason">Răspunsul sistemului: %1$s</string>
     <string name="storage_edit_ftp_server_title_add">Adaugă serverul FTP</string>
-    <string name="storage_edit_ftp_server_host">Hostname</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Editează hostname</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Hostname invalid</string>
-    <string name="storage_edit_ftp_server_port">Port</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Port invalid</string>
-    <string name="storage_edit_ftp_server_path">Cale</string>
-    <string name="storage_edit_ftp_server_path_placeholder">Poate fi lăsat liber</string>
-    <string name="storage_edit_ftp_server_name">Nume</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Folosește hostname</string>
     <string name="storage_edit_ftp_server_protocol">Protocol</string>
-    <string name="storage_edit_ftp_server_authentication_type">Autentificare</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Parolă</item>
         <item>Anonim</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Nume de utilizator</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Introdu un nume de utilizator</string>
-    <string name="storage_edit_ftp_server_password">Parolă</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">Autentificare fără parolă, sub numele anonymous. Funcționează doar dacă serverul permite accesul anonim.</string>
+    <string name="storage_edit_ftp_server_advanced">Avansat</string>
     <string name="storage_edit_ftp_server_mode">Mod</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>Activ</item>
         <item>Pasiv</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">Pasiv funcționează aproape întotdeauna. Alege activ doar dacă pasiv nu merge: în el serverul se conectează singur la telefon, iar routerul sau rețeaua mobilă de obicei împiedică asta.</string>
     <string name="storage_edit_ftp_server_encoding">Encodare</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Conectează și adaugă</string>
-    <string name="storage_edit_ftp_server_add">Adaugă</string>
-    <string name="storage_edit_sftp_server_title_edit">Editează serverul SFTP</string>
+    <string name="storage_edit_ftp_server_encoding_hint">Cum scrie serverul numele fișierelor. Dacă numele apar ca simboluri ciudate, încearcă alta — serverele vechi folosesc adesea encodarea veche a limbii lor, de ex. windows-1250 pentru diacriticele românești.</string>
     <string name="storage_edit_sftp_server_title_add">Adaugă server SFTP</string>
-    <string name="storage_edit_sftp_server_host">Nume de gazdă</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Introdu un nume de gazdă</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Hostname invalid</string>
-    <string name="storage_edit_sftp_server_port">Port</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Port greșit</string>
-    <string name="storage_edit_sftp_server_path">Cale</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Poate fi lăsat gol</string>
-    <string name="storage_edit_sftp_server_name">Nume</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Folosește nume de gazdă</string>
-    <string name="storage_edit_sftp_server_authentication_type">Autentificare</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Parolă</item>
-        <item>Cheie publică</item>
+        <item>Cheie</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Nume de utilizator</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Introdu un nume de utilizator</string>
-    <string name="storage_edit_sftp_server_password">Parolă</string>
     <string name="storage_edit_sftp_server_private_key">Cheie privată</string>
+    <string name="storage_edit_sftp_server_private_key_hint">Lipește textul cheii private (începe cu „-----BEGIN”) sau alege un fișier cu cheia folosind pictograma din dreapta.</string>
+    <string name="storage_edit_sftp_server_private_key_reading">Se citește cheia din fișier…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Deschide fișier</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Introdu o cheie privată</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Cheie privată greșită</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">Fișierul nu a putut fi citit</string>
     <string name="storage_edit_sftp_server_private_key_password">Parola cheii private</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Poate fi lăsat liber</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">Dacă cheia nu are parolă, lasă câmpul gol.</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Parola cheii private este invalidă</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Conectează și adaugă</string>
-    <string name="storage_edit_sftp_server_add">Adaugă</string>
-    <string name="storage_add_lan_smb_server_loading">Se caută servere SMB…</string>
     <string name="storage_add_lan_smb_server_add">Adaugă manual</string>
-    <string name="storage_edit_smb_server_title_edit">Editează serverul SMB</string>
+    <string name="storage_add_lan_smb_server_add_summary">Introdu singur adresa serverului</string>
+    <string name="storage_add_lan_smb_server_loading">Se caută servere SMB… Poate dura până la un minut.</string>
+    <string name="storage_add_lan_smb_server_empty">Nu s-au găsit servere SMB. Căutarea nu le găsește pe toate: calculatoarele cu Windows 10 și 11 și multe dispozitive NAS nu răspund la ea, deși te poți conecta la ele. Adaugă serverul manual, după nume sau adresă IP.</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">Verifică rețeaua și caută din nou</string>
+    <string name="storage_add_lan_smb_server_network_wifi">Telefonul este conectat la Wi-Fi. Se caută servere în această rețea — %1$s, adresa telefonului %2$s. Serverul trebuie să fie conectat la aceeași rețea.</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">Telefonul este conectat la o rețea prin cablu. Se caută servere în această rețea — %1$s, adresa telefonului %2$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">Telefonul este conectat la Wi-Fi și este pornit un VPN. VPN-ul pare să lase adresele rețelei locale să treacă pe lângă el, de aceea se caută în rețeaua Wi-Fi — %1$s.</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">Este pornit un VPN, iar acesta cel mai probabil interceptează adresele rețelei locale: cererile către calculatoarele din Wi-Fi-ul tău ajung în VPN și nu ajung la ele. Permite accesul la rețeaua locală în setările VPN (opțiunea se poate numi „Rețea locală”, „LAN” sau „Exclude adresele locale”) sau oprește VPN-ul și atinge „Reîmprospătare”. Se caută oricum — uneori VPN-ul lasă să treacă astfel de cereri.</string>
+    <string name="storage_add_lan_smb_server_network_mobile">Telefonul nu este acum într-o rețea locală: internetul merge prin rețeaua mobilă, iar serverele de acasă sau de la birou nu se văd din ea. Conectează-te la Wi-Fi-ul în care se află serverul și atinge „Reîmprospătare”. Un server cu adresă pe internet poate fi adăugat manual.</string>
+    <string name="storage_add_lan_smb_server_network_none">Telefonul nu este conectat la nicio rețea. Conectează-te la Wi-Fi-ul în care se află serverul și atinge „Reîmprospătare”.</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">Se pare că telefonul însuși partajează Wi-Fi. Se caută printre dispozitivele conectate la hotspotul lui — %1$s. Nu se poate ști sigur: dacă serverul este în altă rețea, conectează telefonul la ea și atinge „Reîmprospătare”.</string>
+    <string name="storage_add_lan_smb_server_network_unknown">Nu s-a putut stabili la ce rețea este conectat telefonul. Se caută după adresa telefonului %1$s — este posibil să nu fie găsite toate serverele.</string>
+    <string name="storage_add_lan_smb_server_network_large">Rețeaua %1$s este mare — se caută doar printre 254 de adrese din apropierea telefonului. Dacă serverul de care ai nevoie nu este în listă, adaugă-l manual.</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">DNS privat este activat (%1$s). Nu afectează căutarea, dar la adăugarea manuală numele calculatoarelor pe care le știe doar routerul (de ex. nas.lan) pot să nu fie găsite — introdu adresa IP.</string>
     <string name="storage_edit_smb_server_title_add">Adaugă server SMB</string>
-    <string name="storage_edit_smb_server_host">Nume de gazdă</string>
-    <string name="storage_edit_smb_server_host_error_empty">Introdu un nume de gazdă</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Hostname invalid</string>
-    <string name="storage_edit_smb_server_port">Port</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Port greșit</string>
-    <string name="storage_edit_smb_server_path">Cale</string>
-    <string name="storage_edit_smb_server_path_placeholder">Poate fi lăsat gol</string>
-    <string name="storage_edit_smb_server_name">Nume</string>
-    <string name="storage_edit_smb_server_name_placeholder">Folosește nume de gazdă</string>
-    <string name="storage_edit_smb_server_authentication_type">Autentificare</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Parolă</item>
         <item>Vizitator</item>
         <item>Anonim</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Nume utilizator</string>
-    <string name="storage_edit_smb_server_username_error_empty">Introdu un nume de utilizator</string>
-    <string name="storage_edit_smb_server_password">Parolă</string>
+    <string name="storage_edit_smb_server_guest_hint">Autentificare ca vizitator — dacă pe calculator este activat accesul de vizitator la dosarele partajate. În versiunile recente de Windows este de obicei dezactivat.</string>
+    <string name="storage_edit_smb_server_anonymous_hint">Fără nume de utilizator și parolă. Puține servere permit asta; un calculator cu Windows cel mai probabil nu o va permite.</string>
     <string name="storage_edit_smb_server_domain">Domeniu</string>
-    <string name="storage_edit_smb_server_connect_and_add">Conectează și adaugă</string>
-    <string name="storage_edit_smb_server_add">Adaugă</string>
+    <string name="storage_edit_smb_server_domain_hint">De obicei nu este necesar. Completează doar dacă calculatorul face parte dintr-un domeniu Windows — de regulă, rețeaua de lucru a unei organizații.</string>
+    <string name="storage_edit_smb_server_error_windows_public">Dacă este un calculator cu Windows: nu permite accesul la dosarele partajate când rețeaua lui este marcată ca publică. Pe calculator, deschide Setări → Rețea și internet și setează rețeaua ca privată.</string>
+    <string name="storage_edit_webdav_server_title_add">Adaugă server WebDAV</string>
+    <string name="storage_edit_webdav_server_path_hint">Dosarul de pe serverul WebDAV. Pentru Nextcloud — /remote.php/dav/files/%1$s. „/” este începutul site-ului.</string>
+    <string name="storage_edit_webdav_server_protocol">Protocol</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Parolă</item>
+        <item>Token</item>
+        <item>Fără autentificare</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_access_token">Token de acces</string>
+    <string name="storage_edit_webdav_server_access_token_hint">Un token pe care serverul îl emite în loc de parolă. Pentru Nextcloud de obicei nu e nevoie de token, ci de o parolă de aplicație — ea se introduce la autentificarea „Parolă”.</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Introdu tokenul de acces</string>
+    <string name="storage_edit_webdav_server_none_hint">Fără nume de utilizator și parolă — dacă dosarul de pe server este deschis tuturor.</string>
     <string name="navigation_storage_subtitle_format">%1$s liber din %2$s</string>
     <string name="navigation_add_storage">Adăugare stocare…</string>
     <string name="navigation_standard_directory_alarms">Alarme</string>
@@ -813,6 +827,8 @@
         <item>Numai acces root</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">Codificarea numelui fișierului arhivă</string>
+    <string name="encoding_list_frequent">Frecvente</string>
+    <string name="encoding_list_all">Toate codificările</string>
     <string name="settings_open_apk_default_action_title">Deschide pachetul Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Instalează</item>

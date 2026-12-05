@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.storage
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -30,14 +29,11 @@ import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
-import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.launchSafe
-import me.zhanghai.android.files.util.putArgs
-import me.zhanghai.android.files.util.startActivitySafe
 
 // «Добавить хранилище…» — страница со списком типов и пояснениями (из списка «Хранилища» и панели мест). Папка — системный
-// выбор, добавлена — назад; серверы — прежние формы, страница сразу возвращается назад, чтобы после сохранения не
-// нажимать «Назад». Android/data и obb, SD и USB — постоянные записи, здесь их нет
+// выбор, добавлена — назад; серверы — формы поверх этой страницы, добавлен — назад вместе с ней (backPast). Android/data
+// и obb, SD и USB — постоянные записи, здесь их нет
 @Parcelize
 internal data object AddStoragePage : MftlrsPage {
     @Composable
@@ -57,13 +53,8 @@ internal data object AddStoragePage : MftlrsPage {
 
         MftlrsChildPageContent {
             AddStoragePageContent { type ->
-                val intent = type.createIntent()
-                if (intent == null) {
-                    openDocumentTree.launchSafe(null, context)
-                } else {
-                    context.startActivitySafe(intent)
-                    back()
-                }
+                val page = type.page()
+                if (page == null) openDocumentTree.launchSafe(null, context) else open(page)
             }
         }
     }
@@ -95,14 +86,14 @@ private enum class AddStorageType(
         R.string.storage_add_storage_webdav_server_summary,
     );
 
-    // Форма сервера; null — папка через системный выбор
-    fun createIntent(): Intent? =
+    // Форма сервера (у SMB — сначала поиск в сети); null — папка через системный выбор
+    fun page(): MftlrsPage? =
         when (this) {
             DOCUMENT_TREE -> null
-            FTP -> EditFtpServerActivity::class.createIntent().putArgs(EditFtpServerFragment.Args())
-            SFTP -> EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args())
-            SMB -> AddLanSmbServerActivity::class.createIntent()
-            WEBDAV -> EditWebDavServerActivity::class.createIntent().putArgs(EditWebDavServerFragment.Args())
+            FTP -> FtpServerPage()
+            SFTP -> SftpServerPage()
+            SMB -> LanSmbServerListPage
+            WEBDAV -> WebDavServerPage()
         }
 }
 

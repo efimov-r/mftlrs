@@ -105,6 +105,80 @@ class MftlrsPageStackTest {
     }
 
     @Test
+    fun backPast_removesPageAndAbove() {
+        val stack = MftlrsPageStack("test")
+        stack.reset(TestPage("a"))
+        val root = stack.top!!
+        stack.open(TestPage("add"))
+        stack.open(TestPage("form"))
+
+        assertTrue(stack.backPast(TestPage("add")))
+
+        assertEquals(listOf(root), stack.entries.value)
+    }
+
+    @Test
+    fun backPast_takesLastSamePage() {
+        val stack = MftlrsPageStack("test")
+        stack.reset(TestPage("a"))
+        stack.open(TestPage("b"))
+        stack.open(TestPage("a"))
+        stack.open(TestPage("c"))
+
+        stack.backPast(TestPage("a"))
+
+        assertEquals(listOf(TestPage("a"), TestPage("b")), stack.entries.value.map { it.page })
+    }
+
+    @Test
+    fun backPast_missingPageKeepsStack() {
+        val stack = MftlrsPageStack("test")
+        stack.reset(TestPage("a"))
+        stack.open(TestPage("b"))
+
+        assertFalse(stack.backPast(TestPage("x")))
+
+        assertEquals(listOf(TestPage("a"), TestPage("b")), stack.entries.value.map { it.page })
+    }
+
+    @Test
+    fun putResultBelow_goesToOpener() {
+        val stack = MftlrsPageStack("test")
+        stack.reset(TestPage("a"))
+        val opener = stack.top!!
+        stack.open(TestPage("b"))
+        val child = stack.top!!
+
+        stack.putResultBelow(child.id, "UTF-8")
+        stack.back()
+
+        assertEquals("UTF-8", stack.takeResult(opener.id))
+        assertNull(stack.takeResult(opener.id)) // один раз
+    }
+
+    @Test
+    fun putResultBelow_onFirstIgnored() {
+        val stack = MftlrsPageStack("test")
+        stack.reset(TestPage("a"))
+
+        stack.putResultBelow(stack.top!!.id, "x")
+
+        assertTrue(stack.results.value.isEmpty())
+    }
+
+    @Test
+    fun result_removedWithEntry() {
+        val stack = MftlrsPageStack("test")
+        stack.reset(TestPage("a"))
+        stack.open(TestPage("b"))
+        stack.putResultBelow(stack.top!!.id, "x")
+
+        stack.close()
+
+        assertTrue(stack.results.value.isEmpty())
+    }
+
+    @Test
     fun resetAfterClose_newerId() {
         val stack = MftlrsPageStack("test")
         stack.reset(TestPage("a"))

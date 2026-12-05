@@ -654,112 +654,101 @@
     <string name="storage_remove_note">文件本身不会被删除，只会从存储空间列表中移除此项。</string>
     <string name="reorder_move_up">上移</string>
     <string name="reorder_move_down">下移</string>
-    <string name="storage_edit_ftp_server_title_edit">编辑 FTP 服务器</string>
+    <string name="storage_edit_server_connecting">正在连接…</string>
+    <string name="storage_edit_server_connect_error">无法连接</string>
+    <string name="storage_edit_server_connect_and_add">连接并添加</string>
+    <string name="storage_edit_server_add">不检查直接添加</string>
+    <string name="storage_edit_server_cancel">取消</string>
+    <string name="storage_edit_server_name">服务器名称</string>
+    <string name="storage_edit_server_host">服务器地址</string>
+    <string name="storage_edit_server_host_error_empty">输入服务器地址</string>
+    <string name="storage_edit_server_host_error_invalid">无效的服务器地址</string>
+    <string name="storage_edit_server_port">端口</string>
+    <string name="storage_edit_server_port_error_invalid">无效端口</string>
+    <string name="storage_edit_server_path">服务器上的路径</string>
+    <string name="storage_edit_server_authentication">登录</string>
+    <string name="storage_edit_server_username">用户名</string>
+    <string name="storage_edit_server_username_error_empty">输入用户名</string>
+    <string name="storage_edit_server_password">密码</string>
+    <string name="storage_edit_server_error_not_found">找不到服务器“%1$s”。请检查是否有拼写错误。如果填写的是计算机名，很可能是手机与服务器不在同一网络，或者路由器无法识别该名称——请尝试改用 IP 地址。</string>
+    <string name="storage_edit_server_error_refused">计算机 %1$s 有响应，但不接受端口 %2$d 上的连接。很可能是其上的 %3$s 已关闭，或者该端口被防火墙拦截。请检查端口和服务器设置。</string>
+    <string name="storage_edit_server_error_no_response">服务器 %1$s 没有响应。很可能是计算机已关机、位于其他网络或被防火墙拦截，但也可能是其他原因。</string>
+    <string name="storage_edit_server_error_authentication">服务器未接受登录。请检查用户名和密码；也有可能是该用户无权访问此文件夹。</string>
+    <string name="storage_edit_server_error_no_folder">已连接，但无法打开文件夹“%1$s”：它在服务器上不存在，或没有访问权限。请检查服务器上的路径。</string>
+    <string name="storage_edit_server_error_certificate">无法建立安全连接：服务器证书未通过验证。使用自签名证书的家用服务器，或证书已过期时，会出现这种情况。</string>
+    <string name="storage_edit_server_error_outside_network">地址 %1$s 不在手机当前连接的网络（%2$s）中。很可能是手机连接的 Wi-Fi 与服务器所在的不是同一个网络。但服务器也可能可以通过路由器访问——那样的话，原因就是别的了。</string>
+    <string name="storage_edit_server_error_vpn">VPN 已开启，发往服务器的请求很可能进入了 VPN，而不是本地网络。请在 VPN 设置中允许访问本地网络，或关闭 VPN 后重试。</string>
+    <string name="storage_edit_server_error_private_dns">私人 DNS 已开启（%1$s）：只有路由器知道的本地网络名称无法通过它找到。请输入服务器的 IP 地址。</string>
+    <string name="storage_edit_server_error_reason">系统返回：%1$s</string>
     <string name="storage_edit_ftp_server_title_add">添加 FTP 服务器</string>
-    <string name="storage_edit_ftp_server_host">主机名</string>
-    <string name="storage_edit_ftp_server_host_error_empty">输入主机名</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">无效主机名</string>
-    <string name="storage_edit_ftp_server_port">端口</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">无效端口</string>
-    <string name="storage_edit_ftp_server_path">路径</string>
-    <string name="storage_edit_ftp_server_path_placeholder">可留空</string>
-    <string name="storage_edit_ftp_server_name">名称</string>
-    <string name="storage_edit_ftp_server_name_placeholder">使用主机名</string>
     <string name="storage_edit_ftp_server_protocol">协议</string>
-    <string name="storage_edit_ftp_server_authentication_type">验证</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>密码</item>
         <item>匿名</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">用户名</string>
-    <string name="storage_edit_ftp_server_username_error_empty">输入用户名</string>
-    <string name="storage_edit_ftp_server_password">密码</string>
+    <string name="storage_edit_ftp_server_anonymous_hint">以 anonymous 身份无密码登录。仅当服务器允许匿名访问时有效。</string>
+    <string name="storage_edit_ftp_server_advanced">高级</string>
     <string name="storage_edit_ftp_server_mode">模式</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>主动</item>
         <item>被动</item>
     </string-array>
+    <string name="storage_edit_ftp_server_mode_hint">被动模式几乎总是可用。只有被动模式不行时才选择主动模式：主动模式下由服务器主动连接手机，而路由器或移动网络通常会造成阻碍。</string>
     <string name="storage_edit_ftp_server_encoding">编码</string>
-    <string name="storage_edit_ftp_server_connect_and_add">连接并添加</string>
-    <string name="storage_edit_ftp_server_add">添加</string>
-    <string name="storage_edit_sftp_server_title_edit">编辑 SFTP 服务器</string>
+    <string name="storage_edit_ftp_server_encoding_hint">服务器书写文件名所用的编码。如果文件名显示为乱码，请换一个试试——老式服务器常使用其所在语言的旧版编码，例如中文用 GBK，西里尔字母用 windows-1251。</string>
     <string name="storage_edit_sftp_server_title_add">添加 SFTP 服务器</string>
-    <string name="storage_edit_sftp_server_host">主机名</string>
-    <string name="storage_edit_sftp_server_host_error_empty">输入主机名</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">无效主机名</string>
-    <string name="storage_edit_sftp_server_port">端口</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">无效端口</string>
-    <string name="storage_edit_sftp_server_path">路径</string>
-    <string name="storage_edit_sftp_server_path_placeholder">可留空</string>
-    <string name="storage_edit_sftp_server_name">名称</string>
-    <string name="storage_edit_sftp_server_name_placeholder">使用主机名</string>
-    <string name="storage_edit_sftp_server_authentication_type">验证</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>密码</item>
-        <item>公钥</item>
+        <item>密钥</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">用户名</string>
-    <string name="storage_edit_sftp_server_username_error_empty">输入用户名</string>
-    <string name="storage_edit_sftp_server_password">密码</string>
     <string name="storage_edit_sftp_server_private_key">私钥</string>
+    <string name="storage_edit_sftp_server_private_key_hint">粘贴私钥文本（以“-----BEGIN”开头），或点按右侧图标选择密钥文件。</string>
+    <string name="storage_edit_sftp_server_private_key_reading">正在从文件读取密钥…</string>
     <string name="storage_edit_sftp_server_private_key_open_file">打开文件</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">输入私钥</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">无效私钥</string>
+    <string name="storage_edit_sftp_server_private_key_error_read">无法读取文件</string>
     <string name="storage_edit_sftp_server_private_key_password">私钥密码</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">可留空</string>
+    <string name="storage_edit_sftp_server_private_key_password_hint">如果密钥没有密码，请留空。</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">无效私钥密码</string>
-    <string name="storage_edit_sftp_server_connect_and_add">连接并添加</string>
-    <string name="storage_edit_sftp_server_add">添加</string>
-    <string name="storage_add_lan_smb_server_loading">正在搜索 SMB 服务器…</string>
     <string name="storage_add_lan_smb_server_add">手动添加</string>
-    <string name="storage_edit_smb_server_title_edit">编辑 SMB 服务器</string>
+    <string name="storage_add_lan_smb_server_add_summary">自行输入服务器地址</string>
+    <string name="storage_add_lan_smb_server_loading">正在搜索 SMB 服务器…最长可能需要一分钟。</string>
+    <string name="storage_add_lan_smb_server_empty">未找到 SMB 服务器。搜索并不能找到所有服务器：Windows 10 和 11 电脑以及许多 NAS 设备不会响应搜索，但仍然可以连接。请通过名称或 IP 地址手动添加服务器。</string>
+    <string name="storage_add_lan_smb_server_refresh_summary">检查网络并重新搜索</string>
+    <string name="storage_add_lan_smb_server_network_wifi">手机已连接 Wi-Fi。正在此网络中搜索服务器——%1$s，手机地址 %2$s。服务器必须连接到同一网络。</string>
+    <string name="storage_add_lan_smb_server_network_ethernet">手机通过网线连接到网络。正在此网络中搜索服务器——%1$s，手机地址 %2$s。</string>
+    <string name="storage_add_lan_smb_server_network_vpn_bypass">手机已连接 Wi-Fi，且 VPN 已开启。VPN 似乎允许本地网络地址绕过它，因此我们在 Wi-Fi 网络中搜索——%1$s。</string>
+    <string name="storage_add_lan_smb_server_network_vpn_intercepts">VPN 已开启，它很可能拦截了本地网络地址：发往 Wi-Fi 中电脑的请求会进入 VPN，无法到达目标。请在 VPN 设置中允许访问本地网络（该选项可能叫“本地网络”、LAN 或“排除本地地址”），或关闭 VPN 后点按“刷新”。我们仍会继续搜索——有时 VPN 会放行此类请求。</string>
+    <string name="storage_add_lan_smb_server_network_mobile">手机当前不在本地网络中：互联网经由移动网络连接，从中无法看到家中或办公室的服务器。请连接服务器所在的 Wi-Fi，然后点按“刷新”。有互联网地址的服务器可以手动添加。</string>
+    <string name="storage_add_lan_smb_server_network_none">手机未连接任何网络。请连接服务器所在的 Wi-Fi，然后点按“刷新”。</string>
+    <string name="storage_add_lan_smb_server_network_hotspot">手机似乎正在共享 Wi-Fi。正在连接到其热点的设备中搜索——%1$s。这无法确定：如果服务器在另一个网络中，请将手机连接到该网络，然后点按“刷新”。</string>
+    <string name="storage_add_lan_smb_server_network_unknown">无法确定手机连接的是哪个网络。正在按手机地址 %1$s 搜索——可能无法找到所有服务器。</string>
+    <string name="storage_add_lan_smb_server_network_large">网络 %1$s 很大——仅在手机附近的 254 个地址中搜索。如果列表中没有你需要的服务器，请手动添加。</string>
+    <string name="storage_add_lan_smb_server_network_private_dns">私人 DNS 已开启（%1$s）。它不影响搜索，但手动添加时，只有路由器知道的计算机名（例如 nas.lan）可能找不到——请输入 IP 地址。</string>
     <string name="storage_edit_smb_server_title_add">添加 SMB 服务器</string>
-    <string name="storage_edit_smb_server_host">主机名</string>
-    <string name="storage_edit_smb_server_host_error_empty">输入主机名</string>
-    <string name="storage_edit_smb_server_host_error_invalid">无效主机名</string>
-    <string name="storage_edit_smb_server_port">端口</string>
-    <string name="storage_edit_smb_server_port_error_invalid">无效端口</string>
-    <string name="storage_edit_smb_server_path">路径</string>
-    <string name="storage_edit_smb_server_path_placeholder">可留空</string>
-    <string name="storage_edit_smb_server_name">名称</string>
-    <string name="storage_edit_smb_server_name_placeholder">使用主机名</string>
-    <string name="storage_edit_smb_server_authentication_type">验证</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>密码</item>
         <item>来宾</item>
         <item>匿名</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">用户名</string>
-    <string name="storage_edit_smb_server_username_error_empty">输入用户名</string>
-    <string name="storage_edit_smb_server_password">密码</string>
+    <string name="storage_edit_smb_server_guest_hint">以来宾身份登录——前提是电脑上已开启共享文件夹的来宾访问。较新的 Windows 版本通常将其关闭。</string>
+    <string name="storage_edit_smb_server_anonymous_hint">不使用用户名和密码。很少有服务器允许这样做；Windows 电脑很可能不允许。</string>
     <string name="storage_edit_smb_server_domain">域</string>
-    <string name="storage_edit_smb_server_connect_and_add">连接并添加</string>
-    <string name="storage_edit_smb_server_add">添加</string>
-    <string name="storage_edit_webdav_server_title_edit">编辑 WebDAV 服务器</string>
+    <string name="storage_edit_smb_server_domain_hint">通常不需要。仅当电脑属于 Windows 域时才填写——一般来说，那是机构的工作网络。</string>
+    <string name="storage_edit_smb_server_error_windows_public">如果是 Windows 电脑：当其网络被标记为公用时，它不允许任何人访问共享文件夹。请在电脑上打开“设置 → 网络和 Internet”，将该网络改为专用。</string>
     <string name="storage_edit_webdav_server_title_add">添加 WebDAV 服务器</string>
-    <string name="storage_edit_webdav_server_host">主机名</string>
-    <string name="storage_edit_webdav_server_host_error_empty">输入主机名</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">无效主机名</string>
-    <string name="storage_edit_webdav_server_port">端口</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">无效端口</string>
-    <string name="storage_edit_webdav_server_path">路径</string>
-    <string name="storage_edit_webdav_server_path_placeholder">可留空</string>
-    <string name="storage_edit_webdav_server_name">名称</string>
-    <string name="storage_edit_webdav_server_name_placeholder">使用主机名</string>
+    <string name="storage_edit_webdav_server_path_hint">WebDAV 服务器上的文件夹。Nextcloud 为 /remote.php/dav/files/%1$s。“/”是网站的起点。</string>
     <string name="storage_edit_webdav_server_protocol">协议</string>
-    <string name="storage_edit_webdav_server_authentication_type">验证</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>密码</item>
-        <item>访问令牌</item>
-        <item>无</item>
+        <item>令牌</item>
+        <item>无需登录</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">用户名</string>
-    <string name="storage_edit_webdav_server_username_error_empty">输入用户名</string>
-    <string name="storage_edit_webdav_server_password">密码</string>
     <string name="storage_edit_webdav_server_access_token">访问令牌</string>
+    <string name="storage_edit_webdav_server_access_token_hint">服务器代替密码签发的令牌。Nextcloud 通常需要的是应用密码，而不是令牌——应使用“密码”登录方式输入。</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">输入访问令牌</string>
-    <string name="storage_edit_webdav_server_connect_and_add">连接并添加</string>
-    <string name="storage_edit_webdav_server_add">添加</string>
+    <string name="storage_edit_webdav_server_none_hint">不使用用户名和密码——前提是服务器上的文件夹对所有人开放。</string>
 
     <string name="navigation_storage_subtitle_format">共 %2$s，剩余 %1$s</string>
     <string name="navigation_add_storage">添加存储空间…</string>
@@ -848,6 +837,8 @@
         <item quantity="other">您有 %1$,d 个正在运行的文件操作，因此现在更改 root 访问模式可能会导致意外错误。您确定要现在更改它吗？</item>
     </plurals>
     <string name="settings_archive_file_name_encoding_title">归档文件名编码</string>
+    <string name="encoding_list_frequent">常用</string>
+    <string name="encoding_list_all">所有编码</string>
     <string name="settings_open_apk_default_action_title">打开 Android 安装包</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>安装</item>

@@ -42,9 +42,6 @@ abstract class Storage : Parcelable {
 
     open fun createIntent(): Intent? = null
 
-    // Параметры подключения сервера — его прежняя форма
-    open fun createConnectionSettingsIntent(): Intent? = null
-
     // Та же запись с другими именем и видимостью
     abstract fun withSettings(customName: String?, isVisible: Boolean): Storage
 }
