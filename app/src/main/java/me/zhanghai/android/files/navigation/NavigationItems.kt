@@ -19,8 +19,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.ui.page.about.AboutPage
 import me.zhanghai.android.files.compat.pathCompat
-import me.zhanghai.android.files.file.JavaFile
-import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogFragment
@@ -30,10 +28,12 @@ import me.zhanghai.android.files.storage.AddStoragePage
 import me.zhanghai.android.files.storage.AndroidAppDirectory
 import me.zhanghai.android.files.storage.AndroidAppDirectoryAccess
 import me.zhanghai.android.files.storage.ExternalStorageVolumes
-import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StoragePage
+import me.zhanghai.android.files.storage.format
+import me.zhanghai.android.files.storage.localStorageSpace
 import me.zhanghai.android.files.storage.mountedExternalStorageVolumes
+import me.zhanghai.android.files.storage.serverProtocolName
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
@@ -101,8 +101,9 @@ private class PathStorageItem(
 
     override fun getTitle(context: Context): String = storage.getName(context)
 
+    // Local — free space; server — its protocol (temporarily, the design comes later).
     override fun getSubtitle(context: Context): String? =
-        storage.linuxPath?.let { getStorageSubtitle(it, context) }
+        storage.linuxPath?.let { getStorageSubtitle(it, context) } ?: serverProtocolName(storage)
 
     override val isEditable: Boolean
         get() = true
@@ -177,31 +178,9 @@ private class StorageVolumeItem(
     override fun getName(context: Context): String = getTitle(context)
 }
 
-private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
-    var totalSpace = JavaFile.getTotalSpace(linuxPath)
-    val freeSpace: Long
-    when {
-        totalSpace != 0L -> freeSpace = JavaFile.getFreeSpace(linuxPath)
-        linuxPath == FileSystemRoot.LINUX_PATH -> {
-            // Root directory may not be an actual partition on legacy Android versions (can be
-            // a ramdisk instead). On modern Android the system partition will be mounted as
-            // root instead so let's try with the system partition again.
-            // @see https://source.android.com/devices/bootloader/system-as-root
-            val systemPath = Environment.getRootDirectory().path
-            totalSpace = JavaFile.getTotalSpace(systemPath)
-            freeSpace = JavaFile.getFreeSpace(systemPath)
-        }
-        else -> freeSpace = 0
-    }
-    if (totalSpace == 0L) {
-        return null
-    }
-    val freeSpaceString = freeSpace.asFileSize().formatHumanReadable(context)
-    val totalSpaceString = totalSpace.asFileSize().formatHumanReadable(context)
-    return context.getString(
-        R.string.navigation_storage_subtitle_format, freeSpaceString, totalSpaceString
-    )
-}
+// The same as on the storage page (storage/StorageSpaces.kt).
+private fun getStorageSubtitle(linuxPath: String, context: Context): String? =
+    localStorageSpace(linuxPath)?.format(context)
 
 private class AddStorageItem : NavigationItem() {
     override val id: Long = R.string.navigation_add_storage.toLong()

@@ -6,6 +6,7 @@
 
 package me.zhanghai.android.files.provider.smb.client
 
+import android.os.SystemClock
 import com.hierynomus.msdtyp.AccessMask
 import com.hierynomus.mserref.NtStatus
 import com.hierynomus.msfscc.FileAttributes
@@ -39,6 +40,9 @@ import me.zhanghai.android.files.provider.common.CloseableIterator
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
+import me.zhanghai.android.files.provider.common.ServerCheckResult
+import me.zhanghai.android.files.provider.common.ServerResponses
+import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.enumSetOf
 import me.zhanghai.android.files.util.hasBits
@@ -88,12 +92,14 @@ object Client {
     @Throws(ClientException::class)
     fun openDirectoryIterator(path: Path): CloseableIterator<Path> =
         openDirectoryIterator(getSession(path.authority), path)
+            .also { ServerResponses.record(path.authority) }
 
     // Check connection (mftlrs): an SMBClient of its own, as the shared one reuses its connection to the same server,
     // so that sign-in is checked anew; reads the directory (or the list of shares) and closes. Returns whether the path is
-    // a file rather than a directory.
+    // a file rather than a directory, and for a path in a share its free space, with the time of that query as the
+    // response time.
     @Throws(ClientException::class)
-    fun checkConnection(path: Path, password: String): Boolean {
+    fun checkConnection(path: Path, password: String): ServerCheckResult {
         SMBClient().use { smbClient ->
             val authority = path.authority
             val connection = try {
@@ -108,16 +114,29 @@ object Client {
             } catch (e: SMBRuntimeException) {
                 throw ClientException(e)
             }
-            try {
+            val isFile = try {
                 openDirectoryIterator(session, path).use { iterator -> iterator.forEach {} }
+                false
             } catch (e: ClientException) {
-                if ((e.cause as? SMBApiException)?.status == NtStatus.STATUS_NOT_A_DIRECTORY) return true
-                throw e
+                if ((e.cause as? SMBApiException)?.status != NtStatus.STATUS_NOT_A_DIRECTORY) throw e
+                true
             } catch (e: SMBRuntimeException) {
                 throw ClientException(e)
             }
+            val share = path.sharePath?.let { getShare(session, it.name) as? DiskShare }
+                ?: return ServerCheckResult(isFile)
+            val startMillis = SystemClock.elapsedRealtime()
+            val shareInfo = try {
+                share.shareInformation
+            } catch (e: SMBRuntimeException) {
+                e.printStackTrace()
+                return ServerCheckResult(isFile)
+            }
+            val responseMillis = SystemClock.elapsedRealtime() - startMillis
+            return ServerCheckResult(
+                isFile, StorageSpace(shareInfo.totalSpace, shareInfo.callerFreeSpace), responseMillis,
+            )
         }
-        return false
     }
 
     @Throws(ClientException::class)
@@ -492,7 +511,7 @@ object Client {
             return when (val share = getShare(session, sharePath.name)) {
                 is DiskShare -> {
                     val shareInfo = try {
-                        share.shareInformation
+                        ServerResponses.recordShort(path.authority) { share.shareInformation }
                     } catch (e: SMBRuntimeException) {
                         e.printStackTrace()
                         null
@@ -518,6 +537,8 @@ object Client {
                 }
             }
             val share = getDiskShare(session, sharePath.name)
+            // Open, query and close — a short request for the response time (ServerResponses).
+            val startMillis = SystemClock.elapsedRealtime()
             val diskEntry = try {
                 share.open(
                     sharePath.path,
@@ -537,6 +558,7 @@ object Client {
             } catch (e: SMBRuntimeException) {
                 throw ClientException(e)
             }
+            ServerResponses.record(path.authority, SystemClock.elapsedRealtime() - startMillis)
             return fileAllInformation.toFileInformation()
         }
     }

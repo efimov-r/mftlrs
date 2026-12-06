@@ -657,7 +657,13 @@
     <string name="storage_edit_server_add">Adaugă fără verificare</string>
     <string name="storage_edit_server_save_unchecked">Salvează fără verificare</string>
     <string name="storage_check_connection">Verifică conexiunea</string>
-    <string name="storage_check_connection_ok">Conexiunea funcționează · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Ultimul răspuns %1$s</string>
+    <string name="storage_last_response_time">Ultimul răspuns %1$s · %2$s</string>
+    <string name="storage_no_response">Nu s-a putut conecta %1$s</string>
+    <string name="storage_time_just_now">chiar acum</string>
+    <string name="storage_space_unknown">Spațiu liber necunoscut</string>
+    <string name="storage_space_loading">Se verifică spațiul liber…</string>
     <string name="storage_edit_server_cancel">Anulează</string>
     <string name="storage_edit_server_name">Numele serverului</string>
     <string name="storage_edit_server_host">Adresa serverului</string>

@@ -789,7 +789,13 @@
     <string name="storage_edit_server_add">Add without checking</string>
     <string name="storage_edit_server_save_unchecked">Save without checking</string>
     <string name="storage_check_connection">Check connection</string>
-    <string name="storage_check_connection_ok">Connection OK · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Last response %1$s</string>
+    <string name="storage_last_response_time">Last response %1$s · %2$s</string>
+    <string name="storage_no_response">Couldn\'t connect %1$s</string>
+    <string name="storage_time_just_now">just now</string>
+    <string name="storage_space_unknown">Free space unknown</string>
+    <string name="storage_space_loading">Checking free space…</string>
     <string name="storage_edit_server_cancel">Cancel</string>
     <string name="storage_edit_server_name">Server name</string>
     <string name="storage_edit_server_host">Server address</string>

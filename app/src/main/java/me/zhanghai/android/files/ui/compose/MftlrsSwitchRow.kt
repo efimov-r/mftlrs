@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_VERTICAL_PADDING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Переключатель с подписью во всю ширину, нажимается вся строка; пара к MftlrsCheckboxRow. Текст слева, переключатель
@@ -46,7 +47,10 @@ fun MftlrsSwitchRow(
             .fillMaxWidth()
             .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
             .toggleable(value = isChecked, enabled = isEnabled, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(horizontal = horizontalPadding, vertical = if (supportingText != null) 8.dp else 0.dp),
+            .padding(
+                horizontal = horizontalPadding,
+                vertical = if (supportingText != null) MFTLRS_ROW_VERTICAL_PADDING else 0.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MFTLRS_ICON_TEXT_GAP),
     ) {

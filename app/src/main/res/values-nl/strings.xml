@@ -688,7 +688,13 @@
     <string name="storage_edit_server_add">Toevoegen zonder controle</string>
     <string name="storage_edit_server_save_unchecked">Opslaan zonder controle</string>
     <string name="storage_check_connection">Verbinding controleren</string>
-    <string name="storage_check_connection_ok">Verbinding werkt · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Laatste antwoord %1$s</string>
+    <string name="storage_last_response_time">Laatste antwoord %1$s · %2$s</string>
+    <string name="storage_no_response">Kan geen verbinding maken %1$s</string>
+    <string name="storage_time_just_now">zojuist</string>
+    <string name="storage_space_unknown">Vrije ruimte onbekend</string>
+    <string name="storage_space_loading">Vrije ruimte opvragen…</string>
     <string name="storage_edit_server_cancel">Annuleren</string>
     <string name="storage_edit_server_name">Servernaam</string>
     <string name="storage_edit_server_host">Serveradres</string>

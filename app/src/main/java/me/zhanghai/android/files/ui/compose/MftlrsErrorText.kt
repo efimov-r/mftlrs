@@ -23,10 +23,10 @@ private val DETAILS_LINE_HEIGHT = 22.sp
 
 // Ошибка действия на странице, а не тостом: что не вышло — крупно, цветом ошибки; под ним details — пояснения обычным
 // текстом (что, скорее всего, случилось и что сделать); ниже мелко причина от системы. Создание ссылок, соединение с
-// сервером
+// сервером. message = null — заголовок уже есть выше (строка состояния сервера на странице хранилища)
 @Composable
 fun MftlrsErrorText(
-    message: String,
+    message: String?,
     reason: String?,
     modifier: Modifier = Modifier,
     details: List<String> = emptyList(),
@@ -35,11 +35,13 @@ fun MftlrsErrorText(
         modifier = modifier.padding(bottom = ERROR_TEXT_BOTTOM_PADDING),
         verticalArrangement = Arrangement.spacedBy(ERROR_TEXT_GAP),
     ) {
-        Text(
-            text = message,
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        message?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
         details.forEach {
             Text(text = it, style = MaterialTheme.typography.bodyMedium.copy(lineHeight = DETAILS_LINE_HEIGHT))
         }

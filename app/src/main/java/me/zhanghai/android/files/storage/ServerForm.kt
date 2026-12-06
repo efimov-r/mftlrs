@@ -202,9 +202,10 @@ private fun MftlrsPageScope.ServerForm(
     }
 }
 
-// «Не удалось соединиться», пояснение по причине, подсказки о сети, ответ системы — в форме и на странице сервера
+// «Не удалось соединиться», пояснение по причине, подсказки о сети, ответ системы — в форме и на странице сервера.
+// hasMessage = false — без заголовка: на странице хранилища «Не удалось соединиться …» — в строке с ↻
 @Composable
-internal fun ServerConnectionErrorText(error: ServerConnectionError) {
+internal fun ServerConnectionErrorText(error: ServerConnectionError, hasMessage: Boolean = true) {
     val details = buildList {
         when (error.problem) {
             ServerConnectionProblem.NOT_FOUND ->
@@ -239,7 +240,7 @@ internal fun ServerConnectionErrorText(error: ServerConnectionError) {
         }
     }
     MftlrsErrorText(
-        message = stringResource(R.string.storage_edit_server_connect_error),
+        message = if (hasMessage) stringResource(R.string.storage_edit_server_connect_error) else null,
         reason = error.reason.takeIf { isServerConnectionReasonShown(it, error.host) }
             ?.let { stringResource(R.string.storage_edit_server_error_reason, it) },
         modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),

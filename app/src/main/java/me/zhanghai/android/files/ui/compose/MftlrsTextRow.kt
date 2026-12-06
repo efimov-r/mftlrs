@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_VERTICAL_PADDING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Строка во всю ширину: название bodyLarge, под ним пояснение bodyMedium onSurfaceVariant (как у MftlrsSwitchRow),
@@ -51,7 +52,10 @@ fun MftlrsTextRow(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = MFTLRS_SIDE_PADDING, vertical = if (supportingText != null) 8.dp else 0.dp),
+            .padding(
+                horizontal = MFTLRS_SIDE_PADDING,
+                vertical = if (supportingText != null) MFTLRS_ROW_VERTICAL_PADDING else 0.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {

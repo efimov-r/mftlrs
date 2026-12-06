@@ -659,7 +659,13 @@
     <string name="storage_edit_server_add">확인하지 않고 추가</string>
     <string name="storage_edit_server_save_unchecked">확인하지 않고 저장</string>
     <string name="storage_check_connection">연결 확인</string>
-    <string name="storage_check_connection_ok">연결됨 · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">마지막 응답 %1$s</string>
+    <string name="storage_last_response_time">마지막 응답 %1$s · %2$s</string>
+    <string name="storage_no_response">연결할 수 없음 · %1$s</string>
+    <string name="storage_time_just_now">방금</string>
+    <string name="storage_space_unknown">여유 공간 알 수 없음</string>
+    <string name="storage_space_loading">여유 공간 확인 중…</string>
     <string name="storage_edit_server_cancel">취소</string>
     <string name="storage_edit_server_name">서버 이름</string>
     <string name="storage_edit_server_host">서버 주소</string>

@@ -748,7 +748,13 @@
     <string name="storage_edit_server_add">Добавить без проверки</string>
     <string name="storage_edit_server_save_unchecked">Сохранить без проверки</string>
     <string name="storage_check_connection">Проверить соединение</string>
-    <string name="storage_check_connection_ok">Соединение есть · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Последний ответ %1$s</string>
+    <string name="storage_last_response_time">Последний ответ %1$s · %2$s</string>
+    <string name="storage_no_response">Не удалось соединиться %1$s</string>
+    <string name="storage_time_just_now">только что</string>
+    <string name="storage_space_unknown">Место неизвестно</string>
+    <string name="storage_space_loading">Узнаём место…</string>
     <string name="storage_edit_server_cancel">Отменить</string>
     <string name="storage_edit_server_name">Имя сервера</string>
     <string name="storage_edit_server_host">Адрес сервера</string>

@@ -6,6 +6,7 @@
 
 package me.zhanghai.android.files.provider.ftp.client
 
+import android.os.SystemClock
 import java8.nio.file.Path as Java8Path
 import java.io.IOException
 import java.io.InputStream
@@ -26,6 +27,8 @@ import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
+import me.zhanghai.android.files.provider.common.ServerCheckResult
+import me.zhanghai.android.files.provider.common.ServerResponses
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPClientConfig
 import org.apache.commons.net.ftp.FTPCmd
@@ -66,8 +69,9 @@ object Client {
                 client.disconnect()
                 continue
             }
+            // The NOOP is also a short request for the response time (ServerResponses).
             val isAlive = try {
-                client.sendNoOp()
+                ServerResponses.recordShort(authority) { client.sendNoOp() }
             } catch (e: IOException) {
                 e.printStackTrace()
                 false
@@ -94,17 +98,24 @@ object Client {
     // Check connection (mftlrs): a new client outside the pool, so that sign-in and the certificate are checked anew,
     // as a pooled client is reused while alive. The final listing reply is checked too: FTPClient returns an empty array
     // when the listing fails (no such directory, data connection refused). Returns whether the path is a file rather
-    // than a directory.
+    // than a directory, and the time of a NOOP as the response time; FTP doesn't tell free space.
     @Throws(IOException::class)
-    fun checkConnection(path: Path, password: String): Boolean {
+    fun checkConnection(path: Path, password: String): ServerCheckResult {
         val client = createClient(path.authority, password)
         try {
-            if (client.mlistFileCompat(path.remotePath)?.isFile == true) return true
+            val startMillis = SystemClock.elapsedRealtime()
+            if (!FTPReply.isPositiveCompletion(client.noop())) {
+                client.throwNegativeReplyCodeException()
+            }
+            val responseMillis = SystemClock.elapsedRealtime() - startMillis
+            if (client.mlistFileCompat(path.remotePath)?.isFile == true) {
+                return ServerCheckResult(isFile = true, responseMillis = responseMillis)
+            }
             client.mlistDirCompat(path.remotePath) ?: client.throwNegativeReplyCodeException()
             if (!FTPReply.isPositiveCompletion(client.replyCode)) {
                 client.throwNegativeReplyCodeException()
             }
-            return false
+            return ServerCheckResult(isFile = false, responseMillis = responseMillis)
         } finally {
             closeClient(client)
         }
@@ -295,6 +306,7 @@ object Client {
             if (!FTPReply.isPositiveCompletion(client.replyCode)) {
                 client.throwNegativeReplyCodeException()
             }
+            ServerResponses.record(path.authority)
             return files.mapNotNull { file ->
                 if (file.name == "." || file.name == "..") {
                     return@mapNotNull null

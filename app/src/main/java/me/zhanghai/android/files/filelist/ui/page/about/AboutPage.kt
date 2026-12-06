@@ -53,6 +53,7 @@ import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_VERTICAL_PADDING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.startActivitySafe
@@ -204,7 +205,7 @@ private fun AboutItem(
             .fillMaxWidth()
             .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = ITEM_PADDING, vertical = if (subtitle != null) 8.dp else 0.dp),
+            .padding(horizontal = ITEM_PADDING, vertical = if (subtitle != null) MFTLRS_ROW_VERTICAL_PADDING else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

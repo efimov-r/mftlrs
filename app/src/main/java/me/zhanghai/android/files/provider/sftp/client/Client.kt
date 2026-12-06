@@ -6,14 +6,19 @@
 
 package me.zhanghai.android.files.provider.sftp.client
 
+import android.os.SystemClock
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
+import me.zhanghai.android.files.provider.common.ServerCheckResult
+import me.zhanghai.android.files.provider.common.ServerResponses
+import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.util.closeSafe
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.sftp.FileAttributes
 import net.schmizz.sshj.sftp.FileMode
 import net.schmizz.sshj.sftp.OpenMode
+import net.schmizz.sshj.sftp.PacketType
 import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPClient
@@ -23,7 +28,11 @@ import net.schmizz.sshj.userauth.UserAuthException
 import java.io.IOException
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.TimeUnit
 import java8.nio.file.Path as Java8Path
+
+private const val STATVFS_EXTENSION = "statvfs@openssh.com"
+private const val STATVFS_TIMEOUT_MILLIS = 5000L
 
 object Client {
     @Volatile
@@ -56,7 +65,7 @@ object Client {
             }
         }
         return try {
-            client.lstat(path.remotePath)
+            ServerResponses.recordShort(path.authority) { client.lstat(path.remotePath) }
         } catch (e: IOException) {
             throw ClientException(e)
         }
@@ -167,6 +176,7 @@ object Client {
         } catch (e: IOException) {
             throw ClientException(e)
         }
+        ServerResponses.record(path.authority)
         return files.map { file ->
             // The attributes here are from lstat().
             // https://github.com/openssh/openssh-portable/blob/71241fc05db4bbb11bb29340b44b92e2575373d8/sftp-server.c#L1110
@@ -197,10 +207,40 @@ object Client {
             }
         }
         return try {
-            client.stat(path.remotePath)
+            ServerResponses.recordShort(path.authority) { client.stat(path.remotePath) }
         } catch (e: IOException) {
             throw ClientException(e)
         }
+    }
+
+    // Free space of the file system the path is on (mftlrs): the statvfs@openssh.com extension; null if the server
+    // doesn't support it.
+    @Throws(ClientException::class)
+    fun getSpace(path: Path): StorageSpace? =
+        try {
+            val client = getClient(path.authority)
+            ServerResponses.recordShort(path.authority) { statvfs(client, path.remotePath) }
+        } catch (e: IOException) {
+            throw ClientException(e)
+        }
+
+    // The request is sent without asking the engine whether the extension is supported: a server
+    // without it replies with a status, which is null here.
+    @Throws(IOException::class)
+    private fun statvfs(client: SFTPClient, remotePath: String): StorageSpace? {
+        val engine = client.sftpEngine
+        val request = engine.newExtendedRequest(STATVFS_EXTENSION).putString(remotePath)
+        val response = engine.request(request).retrieve(STATVFS_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+        if (response.type != PacketType.EXTENDED_REPLY) {
+            return null
+        }
+        // struct statvfs: f_bsize, f_frsize, f_blocks, f_bfree, f_bavail, …
+        response.readUInt64()
+        val fragmentSize = response.readUInt64()
+        val blocks = response.readUInt64()
+        response.readUInt64()
+        val availableBlocks = response.readUInt64()
+        return StorageSpace(blocks * fragmentSize, availableBlocks * fragmentSize)
     }
 
     @Throws(ClientException::class)
@@ -247,16 +287,28 @@ object Client {
     }
 
     // Check connection (mftlrs): a new SSH connection besides the shared one, so that the host key and sign-in are
-    // checked anew; reads the directory and closes. Returns whether the path is a file rather than a directory.
+    // checked anew; reads the directory and closes. Returns whether the path is a file rather than a directory, the
+    // free space (statvfs) and the time of the stat as the response time.
     @Throws(ClientException::class)
-    fun checkConnection(path: Path, authentication: Authentication): Boolean {
+    fun checkConnection(path: Path, authentication: Authentication): ServerCheckResult {
         val sshClient = connect(path.authority, authentication)
         try {
             sshClient.newSFTPClient().use { sftpClient ->
-                if (sftpClient.statExistence(path.remotePath)?.type == FileMode.Type.REGULAR) return true
-                sftpClient.ls(path.remotePath)
+                val startMillis = SystemClock.elapsedRealtime()
+                val attributes = sftpClient.statExistence(path.remotePath)
+                val responseMillis = SystemClock.elapsedRealtime() - startMillis
+                val isFile = attributes?.type == FileMode.Type.REGULAR
+                if (!isFile) {
+                    sftpClient.ls(path.remotePath)
+                }
+                val space = try {
+                    statvfs(sftpClient, path.remotePath)
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                    null
+                }
+                return ServerCheckResult(isFile, space, responseMillis)
             }
-            return false
         } catch (e: IOException) {
             throw ClientException(e)
         } finally {

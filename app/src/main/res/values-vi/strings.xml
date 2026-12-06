@@ -593,7 +593,13 @@
     <string name="storage_edit_server_add">Thêm mà không kiểm tra</string>
     <string name="storage_edit_server_save_unchecked">Lưu mà không kiểm tra</string>
     <string name="storage_check_connection">Kiểm tra kết nối</string>
-    <string name="storage_check_connection_ok">Kết nối hoạt động · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Phản hồi gần nhất %1$s</string>
+    <string name="storage_last_response_time">Phản hồi gần nhất %1$s · %2$s</string>
+    <string name="storage_no_response">Không thể kết nối %1$s</string>
+    <string name="storage_time_just_now">vừa xong</string>
+    <string name="storage_space_unknown">Không rõ dung lượng trống</string>
+    <string name="storage_space_loading">Đang kiểm tra dung lượng trống…</string>
     <string name="storage_edit_server_cancel">Huỷ</string>
     <string name="storage_edit_server_name">Tên máy chủ</string>
     <string name="storage_edit_server_host">Địa chỉ máy chủ</string>

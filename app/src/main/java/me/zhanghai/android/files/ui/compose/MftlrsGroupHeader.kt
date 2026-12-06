@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
+import me.zhanghai.android.files.ui.theme.MFTLRS_GROUP_HEADER_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SECTION_DIVIDER_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
@@ -36,7 +36,7 @@ fun MftlrsGroupHeader(title: String, hasDivider: Boolean = true) {
             text = title,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
+                .heightIn(min = MFTLRS_GROUP_HEADER_MIN_HEIGHT)
                 .padding(horizontal = MFTLRS_SIDE_PADDING)
                 .wrapContentHeight(Alignment.CenterVertically)
                 .semantics { heading() },

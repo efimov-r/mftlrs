@@ -657,7 +657,13 @@
     <string name="storage_edit_server_add">Tambah tanpa memeriksa</string>
     <string name="storage_edit_server_save_unchecked">Simpan tanpa memeriksa</string>
     <string name="storage_check_connection">Periksa koneksi</string>
-    <string name="storage_check_connection_ok">Koneksi berhasil · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Respons terakhir %1$s</string>
+    <string name="storage_last_response_time">Respons terakhir %1$s · %2$s</string>
+    <string name="storage_no_response">Tidak dapat terhubung %1$s</string>
+    <string name="storage_time_just_now">baru saja</string>
+    <string name="storage_space_unknown">Ruang kosong tidak diketahui</string>
+    <string name="storage_space_loading">Memeriksa ruang kosong…</string>
     <string name="storage_edit_server_cancel">Batal</string>
     <string name="storage_edit_server_name">Nama server</string>
     <string name="storage_edit_server_host">Alamat server</string>

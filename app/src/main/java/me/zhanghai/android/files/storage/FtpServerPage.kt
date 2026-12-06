@@ -235,6 +235,7 @@ private fun FtpAdvancedSection(form: FtpServerForm, isEnabled: Boolean, onEncodi
             supportingText = "${modeLabels[form.mode.value.ordinal]} · $encodingName",
             isExpanded = form.isAdvancedExpanded.value,
             onExpandedChange = { form.isAdvancedExpanded.value = it },
+            isNested = false, // сегменты режима рядом с чертой выглядят плохо (владелец, 2026-12-06)
         ) {
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 ServerFormSegments(

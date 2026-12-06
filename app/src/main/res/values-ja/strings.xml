@@ -659,7 +659,13 @@
     <string name="storage_edit_server_add">確認せずに追加</string>
     <string name="storage_edit_server_save_unchecked">確認せずに保存</string>
     <string name="storage_check_connection">接続を確認</string>
-    <string name="storage_check_connection_ok">接続できました · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">最終応答 %1$s</string>
+    <string name="storage_last_response_time">最終応答 %1$s · %2$s</string>
+    <string name="storage_no_response">接続できませんでした · %1$s</string>
+    <string name="storage_time_just_now">たった今</string>
+    <string name="storage_space_unknown">空き容量は不明</string>
+    <string name="storage_space_loading">空き容量を確認中…</string>
     <string name="storage_edit_server_cancel">キャンセル</string>
     <string name="storage_edit_server_name">サーバー名</string>
     <string name="storage_edit_server_host">サーバーのアドレス</string>

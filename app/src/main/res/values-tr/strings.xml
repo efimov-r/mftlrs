@@ -609,7 +609,13 @@
     <string name="storage_edit_server_add">Kontrol etmeden ekle</string>
     <string name="storage_edit_server_save_unchecked">Kontrol etmeden kaydet</string>
     <string name="storage_check_connection">Bağlantıyı denetle</string>
-    <string name="storage_check_connection_ok">Bağlantı çalışıyor · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Son yanıt %1$s</string>
+    <string name="storage_last_response_time">Son yanıt %1$s · %2$s</string>
+    <string name="storage_no_response">Bağlanılamadı · %1$s</string>
+    <string name="storage_time_just_now">az önce</string>
+    <string name="storage_space_unknown">Boş alan bilinmiyor</string>
+    <string name="storage_space_loading">Boş alan denetleniyor…</string>
     <string name="storage_edit_server_cancel">İptal</string>
     <string name="storage_edit_server_name">Sunucu adı</string>
     <string name="storage_edit_server_host">Sunucu adresi</string>

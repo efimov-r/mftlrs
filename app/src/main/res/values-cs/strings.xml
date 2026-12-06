@@ -742,7 +742,13 @@
     <string name="storage_edit_server_add">Přidat bez kontroly</string>
     <string name="storage_edit_server_save_unchecked">Uložit bez kontroly</string>
     <string name="storage_check_connection">Zkontrolovat připojení</string>
-    <string name="storage_check_connection_ok">Připojení funguje · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Poslední odpověď %1$s</string>
+    <string name="storage_last_response_time">Poslední odpověď %1$s · %2$s</string>
+    <string name="storage_no_response">Nepodařilo se připojit %1$s</string>
+    <string name="storage_time_just_now">právě teď</string>
+    <string name="storage_space_unknown">Volné místo neznámé</string>
+    <string name="storage_space_loading">Zjišťuje se volné místo…</string>
     <string name="storage_edit_server_cancel">Zrušit</string>
     <string name="storage_edit_server_name">Název serveru</string>
     <string name="storage_edit_server_host">Adresa serveru</string>

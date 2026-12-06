@@ -688,7 +688,13 @@
     <string name="storage_edit_server_add">Hozzáadás ellenőrzés nélkül</string>
     <string name="storage_edit_server_save_unchecked">Mentés ellenőrzés nélkül</string>
     <string name="storage_check_connection">Kapcsolat ellenőrzése</string>
-    <string name="storage_check_connection_ok">A kapcsolat működik · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Utolsó válasz: %1$s</string>
+    <string name="storage_last_response_time">Utolsó válasz: %1$s · %2$s</string>
+    <string name="storage_no_response">Nem sikerült kapcsolódni: %1$s</string>
+    <string name="storage_time_just_now">az imént</string>
+    <string name="storage_space_unknown">A szabad hely ismeretlen</string>
+    <string name="storage_space_loading">Szabad hely lekérdezése…</string>
     <string name="storage_edit_server_cancel">Mégse</string>
     <string name="storage_edit_server_name">Kiszolgáló neve</string>
     <string name="storage_edit_server_host">Kiszolgáló címe</string>

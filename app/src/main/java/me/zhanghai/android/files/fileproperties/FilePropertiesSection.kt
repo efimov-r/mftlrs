@@ -38,6 +38,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_VERTICAL_PADDING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
@@ -127,7 +128,7 @@ internal fun FilePropertyItem(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(vertical = 8.dp),
+                .padding(vertical = MFTLRS_ROW_VERTICAL_PADDING),
         ) {
             Text(
                 text = label,

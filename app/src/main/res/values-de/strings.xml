@@ -688,7 +688,13 @@
     <string name="storage_edit_server_add">Ohne Prüfung hinzufügen</string>
     <string name="storage_edit_server_save_unchecked">Ohne Prüfung speichern</string>
     <string name="storage_check_connection">Verbindung prüfen</string>
-    <string name="storage_check_connection_ok">Verbindung steht · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Letzte Antwort %1$s</string>
+    <string name="storage_last_response_time">Letzte Antwort %1$s · %2$s</string>
+    <string name="storage_no_response">Verbindung fehlgeschlagen %1$s</string>
+    <string name="storage_time_just_now">gerade eben</string>
+    <string name="storage_space_unknown">Freier Speicher unbekannt</string>
+    <string name="storage_space_loading">Freier Speicher wird ermittelt…</string>
     <string name="storage_edit_server_cancel">Abbrechen</string>
     <string name="storage_edit_server_name">Servername</string>
     <string name="storage_edit_server_host">Serveradresse</string>

@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.storage
 
 import android.net.InetAddresses
-import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,6 +21,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.provider.common.ServerCheckResult
+import me.zhanghai.android.files.provider.common.ServerResponses
+import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.provider.ftp.FtpPath
 import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
 import me.zhanghai.android.files.provider.ftp.toFileSystemExceptionForFtp
@@ -41,7 +43,8 @@ import me.zhanghai.android.files.provider.smb.client.ClientException as SmbClien
 import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
 
 // Проверка соединения с сервером — ViewModel страницы: формы («Соединиться и добавить», «Сохранить») и страницы сервера
-// («Проверить соединение»). Новое соединение мимо открытых (checkServerConnection), время — до ответа со списком папки.
+// (↻ у строки места). Новое соединение мимо открытых (checkServerConnection); удача — в ServerResponses (время короткого
+// запроса) и место в итоге.
 // «Отменить» и уход со страницы отменяют проверку. Не вышло — почему (ServerConnectionProblem) и что видно по сети
 // телефона
 internal class ServerConnectionViewModel : ViewModel() {
@@ -55,10 +58,9 @@ internal class ServerConnectionViewModel : ViewModel() {
         _state.value = ServerConnectionState(isConnecting = true)
         job = viewModelScope.launch {
             _state.value = try {
-                val startMillis = SystemClock.elapsedRealtime()
-                val isFile = runInterruptible(Dispatchers.IO) { checkServerConnection(server) }
-                val elapsedMillis = SystemClock.elapsedRealtime() - startMillis
-                ServerConnectionState(connected = serverConnected(server, isFile, elapsedMillis))
+                val result = runInterruptible(Dispatchers.IO) { checkServerConnection(server) }
+                serverAuthority(server)?.let { ServerResponses.record(it, result.responseMillis) }
+                ServerConnectionState(connected = serverConnected(server, result))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -149,10 +151,10 @@ internal class ServerConnectionViewModel : ViewModel() {
 // Новое соединение с сервером мимо открытых (владелец, 2026-12-06, вариант «Б»): клиенты держат соединения по адресу и
 // пользователю — без пароля и ключа — и переиспользуют живые, через них вход, ключ SFTP и сертификат FTPS не
 // перепроверились бы. Пароль — прямо из сервера (его может ещё не быть в списке хранилищ); ошибки — такими же
-// FileSystemException, как у списка папки, чтобы ServerConnectionProblem узнал причину. true — путь сервера ведёт на
-// файл, а не на папку
+// FileSystemException, как у списка папки, чтобы ServerConnectionProblem узнал причину. В итоге — ведёт ли путь
+// сервера на файл, место и время короткого запроса
 @Throws(IOException::class)
-private fun checkServerConnection(server: Storage): Boolean {
+private fun checkServerConnection(server: Storage): ServerCheckResult {
     val path = server.path!!
     return when (server) {
         is FtpServer -> try {
@@ -185,19 +187,36 @@ internal data class ServerConnectionState(
     val connected: ServerConnected? = null, // соединение есть — форма сохраняет сервер и уходит, страница показывает время
 )
 
-// Соединение есть: с каким сервером и за сколько пришёл ответ со списком папки. Путь вёл на файл — сервер уже с
-// родительской папкой, fileName — имя файла, его подсветить (ссылка на файл)
-internal data class ServerConnected(val server: Storage, val elapsedMillis: Long, val fileName: String? = null)
+// Соединение есть: с каким сервером, место (null — сервер не сообщает) и время короткого запроса. Путь вёл на файл —
+// сервер уже с родительской папкой, fileName — имя файла, его подсветить (ссылка на файл)
+internal data class ServerConnected(
+    val server: Storage,
+    val space: StorageSpace? = null,
+    val responseMillis: Long? = null,
+    val fileName: String? = null,
+)
 
 // Путь сервера — файл: сохраняется его папка (хранилище — всегда папка), имя файла — для подсветки. Файл в корне
 // (у SMB — сама общая папка не файл) — родителя нет, путь как есть
-private fun serverConnected(server: Storage, isFile: Boolean, elapsedMillis: Long): ServerConnected {
+private fun serverConnected(server: Storage, result: ServerCheckResult): ServerConnected {
     val relativePath = server.serverRelativePath()
-    if (!isFile || relativePath.isEmpty()) return ServerConnected(server, elapsedMillis)
+    if (!result.isFile || relativePath.isEmpty()) {
+        return ServerConnected(server, result.space, result.responseMillis)
+    }
     val parentPath = relativePath.substringBeforeLast('/', "")
     val fileName = relativePath.substringAfterLast('/')
-    return ServerConnected(server.withServerRelativePath(parentPath), elapsedMillis, fileName)
+    return ServerConnected(server.withServerRelativePath(parentPath), result.space, result.responseMillis, fileName)
 }
+
+// Ключ сервера в ServerResponses — Authority его клиента; не сервер — null
+internal fun serverAuthority(storage: Storage): Any? =
+    when (storage) {
+        is FtpServer -> storage.authority
+        is SftpServer -> storage.authority
+        is SmbServer -> storage.authority
+        is WebDavServer -> storage.authority
+        else -> null
+    }
 
 private fun Storage.serverRelativePath(): String =
     when (this) {
@@ -228,6 +247,7 @@ internal data class ServerConnectionError(
     val networkHints: List<ServerNetworkHint>,
     val hostKeyChangedMessage: String? = null, // HOST_KEY_CHANGED: текст с отпечатками (SftpKnownHosts)
     val certificateRejected: ServerCertificateRejected? = null, // CERTIFICATE_REJECTED: форма даёт довериться
+    val timeMillis: Long = System.currentTimeMillis(), // когда не ответил — «Не ответил 1 мин назад»
 )
 
 // Сертификат FTPS не подтверждён: чей и текст с причиной и отпечатком (FtpsCertificates)

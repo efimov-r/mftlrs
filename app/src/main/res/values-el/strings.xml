@@ -688,7 +688,13 @@
     <string name="storage_edit_server_add">Προσθήκη χωρίς έλεγχο</string>
     <string name="storage_edit_server_save_unchecked">Αποθήκευση χωρίς έλεγχο</string>
     <string name="storage_check_connection">Έλεγχος σύνδεσης</string>
-    <string name="storage_check_connection_ok">Η σύνδεση λειτουργεί · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Τελευταία απόκριση %1$s</string>
+    <string name="storage_last_response_time">Τελευταία απόκριση %1$s · %2$s</string>
+    <string name="storage_no_response">Η σύνδεση απέτυχε %1$s</string>
+    <string name="storage_time_just_now">μόλις τώρα</string>
+    <string name="storage_space_unknown">Ο ελεύθερος χώρος είναι άγνωστος</string>
+    <string name="storage_space_loading">Έλεγχος ελεύθερου χώρου…</string>
     <string name="storage_edit_server_cancel">Ακύρωση</string>
     <string name="storage_edit_server_name">Όνομα διακομιστή</string>
     <string name="storage_edit_server_host">Διεύθυνση διακομιστή</string>

@@ -12,6 +12,7 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.icu.util.ULocale
 import android.os.storage.StorageVolume
+import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -20,8 +21,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,20 +36,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -59,12 +61,15 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.provider.common.ServerResponse
+import me.zhanghai.android.files.provider.common.ServerResponses
 import me.zhanghai.android.files.provider.ftp.client.CertificateRejection
 import me.zhanghai.android.files.provider.ftp.client.Protocol
 import me.zhanghai.android.files.provider.ftp.client.ServerCertificate
@@ -74,6 +79,8 @@ import me.zhanghai.android.files.ui.compose.MftlrsCard
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
+import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
 import me.zhanghai.android.files.ui.compose.MftlrsSwitchRow
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
@@ -88,8 +95,8 @@ import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
-import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
+import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_VERTICAL_PADDING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.valueCompat
@@ -102,13 +109,17 @@ private val CONFIRM_TOP_PADDING = 8.dp
 private val CONFIRM_BOTTOM_PADDING = 16.dp
 private val CONFIRM_CARD_PADDING = 16.dp
 private val CONFIRM_TEXT_BOTTOM_PADDING = 8.dp // с отступом MftlrsChoice до кнопок — 16 dp
-// Проверка соединения: крутилка на месте значка строки
+// Место и последний ответ: крутилка на месте ↻, отменить — не сразу после тапа; «2 мин. назад» обновляется само
 private val PROGRESS_SIZE = 24.dp
 private val PROGRESS_STROKE_WIDTH = 2.dp
 private const val MILLIS_PER_SECOND = 1000L
+private const val CANCEL_DELAY_MILLIS = 700L
+private const val STATUS_TICK_MILLIS = 30_000L
+// Подпись отпечатка в раскрытом ключе и сертификате — название алгоритма, не переводится
+private const val FINGERPRINT_LABEL = "SHA-256"
 
 // Хранилище — страница поверх списка «Хранилища» или панели мест (карандаш): имя, путь (у серверов вместо адреса —
-// «Параметры подключения» с адресом под ним, тап — страница формы, и «Проверить соединение»), «Показывать в панели
+// «Параметры подключения» с адресом под ним, тап — страница формы), место и последний ответ с ↻, «Показывать в панели
 // мест», у добавленных — «Удалить» с подтверждением на месте. Всё применяется сразу, как в остальных настройках.
 // Хранилища нет (удалено) — страница уходит сама
 @Parcelize
@@ -150,6 +161,20 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         }
         val connection = viewModel { ServerConnectionViewModel() }
         val connectionState by connection.state.collectAsState()
+        val spaceViewModel = viewModel { StorageSpaceViewModel(storageId) }
+        val spaceState by spaceViewModel.state.collectAsState()
+        val responses by ServerResponses.state.collectAsState()
+        val nowMillis by produceState(System.currentTimeMillis()) {
+            while (true) {
+                delay(STATUS_TICK_MILLIS) // «2 мин. назад» идёт само
+                value = System.currentTimeMillis()
+            }
+        }
+
+        // Проверка соединения узнала и место — оно свежее
+        LaunchedEffect(connectionState.connected) {
+            connectionState.connected?.space?.let { spaceViewModel.setSpace(it) }
+        }
 
         // Имя сохраняется по мере ввода: пустое или как у системы — системное
         LaunchedEffect(nameField) {
@@ -199,9 +224,15 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
                     (storage as? FtpServer)?.let { FtpsCertificates.accept(it.authority.host, it.authority.port) }
                     connection.connect(storage)
                 },
-                connectionCheck = connectionState,
-                onCheckConnection = { connection.connect(storage) },
-                onCancelConnectionCheck = connection::cancel,
+                status = storageStatus(
+                    storage, spaceState, serverAuthority(storage)?.let { responses[it] }, connectionState, nowMillis,
+                    context,
+                ),
+                // Сервер — новая проверка соединения (и место по ней), локальное — пересчитать место
+                onRefresh = {
+                    if (serverAuthority(storage) != null) connection.connect(storage) else spaceViewModel.load()
+                },
+                onCancelCheck = connection::cancel,
             )
         }
     }
@@ -221,6 +252,62 @@ private class StoragePageState(
     val hostKeys: StorageHostKeys? = null, // ключ сервера SFTP; не SFTP — null
     val certificates: StorageCertificates? = null, // сертификат сервера FTPS; не FTPS — null
 )
+
+// Блок места и последнего ответа: первая строка — место (null — хранилище его не сообщает), вторая — состояние сервера
+// (null — не сервер или ещё не обращались); обеих нет — «Проверить соединение». error — неудачная проверка, она же
+// последнее, что известно о сервере: состояние «Не удалось соединиться …» цветом ошибки, под строками — причина
+// (владелец, 2026-12-06: без второго заголовка)
+private class StorageStatus(
+    val spaceText: String? = null,
+    val statusText: String? = null,
+    val isChecking: Boolean = false,
+    val error: ServerConnectionError? = null,
+)
+
+@Composable
+private fun storageStatus(
+    storage: Storage,
+    spaceState: StorageSpaceState,
+    response: ServerResponse?,
+    connectionState: ServerConnectionState,
+    nowMillis: Long,
+    context: Context,
+): StorageStatus {
+    val spaceText = if (isStorageSpaceSupported(storage)) {
+        spaceState.space?.format(context) ?: stringResource(
+            if (spaceState.isLoading) R.string.storage_space_loading else R.string.storage_space_unknown
+        )
+    } else {
+        null
+    }
+    val locale = LocalConfiguration.current.locales[0]
+    // Ошибка — последнее, что известно, пока после неё сервер не ответил (в том числе на главном экране)
+    val error = connectionState.error?.takeIf { response == null || it.timeMillis >= response.timeMillis }
+    val statusText = when {
+        serverAuthority(storage) == null -> null
+        connectionState.isConnecting -> stringResource(R.string.storage_edit_server_connecting)
+        error != null ->
+            stringResource(R.string.storage_no_response, relativeTime(error.timeMillis, nowMillis, context))
+        response != null -> {
+            val time = relativeTime(response.timeMillis, nowMillis, context)
+            response.responseMillis?.let {
+                stringResource(R.string.storage_last_response_time, time, formatResponseTime(it, locale))
+            } ?: stringResource(R.string.storage_last_response, time)
+        }
+        else -> null
+    }
+    return StorageStatus(spaceText, statusText, connectionState.isConnecting, error)
+}
+
+// «только что» — меньше минуты; дальше — как у системы: «2 мин. назад», «3 ч. назад»
+private fun relativeTime(timeMillis: Long, nowMillis: Long, context: Context): String =
+    if (nowMillis - timeMillis < DateUtils.MINUTE_IN_MILLIS) {
+        context.getString(R.string.storage_time_just_now)
+    } else {
+        DateUtils.getRelativeTimeSpanString(
+            timeMillis, nowMillis, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE,
+        ).toString()
+    }
 
 // Ключ сервера SFTP: известный (null — ещё нет) и присланный вместо него (ждёт «Доверять новому ключу»)
 private class StorageHostKeys(val known: HostKey?, val newKey: HostKey?)
@@ -280,15 +367,27 @@ private fun connectionSettingsPage(storage: Storage): MftlrsPage? =
 // Путь или адрес хранилища: у серверов — с протоколом, пользователем, портом и папкой («SFTP · user@host:2222/Photos»;
 // имя по умолчанию — короче, без пользователя и порта), у папки через системный выбор — путь тома или адрес провайдера
 internal fun storageAddress(storage: Storage): String {
-    val (protocol, relativePath) = when (storage) {
-        is FtpServer -> storage.authority.protocol.name to storage.relativePath
-        is SftpServer -> "SFTP" to storage.relativePath
-        is SmbServer -> "SMB" to storage.relativePath
-        is WebDavServer -> "WebDAV" to storage.relativePath
-        else -> return storage.linuxPath ?: storage.description
+    val protocol = serverProtocolName(storage) ?: return storage.linuxPath ?: storage.description
+    val relativePath = when (storage) {
+        is FtpServer -> storage.relativePath
+        is SftpServer -> storage.relativePath
+        is SmbServer -> storage.relativePath
+        is WebDavServer -> storage.relativePath
+        else -> ""
     }
     return "$protocol · ${serverDefaultName(storage.description, relativePath)}"
 }
+
+// Протокол сервера: «FTP», «FTPS», «FTPES», «SFTP», «SMB», «WebDAV»; не сервер — null. Он же — вторая строка сервера в
+// панели мест (владелец, 2026-12-06: временно, вид — потом)
+internal fun serverProtocolName(storage: Storage): String? =
+    when (storage) {
+        is FtpServer -> storage.authority.protocol.name
+        is SftpServer -> "SFTP"
+        is SmbServer -> "SMB"
+        is WebDavServer -> "WebDAV"
+        else -> null
+    }
 
 // Вторая строка в списке: как storageAddress, но у папки через системный выбор вместо адреса провайдера
 // (content://…) — что это за хранилище; адрес — на его странице
@@ -321,9 +420,9 @@ private fun StoragePageContent(
     onRemove: () -> Unit,
     onTrustNewHostKey: () -> Unit = {},
     onTrustCertificate: () -> Unit = {},
-    connectionCheck: ServerConnectionState = ServerConnectionState(),
-    onCheckConnection: () -> Unit = {},
-    onCancelConnectionCheck: () -> Unit = {},
+    status: StorageStatus = StorageStatus(),
+    onRefresh: () -> Unit = {},
+    onCancelCheck: () -> Unit = {},
 ) {
     if (state.defaultName != null) {
         MftlrsTextField(
@@ -339,11 +438,12 @@ private fun StoragePageContent(
     } else {
         FilePropertyItem(label = state.pathLabel, text = state.path)
     }
+    // Место и последний ответ — под адресом (владелец, 2026-12-06); у хранилища без места и не сервера блока нет
+    if (state.hasConnectionSettings || status.spaceText != null) {
+        StorageStatusItems(status, onRefresh, onCancelCheck)
+    }
     state.hostKeys?.let { HostKeyItems(it, onTrustNewHostKey) }
     state.certificates?.let { CertificateItems(it, onTrustCertificate) }
-    if (state.hasConnectionSettings) {
-        ConnectionCheckItems(connectionCheck, onCheckConnection, onCancelConnectionCheck)
-    }
     if (state.accessText != null) {
         FilePropertyItem(label = stringResource(R.string.storage_opens), text = state.accessText)
     }
@@ -416,15 +516,30 @@ private fun StoragePageContent(
 // Ключ сервера SFTP (владелец, 2026-12-06, вариант «А»): известный — тип и отпечаток с копированием, ещё нет —
 // «запомнится при первом подключении»; сменился — присланный ключ, пояснение цветом ошибки и «Доверять новому ключу».
 // Ошибка в списке и операциях только объясняет и отсылает сюда
+// Известный ключ без смены — свёрнут (владелец, 2026-12-06, вариант «А»): тип, раскрыт — отпечаток с копированием; смена
+// ключа ждёт действия — всё раскрыто
 @Composable
 private fun HostKeyItems(hostKeys: StorageHostKeys, onTrustNewHostKey: () -> Unit) {
     val known = hostKeys.known
+    val newKey = hostKeys.newKey
+    if (known != null && newKey == null) {
+        var isExpanded by rememberMftlrsPageState("hostKeyExpanded") { false }
+        MftlrsExpandableRow(
+            title = stringResource(R.string.storage_sftp_host_key),
+            isExpanded = isExpanded,
+            onExpandedChange = { isExpanded = it },
+            supportingText = known.typeName,
+        ) {
+            FilePropertyItem(label = FINGERPRINT_LABEL, text = known.fingerprint, copyText = known.fingerprint)
+        }
+        return
+    }
     FilePropertyItem(
         label = stringResource(R.string.storage_sftp_host_key),
         text = known?.displayText ?: stringResource(R.string.storage_sftp_host_key_unknown),
         copyText = known?.fingerprint,
     )
-    val newKey = hostKeys.newKey ?: return
+    newKey ?: return
     FilePropertyItem(
         label = stringResource(R.string.storage_sftp_host_key_new),
         text = newKey.displayText,
@@ -443,15 +558,30 @@ private fun HostKeyItems(hostKeys: StorageHostKeys, onTrustNewHostKey: () -> Uni
 // Сертификат сервера FTPS (владелец, 2026-12-06, вариант «А»): принятый человеком — кому выдан и отпечаток с копированием,
 // иначе — «проверяется системой»; не подтверждён — присланный сертификат, причина цветом ошибки и «Доверять этому
 // сертификату»
+// Принятый сертификат без нового — свёрнут (владелец, 2026-12-06, вариант «А»): кому выдан, раскрыт — отпечаток с
+// копированием; «проверяется системой» — одной строкой; новый сертификат ждёт действия — всё раскрыто
 @Composable
 private fun CertificateItems(certificates: StorageCertificates, onTrust: () -> Unit) {
     val accepted = certificates.accepted
+    val rejected = certificates.rejected
+    if (accepted != null && rejected == null) {
+        var isExpanded by rememberMftlrsPageState("certificateExpanded") { false }
+        MftlrsExpandableRow(
+            title = stringResource(R.string.storage_ftps_certificate),
+            isExpanded = isExpanded,
+            onExpandedChange = { isExpanded = it },
+            supportingText = accepted.subjectName,
+        ) {
+            FilePropertyItem(label = FINGERPRINT_LABEL, text = accepted.fingerprint, copyText = accepted.fingerprint)
+        }
+        return
+    }
     FilePropertyItem(
         label = stringResource(R.string.storage_ftps_certificate),
         text = accepted?.displayText ?: stringResource(R.string.storage_ftps_certificate_system),
         copyText = accepted?.fingerprint,
     )
-    val rejected = certificates.rejected ?: return
+    rejected ?: return
     FilePropertyItem(
         label = stringResource(R.string.storage_ftps_certificate_new),
         text = rejected.certificate.displayText,
@@ -467,51 +597,76 @@ private fun CertificateItems(certificates: StorageCertificates, onTrust: () -> U
     )
 }
 
-// «Проверить соединение» (владелец, 2026-12-06, вариант «Б»): новое соединение мимо открытых — адрес, вход, ключ SFTP и
-// сертификат FTPS проверяются заново. Пока идёт — «Соединение…» с крутилкой и «Отменить» (отдельной кнопкой: двойной тап
-// по строке не отменит только что начатую проверку); итог под строкой — «Соединение есть · 120 мс» или та же ошибка, что
-// в форме. При открытии страницы сама не проверяет — только по тапу
+// Место и последний ответ (владелец, 2026-12-06, вариант «А»): две строки без подписи и один ↻ справа — у сервера новая
+// проверка соединения (адрес, вход, ключ SFTP, сертификат FTPS — заново, мимо открытых) и место по ней же, у локального —
+// пересчитать место. При открытии страницы проверку не запускает (место — обычным путём). Пока идёт проверка — крутилка
+// на месте ↻, тап по ней отменяет, но не раньше CANCEL_DELAY_MILLIS: двойной тап по ↻ не должен отменить только что
+// начатую. Не вышло — та же ошибка, что в форме, под строками
 @Composable
-private fun ConnectionCheckItems(check: ServerConnectionState, onCheck: () -> Unit, onCancel: () -> Unit) {
-    if (check.isConnecting) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
-                .padding(start = MFTLRS_SIDE_PADDING, end = MFTLRS_SIDE_PADDING - 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(MFTLRS_ICON_TEXT_GAP),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.size(PROGRESS_SIZE), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(PROGRESS_SIZE - 4.dp), strokeWidth = PROGRESS_STROKE_WIDTH,
+private fun StorageStatusItems(status: StorageStatus, onRefresh: () -> Unit, onCancel: () -> Unit) {
+    val spaceText = status.spaceText
+    val statusText = status.statusText
+    var isCancelEnabled by remember { mutableStateOf(false) }
+    LaunchedEffect(status.isChecking) {
+        isCancelEnabled = false
+        if (status.isChecking) {
+            delay(CANCEL_DELAY_MILLIS)
+            isCancelEnabled = true
+        }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
+            .padding(start = MFTLRS_SIDE_PADDING, end = MFTLRS_SIDE_PADDING - 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = MFTLRS_ROW_VERTICAL_PADDING)) {
+            val colorScheme = MaterialTheme.colorScheme
+            val statusColor = if (status.error != null) colorScheme.error else colorScheme.onSurfaceVariant
+            when {
+                spaceText != null -> {
+                    Text(text = spaceText, style = MaterialTheme.typography.bodyLarge)
+                    statusText?.let {
+                        Text(text = it, color = statusColor, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                // Места нет (FTP) — состояние главной строкой
+                statusText != null -> Text(
+                    text = statusText,
+                    color = if (status.error != null) colorScheme.error else Color.Unspecified,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                else -> Text(
+                    text = stringResource(R.string.storage_check_connection),
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            Text(
-                text = stringResource(R.string.storage_edit_server_connecting),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.storage_edit_server_cancel)) }
         }
-        return
+        if (status.isChecking) {
+            val cancelLabel = stringResource(R.string.storage_edit_server_cancel)
+            MftlrsIconButton(onClick = { if (isCancelEnabled) onCancel() }) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(PROGRESS_SIZE - 4.dp)
+                        .semantics { contentDescription = cancelLabel },
+                    strokeWidth = PROGRESS_STROKE_WIDTH,
+                )
+            }
+        } else {
+            MftlrsIconButton(onClick = onRefresh) {
+                Icon(
+                    painter = painterResource(R.drawable.refresh_icon_control_normal_24dp),
+                    contentDescription = stringResource(R.string.refresh),
+                )
+            }
+        }
     }
-    val locale = LocalConfiguration.current.locales[0]
-    MftlrsTextRow(
-        text = stringResource(R.string.storage_check_connection),
-        onClick = onCheck,
-        supportingText = check.connected?.let {
-            stringResource(R.string.storage_check_connection_ok, formatConnectionTime(it.elapsedMillis, locale))
-        },
-        leading = {
-            Icon(painter = painterResource(R.drawable.refresh_icon_control_normal_24dp), contentDescription = null)
-        },
-    )
-    check.error?.let { ServerConnectionErrorText(it) }
+    status.error?.let { ServerConnectionErrorText(it, hasMessage = false) }
 }
 
-// Время до ответа сервера: «120 мс», «1,4 с» — единицы и запятая по языку (ICU)
-private fun formatConnectionTime(millis: Long, locale: Locale): String {
+// Время короткого запроса: «120 мс», «1,4 с» — единицы и запятая по языку (ICU)
+private fun formatResponseTime(millis: Long, locale: Locale): String {
     val uLocale = ULocale.forLocale(locale)
     val measure = if (millis < MILLIS_PER_SECOND) {
         Measure(millis, MeasureUnit.MILLISECOND)

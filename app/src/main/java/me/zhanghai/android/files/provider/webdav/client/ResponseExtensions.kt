@@ -11,8 +11,11 @@ import at.bitfire.dav4jvm.Response
 import at.bitfire.dav4jvm.property.webdav.CreationDate
 import at.bitfire.dav4jvm.property.webdav.GetContentLength
 import at.bitfire.dav4jvm.property.webdav.GetLastModified
+import at.bitfire.dav4jvm.property.webdav.QuotaAvailableBytes
+import at.bitfire.dav4jvm.property.webdav.QuotaUsedBytes
 import at.bitfire.dav4jvm.property.webdav.ResourceType
 import java.time.Instant
+import me.zhanghai.android.files.provider.common.StorageSpace
 
 val Response.creationTime: Instant?
     get() = this[CreationDate::class.java]?.creationDate?.let { HttpUtils.parseDate(it) }
@@ -24,6 +27,14 @@ val Response.isDirectory: Boolean
 // not a file.
 val Response.isFile: Boolean
     get() = isSuccess() && this[ResourceType::class.java]?.let { ResourceType.COLLECTION !in it.types } == true
+
+// Quota of RFC 4331 (mftlrs): free and used; unknown or negative (Nextcloud: -3 — unlimited) — null.
+val Response.space: StorageSpace?
+    get() {
+        val available = this[QuotaAvailableBytes::class.java]?.quotaAvailableBytes?.takeIf { it >= 0 } ?: return null
+        val used = this[QuotaUsedBytes::class.java]?.quotaUsedBytes?.takeIf { it >= 0 } ?: return null
+        return StorageSpace(available + used, available)
+    }
 
 val Response.isSymbolicLink: Boolean
     get() = newLocation != null

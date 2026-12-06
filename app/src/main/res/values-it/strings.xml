@@ -716,7 +716,13 @@
     <string name="storage_edit_server_add">Aggiungi senza verificare</string>
     <string name="storage_edit_server_save_unchecked">Salva senza verificare</string>
     <string name="storage_check_connection">Verifica connessione</string>
-    <string name="storage_check_connection_ok">Connessione riuscita · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Ultima risposta %1$s</string>
+    <string name="storage_last_response_time">Ultima risposta %1$s · %2$s</string>
+    <string name="storage_no_response">Impossibile connettersi %1$s</string>
+    <string name="storage_time_just_now">proprio ora</string>
+    <string name="storage_space_unknown">Spazio libero sconosciuto</string>
+    <string name="storage_space_loading">Verifica dello spazio libero…</string>
     <string name="storage_edit_server_cancel">Annulla</string>
     <string name="storage_edit_server_name">Nome del server</string>
     <string name="storage_edit_server_host">Indirizzo del server</string>

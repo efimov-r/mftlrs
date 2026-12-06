@@ -660,7 +660,13 @@
     <string name="storage_edit_server_add">不检查直接添加</string>
     <string name="storage_edit_server_save_unchecked">不检查直接保存</string>
     <string name="storage_check_connection">检查连接</string>
-    <string name="storage_check_connection_ok">连接正常 · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">上次响应 %1$s</string>
+    <string name="storage_last_response_time">上次响应 %1$s · %2$s</string>
+    <string name="storage_no_response">无法连接 · %1$s</string>
+    <string name="storage_time_just_now">刚刚</string>
+    <string name="storage_space_unknown">可用空间未知</string>
+    <string name="storage_space_loading">正在查询可用空间…</string>
     <string name="storage_edit_server_cancel">取消</string>
     <string name="storage_edit_server_name">服务器名称</string>
     <string name="storage_edit_server_host">服务器地址</string>

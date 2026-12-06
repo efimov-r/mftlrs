@@ -688,7 +688,13 @@
     <string name="storage_edit_server_add">Добавяне без проверка</string>
     <string name="storage_edit_server_save_unchecked">Запазване без проверка</string>
     <string name="storage_check_connection">Проверка на връзката</string>
-    <string name="storage_check_connection_ok">Връзката работи · %1$s</string>
+    <!-- %1$s: when, as “2 min. ago” or storage_time_just_now; %2$s: response time, as “120 ms” -->
+    <string name="storage_last_response">Последен отговор %1$s</string>
+    <string name="storage_last_response_time">Последен отговор %1$s · %2$s</string>
+    <string name="storage_no_response">Неуспешно свързване %1$s</string>
+    <string name="storage_time_just_now">току-що</string>
+    <string name="storage_space_unknown">Свободното място е неизвестно</string>
+    <string name="storage_space_loading">Проверка на свободното място…</string>
     <string name="storage_edit_server_cancel">Отказ</string>
     <string name="storage_edit_server_name">Име на сървъра</string>
     <string name="storage_edit_server_host">Адрес на сървъра</string>

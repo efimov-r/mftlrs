@@ -24,7 +24,10 @@ import at.bitfire.dav4jvm.exception.UnauthorizedException
 import at.bitfire.dav4jvm.property.webdav.CreationDate
 import at.bitfire.dav4jvm.property.webdav.GetContentLength
 import at.bitfire.dav4jvm.property.webdav.GetLastModified
+import at.bitfire.dav4jvm.property.webdav.QuotaAvailableBytes
+import at.bitfire.dav4jvm.property.webdav.QuotaUsedBytes
 import at.bitfire.dav4jvm.property.webdav.ResourceType
+import android.os.SystemClock
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -38,6 +41,9 @@ import me.zhanghai.android.files.app.okHttpClient
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
+import me.zhanghai.android.files.provider.common.ServerCheckResult
+import me.zhanghai.android.files.provider.common.ServerResponses
+import me.zhanghai.android.files.provider.common.StorageSpace
 import okhttp3.ConnectionPool
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
@@ -53,6 +59,8 @@ object Client {
         GetContentLength.NAME,
         GetLastModified.NAME
     )
+
+    private val QUOTA_PROPERTIES = arrayOf(QuotaAvailableBytes.NAME, QuotaUsedBytes.NAME)
 
     @Volatile
     lateinit var authenticator: Authenticator
@@ -82,9 +90,10 @@ object Client {
     }
 
     // Check connection (mftlrs): a client of its own without connection reuse, so that sign-in and TLS are checked
-    // anew; reads the collection and closes. Returns whether the path is a file rather than a collection.
+    // anew; reads the collection and closes. Returns whether the path is a file rather than a collection, the quota as
+    // the free space and the time of the PROPFIND of the path itself as the response time.
     @Throws(DavException::class)
-    fun checkConnection(path: Path, authentication: Authentication): Boolean {
+    fun checkConnection(path: Path, authentication: Authentication): ServerCheckResult {
         val authenticatorInterceptor = authentication.createAuthenticatorInterceptor(path.authority)
         val client = okHttpClient.newBuilder()
             .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
@@ -93,18 +102,33 @@ object Client {
             .addNetworkInterceptor(authenticatorInterceptor)
             .authenticator(authenticatorInterceptor)
             .build()
-        var isFile = false
         try {
-            DavCollection(client, path.url).propfind(1, *FILE_PROPERTIES) { response, relation ->
-                if (relation == Response.HrefRelation.SELF && response.isFile) isFile = true
+            val startMillis = SystemClock.elapsedRealtime()
+            val self = findProperties(DavResource(client, path.url), *FILE_PROPERTIES, *QUOTA_PROPERTIES)
+            val responseMillis = SystemClock.elapsedRealtime() - startMillis
+            val isFile = self.isFile
+            if (!isFile) {
+                DavCollection(client, path.url).propfind(1, *FILE_PROPERTIES) { _, _ -> }
             }
+            return ServerCheckResult(isFile, self.space, responseMillis)
         } catch (e: IOException) {
             throw e.toDavException()
         } finally {
             client.connectionPool.evictAll()
         }
-        return isFile
     }
+
+    // Free space (mftlrs): the quota of RFC 4331; null if the server doesn't tell.
+    @Throws(DavException::class)
+    fun getSpace(path: Path): StorageSpace? =
+        try {
+            val client = getClient(path.authority)
+            ServerResponses.recordShort(path.authority) {
+                findProperties(DavResource(client, path.url), *QUOTA_PROPERTIES)
+            }.space
+        } catch (e: IOException) {
+            throw e.toDavException()
+        }
 
     @Throws(DavException::class)
     fun makeCollection(path: Path) {
@@ -172,6 +196,7 @@ object Client {
                             throw DavException("Not a collection: $path")
                         }
                         if (relation != Response.HrefRelation.MEMBER) {
+                            ServerResponses.record(path.authority)
                             return@propfind
                         }
                         this += path.resolve(response.hrefName())
@@ -203,9 +228,9 @@ object Client {
             collectionMemberCache.remove(path)?.let { return it }
         }
         try {
-            return findProperties(
-                DavResource(getClient(path.authority), path.url), *FILE_PROPERTIES
-            )
+            return ServerResponses.recordShort(path.authority) {
+                findProperties(DavResource(getClient(path.authority), path.url), *FILE_PROPERTIES)
+            }
         } catch (e: IOException) {
             throw e.toDavException()
         }
