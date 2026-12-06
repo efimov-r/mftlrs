@@ -21,7 +21,11 @@ import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.observeChanges
+import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.common.isRegularFile
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.storage.ServerConnectionProblem
+import me.zhanghai.android.files.storage.serverConnectionProblem
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
@@ -68,12 +72,33 @@ fun Path.directoryFiles(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Failure(files, e)
+                Failure(files, this@directoryFiles.fileInsteadOfDirectory(e) ?: e)
             }
             files = stateful.value
             send(stateful)
         }
     }
+
+/**
+ * The path that couldn't be read as a directory is a file: a storage path, a server link or "Go
+ * to" may point at one. The screen opens its parent instead, see FileListViewModel.
+ */
+class PathIsFileException(val path: Path, cause: Throwable) : IOException(path.toString(), cause)
+
+// Asks whether the path is a file only if the server answered: after a network failure the
+// question would wait for the timeout once more. Not inside archives: an archive error isn't about
+// the path.
+private suspend fun Path.fileInsteadOfDirectory(exception: Exception): PathIsFileException? {
+    if (isArchivePath) {
+        return null
+    }
+    val problem = exception.serverConnectionProblem()
+    if (problem != ServerConnectionProblem.NO_FOLDER && problem != ServerConnectionProblem.OTHER) {
+        return null
+    }
+    val isFile = runInterruptible(Dispatchers.IO) { isRegularFile() }
+    return if (isFile) PathIsFileException(this, exception) else null
+}
 
 // Blocking, call on a background thread.
 @Throws(IOException::class)

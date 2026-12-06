@@ -70,6 +70,22 @@ class TrailData private constructor(
         return TrailData(newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, jump))
     }
 
+    // The current path turned out to be a file: its parent instead, in place of it. A jump to the
+    // file becomes a jump to the parent, so "Back" still returns to where it was made. null — the
+    // file has no parent.
+    fun replaceFileWithParent(): TrailData? {
+        if (currentIndex == 0) {
+            return null
+        }
+        val newIndex = currentIndex - 1
+        val newTrail = trail.subList(0, currentIndex).toList()
+        val newStates = states.subList(0, currentIndex).toMutableList()
+        val newJump = jump?.let {
+            if (it.target == currentPath) Jump(newTrail[newIndex], it.from, it.search) else it
+        }
+        return TrailData(newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, newJump))
+    }
+
     fun navigateUp(): TrailData? {
         if (currentIndex == 0) {
             return null

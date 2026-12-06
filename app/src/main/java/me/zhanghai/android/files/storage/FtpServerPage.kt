@@ -36,11 +36,14 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
-// FTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище») и параметры подключения (со страницы
-// хранилища). Имя — только при добавлении, потом — на странице хранилища. Режим и кодировка — в свёрнутом
-// «Дополнительно»; кодировка — страница-список, выбор возвращается сюда
+// FTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link) и
+// параметры подключения (со страницы хранилища). Имя — только при добавлении, потом — на странице хранилища. Режим и
+// кодировка — в свёрнутом «Дополнительно»; кодировка — страница-список, выбор возвращается сюда
 @Parcelize
-internal data class FtpServerPage(private val storageId: Long? = null) : MftlrsPage {
+internal data class FtpServerPage(
+    private val storageId: Long? = null,
+    private val link: String? = null,
+) : MftlrsPage {
     @Composable
     override fun title(): String =
         stringResource(
@@ -58,7 +61,13 @@ internal data class FtpServerPage(private val storageId: Long? = null) : MftlrsP
 
         PageResultEffect { form.encoding.value = it as String }
         ServerAddressPasteEffect(form.host, form::applyAddress)
-        ServerFormContent(isAdding = isAdding, errors = errors, build = { form.build(server, it) }) { isEnabled ->
+        ServerLinkEffect(link, form::applyAddress)
+        ServerFormContent(
+            isAdding = isAdding,
+            errors = errors,
+            build = { form.build(server, it) },
+            onSaved = serverLinkOnSaved(link),
+        ) { isEnabled ->
             FtpServerFields(
                 form = form,
                 errors = errors,

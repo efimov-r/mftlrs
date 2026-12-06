@@ -54,10 +54,14 @@ private const val KEY_PRIVATE_KEY_PASSWORD = "privateKeyPassword"
 private const val PRIVATE_KEY_MIN_LINES = 3
 private const val PRIVATE_KEY_MAX_LINES = 6
 
-// SFTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище») и параметры подключения (со страницы
-// хранилища). Имя — только при добавлении. Закрытый ключ — вставить в поле или прочитать из файла (значок у поля)
+// SFTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link)
+// и параметры подключения (со страницы хранилища). Имя — только при добавлении. Закрытый ключ — вставить в поле или
+// прочитать из файла (значок у поля)
 @Parcelize
-internal data class SftpServerPage(private val storageId: Long? = null) : MftlrsPage {
+internal data class SftpServerPage(
+    private val storageId: Long? = null,
+    private val link: String? = null,
+) : MftlrsPage {
     @Composable
     override fun title(): String =
         stringResource(
@@ -90,7 +94,13 @@ internal data class SftpServerPage(private val storageId: Long? = null) : Mftlrs
             privateKey.consume()
         }
         ServerAddressPasteEffect(form.host, form::applyAddress)
-        ServerFormContent(isAdding = isAdding, errors = errors, build = { form.build(server, it) }) { isEnabled ->
+        ServerLinkEffect(link, form::applyAddress)
+        ServerFormContent(
+            isAdding = isAdding,
+            errors = errors,
+            build = { form.build(server, it) },
+            onSaved = serverLinkOnSaved(link),
+        ) { isEnabled ->
             SftpServerFields(
                 form = form,
                 errors = errors,

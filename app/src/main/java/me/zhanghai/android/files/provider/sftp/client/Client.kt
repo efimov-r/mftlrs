@@ -247,12 +247,16 @@ object Client {
     }
 
     // Check connection (mftlrs): a new SSH connection besides the shared one, so that the host key and sign-in are
-    // checked anew; reads the directory and closes.
+    // checked anew; reads the directory and closes. Returns whether the path is a file rather than a directory.
     @Throws(ClientException::class)
-    fun checkConnection(path: Path, authentication: Authentication) {
+    fun checkConnection(path: Path, authentication: Authentication): Boolean {
         val sshClient = connect(path.authority, authentication)
         try {
-            sshClient.newSFTPClient().use { it.ls(path.remotePath) }
+            sshClient.newSFTPClient().use { sftpClient ->
+                if (sftpClient.statExistence(path.remotePath)?.type == FileMode.Type.REGULAR) return true
+                sftpClient.ls(path.remotePath)
+            }
+            return false
         } catch (e: IOException) {
             throw ClientException(e)
         } finally {

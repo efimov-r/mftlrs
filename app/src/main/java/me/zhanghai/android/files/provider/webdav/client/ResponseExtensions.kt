@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2024 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.webdav.client
@@ -18,6 +19,11 @@ val Response.creationTime: Instant?
 
 val Response.isDirectory: Boolean
     get() = this[ResourceType::class.java]?.types?.contains(ResourceType.COLLECTION) == true
+
+// A successful response with a resource type that isn't a collection; no resource type (a server that doesn't tell) —
+// not a file.
+val Response.isFile: Boolean
+    get() = isSuccess() && this[ResourceType::class.java]?.let { ResourceType.COLLECTION !in it.types } == true
 
 val Response.isSymbolicLink: Boolean
     get() = newLocation != null

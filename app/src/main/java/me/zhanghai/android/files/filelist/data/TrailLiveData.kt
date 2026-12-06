@@ -38,6 +38,13 @@ class TrailLiveData : LiveData<TrailData>() {
         value = TrailData.of(path)
     }
 
+    fun replaceFileWithParent(): Boolean {
+        val oldTrailData = value ?: return false
+        val trailData = oldTrailData.replaceFileWithParent() ?: return false
+        value = trailData
+        return true
+    }
+
     fun navigateBack(): Boolean {
         val oldTrailData = value ?: return false
         val trailData = oldTrailData.navigateBack() ?: return false

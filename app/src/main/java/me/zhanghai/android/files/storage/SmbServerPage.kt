@@ -30,13 +30,14 @@ import me.zhanghai.android.files.util.takeIfNotEmpty
 
 private const val KEY_DOMAIN = "domain"
 
-// SMB-сервер: добавление (storageId = null; со страницы поиска SMB — с найденным хостом и портом или вручную) и
-// параметры подключения (со страницы хранилища). Имя — только при добавлении
+// SMB-сервер: добавление (storageId = null; со страницы поиска SMB — с найденным хостом и портом или вручную; по ссылке
+// из другого приложения — link) и параметры подключения (со страницы хранилища). Имя — только при добавлении
 @Parcelize
 internal data class SmbServerPage(
     private val storageId: Long? = null,
     private val host: String? = null,
     private val port: Int? = null, // null — порт по умолчанию
+    private val link: String? = null,
 ) : MftlrsPage {
     @Composable
     override fun title(): String =
@@ -54,7 +55,13 @@ internal data class SmbServerPage(
         val isAdding = server == null
 
         ServerAddressPasteEffect(form.host, form::applyAddress)
-        ServerFormContent(isAdding = isAdding, errors = errors, build = { form.build(server, it) }) { isEnabled ->
+        ServerLinkEffect(link, form::applyAddress)
+        ServerFormContent(
+            isAdding = isAdding,
+            errors = errors,
+            build = { form.build(server, it) },
+            onSaved = serverLinkOnSaved(link),
+        ) { isEnabled ->
             SmbServerFields(form = form, errors = errors, isAdding = isAdding, isEnabled = isEnabled)
         }
     }
@@ -123,12 +130,6 @@ private class SmbServerForm(
         }
         return SmbServer(server?.id, customName, authority, password, relativePath, server?.isVisible ?: true)
     }
-}
-
-// «ДОМЕН;user» (ссылки smb://) и «ДОМЕН\user» (Windows) — домен и имя; без домена — null и имя
-private fun splitSmbUsername(text: String): Pair<String?, String> {
-    val separator = text.indexOfFirst { it == ';' || it == '\\' }
-    return if (separator > 0) text.substring(0, separator) to text.substring(separator + 1) else null to text
 }
 
 @Composable

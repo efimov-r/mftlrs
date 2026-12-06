@@ -55,12 +55,10 @@ internal class ServerConnectionViewModel : ViewModel() {
         _state.value = ServerConnectionState(isConnecting = true)
         job = viewModelScope.launch {
             _state.value = try {
-                val elapsedMillis = runInterruptible(Dispatchers.IO) {
-                    val startMillis = SystemClock.elapsedRealtime()
-                    checkServerConnection(server)
-                    SystemClock.elapsedRealtime() - startMillis
-                }
-                ServerConnectionState(connected = ServerConnected(server, elapsedMillis))
+                val startMillis = SystemClock.elapsedRealtime()
+                val isFile = runInterruptible(Dispatchers.IO) { checkServerConnection(server) }
+                val elapsedMillis = SystemClock.elapsedRealtime() - startMillis
+                ServerConnectionState(connected = serverConnected(server, isFile, elapsedMillis))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -151,11 +149,12 @@ internal class ServerConnectionViewModel : ViewModel() {
 // Новое соединение с сервером мимо открытых (владелец, 2026-12-06, вариант «Б»): клиенты держат соединения по адресу и
 // пользователю — без пароля и ключа — и переиспользуют живые, через них вход, ключ SFTP и сертификат FTPS не
 // перепроверились бы. Пароль — прямо из сервера (его может ещё не быть в списке хранилищ); ошибки — такими же
-// FileSystemException, как у списка папки, чтобы ServerConnectionProblem узнал причину
+// FileSystemException, как у списка папки, чтобы ServerConnectionProblem узнал причину. true — путь сервера ведёт на
+// файл, а не на папку
 @Throws(IOException::class)
-private fun checkServerConnection(server: Storage) {
+private fun checkServerConnection(server: Storage): Boolean {
     val path = server.path!!
-    when (server) {
+    return when (server) {
         is FtpServer -> try {
             FtpClient.checkConnection(path as FtpPath, server.password)
         } catch (e: IOException) {
@@ -186,8 +185,37 @@ internal data class ServerConnectionState(
     val connected: ServerConnected? = null, // соединение есть — форма сохраняет сервер и уходит, страница показывает время
 )
 
-// Соединение есть: с каким сервером и за сколько пришёл ответ со списком папки
-internal data class ServerConnected(val server: Storage, val elapsedMillis: Long)
+// Соединение есть: с каким сервером и за сколько пришёл ответ со списком папки. Путь вёл на файл — сервер уже с
+// родительской папкой, fileName — имя файла, его подсветить (ссылка на файл)
+internal data class ServerConnected(val server: Storage, val elapsedMillis: Long, val fileName: String? = null)
+
+// Путь сервера — файл: сохраняется его папка (хранилище — всегда папка), имя файла — для подсветки. Файл в корне
+// (у SMB — сама общая папка не файл) — родителя нет, путь как есть
+private fun serverConnected(server: Storage, isFile: Boolean, elapsedMillis: Long): ServerConnected {
+    val relativePath = server.serverRelativePath()
+    if (!isFile || relativePath.isEmpty()) return ServerConnected(server, elapsedMillis)
+    val parentPath = relativePath.substringBeforeLast('/', "")
+    val fileName = relativePath.substringAfterLast('/')
+    return ServerConnected(server.withServerRelativePath(parentPath), elapsedMillis, fileName)
+}
+
+private fun Storage.serverRelativePath(): String =
+    when (this) {
+        is FtpServer -> relativePath
+        is SftpServer -> relativePath
+        is SmbServer -> relativePath
+        is WebDavServer -> relativePath
+        else -> error("Не сервер: $this")
+    }
+
+private fun Storage.withServerRelativePath(relativePath: String): Storage =
+    when (this) {
+        is FtpServer -> FtpServer(id, customName, authority, password, relativePath, isVisible)
+        is SftpServer -> SftpServer(id, customName, authority, authentication, relativePath, isVisible)
+        is SmbServer -> SmbServer(id, customName, authority, password, relativePath, isVisible)
+        is WebDavServer -> WebDavServer(id, customName, authority, authentication, relativePath, isVisible)
+        else -> error("Не сервер: $this")
+    }
 
 // Не удалось соединиться: что случилось, ответ системы и то, к чему подставляются тексты (адрес, порт, путь, служба)
 internal data class ServerConnectionError(

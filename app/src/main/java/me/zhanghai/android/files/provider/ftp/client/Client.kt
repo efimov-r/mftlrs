@@ -93,15 +93,18 @@ object Client {
 
     // Check connection (mftlrs): a new client outside the pool, so that sign-in and the certificate are checked anew,
     // as a pooled client is reused while alive. The final listing reply is checked too: FTPClient returns an empty array
-    // when the listing fails (no such directory, data connection refused).
+    // when the listing fails (no such directory, data connection refused). Returns whether the path is a file rather
+    // than a directory.
     @Throws(IOException::class)
-    fun checkConnection(path: Path, password: String) {
+    fun checkConnection(path: Path, password: String): Boolean {
         val client = createClient(path.authority, password)
         try {
+            if (client.mlistFileCompat(path.remotePath)?.isFile == true) return true
             client.mlistDirCompat(path.remotePath) ?: client.throwNegativeReplyCodeException()
             if (!FTPReply.isPositiveCompletion(client.replyCode)) {
                 client.throwNegativeReplyCodeException()
             }
+            return false
         } finally {
             closeClient(client)
         }
@@ -282,11 +285,16 @@ object Client {
         return CompletePendingCommandInputStream(inputStream, authority, client)
     }
 
+    // The final reply is checked as in checkConnection(): FTPClient returns an empty array when the
+    // listing fails, and a missing directory or a file would look like an empty directory.
     @Throws(IOException::class)
     fun listDirectory(path: Path): List<Path> {
         useClient(path.authority) { client ->
             val files = client.mlistDirCompat(path.remotePath)
                 ?: client.throwNegativeReplyCodeException()
+            if (!FTPReply.isPositiveCompletion(client.replyCode)) {
+                client.throwNegativeReplyCodeException()
+            }
             return files.mapNotNull { file ->
                 if (file.name == "." || file.name == "..") {
                     return@mapNotNull null

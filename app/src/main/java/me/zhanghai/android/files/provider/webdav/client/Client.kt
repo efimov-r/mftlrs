@@ -82,9 +82,9 @@ object Client {
     }
 
     // Check connection (mftlrs): a client of its own without connection reuse, so that sign-in and TLS are checked
-    // anew; reads the collection and closes.
+    // anew; reads the collection and closes. Returns whether the path is a file rather than a collection.
     @Throws(DavException::class)
-    fun checkConnection(path: Path, authentication: Authentication) {
+    fun checkConnection(path: Path, authentication: Authentication): Boolean {
         val authenticatorInterceptor = authentication.createAuthenticatorInterceptor(path.authority)
         val client = okHttpClient.newBuilder()
             .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
@@ -93,13 +93,17 @@ object Client {
             .addNetworkInterceptor(authenticatorInterceptor)
             .authenticator(authenticatorInterceptor)
             .build()
+        var isFile = false
         try {
-            DavCollection(client, path.url).propfind(1, *FILE_PROPERTIES) { _, _ -> }
+            DavCollection(client, path.url).propfind(1, *FILE_PROPERTIES) { response, relation ->
+                if (relation == Response.HrefRelation.SELF && response.isFile) isFile = true
+            }
         } catch (e: IOException) {
             throw e.toDavException()
         } finally {
             client.connectionPool.evictAll()
         }
+        return isFile
     }
 
     @Throws(DavException::class)
@@ -157,12 +161,16 @@ object Client {
             throw e.toDavException()
         }
 
+    // A file is no collection: PROPFIND on it succeeds without members, so it's an error here, not an empty directory.
     @Throws(DavException::class)
     fun findCollectionMembers(path: Path): List<Path> =
         buildList {
             try {
                 DavCollection(getClient(path.authority), path.url)
                     .propfind(1, *FILE_PROPERTIES) { response, relation ->
+                        if (relation == Response.HrefRelation.SELF && response.isFile) {
+                            throw DavException("Not a collection: $path")
+                        }
                         if (relation != Response.HrefRelation.MEMBER) {
                             return@propfind
                         }

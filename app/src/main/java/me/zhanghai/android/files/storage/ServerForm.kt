@@ -88,24 +88,28 @@ internal inline fun <reified T : Storage> MftlrsPageScope.observeServer(storageI
 // Форма сервера целиком: поля, ошибка соединения и кнопки. Главная кнопка проверяет соединение и сохраняет —
 // «Соединиться и добавить» или «Сохранить» (владелец, 2026-12-06: проверка и в правке; ServerConnectionViewModel —
 // новое соединение, пока идёт — поля неактивны, «Отменить» её бросает), вторая сохраняет без проверки — «Добавить без
-// проверки» или «Сохранить без проверки». После — backPast(AddStoragePage) или back(). build — сервер из полей или null
-// (ошибки — в переданную карту)
+// проверки» или «Сохранить без проверки». После — backPast(AddStoragePage) или back(); onSaved — своё (форма по ссылке
+// открывает сервер): сервер и имя файла, если путь вёл на файл (проверка сохранила его папку). build — сервер из полей
+// или null (ошибки — в переданную карту)
 @Composable
 internal fun MftlrsPageScope.ServerFormContent(
     isAdding: Boolean,
     errors: ServerFormErrors,
     build: (MutableMap<String, Int>) -> Storage?,
+    onSaved: ((server: Storage, fileName: String?) -> Unit)? = null,
     fields: @Composable ColumnScope.(isEnabled: Boolean) -> Unit,
 ) {
     val connection = viewModel { ServerConnectionViewModel() }
     val connectionState by connection.state.collectAsState()
-    val onSaved = { if (isAdding) backPast(AddStoragePage) else back() }
+    val currentOnSaved by rememberUpdatedState(
+        onSaved ?: { _, _ -> if (isAdding) backPast(AddStoragePage) else back() }
+    )
 
     LaunchedEffect(connectionState.connected) {
         val connected = connectionState.connected ?: return@LaunchedEffect
         Storages.addOrReplace(connected.server)
         connection.consumeConnected()
-        onSaved()
+        currentOnSaved(connected.server, connected.fileName)
     }
 
     val buildServer = {
@@ -118,7 +122,7 @@ internal fun MftlrsPageScope.ServerFormContent(
     val onSave = {
         buildServer()?.let {
             Storages.addOrReplace(it)
-            onSaved()
+            currentOnSaved(it, null)
         }
         Unit
     }
@@ -503,6 +507,20 @@ internal fun ServerAddressPasteEffect(host: TextFieldState, onAddress: (ServerAd
             }
             parseServerAddress(text)?.let { currentOnAddress(it) }
         }
+    }
+}
+
+// Форма открыта по ссылке из другого приложения (ServerLinks) — разложить её по полям один раз: после поворота и
+// возврата со страницы кодировки поля уже могли поправить
+@Composable
+internal fun ServerLinkEffect(link: String?, onAddress: (ServerAddress) -> Unit) {
+    if (link == null) return
+    val isApplied = rememberMftlrsPageState("linkApplied") { false }
+    val currentOnAddress by rememberUpdatedState(onAddress)
+    LaunchedEffect(link) {
+        if (isApplied.value) return@LaunchedEffect
+        isApplied.value = true
+        parseServerAddress(link)?.let { currentOnAddress(it) }
     }
 }
 

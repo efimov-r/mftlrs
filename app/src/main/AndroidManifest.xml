@@ -101,6 +101,21 @@
                 <data android:mimeType="application/x-xz" />
                 <data android:mimeType="application/x-7z-compressed" />
             </intent-filter>
+            <!-- Server links: @see me.zhanghai.android.files.storage.parseServerLink -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="smb" />
+                <data android:scheme="sftp" />
+                <data android:scheme="ftp" />
+                <data android:scheme="ftps" />
+                <data android:scheme="ftpes" />
+                <data android:scheme="dav" />
+                <data android:scheme="davs" />
+                <data android:scheme="webdav" />
+                <data android:scheme="webdavs" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.GET_CONTENT" />
                 <category android:name="android.intent.category.DEFAULT" />

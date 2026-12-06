@@ -90,9 +90,10 @@ object Client {
         openDirectoryIterator(getSession(path.authority), path)
 
     // Check connection (mftlrs): an SMBClient of its own, as the shared one reuses its connection to the same server,
-    // so that sign-in is checked anew; reads the directory (or the list of shares) and closes.
+    // so that sign-in is checked anew; reads the directory (or the list of shares) and closes. Returns whether the path is
+    // a file rather than a directory.
     @Throws(ClientException::class)
-    fun checkConnection(path: Path, password: String) {
+    fun checkConnection(path: Path, password: String): Boolean {
         SMBClient().use { smbClient ->
             val authority = path.authority
             val connection = try {
@@ -109,10 +110,14 @@ object Client {
             }
             try {
                 openDirectoryIterator(session, path).use { iterator -> iterator.forEach {} }
+            } catch (e: ClientException) {
+                if ((e.cause as? SMBApiException)?.status == NtStatus.STATUS_NOT_A_DIRECTORY) return true
+                throw e
             } catch (e: SMBRuntimeException) {
                 throw ClientException(e)
             }
         }
+        return false
     }
 
     @Throws(ClientException::class)

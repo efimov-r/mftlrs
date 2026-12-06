@@ -232,4 +232,31 @@ class TrailDataTest {
             .navigateToRoot(linuxPath("/y"))
         assertFalse(outside.hasJump)
     }
+
+    @Test
+    fun replaceFileWithParent_parentInPlaceOfFile() {
+        val trail = TrailData.of(linuxPath("/a/b.txt")).replaceFileWithParent()!!
+
+        assertEquals(listOf("/", "/a"), trail.paths())
+        assertEquals(linuxPath("/a"), trail.currentPath)
+        assertNull(trail.navigateBack()!!.navigateBack()) // «Назад» к файлу не возвращает
+    }
+
+    @Test
+    fun replaceFileWithParent_jumpToFileBecomesJumpToParent() {
+        val trail = TrailData.of(linuxPath("/x"))
+            .jumpTo(scrolled, linuxPath("/a/b.txt"))
+            .replaceFileWithParent()!!
+
+        assertEquals(linuxPath("/a"), trail.currentPath)
+        assertTrue(trail.hasJump)
+        val back = trail.navigateBack()!!
+        assertEquals(linuxPath("/x"), back.currentPath)
+        assertEquals(scrolled, back.pendingState)
+    }
+
+    @Test
+    fun replaceFileWithParent_atRoot_returnsNull() {
+        assertNull(TrailData.of(linuxPath("/")).replaceFileWithParent())
+    }
 }

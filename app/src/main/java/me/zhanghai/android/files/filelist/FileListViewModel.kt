@@ -70,6 +70,7 @@ import me.zhanghai.android.files.filelist.data.JumpSearch
 import me.zhanghai.android.files.filelist.data.LastPickDirectories
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
+import me.zhanghai.android.files.filelist.data.PathIsFileException
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.SearchState
 import me.zhanghai.android.files.filelist.data.TrailLiveData
@@ -99,6 +100,9 @@ import me.zhanghai.android.files.filelist.ui.page.PermissionRationalePage
 import me.zhanghai.android.files.fileproperties.FilePropertiesPage
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storage.createFormPage
+import me.zhanghai.android.files.storage.findServerLinkPath
+import me.zhanghai.android.files.storage.parseServerLink
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.provider.archive.archiveRefresh
@@ -111,6 +115,7 @@ import me.zhanghai.android.files.settings.FileSortOptions.Order
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.settings.OpenApkDefaultAction
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -194,6 +199,16 @@ class FileListViewModel : ViewModel(), FileItemListener {
         revealPath = null
         collapseSearch()
         trailLiveData.navigateToRoot(path)
+    }
+
+    // Сервер, добавленный по ссылке из другого приложения: панель мест закрыть, открыть его папку; ссылка вела на файл —
+    // подсветить его (fileName)
+    fun openAddedServer(directory: Path, fileName: String?) {
+        navigationStack.backToRoot()
+        setNavigationOpen(false)
+        endSelectionForNewList()
+        navigateToRoot(directory)
+        revealPath = fileName?.let { directory.resolve(it) }
     }
 
     fun resetTo(path: Path) = trailLiveData.resetTo(path)
@@ -678,6 +693,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val files = stateful.value
         val isSearching = searchState.isSearching
         val throwable = (stateful as? Failure)?.throwable
+        // По пути — файл (путь хранилища, ссылка на сервер, «Перейти к…»): вместо ошибки — его папка, файл подсвечен
+        // (владелец, 2026-12-06, вариант «Б»)
+        if (throwable is PathIsFileException && !isSearching && throwable.path == currentPath &&
+            trailLiveData.replaceFileWithParent()) {
+            revealPath = throwable.path
+            return
+        }
         if (throwable != null) {
             throwable.printStackTrace()
             if (!files.isNullOrEmpty()) {
@@ -798,6 +820,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         this.callingPackage = callingPackage
         var path = intent.extraPath
         var pickOptions: PickOptions? = null
+        var serverLinkPage: MftlrsPage? = null
         when (val action = intent.action) {
             Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT,
             Intent.ACTION_CREATE_DOCUMENT -> {
@@ -845,13 +868,20 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         Environment.DIRECTORY_DOWNLOADS
                     ).path
                 )
-            else ->
-                if (path != null) {
+            else -> {
+                // Ссылка на сервер (smb://, sftp://…): сервер есть — путь из ссылки на нём (файл — его папка, см.
+                // onFileListChanged), нет — папка по умолчанию и форма добавления в панели мест
+                val serverLink = if (action == Intent.ACTION_VIEW) intent.dataString?.let { parseServerLink(it) } else null
+                if (serverLink != null) {
+                    path = findServerLinkPath(serverLink, Settings.STORAGES.valueCompat)
+                    if (path == null) serverLinkPage = serverLink.createFormPage()
+                } else if (path != null) {
                     val mimeType = intent.type?.asMimeTypeOrNull()
                     if (mimeType != null && path.isArchiveFile(mimeType)) {
                         path = path.createArchiveRootPath()
                     }
                 }
+            }
         }
         if (path == null && pickOptions != null) {
             path = LastPickDirectories.get(callingPackage, pickOptions.mode)
@@ -860,6 +890,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
         }
         resetTo(path)
+        serverLinkPage?.let { navigationStack.open(it) }
         if (pickOptions != null) {
             this.pickOptions = pickOptions
             if (pickOptions.allowMultiple) {

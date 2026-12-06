@@ -36,10 +36,13 @@ private const val KEY_ACCESS_TOKEN = "accessToken"
 // Nextcloud: папка пользователя в WebDAV — /remote.php/dav/files/<имя>
 private val NEXTCLOUD_FILES_PATH = Regex("""remote\.php/dav/files/([^/]+)""")
 
-// WebDAV-сервер: добавление (storageId = null, со страницы «Добавить хранилище») и параметры подключения (со страницы
-// хранилища). Имя — только при добавлении
+// WebDAV-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link)
+// и параметры подключения (со страницы хранилища). Имя — только при добавлении
 @Parcelize
-internal data class WebDavServerPage(private val storageId: Long? = null) : MftlrsPage {
+internal data class WebDavServerPage(
+    private val storageId: Long? = null,
+    private val link: String? = null,
+) : MftlrsPage {
     @Composable
     override fun title(): String =
         stringResource(
@@ -56,7 +59,13 @@ internal data class WebDavServerPage(private val storageId: Long? = null) : Mftl
         val isAdding = server == null
 
         ServerAddressPasteEffect(form.host, form::applyAddress)
-        ServerFormContent(isAdding = isAdding, errors = errors, build = { form.build(server, it) }) { isEnabled ->
+        ServerLinkEffect(link, form::applyAddress)
+        ServerFormContent(
+            isAdding = isAdding,
+            errors = errors,
+            build = { form.build(server, it) },
+            onSaved = serverLinkOnSaved(link),
+        ) { isEnabled ->
             WebDavServerFields(form = form, errors = errors, isAdding = isAdding, isEnabled = isEnabled)
         }
     }
@@ -88,10 +97,11 @@ private class WebDavServerForm(
         protocol.value = newProtocol
     }
 
-    // Адрес, вставленный или набранный целиком: https:// и davs:// — HTTPS, http:// и dav:// — HTTP; ссылка Nextcloud
-    // без пользователя — имя из пути /remote.php/dav/files/<имя>
+    // Адрес, вставленный или набранный целиком: https://, davs:// и webdavs:// — HTTPS, http://, dav:// и webdav:// —
+    // HTTP; ссылка Nextcloud без пользователя — имя из пути /remote.php/dav/files/<имя>
     fun applyAddress(address: ServerAddress) {
         address.scheme
+            ?.removePrefix("web")
             ?.let { scheme -> Protocol.entries.find { it.scheme == scheme || it.httpScheme == scheme } }
             ?.let { selectProtocol(it) }
         val addressUsername = address.username
