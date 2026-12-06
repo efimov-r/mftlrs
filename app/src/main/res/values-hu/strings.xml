@@ -657,7 +657,7 @@
     <string name="storage_add_storage_smb_server">SMB-kiszolgáló</string>
     <string name="storage_add_storage_webdav_server">WebDAV kiszolgáló</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">Mappa felhőből, Termuxból vagy más alkalmazásból</string>
+    <string name="storage_add_storage_document_tree_summary">Mappa felhőből vagy más alkalmazásból</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS vagy FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">Fájlok SSH-n keresztül</string>
     <string name="storage_add_storage_smb_server_summary">Windows vagy NAS megosztott mappája</string>

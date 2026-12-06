@@ -717,7 +717,7 @@
     <string name="storage_add_storage_smb_server">SMB сервер</string>
     <string name="storage_add_storage_webdav_server">WebDAV сервер</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">Папка из облака, Termux или другого приложения</string>
+    <string name="storage_add_storage_document_tree_summary">Папка из облака или другого приложения</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS или FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">Файлы по SSH</string>
     <string name="storage_add_storage_smb_server_summary">Общая папка Windows или сетевого хранилища (NAS)</string>

@@ -578,7 +578,7 @@
     <string name="storage_add_storage_sftp_server">SFTP sunucusu</string>
     <string name="storage_add_storage_smb_server">SMB sunucusu</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">Buluttan, Termux’tan veya başka bir uygulamadan bir klasör</string>
+    <string name="storage_add_storage_document_tree_summary">Buluttan veya başka bir uygulamadan bir klasör</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS veya FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">SSH üzerinden dosyalar</string>
     <string name="storage_add_storage_smb_server_summary">Windows veya NAS paylaşılan klasörü</string>

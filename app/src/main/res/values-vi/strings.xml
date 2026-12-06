@@ -562,7 +562,7 @@
     <string name="storage_add_storage_sftp_server">Máy chủ SFTP</string>
     <string name="storage_add_storage_smb_server">Máy chủ SMB</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">Thư mục từ đám mây, Termux hoặc ứng dụng khác</string>
+    <string name="storage_add_storage_document_tree_summary">Thư mục từ đám mây hoặc ứng dụng khác</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS hoặc FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">Tệp qua SSH</string>
     <string name="storage_add_storage_smb_server_summary">Thư mục chia sẻ của Windows hoặc NAS</string>

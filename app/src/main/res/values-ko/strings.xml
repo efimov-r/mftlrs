@@ -628,7 +628,7 @@
     <string name="storage_add_storage_smb_server">SMB 서버</string>
     <string name="storage_add_storage_webdav_server">WebDAV 서버</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">클라우드, Termux 또는 다른 앱의 폴더</string>
+    <string name="storage_add_storage_document_tree_summary">클라우드 또는 다른 앱의 폴더</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS 또는 FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">SSH를 통한 파일</string>
     <string name="storage_add_storage_smb_server_summary">Windows 또는 NAS의 공유 폴더</string>

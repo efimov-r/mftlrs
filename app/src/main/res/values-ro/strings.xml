@@ -626,7 +626,7 @@
     <string name="storage_add_storage_sftp_server">Server SFTP</string>
     <string name="storage_add_storage_smb_server">Server SMB</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">Un dosar dintr-un cloud, din Termux sau din altă aplicație</string>
+    <string name="storage_add_storage_document_tree_summary">Un dosar dintr-un cloud sau din altă aplicație</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS sau FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">Fișiere prin SSH</string>
     <string name="storage_add_storage_smb_server_summary">Dosar partajat din Windows sau de pe un NAS</string>

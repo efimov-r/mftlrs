@@ -626,7 +626,7 @@
     <string name="storage_add_storage_smb_server">Server SMB</string>
     <string name="storage_add_storage_webdav_server">Peladen WebDAV</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">Folder dari cloud, Termux, atau aplikasi lain</string>
+    <string name="storage_add_storage_document_tree_summary">Folder dari cloud atau aplikasi lain</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS, atau FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">File melalui SSH</string>
     <string name="storage_add_storage_smb_server_summary">Folder bersama Windows atau NAS</string>

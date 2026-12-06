@@ -629,7 +629,7 @@
     <string name="storage_add_storage_smb_server">SMB 服务器</string>
     <string name="storage_add_storage_webdav_server">WebDAV 服务器</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">来自云盘、Termux 或其他应用的文件夹</string>
+    <string name="storage_add_storage_document_tree_summary">来自云盘或其他应用的文件夹</string>
     <string name="storage_add_storage_ftp_server_summary">FTP、FTPS 或 FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">通过 SSH 访问文件</string>
     <string name="storage_add_storage_smb_server_summary">Windows 或 NAS 的共享文件夹</string>

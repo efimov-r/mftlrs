@@ -628,7 +628,7 @@
     <string name="storage_add_storage_smb_server">SMB サーバー</string>
     <string name="storage_add_storage_webdav_server">WebDAV サーバー</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">クラウド、Termux、その他のアプリのフォルダ</string>
+    <string name="storage_add_storage_document_tree_summary">クラウドやその他のアプリのフォルダ</string>
     <string name="storage_add_storage_ftp_server_summary">FTP、FTPS、FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">SSH 経由のファイル</string>
     <string name="storage_add_storage_smb_server_summary">Windows または NAS の共有フォルダ</string>

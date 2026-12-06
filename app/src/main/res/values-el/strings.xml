@@ -657,7 +657,7 @@
     <string name="storage_add_storage_smb_server">Διακομιστής SMB</string>
     <string name="storage_add_storage_webdav_server">Διακομιστής WebDAV</string>
     <!-- Хранилища: пояснения на странице «Добавить хранилище», страница хранилища, перетаскивание в списке -->
-    <string name="storage_add_storage_document_tree_summary">Φάκελος από cloud, Termux ή άλλη εφαρμογή</string>
+    <string name="storage_add_storage_document_tree_summary">Φάκελος από cloud ή άλλη εφαρμογή</string>
     <string name="storage_add_storage_ftp_server_summary">FTP, FTPS ή FTPES</string>
     <string name="storage_add_storage_sftp_server_summary">Αρχεία μέσω SSH</string>
     <string name="storage_add_storage_smb_server_summary">Κοινόχρηστος φάκελος Windows ή NAS</string>
