@@ -447,9 +447,12 @@ object Client {
                         } else {
                             val sourceInputStream = FileByteChannel(sourceFile, false)
                                 .newInputStream()
-                            val targetOutputStream = FileByteChannel(targetFile, false)
-                                .newOutputStream()
+                            val targetChannel = FileByteChannel(targetFile, false)
+                            val targetOutputStream = targetChannel.newOutputStream()
                             sourceInputStream.copyTo(targetOutputStream, intervalMillis, listener)
+                            // The channel is not closed here because targetFile is closed below, so wait for the
+                            // writes explicitly.
+                            targetChannel.awaitPendingWrites()
                         }
                         successful = true
                     } finally {

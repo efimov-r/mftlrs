@@ -224,6 +224,8 @@ internal fun ServerConnectionErrorText(error: ServerConnectionError, hasMessage:
                 add(stringResource(R.string.storage_edit_server_error_no_folder, error.path))
             ServerConnectionProblem.CERTIFICATE -> add(stringResource(R.string.storage_edit_server_error_certificate))
             ServerConnectionProblem.HOST_KEY_CHANGED -> error.hostKeyChangedMessage?.let { add(it) }
+            ServerConnectionProblem.OLD_SSH_ALGORITHMS ->
+                add(stringResource(R.string.storage_edit_server_error_old_ssh_algorithms))
             ServerConnectionProblem.CERTIFICATE_REJECTED -> error.certificateRejected?.let { add(it.message) }
             ServerConnectionProblem.OTHER -> {}
         }

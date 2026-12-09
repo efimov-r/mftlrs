@@ -63,5 +63,5 @@ internal class StoreHostKeyVerifier(private val store: HostKeyStore) : HostKeyVe
 
     // Для известного хоста — ключ того же типа: смена порядка алгоритмов в sshj не выглядит сменой ключа
     override fun findExistingAlgorithms(hostname: String, port: Int): List<String> =
-        listOfNotNull(store.getHostKey(hostname, port)?.type)
+        store.getHostKey(hostname, port)?.type?.let { SshAlgorithms.hostKeyAlgorithmsOf(it) } ?: emptyList()
 }

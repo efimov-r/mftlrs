@@ -683,6 +683,7 @@
     <string name="storage_edit_server_error_no_response">サーバー %1$s から応答がありません。コンピューターの電源が切れている、別のネットワークにある、ファイアウォールでブロックされているといった可能性が高いですが、原因は別のことかもしれません。</string>
     <string name="storage_edit_server_error_authentication">サーバーがログインを受け付けませんでした。ユーザー名とパスワードを確認してください。ユーザーにこのフォルダーへのアクセス権がない場合もあります。</string>
     <string name="storage_edit_server_error_no_folder">接続はできましたが、フォルダー「%1$s」を開けませんでした。サーバー上に存在しないか、アクセス権がありません。サーバー上のパスを確認してください。</string>
+    <string name="storage_edit_server_error_old_ssh_algorithms">サーバーは古い暗号化アルゴリズムしか提供していません。安全でないため、mftlrs はこれらを使用しなくなりました。SSH サーバーを更新するか、設定で最新のアルゴリズムを有効にしてください。</string>
     <string name="storage_edit_server_error_certificate">安全な接続を確立できませんでした。サーバー証明書の検証に失敗しました。自己署名証明書を使っている自宅のサーバーや、証明書の有効期限が切れている場合に起こります。</string>
     <string name="storage_edit_server_error_outside_network">アドレス %1$s は、スマートフォンが現在接続しているネットワーク（%2$s）に含まれていません。スマートフォンがサーバーとは別の Wi-Fi ネットワークに接続している可能性が高いです。ただし、ルーター経由でサーバーに届く場合もあり、その場合は原因が別にあります。</string>
     <string name="storage_edit_server_error_vpn">VPN がオンになっていて、サーバーへのリクエストがローカルネットワークではなく VPN に送られた可能性が高いです。VPN の設定でローカルネットワークへのアクセスを許可するか、VPN をオフにしてもう一度お試しください。</string>

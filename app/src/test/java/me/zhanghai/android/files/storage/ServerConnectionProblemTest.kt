@@ -8,7 +8,12 @@ package me.zhanghai.android.files.storage
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
+import me.zhanghai.android.files.provider.sftp.client.ClientException
+import me.zhanghai.android.files.provider.sftp.client.SshAlgorithmsMismatchException
+import me.zhanghai.android.files.provider.sftp.client.sshAlgorithmsMismatch
+import net.schmizz.sshj.transport.TransportException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.IOException
 import java.net.ConnectException
@@ -62,6 +67,22 @@ class ServerConnectionProblemTest {
         }
         assertEquals(ServerConnectionProblem.CERTIFICATE, wrapped(certificate).serverConnectionProblem())
         assertEquals(ServerConnectionProblem.OTHER, wrapped(IOException("Connection reset")).serverConnectionProblem())
+    }
+
+    @Test
+    fun oldSshAlgorithms() {
+        val settlement = TransportException(
+            "Unable to reach a settlement of Client2ServerCipherAlgorithms: [aes128-ctr] and [aes128-cbc, 3des-cbc]"
+        )
+        val mismatch = settlement.sshAlgorithmsMismatch()!!
+        assertEquals(
+            ServerConnectionProblem.OLD_SSH_ALGORITHMS,
+            wrapped(ClientException("message for people", SshAlgorithmsMismatchException(mismatch)))
+                .serverConnectionProblem(),
+        )
+        // «Ответ системы» — какие алгоритмы предложил сервер
+        assertEquals(settlement.message, wrapped(SshAlgorithmsMismatchException(mismatch)).serverConnectionReason())
+        assertNull(TransportException("Broken transport; encountered EOF").sshAlgorithmsMismatch())
     }
 
     @Test

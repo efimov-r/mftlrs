@@ -766,6 +766,7 @@
     <string name="storage_edit_server_error_no_response">Server %1$s neodpověděl. Nejspíš je počítač vypnutý, je v jiné síti nebo ho blokuje firewall, ale příčina může být i jiná.</string>
     <string name="storage_edit_server_error_authentication">Server nepřijal přihlášení. Zkontrolujte uživatelské jméno a heslo; stává se také, že uživatel k této složce nemá přístup.</string>
     <string name="storage_edit_server_error_no_folder">Připojení proběhlo, ale složku „%1$s“ se nepodařilo otevřít: na serveru neexistuje nebo k ní není přístup. Zkontrolujte cestu na serveru.</string>
+    <string name="storage_edit_server_error_old_ssh_algorithms">Server nabízí jen zastaralé šifrovací algoritmy. mftlrs je už nepoužívá, protože nejsou bezpečné. Aktualizujte SSH server nebo v jeho nastavení zapněte moderní algoritmy.</string>
     <string name="storage_edit_server_error_certificate">Nepodařilo se navázat zabezpečené připojení: certifikát serveru neprošel ověřením. To se stává u domácích serverů s vlastnoručně podepsaným certifikátem nebo když certifikátu vypršela platnost.</string>
     <string name="storage_edit_server_error_outside_network">Adresa %1$s není v síti, ke které je telefon právě připojen (%2$s). Nejspíš je telefon připojen k jiné síti Wi-Fi než server. Server ale může být dostupný i přes router — pak je příčina jinde.</string>
     <string name="storage_edit_server_error_vpn">Je zapnutá VPN a požadavek na server nejspíš šel do ní, a ne do místní sítě. Povolte v nastavení VPN přístup k místní síti, nebo VPN vypněte a zkuste to znovu.</string>

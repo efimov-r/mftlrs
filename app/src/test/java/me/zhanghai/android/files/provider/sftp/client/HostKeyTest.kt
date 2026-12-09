@@ -62,7 +62,7 @@ class HostKeyTest {
         assertEquals(HostKey.of(first), store.keys["nas:22"])
 
         val same = StoreHostKeyVerifier(store)
-        assertEquals(listOf("ssh-rsa"), same.findExistingAlgorithms("nas", 22))
+        assertEquals(listOf("rsa-sha2-512", "rsa-sha2-256"), same.findExistingAlgorithms("nas", 22)) // тот же ключ, подпись SHA-2
         assertTrue(same.verify("nas", 22, first))
         assertNull(same.changedException)
 

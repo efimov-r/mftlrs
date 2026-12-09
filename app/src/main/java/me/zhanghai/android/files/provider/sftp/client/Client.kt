@@ -8,12 +8,16 @@ package me.zhanghai.android.files.provider.sftp.client
 
 import android.os.SystemClock
 import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
 import me.zhanghai.android.files.provider.common.ServerCheckResult
 import me.zhanghai.android.files.provider.common.ServerResponses
 import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.util.closeSafe
+import net.schmizz.keepalive.KeepAliveProvider
+import net.schmizz.keepalive.KeepAliveRunner
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.sftp.FileAttributes
 import net.schmizz.sshj.sftp.FileMode
@@ -33,6 +37,9 @@ import java8.nio.file.Path as Java8Path
 
 private const val STATVFS_EXTENSION = "statvfs@openssh.com"
 private const val STATVFS_TIMEOUT_MILLIS = 5000L
+
+private const val KEEP_ALIVE_INTERVAL_SECONDS = 15
+private const val KEEP_ALIVE_MAX_COUNT = 4
 
 object Client {
     @Volatile
@@ -319,13 +326,27 @@ object Client {
     @Throws(ClientException::class)
     private fun connect(authority: Authority, authentication: Authentication): SSHClient {
         val hostKeyVerifier = StoreHostKeyVerifier(hostKeyStore)
-        val sshClient = SSHClient().apply { addHostKeyVerifier(hostKeyVerifier) }
+        val config = SshAlgorithms.createConfig().apply { keepAliveProvider = KeepAliveProvider.KEEP_ALIVE }
+        val sshClient = SSHClient(config).apply {
+            addHostKeyVerifier(hostKeyVerifier)
+            // A silently dead connection (network changed, phone asleep) is found and closed within about a minute, even
+            // while idle, so that the client pool doesn't hand it out again.
+            connection.keepAlive.keepAliveInterval = KEEP_ALIVE_INTERVAL_SECONDS
+            (connection.keepAlive as? KeepAliveRunner)?.maxAliveCount = KEEP_ALIVE_MAX_COUNT
+        }
         try {
             sshClient.connect(authority.host, authority.port)
         } catch (e: IOException) {
             sshClient.closeSafe()
             // Host key changed: a message for people, shown by the file list and file jobs.
             hostKeyVerifier.changedException?.let { throw ClientException(it.userMessage, it) }
+            // The server only offers algorithms disabled as insecure, see SshAlgorithms.
+            e.sshAlgorithmsMismatch()?.let {
+                throw ClientException(
+                    application.getString(R.string.storage_edit_server_error_old_ssh_algorithms),
+                    SshAlgorithmsMismatchException(it),
+                )
+            }
             throw ClientException(e)
         }
         try {

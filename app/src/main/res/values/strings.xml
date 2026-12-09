@@ -817,6 +817,7 @@
     <string name="storage_edit_server_error_authentication">The server didn\'t accept the sign-in. Check the username and password; it also happens that the user has no access to this folder.</string>
     <!-- %1$s: path on the server -->
     <string name="storage_edit_server_error_no_folder">Connected, but couldn\'t open the folder “%1$s”: it doesn\'t exist on the server or there\'s no access to it. Check the path on the server.</string>
+    <string name="storage_edit_server_error_old_ssh_algorithms">The server only offers outdated encryption algorithms. mftlrs no longer uses them because they are insecure. Update the SSH server or enable modern algorithms in its settings.</string>
     <string name="storage_edit_server_error_certificate">Couldn\'t establish a secure connection: the server certificate didn\'t pass verification. This happens with home servers that use a self-signed certificate or when the certificate has expired.</string>
     <!-- %1$s: server address; %2$s: network of the phone, e.g. 192.168.1.0/24 -->
     <string name="storage_edit_server_error_outside_network">The address %1$s isn\'t on the network the phone is connected to now (%2$s). Most likely the phone is connected to a different Wi-Fi network than the server. But the server may be reachable through the router too — then the cause is something else.</string>

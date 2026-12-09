@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -58,19 +59,22 @@ internal object ForeignCopyMove {
                             outputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
+                        // Writes may only fail on close, which must also delete the incomplete target.
+                        outputStream.close()
                         successful = true
                     } finally {
-                        try {
-                            outputStream.close()
-                        } finally {
-                            if (!successful) {
-                                try {
-                                    target.deleteIfExists()
-                                } catch (e: IOException) {
-                                    e.printStackTrace()
-                                } catch (e: UnsupportedOperationException) {
-                                    e.printStackTrace()
-                                }
+                        if (!successful) {
+                            try {
+                                outputStream.close()
+                            } catch (e: IOException) {
+                                e.printStackTrace()
+                            }
+                            try {
+                                target.deleteIfExists()
+                            } catch (e: IOException) {
+                                e.printStackTrace()
+                            } catch (e: UnsupportedOperationException) {
+                                e.printStackTrace()
                             }
                         }
                     }

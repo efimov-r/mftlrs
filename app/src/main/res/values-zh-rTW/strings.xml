@@ -684,6 +684,7 @@
     <string name="storage_edit_server_error_no_response">伺服器 %1$s 沒有回應。很可能是電腦已關機、位於其他網路或被防火牆封鎖，但也可能是其他原因。</string>
     <string name="storage_edit_server_error_authentication">伺服器未接受登入。請檢查使用者名稱和密碼；也有可能是該使用者無權存取此資料夾。</string>
     <string name="storage_edit_server_error_no_folder">已連線，但無法開啟資料夾「%1$s」：它在伺服器上不存在，或沒有存取權限。請檢查伺服器上的路徑。</string>
+    <string name="storage_edit_server_error_old_ssh_algorithms">伺服器只提供過時的加密演算法。這些演算法不安全，mftlrs 已不再使用。請更新 SSH 伺服器，或在其設定中啟用現代演算法。</string>
     <string name="storage_edit_server_error_certificate">無法建立安全連線：伺服器憑證未通過驗證。使用自行簽署憑證的家用伺服器，或憑證已過期時，會發生這種情況。</string>
     <string name="storage_edit_server_error_outside_network">位址 %1$s 不在手機目前連接的網路（%2$s）中。很可能是手機連接的 Wi-Fi 與伺服器所在的不是同一個網路。但伺服器也可能可以透過路由器存取——那樣的話，原因就是別的了。</string>
     <string name="storage_edit_server_error_vpn">VPN 已開啟，傳往伺服器的要求很可能進入了 VPN，而不是區域網路。請在 VPN 設定中允許存取區域網路，或關閉 VPN 後再試一次。</string>

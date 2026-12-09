@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.sftp
@@ -104,19 +105,24 @@ internal object SftpCopyMove {
                             targetOutputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
-                        successful = true
-                    } finally {
+                        // Writes may only fail on close, which must also remove the incomplete target.
                         try {
                             targetOutputStream.close()
                         } catch (e: IOException) {
                             throw ClientException(e).toFileSystemException(target.toString())
-                        } finally {
-                            if (!successful) {
-                                try {
-                                    Client.remove(target)
-                                } catch (e: ClientException) {
-                                    e.printStackTrace()
-                                }
+                        }
+                        successful = true
+                    } finally {
+                        if (!successful) {
+                            try {
+                                targetOutputStream.close()
+                            } catch (e: IOException) {
+                                e.printStackTrace()
+                            }
+                            try {
+                                Client.remove(target)
+                            } catch (e: ClientException) {
+                                e.printStackTrace()
                             }
                         }
                     }
