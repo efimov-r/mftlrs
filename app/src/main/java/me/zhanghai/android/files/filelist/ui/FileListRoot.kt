@@ -8,6 +8,8 @@ package me.zhanghai.android.files.filelist.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -60,18 +62,21 @@ internal fun FileListRoot(
         LocalFileListViewModel provides viewModel,
         LocalNavigationItemListener provides navigationListener,
     ) {
-        FileListRootContent(
-            viewModel = viewModel,
-            windowInsets = windowInsets,
-            imeInset = imeInset,
-            gridState = gridState,
-            createFileName = createFileName,
-            isCreateFileNameFocusRequested = isCreateFileNameFocusRequested,
-            onCreateFileNameFocused = onCreateFileNameFocused,
-            onTitleChange = onTitleChange,
-            onNavigationOpenChange = onNavigationOpenChange,
-            onOpenInNewTask = onOpenInNewTask,
-        )
+        // Фон экрана и цвет текста на нём (onBackground): без Surface Text без цвета — чёрный и в тёмной теме
+        Surface(color = MaterialTheme.colorScheme.background) {
+            FileListRootContent(
+                viewModel = viewModel,
+                windowInsets = windowInsets,
+                imeInset = imeInset,
+                gridState = gridState,
+                createFileName = createFileName,
+                isCreateFileNameFocusRequested = isCreateFileNameFocusRequested,
+                onCreateFileNameFocused = onCreateFileNameFocused,
+                onTitleChange = onTitleChange,
+                onNavigationOpenChange = onNavigationOpenChange,
+                onOpenInNewTask = onOpenInNewTask,
+            )
+        }
     }
 }
 
