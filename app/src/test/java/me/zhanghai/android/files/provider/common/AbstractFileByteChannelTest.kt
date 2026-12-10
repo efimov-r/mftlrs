@@ -161,7 +161,7 @@ class AbstractFileByteChannelTest {
         var cancelled = 0
         var maxInFlight = 0
 
-        override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> {
+        override fun onReadAsync(position: Long, size: Int): Future<ByteBuffer> {
             requests += Request(position, size)
             maxInFlight = maxOf(maxInFlight, requests.size - consumed - cancelled)
             val start = position.toInt().coerceAtMost(content.size)
@@ -255,7 +255,7 @@ class AbstractFileByteChannelTest {
         var requests = 0
         var timeouts = 0
 
-        override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> {
+        override fun onReadAsync(position: Long, size: Int): Future<ByteBuffer> {
             val index = requests++
             if (index >= silentFrom) {
                 return if (isSmbjStyle) SmbjSilentFuture() else CompletableFuture()

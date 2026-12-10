@@ -2,10 +2,20 @@
 
 На чём легко ошибиться и как правильно. Новые записи — сверху.
 
+## SO_TIMEOUT не ограничивает запись в сокет
+- **Что случится:** запись в мёртвое соединение висит минутами (пока не сдастся TCP), хотя таймаут сокета задан; «Отмена» не помогает — поток стоит в `write`
+- **Причина:** найдено 2026-12-10 на FTP (запись висела весь обрыв): `Socket.setSoTimeout` действует только на чтение. У commons-net `dataTimeout` и `defaultTimeout` — это SO_TIMEOUT
+- **Как правильно:** запись — частями со сторожем, который по сроку закрывает сокет из другого потока (`provider/common/WriteTimeoutOutputStream`; у FTP сокеты закрывает `AbortableFtpClient.cutOff()`); OkHttp делает так сам (`writeTimeout`, `AsyncTimeout`). Закрывать сам поток `SSLSocket` из другого потока нельзя: при закрытии он пишет `close_notify` и тоже повиснет — закрывать нижний сокет
+
+## У `FTPClient` уже есть `abort()` — это команда ABOR
+- **Что случится:** своё расширение `FTPClient.abort()` молча не вызывается: член класса важнее расширения, вместо обрыва соединения уходит ABOR и ждёт ответа сервера; при переопределении в наследнике — ошибка компиляции «Return type … is not a subtype of … Boolean»
+- **Причина:** найдено 2026-12-11 при правке таймаутов FTP
+- **Как правильно:** другое имя — `cutOff()`, `isCutOff` (`ftp/client/AbortableFtpClient.kt`)
+
 ## `SocketTimeoutException` — это `InterruptedIOException`: копирование молча исчезает
 - **Что случится:** операция с файлами (копирование, перенос, извлечение) обрывается без окна ошибки и без уведомления — будто её отменили; недописанный файл удалён
 - **Причина:** найдено 2026-12-09 на стенде с таймаутом чтения SMB: `SocketTimeoutException` наследует `InterruptedIOException`, а задачи в `filejob/` ловят `InterruptedIOException` как отмену пользователем (`FileJob.run` — только `printStackTrace`, без toast)
-- **Как правильно:** таймаут из своего кода — обычный `IOException` с `SocketTimeoutException` в причине (`AbstractFileByteChannel.ReadBuffer.readTimedOut`): окно ошибки с «Повторить», а распознавание «Сервер не ответил» (`ServerConnectionProblem`) ищет его по цепочке причин. Сокетный таймаут библиотеки, всплывающий как есть, даст то же молчание — так у WebDAV: OkHttp бросает `SocketTimeoutException` напрямую (найдено 2026-12-10, [bugs.md](bugs.md), «WebDAV: таймаут чтения молча обрывает копирование»)
+- **Как правильно:** таймаут — обычный `IOException` с `SocketTimeoutException` в причине: `provider/common/noResponseError()` (так делают `AbstractFileByteChannel`, `WriteTimeoutOutputStream`, FTP — `cutOffOnTimeout`, WebDAV — `NoResponseInterceptor`): окно ошибки с «Повторить», а распознавание «Сервер не ответил» (`ServerConnectionProblem`) ищет его по цепочке причин. Сокетный таймаут библиотеки, всплывающий как есть, даст то же молчание — так было у WebDAV и FTP до 2026-12-11 ([bugs.md](bugs.md), «Решённые»)
 
 ## `withTimeout` вокруг `runInterruptible` не срабатывает, пока сетевой вызов не сдастся сам
 - **Что случится:** обещанный таймаут (место на странице хранилища — 10 с) не наступает: «Узнаём место…» висит минуту и больше, если сервер недоступен

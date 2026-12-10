@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2024 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.webdav.client
@@ -25,10 +26,12 @@ import okio.Pipe
 import okio.buffer
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.nio.ByteBuffer
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicReference
 
 @Throws(DavException::class, IOException::class)
 fun DavResource.getCompat(accept: String, headers: Headers?): InputStream =
@@ -92,13 +95,16 @@ fun DavResource.putCompat(
     for ((key, value) in headers) {
         builder.header(key, value)
     }
-    var exceptionRef: IOException? = null
+    val exceptionRef = AtomicReference<IOException>()
     var responseRef: Response? = null
     val callbackLatch = CountDownLatch(1)
-    httpClient.newCall(builder.build()).enqueue(
+    val call = httpClient.newCall(builder.build())
+    call.enqueue(
         object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                exceptionRef = e
+                exceptionRef.set(e)
+                // Wakes up a write waiting for the request to read the pipe, which nobody would do anymore.
+                pipe.cancel()
                 callbackLatch.countDown()
             }
 
@@ -109,14 +115,64 @@ fun DavResource.putCompat(
         }
     )
     return object : DelegateOutputStream(pipe.sink.buffer().outputStream()) {
+        private var isFailed = false
+
+        override fun write(b: Int) {
+            failOnRequestError { super.write(b) }
+        }
+
+        override fun write(b: ByteArray) {
+            failOnRequestError { super.write(b) }
+        }
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            failOnRequestError { super.write(b, off, len) }
+        }
+
+        override fun flush() {
+            failOnRequestError { super.flush() }
+        }
+
         override fun close() {
-            super.close()
-            callbackLatch.await()
-            exceptionRef?.let { throw it }
+            if (isFailed || Thread.currentThread().isInterrupted) {
+                // A failed or cancelled copy: an incomplete body must not end like a complete one, or the server
+                // keeps the truncated file.
+                call.cancel()
+                pipe.cancel()
+                Client.onUploadAborted(location)
+                exceptionRef.get()?.let { throw it.toWriteException() }
+                if (isFailed) {
+                    throw IOException("Upload failed")
+                }
+                throw InterruptedIOException()
+            }
+            failOnRequestError { super.close() }
+            try {
+                callbackLatch.await()
+            } catch (e: InterruptedException) {
+                call.cancel()
+                Thread.currentThread().interrupt()
+                throw InterruptedIOException().apply { initCause(e) }
+            }
+            exceptionRef.get()?.let { throw it.toWriteException() }
             checkStatus(responseRef!!)
+        }
+
+        private inline fun failOnRequestError(block: () -> Unit) {
+            try {
+                block()
+            } catch (e: IOException) {
+                isFailed = true
+                // The pipe was cancelled because the request failed: its error tells why.
+                exceptionRef.get()?.let { throw it.toWriteException() }
+                throw e
+            }
         }
     }
 }
+
+// Thrown on the copying thread, so with a stack trace of its own; the cause from the request thread tells why.
+private fun IOException.toWriteException(): IOException = IOException(message, this)
 
 enum class PatchSupport {
     NONE,

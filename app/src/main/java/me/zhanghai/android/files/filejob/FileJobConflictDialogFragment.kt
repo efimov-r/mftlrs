@@ -133,6 +133,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
                 binding.nameLayout.setEndIconOnClickListener {
                     binding.nameEdit.setTextWithSelection(targetFileName)
                 }
+                binding.allCheck.isVisible = args.showAll
                 if (savedInstanceState != null) {
                     binding.allCheck.isChecked = savedInstanceState.getState<State>().isAllChecked
                 }
@@ -222,12 +223,12 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
                 } else {
                     action = FileJobConflictAction.MERGE_OR_REPLACE
                     name = null
-                    all = binding.allCheck.isChecked
+                    all = args.showAll && binding.allCheck.isChecked
                 }
             DialogInterface.BUTTON_NEGATIVE -> {
                 action = FileJobConflictAction.SKIP
                 name = null
-                all = binding.allCheck.isChecked
+                all = args.showAll && binding.allCheck.isChecked
             }
             DialogInterface.BUTTON_NEUTRAL -> {
                 action = FileJobConflictAction.CANCEL
@@ -320,6 +321,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
         val sourceFile: FileItem,
         val targetFile: FileItem,
         val type: CopyMoveType,
+        val showAll: Boolean,
         val listener: @WriteWith<ListenerParceler>()
         (FileJobConflictAction, String?, Boolean) -> Unit
     ) : ParcelableArgs {

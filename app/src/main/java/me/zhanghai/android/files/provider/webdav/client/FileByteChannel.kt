@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2024 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.webdav.client
@@ -21,7 +22,7 @@ class FileByteChannel(
     private val resource: DavResource,
     private val patchSupport: PatchSupport,
     isAppend: Boolean
-) : AbstractFileByteChannel(isAppend) {
+) : AbstractFileByteChannel(isAppend, maxReadRequestSize = MAX_READ_SIZE) {
     private var nextSequentialWritePosition = 0L
     private var sequentialWriteOutputStream: OutputStream? = null
 
@@ -92,5 +93,9 @@ class FileByteChannel(
 
     companion object {
         private const val HTTP_RANGE_NOT_SATISFIABLE = 416
+
+        // Smaller than the default 1 MiB: a request for an archive entry shouldn't read much more than needed on a
+        // slow link.
+        private const val MAX_READ_SIZE = 256 * 1024
     }
 }

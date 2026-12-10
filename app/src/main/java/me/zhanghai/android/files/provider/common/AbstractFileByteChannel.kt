@@ -12,13 +12,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runInterruptible
-import kotlinx.coroutines.withTimeout
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.findCauseByClass
 import java.io.Closeable
 import java.io.IOException
 import java.io.InterruptedIOException
-import java.net.SocketTimeoutException
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedChannelException
 import java.nio.channels.NonReadableChannelException
@@ -78,17 +76,13 @@ abstract class AbstractFileByteChannel(
         }
     }
 
-    protected open fun onReadAsync(
-        position: Long,
-        size: Int,
-        timeoutMillis: Long
-    ): Future<ByteBuffer> =
+    // No time limit for the whole request here: a slow link may take long for it. onRead() must not wait long without
+    // progress itself, e.g. by socket timeouts that fail it with noResponseError().
+    protected open fun onReadAsync(position: Long, size: Int): Future<ByteBuffer> =
         @OptIn(DelicateCoroutinesApi::class)
         GlobalScope.async(Dispatchers.IO) {
-            withTimeout(timeoutMillis) {
-                runInterruptible {
-                    onRead(position, size)
-                }
+            runInterruptible {
+                onRead(position, size)
             }
         }
             .asFuture()
@@ -415,16 +409,13 @@ abstract class AbstractFileByteChannel(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
-            // Not SocketTimeoutException itself: it is an InterruptedIOException, which file jobs take for the user
-            // cancelling and end silently. As the cause it still reads as "the server didn't respond".
-            val message = "No response from the server for ${readTimeoutMillis / 1000} s"
-            return IOException(message, SocketTimeoutException(message).apply { initCause(cause) })
+            return noResponseError(readTimeoutMillis, cause)
         }
 
         private fun sendReadsLocked() {
             var position = pendingReads.lastOrNull()?.let { it.position + it.size } ?: bufferedPosition
             while (pendingReads.size < pendingReadCount) {
-                val future = onReadAsync(position, readRequestSize, TIMEOUT_MILLIS)
+                val future = onReadAsync(position, readRequestSize)
                 pendingReads.addLast(PendingRead(position, readRequestSize, future))
                 position += readRequestSize
             }
@@ -481,6 +472,5 @@ abstract class AbstractFileByteChannel(
 
     companion object {
         private const val BUFFER_SIZE = 1024 * 1024
-        private const val TIMEOUT_MILLIS = 15_000L
     }
 }

@@ -38,7 +38,7 @@ class FileByteChannel(
     maxPendingWriteBytes = MAX_PENDING_WRITE_BYTES,
     maxWriteRequestSize = MAX_WRITE_SIZE,
 ) {
-    override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> =
+    override fun onReadAsync(position: Long, size: Int): Future<ByteBuffer> =
         try {
             RemoteFileAccessor.asyncRead(file, position, size)
         } catch (e: IOException) {

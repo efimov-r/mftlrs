@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2022 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.ftp
@@ -10,6 +11,7 @@ import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.provider.common.withInterruptCleared
 import me.zhanghai.android.files.provider.ftp.client.Client
 import java.io.IOException
 
@@ -81,10 +83,13 @@ internal object FtpCopyMove {
                             throw e.toFileSystemExceptionForFtp(target.toString())
                         } finally {
                             if (!successful) {
-                                try {
-                                    Client.delete(target, sourceFile.isDirectory)
-                                } catch (e: IOException) {
-                                    e.printStackTrace()
+                                // A cancelled copy must delete the incomplete target too.
+                                withInterruptCleared {
+                                    try {
+                                        Client.delete(target, sourceFile.isDirectory)
+                                    } catch (e: IOException) {
+                                        e.printStackTrace()
+                                    }
                                 }
                             }
                         }

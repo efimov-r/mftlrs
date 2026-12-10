@@ -42,7 +42,7 @@ class FileByteChannel(
     maxWriteRequestSize = MAX_WRITE_SIZE,
 ) {
     @Throws(IOException::class)
-    override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> =
+    override fun onReadAsync(position: Long, size: Int): Future<ByteBuffer> =
         try {
             FileAccessor.readAsync(file, position, size)
         } catch (e: SMBRuntimeException) {

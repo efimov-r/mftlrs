@@ -11,7 +11,9 @@ import java8.nio.file.Path as Java8Path
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.SocketTimeoutException
 import java.security.KeyStore
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.chrono.IsoChronology
@@ -29,6 +31,8 @@ import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
 import me.zhanghai.android.files.provider.common.ServerCheckResult
 import me.zhanghai.android.files.provider.common.ServerResponses
+import me.zhanghai.android.files.provider.common.WriteTimeoutOutputStream
+import me.zhanghai.android.files.provider.common.noResponseError
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPClientConfig
 import org.apache.commons.net.ftp.FTPCmd
@@ -65,13 +69,20 @@ object Client {
     private fun acquireClient(authority: Authority): FTPClient {
         while (true) {
             val client = acquireClientUnchecked(authority) ?: break
-            if (!client.isConnected) {
-                client.disconnect()
+            if (!client.isConnected || client.isCutOff) {
+                client.disconnectQuietly()
                 continue
             }
             // The NOOP is also a short request for the response time (ServerResponses).
             val isAlive = try {
                 ServerResponses.recordShort(authority) { client.sendNoOp() }
+            } catch (e: SocketTimeoutException) {
+                // The network is gone rather than this connection, and the other pooled ones would make us wait as
+                // long each.
+                e.printStackTrace()
+                client.cutOff()
+                cutOffPooledClients(authority)
+                false
             } catch (e: IOException) {
                 e.printStackTrace()
                 false
@@ -94,6 +105,14 @@ object Client {
                 }
             }
         }
+
+    private fun cutOffPooledClients(authority: Authority) {
+        val pooledClients = synchronized(clientPool) { clientPool.remove(authority) } ?: return
+        for (client in pooledClients) {
+            client.cutOff()
+            client.disconnectQuietly()
+        }
+    }
 
     // Check connection (mftlrs): a new client outside the pool, so that sign-in and the certificate are checked anew,
     // as a pooled client is reused while alive. The final listing reply is checked too: FTPClient returns an empty array
@@ -134,7 +153,7 @@ object Client {
                 .also { ftpsClient.trustManager = it }
         }
         return try {
-            connectClient(client, authority, password)
+            client.cutOffOnTimeout { connectClient(client, authority, password) }
         } catch (e: IOException) {
             // Certificate rejected: a message for people, shown by the file list and file jobs.
             trustManager?.rejectedException?.let { throw IOException(it.userMessage, it) }
@@ -149,6 +168,12 @@ object Client {
             // This has to be set before connect().
             controlEncoding = authority.encoding
             listHiddenFiles = true
+            // Without these FTPClient waits forever on a dead connection. Reads on the control connection use the
+            // default timeout, reads on data connections the data timeout; writes are limited by
+            // WriteTimeoutOutputStream.
+            connectTimeout = TIMEOUT_MILLIS
+            defaultTimeout = TIMEOUT_MILLIS
+            setDataTimeout(Duration.ofMillis(TIMEOUT_MILLIS.toLong()))
             connect(authority.host, authority.port)
             try {
                 if (!FTPReply.isPositiveCompletion(replyCode)) {
@@ -182,8 +207,8 @@ object Client {
     }
 
     private fun releaseClient(authority: Authority, client: FTPClient) {
-        if (!client.isConnected) {
-            client.disconnect()
+        if (!client.isConnected || client.isCutOff) {
+            client.disconnectQuietly()
             return
         }
         // FIXME: Disconnect clients based on time.
@@ -197,18 +222,28 @@ object Client {
     }
 
     private fun closeClient(client: FTPClient) {
+        if (!client.isCutOff) {
+            try {
+                client.logout()
+            } catch (e: IOException) {
+                e.printStackTrace()
+            }
+        }
+        client.disconnectQuietly()
+    }
+
+    private fun FTPClient.disconnectQuietly() {
         try {
-            client.logout()
+            disconnect()
         } catch (e: IOException) {
             e.printStackTrace()
         }
-        client.disconnect()
     }
 
     private inline fun <R> useClient(authority: Authority, block: (FTPClient) -> R): R {
         val client = acquireClient(authority)
         try {
-            return block(client)
+            return client.cutOffOnTimeout { block(client) }
         } finally {
             releaseClient(authority, client)
         }
@@ -288,7 +323,9 @@ object Client {
         val authority = path.authority
         val client = acquireClient(authority)
         val inputStream = try {
-            client.retrieveFileStream(path.remotePath) ?: client.throwNegativeReplyCodeException()
+            client.cutOffOnTimeout {
+                client.retrieveFileStream(path.remotePath) ?: client.throwNegativeReplyCodeException()
+            }
         } catch (t: Throwable) {
             releaseClient(authority, client)
             throw t
@@ -381,13 +418,16 @@ object Client {
         val authority = path.authority
         val client = acquireClient(authority)
         val outputStream = try {
-            client.storeFileStream(path.remotePath) ?: client.throwNegativeReplyCodeException()
+            client.cutOffOnTimeout {
+                client.storeFileStream(path.remotePath) ?: client.throwNegativeReplyCodeException()
+            }
         } catch (t: Throwable) {
             releaseClient(authority, client)
             throw t
         }
+        val timedOutputStream = WriteTimeoutOutputStream(outputStream, TIMEOUT_MILLIS.toLong()) { client.cutOff() }
         return NotifyEntryModifiedOutputStream(
-            CompletePendingCommandOutputStream(outputStream, authority, client), path as Java8Path
+            CompletePendingCommandOutputStream(timedOutputStream, authority, client), path as Java8Path
         )
     }
 
@@ -403,10 +443,27 @@ object Client {
         private val client: FTPClient
     ) : DelegateInputStream(inputStream) {
         @Throws(IOException::class)
+        override fun read(): Int = client.cutOffOnTimeout { super.read() }
+
+        @Throws(IOException::class)
+        override fun read(b: ByteArray): Int = client.cutOffOnTimeout { super.read(b) }
+
+        @Throws(IOException::class)
+        override fun read(b: ByteArray, off: Int, len: Int): Int =
+            client.cutOffOnTimeout { super.read(b, off, len) }
+
+        @Throws(IOException::class)
+        override fun skip(n: Long): Long = client.cutOffOnTimeout { super.skip(n) }
+
+        @Throws(IOException::class)
         override fun close() {
             try {
                 super.close()
-                if (!client.completePendingCommand()) {
+                // A cut-off client has no control connection to read the reply from.
+                if (client.isCutOff) {
+                    return
+                }
+                if (!client.cutOffOnTimeout { client.completePendingCommand() }) {
                     // We may close the input stream before the file is fully read (may happen when
                     // decoding images) and it will result in an error reported here, but that's
                     // totally fine.
@@ -427,7 +484,10 @@ object Client {
         override fun close() {
             try {
                 super.close()
-                if (!client.completePendingCommand()) {
+                if (client.isCutOff) {
+                    throw noResponseError(TIMEOUT_MILLIS.toLong())
+                }
+                if (!client.cutOffOnTimeout { client.completePendingCommand() }) {
                     client.throwNegativeReplyCodeException()
                 }
             } finally {

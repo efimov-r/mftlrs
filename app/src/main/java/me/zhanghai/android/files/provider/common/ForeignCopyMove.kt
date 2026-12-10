@@ -64,17 +64,21 @@ internal object ForeignCopyMove {
                         successful = true
                     } finally {
                         if (!successful) {
+                            // Still interrupted if cancelled: the stream then abandons the upload.
                             try {
                                 outputStream.close()
                             } catch (e: IOException) {
                                 e.printStackTrace()
                             }
-                            try {
-                                target.deleteIfExists()
-                            } catch (e: IOException) {
-                                e.printStackTrace()
-                            } catch (e: UnsupportedOperationException) {
-                                e.printStackTrace()
+                            // A cancelled copy must delete the incomplete target too.
+                            withInterruptCleared {
+                                try {
+                                    target.deleteIfExists()
+                                } catch (e: IOException) {
+                                    e.printStackTrace()
+                                } catch (e: UnsupportedOperationException) {
+                                    e.printStackTrace()
+                                }
                             }
                         }
                     }

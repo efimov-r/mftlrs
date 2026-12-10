@@ -530,6 +530,11 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
     var transferredSize = 0L
         private set
 
+    // Whether files come after the current one, which isn't counted as transferred yet: "apply to all" in error and
+    // conflict dialogs means nothing for the last one.
+    val hasMoreFiles: Boolean
+        get() = fileCount - transferredFileCount > 1
+
     // Only bytes actually transferred, not files counted as done without copying (merged directories).
     val speed = TransferSpeed()
 
@@ -672,7 +677,8 @@ private class ErrorResult(
 private fun FileJob.showConflictDialog(
     sourceFile: FileItem,
     targetFile: FileItem,
-    type: CopyMoveType
+    type: CopyMoveType,
+    showAll: Boolean
 ): ConflictResult =
     try {
         runBlocking {
@@ -680,7 +686,7 @@ private fun FileJob.showConflictDialog(
                 BackgroundActivityStarter.startActivity(
                     FileJobConflictDialogActivity::class.createIntent().putArgs(
                         FileJobConflictDialogFragment.Args(
-                            sourceFile, targetFile, type
+                            sourceFile, targetFile, type, showAll
                         ) { action, name, all ->
                             continuation.resume(ConflictResult(action, name, all))
                         }
@@ -1162,7 +1168,7 @@ private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInf
                     R.string.file_job_delete_error_message_format, getFileName(path), e.toString()
                 ),
                 getReadOnlyFileStore(path, e),
-                true,
+                transferInfo?.hasMoreFiles ?: true,
                 getString(R.string.retry),
                 getString(R.string.skip),
                 getString(android.R.string.cancel)
@@ -1481,7 +1487,7 @@ private fun FileJob.copyOrMove(
                 return false
             }
             val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
-                showConflictDialog(sourceFile, targetFile, type)
+                showConflictDialog(sourceFile, targetFile, type, transferInfo.hasMoreFiles)
             }
             return when (result.action) {
                 FileJobConflictAction.MERGE_OR_REPLACE -> {
@@ -1593,7 +1599,7 @@ private fun FileJob.copyOrMove(
                     title,
                     message,
                     getReadOnlyFileStore(target, e),
-                    true,
+                    transferInfo.hasMoreFiles,
                     getString(R.string.retry),
                     getString(R.string.skip),
                     getString(android.R.string.cancel)
@@ -1850,7 +1856,7 @@ private fun FileJob.restoreSeLinuxContext(
                     getFileName(path), e.toString()
                 ),
                 getReadOnlyFileStore(path, e),
-                true,
+                transferInfo.hasMoreFiles,
                 getString(R.string.retry),
                 getString(R.string.skip),
                 getString(android.R.string.cancel)
@@ -1995,7 +2001,7 @@ private fun FileJob.setGroup(
                     e.toString()
                 ),
                 getReadOnlyFileStore(path, e),
-                true,
+                transferInfo.hasMoreFiles,
                 getString(R.string.retry),
                 getString(R.string.skip),
                 getString(android.R.string.cancel)
@@ -2141,7 +2147,7 @@ private fun FileJob.setMode(
                     e.toString()
                 ),
                 getReadOnlyFileStore(path, e),
-                true,
+                transferInfo.hasMoreFiles,
                 getString(R.string.retry),
                 getString(R.string.skip),
                 getString(android.R.string.cancel)
@@ -2261,7 +2267,7 @@ private fun FileJob.setOwner(
                     e.toString()
                 ),
                 getReadOnlyFileStore(path, e),
-                true,
+                transferInfo.hasMoreFiles,
                 getString(R.string.retry),
                 getString(R.string.skip),
                 getString(android.R.string.cancel)
@@ -2391,7 +2397,7 @@ private fun FileJob.setSeLinuxContext(
                     e.toString()
                 ),
                 getReadOnlyFileStore(path, e),
-                true,
+                transferInfo.hasMoreFiles,
                 getString(R.string.retry),
                 getString(R.string.skip),
                 getString(android.R.string.cancel)

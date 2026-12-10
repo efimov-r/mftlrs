@@ -69,6 +69,15 @@ object Client {
 
     private val collectionMemberCache = Collections.synchronizedMap(WeakHashMap<Path, Response>())
 
+    private const val HTTP_LOCKED = 423
+    // Network buffers hold several MB: on a slow link the server may take minutes to read them. A server that keeps
+    // the lock is alive and still reading; a dead one fails the delete by the network timeout instead.
+    private const val ABORTED_UPLOAD_LOCK_WAIT_MILLIS = 3 * 60_000L
+    private const val ABORTED_UPLOAD_LOCK_RETRY_MILLIS = 2_000L
+
+    // URLs of uploads aborted by us, with the time; see onUploadAborted().
+    private val abortedUploads = mutableMapOf<HttpUrl, Long>()
+
     @Throws(IOException::class)
     private fun getClient(authority: Authority): OkHttpClient {
         synchronized(clients) {
@@ -77,6 +86,10 @@ object Client {
                 val authenticatorInterceptor =
                     OkHttpAuthenticatorInterceptor(authenticator, authority)
                 client = okHttpClient.newBuilder()
+                    .connectTimeout(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+                    .readTimeout(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+                    .writeTimeout(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+                    .addInterceptor(NoResponseInterceptor)
                     // Turn off follow redirects for PROPFIND.
                     .followRedirects(false)
                     .cookieJar(MemoryCookieJar())
@@ -150,12 +163,34 @@ object Client {
         LocalWatchService.onEntryCreated(path as Java8Path)
     }
 
+    // The server may still be receiving an aborted upload from network buffers and keep the file locked meanwhile;
+    // deleting it afterwards is the cleanup of that upload, so it waits for the lock to go.
+    fun onUploadAborted(url: HttpUrl) {
+        synchronized(abortedUploads) { abortedUploads[url] = SystemClock.elapsedRealtime() }
+    }
+
     @Throws(DavException::class)
     fun delete(path: Path) {
-        try {
-            DavResource(getClient(path.authority), path.url).delete {}
-        } catch (e: IOException) {
-            throw e.toDavException()
+        val abortedMillis = synchronized(abortedUploads) { abortedUploads.remove(path.url) }
+        val lockedDeadlineMillis = (abortedMillis ?: 0) + ABORTED_UPLOAD_LOCK_WAIT_MILLIS
+        while (true) {
+            try {
+                DavResource(getClient(path.authority), path.url).delete {}
+                break
+            } catch (e: IOException) {
+                throw e.toDavException()
+            } catch (e: HttpException) {
+                if (abortedMillis == null || e.code != HTTP_LOCKED ||
+                    SystemClock.elapsedRealtime() >= lockedDeadlineMillis) {
+                    throw e
+                }
+                try {
+                    Thread.sleep(ABORTED_UPLOAD_LOCK_RETRY_MILLIS)
+                } catch (ie: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw e
+                }
+            }
         }
         collectionMemberCache -= path
         LocalWatchService.onEntryDeleted(path as Java8Path)
