@@ -41,6 +41,13 @@ private const val STATVFS_TIMEOUT_MILLIS = 5000L
 private const val KEEP_ALIVE_INTERVAL_SECONDS = 15
 private const val KEEP_ALIVE_MAX_COUNT = 4
 
+// sshj's default of 2 MiB counts the bytes queued along the way too, and caps reading at about 14 MB/s on Wi-Fi where
+// SMB reaches the network's 22. With 8 MiB the window never limits: the read-ahead (16 requests of about 255 KiB in
+// FileByteChannel) does, so the channel buffer holds at most about 4 MB. OpenSSH doesn't queue channel data beyond its
+// socket, so the keepalive reply isn't held behind it: no disconnect at 12 KB/s. Must stay below the channel buffer's
+// 16 MiB (Config.maxCircularBufferSize).
+private const val CHANNEL_WINDOW_SIZE = 8L * 1024 * 1024
+
 object Client {
     @Volatile
     lateinit var authenticator: Authenticator
@@ -333,6 +340,7 @@ object Client {
             // while idle, so that the client pool doesn't hand it out again.
             connection.keepAlive.keepAliveInterval = KEEP_ALIVE_INTERVAL_SECONDS
             (connection.keepAlive as? KeepAliveRunner)?.maxAliveCount = KEEP_ALIVE_MAX_COUNT
+            connection.windowSize = CHANNEL_WINDOW_SIZE
         }
         try {
             sshClient.connect(authority.host, authority.port)
