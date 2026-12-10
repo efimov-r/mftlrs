@@ -8,11 +8,17 @@ package me.zhanghai.android.files.filelist.data
 
 import android.content.Context
 import java8.nio.file.Path
+import me.zhanghai.android.files.navigation.NavigationRoot
 
 data class BreadcrumbData(
     val paths: List<Path>,
     val nameProducers: List<(Context) -> String>,
     val selectedIndex: Int,
     // "Back" also goes to a jump, see TrailData.
-    val hasJump: Boolean = false
+    val hasJump: Boolean = false,
+    // The storage of the first breadcrumb: its icon instead of the name, the title of the screen; null
+    // if the first breadcrumb isn't a storage root.
+    val root: NavigationRoot? = null,
+    // "Back" goes up or to a jump; above the storage root, if came from above it (see TrailData).
+    val canNavigateBack: Boolean = false,
 )

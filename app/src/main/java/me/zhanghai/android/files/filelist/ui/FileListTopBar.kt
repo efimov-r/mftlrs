@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.integerResource
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.PickOptions
+import me.zhanghai.android.files.storage.formatFree
 import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.compose.MftlrsBareTextField
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
@@ -64,6 +66,7 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 // панель выделения, перенос OverlayToolbarActionMode с menu/file_list_select.xml и file_list_pick.xml
 
 internal val TITLE_START = 72.dp // contentInsetStartWithNavigation тулбара; нужен и нижней панели
+private val TITLE_SIZE = 20.sp // titleLarge — 22 sp: влезает больше имени хранилища (владелец, 2026-12-11)
 private val SUBTITLE_SIZE = 12.sp // TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small, там 12dp
 // Действия островка выделения (FileListSelectionIsland): кнопки в ряд, что не влезло — в ⋮. OPEN и CREATE
 // (выбор файла для другого приложения) — заметная кнопка с текстом
@@ -118,41 +121,14 @@ internal fun fileListTitle(pickOptions: PickOptions?): String {
     }
 }
 
-// «Загрузка…», «Ошибка», «N папок, M файлов» или «Пусто», как FileListFragment.getSubtitle
-@Composable
-private fun subtitleText(subtitle: FileListUiState.Subtitle?): String =
-    when (subtitle) {
-        null -> ""
-        FileListUiState.Subtitle.Loading -> stringResource(R.string.loading)
-        FileListUiState.Subtitle.Error -> stringResource(R.string.error)
-        is FileListUiState.Subtitle.Counts -> {
-            val directories = subtitle.directoryCount
-            val files = subtitle.fileCount
-            val directoriesText = if (directories > 0) {
-                pluralStringResource(R.plurals.file_list_subtitle_directory_count_format, directories, directories)
-            } else {
-                null
-            }
-            val filesText = if (files > 0) {
-                pluralStringResource(R.plurals.file_list_subtitle_file_count_format, files, files)
-            } else {
-                null
-            }
-            when {
-                directoriesText != null && filesText != null ->
-                    directoriesText + stringResource(R.string.file_list_subtitle_separator) + filesText
-                directoriesText != null -> directoriesText
-                filesText != null -> filesText
-                else -> stringResource(R.string.empty)
-            }
-        }
-    }
-
 // Верхняя панель; в режиме выбора не меняется, кроме кнопки выделения — она включённая. Действия над
-// отмеченными — в FileListSelectionIsland внизу
+// отмеченными — в FileListSelectionIsland внизу. Заголовок — хранилище открытой папки (storageName — как первая
+// крошка), под ним его место; при выборе для другого приложения — заголовок режима, хранилище под ним (владелец,
+// 2026-12-11)
 @Composable
 internal fun FileListTopBar(
     state: FileListUiState.TopBar,
+    storageName: String?,
     onSearchExpand: () -> Unit,
     onSearchCollapse: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -217,10 +193,22 @@ internal fun FileListTopBar(
             }
             viewSortButton()
         } else {
+            val context = LocalContext.current
+            val pickOptions = state.pickOptions
+            val title: String
+            val subtitle: String?
+            if (pickOptions != null) {
+                title = fileListTitle(pickOptions)
+                subtitle = storageName
+            } else {
+                title = storageName ?: stringResource(R.string.file_list_title)
+                // Место ещё не пришло — пустая строка: заголовок не прыгает
+                subtitle = if (state.hasStorageSpace) state.storageSpace?.formatFree(context).orEmpty() else null
+            }
             // Без значка слева заголовок — у края экрана с обычным отступом
             Title(
-                title = fileListTitle(state.pickOptions),
-                subtitle = subtitleText(state.subtitle),
+                title = title,
+                subtitle = subtitle,
                 modifier = Modifier
                     .weight(1f)
                     .padding(
@@ -287,10 +275,11 @@ private fun SelectionToggle(
     }
 }
 
+// subtitle: null — без второй строки, заголовок по центру; "" — строка держит место
 @Composable
 private fun Title(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -299,7 +288,7 @@ private fun Title(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = TITLE_SIZE),
         )
         // Подзаголовок сменяется через затухание, как в CrossfadeSubtitleToolbar
         Crossfade(
@@ -307,7 +296,7 @@ private fun Title(
             animationSpec = tween(durationMillis = integerResource(android.R.integer.config_shortAnimTime)),
             label = "subtitle",
         ) { text ->
-            if (text.isNotEmpty()) {
+            if (text != null) {
                 Text(
                     text = text,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

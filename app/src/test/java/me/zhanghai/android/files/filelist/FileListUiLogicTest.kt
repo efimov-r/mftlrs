@@ -45,25 +45,6 @@ class FileListUiLogicTest {
     private val files = listOf(directory("/d/sub"), file("/d/a"), file("/d/b"))
     private val error = IOException("boom")
 
-    // Подзаголовок
-
-    @Test
-    fun subtitle_countsDirectoriesAndFiles() {
-        assertEquals(FileListUiState.Subtitle.Counts(1, 2), fileListSubtitle(Success(files), false))
-    }
-
-    @Test
-    fun subtitle_loadingAndError() {
-        assertEquals(FileListUiState.Subtitle.Loading, fileListSubtitle(Loading(files), false))
-        assertEquals(FileListUiState.Subtitle.Error, fileListSubtitle(Failure(files, error), false))
-    }
-
-    @Test
-    fun subtitle_whileSearching_countsFoundSoFar() {
-        assertEquals(FileListUiState.Subtitle.Counts(1, 2), fileListSubtitle(Loading(files), true))
-        assertEquals(FileListUiState.Subtitle.Counts(0, 0), fileListSubtitle(Loading(null), true))
-    }
-
     // Статусы списка
 
     @Test

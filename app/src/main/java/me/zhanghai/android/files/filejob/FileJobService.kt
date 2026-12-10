@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.filejob
@@ -11,6 +12,10 @@ import android.content.Intent
 import android.os.IBinder
 import androidx.annotation.MainThread
 import java8.nio.file.Path
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -55,7 +60,11 @@ class FileJobService : Service() {
         // Synchronize on runningJobs to prevent a job from removing itself before being added.
         synchronized(runningJobs) {
             val future = executorService.submit {
-                job.runOn(this)
+                try {
+                    job.runOn(this)
+                } finally {
+                    _jobFinishes.tryEmit(Unit)
+                }
                 synchronized(runningJobs) {
                     runningJobs.remove(job)
                     updateWakeWifiLockLocked()
@@ -96,6 +105,12 @@ class FileJobService : Service() {
         private var instance: FileJobService? = null
 
         private val pendingJobs = mutableListOf<FileJob>()
+
+        // A job has finished (done, failed or canceled): the main screen reads the storage space
+        // in its title again.
+        private val _jobFinishes =
+            MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+        val jobFinishes: SharedFlow<Unit> = _jobFinishes.asSharedFlow()
 
         val runningJobCount: Int
             @MainThread

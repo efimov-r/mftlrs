@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
@@ -105,8 +106,9 @@ private fun FileListRootContent(
         enabled = state.topBar.pickOptions == null,
         stack = viewModel.windowStack,
     )
-    // Вверх по крошкам или к прыжку («Перейти к…», цель ссылки, папка из поиска) — TrailData
-    BackHandler(enabled = breadcrumbData != null && (breadcrumbData.selectedIndex > 0 || breadcrumbData.hasJump)) {
+    // Вверх по крошкам или к прыжку («Перейти к…», цель ссылки, папка из поиска) — TrailData. Пришли в память из Root —
+    // из её корня тоже вверх, крошки снова Root
+    BackHandler(enabled = breadcrumbData?.canNavigateBack == true) {
         viewModel.navigateBack()
     }
     BackHandler(enabled = state.topBar.isSearchExpanded) { viewModel.collapseSearch() }
@@ -119,6 +121,11 @@ private fun FileListRootContent(
 
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
     val viewSortAnchor = rememberMftlrsPageAnchor() // кнопка «Вид и сортировка»: окно в широком окне — у неё
+    // Хранилище открытой папки — как первая крошка; не корень хранилища (сервер скрыт в местах) — её имя
+    val context = LocalContext.current
+    val storageName = breadcrumbData?.let { data ->
+        data.root?.getName(context) ?: data.nameProducers.firstOrNull()?.invoke(context)
+    }
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
     // приложения) отметки при переходе остаются — FAB видна, над островком
@@ -144,6 +151,7 @@ private fun FileListRootContent(
                 topBar = {
                     FileListTopBar(
                         state = state.topBar,
+                        storageName = storageName,
                         onSearchExpand = { viewModel.expandSearch() },
                         onSearchCollapse = { viewModel.collapseSearch() },
                         onSearchQueryChange = { viewModel.onSearchQueryChange(it) },

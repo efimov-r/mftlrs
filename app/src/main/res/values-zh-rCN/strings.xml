@@ -624,6 +624,7 @@
     <string name="file_properties_checksum_calculate_format">计算 %1$s</string>
 
     <string name="storage_file_system_root_title">根目录</string>
+    <string name="storage_primary_storage_volume_title">内部存储</string>
     <string name="storage_list_title">存储空间</string>
     <string name="storage_list_empty">无存储空间</string>
     <string name="storage_add_storage_title">添加存储空间</string>
@@ -787,6 +788,7 @@
     <string name="storage_edit_webdav_server_none_hint">不使用用户名和密码——前提是服务器上的文件夹对所有人开放。</string>
 
     <string name="navigation_storage_subtitle_format">共 %2$s，剩余 %1$s</string>
+    <string name="file_list_storage_free_space_format">剩余 %1$s</string>
     <string name="navigation_add_storage">添加存储空间…</string>
     <string name="navigation_standard_directory_alarms">闹钟</string>
     <string name="navigation_standard_directory_dcim">相片</string>

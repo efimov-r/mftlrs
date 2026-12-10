@@ -710,6 +710,7 @@
     <string name="file_properties_checksum_compare_no_match">Nie znaleziono pasującej sumy kontrolnej</string>
     <string name="file_properties_checksum_calculate_format">Oblicz %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Pamięć</string>
     <string name="storage_list_title">Pamięć</string>
     <string name="storage_list_empty">Brak nośników</string>
     <string name="storage_add_storage_title">Dodaj nośnik</string>
@@ -873,6 +874,7 @@
     <string name="storage_edit_webdav_server_none_hint">Bez nazwy użytkownika i hasła — jeśli folder na serwerze jest otwarty dla wszystkich.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s wolne z %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s wolne</string>
     <string name="navigation_add_storage">Dodaj nośnik…</string>
     <string name="navigation_standard_directory_alarms">Alarmy</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

@@ -11,6 +11,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.navigation.NavigationRoot
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.util.valueCompat
 
@@ -28,6 +29,7 @@ class BreadcrumbLiveData(
         val paths = mutableListOf<Path>()
         val nameProducers = mutableListOf<(Context) -> String>()
         var selectedIndex = trailData.currentIndex
+        var root: NavigationRoot? = null
         for (path in trailData.trail) {
             val navigationRoot = navigationRootMap[path]
             val itemCount = nameProducers.size
@@ -37,11 +39,17 @@ class BreadcrumbLiveData(
                 paths.add(navigationRoot.path)
                 nameProducers.clear()
                 nameProducers.add { navigationRoot.getName(it) }
+                root = navigationRoot
             } else {
                 paths.add(path)
                 nameProducers.add { path.name }
             }
         }
-        value = BreadcrumbData(paths, nameProducers, selectedIndex, trailData.hasJump)
+        // A jump to "/" is remembered everywhere (all is inside it): "Back" returns to a jump only in
+        // its target, and goes up by the entry (the internal storage tapped in the places: its root
+        // exits).
+        val canNavigateBack = selectedIndex > 0 || trailData.isBackToJump ||
+            trailData.canNavigateUp { it in navigationRootMap }
+        value = BreadcrumbData(paths, nameProducers, selectedIndex, trailData.hasJump, root, canNavigateBack)
     }
 }

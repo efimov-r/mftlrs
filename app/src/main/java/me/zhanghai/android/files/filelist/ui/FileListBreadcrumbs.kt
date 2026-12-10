@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filelist.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
@@ -54,6 +57,7 @@ import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
 private val ROW_HEIGHT = 36.dp // было 48: экономим высоту экрана
 private val ITEM_HEIGHT = 32.dp
 private val ITEM_PADDING_START = 12.dp
+private val ICON_SIZE = 20.dp // значок хранилища первой крошки: по высоте с текстом 14 sp
 
 @Composable
 internal fun FileListBreadcrumbs(
@@ -95,6 +99,8 @@ internal fun FileListBreadcrumbs(
         itemsIndexed(data.paths) { index, path ->
             BreadcrumbItem(
                 name = data.nameProducers[index](context),
+                // Первая — хранилище, его имя в заголовке экрана: здесь только значок, влезает больше крошек
+                iconRes = if (index == 0) data.root?.iconRes else null,
                 isSelected = index == data.selectedIndex,
                 isLast = index == data.paths.lastIndex,
                 onClick = {
@@ -119,6 +125,7 @@ internal fun FileListBreadcrumbs(
 @Composable
 private fun BreadcrumbItem(
     name: String,
+    @DrawableRes iconRes: Int?, // вместо имени; имя — для TalkBack
     isSelected: Boolean,
     isLast: Boolean,
     onClick: () -> Unit,
@@ -160,15 +167,28 @@ private fun BreadcrumbItem(
                 .padding(start = ITEM_PADDING_START, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = name,
-                modifier = Modifier.padding(end = if (isLast) 8.dp else 4.dp), // у стрелки было marginStart -4dp
-                color = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleSmall, // TextAppearance.Design.Tab: 14sp, medium
-                onTextLayout = { nameWidth = with(density) { it.size.width.toDp() } },
-            )
+            val nameColor = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
+            val nameModifier = Modifier.padding(end = if (isLast) 8.dp else 4.dp) // у стрелки было marginStart -4dp
+            if (iconRes != null) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = name,
+                    modifier = nameModifier
+                        .size(ICON_SIZE)
+                        .onSizeChanged { nameWidth = with(density) { it.width.toDp() } },
+                    tint = nameColor,
+                )
+            } else {
+                Text(
+                    text = name,
+                    modifier = nameModifier,
+                    color = nameColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleSmall, // TextAppearance.Design.Tab: 14sp, medium
+                    onTextLayout = { nameWidth = with(density) { it.size.width.toDp() } },
+                )
+            }
             if (!isLast) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_end_icon_white_24dp),

@@ -680,6 +680,7 @@
     <string name="file_properties_checksum_compare_no_match">Nessun checksum corrispondente trovato</string>
     <string name="file_properties_checksum_calculate_format">Calcola %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Memoria</string>
     <string name="storage_list_title">Archiviazione</string>
     <string name="storage_list_empty">Nessuna archiviazione</string>
     <string name="storage_add_storage_title">Aggiungi archiviazione</string>
@@ -843,6 +844,7 @@
     <string name="storage_edit_webdav_server_none_hint">Senza nome utente e password: se la cartella sul server è aperta a tutti.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s liberi su %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s liberi</string>
     <string name="navigation_add_storage">Aggiungi archiviazione…</string>
     <string name="navigation_standard_directory_alarms">Avvisi</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

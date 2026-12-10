@@ -259,4 +259,61 @@ class TrailDataTest {
     fun replaceFileWithParent_atRoot_returnsNull() {
         assertNull(TrailData.of(linuxPath("/")).replaceFileWithParent())
     }
+
+    // «Назад» выше корня хранилища: «/» — Root, «/s/0» — память
+
+    private val roots = setOf(linuxPath("/"), linuxPath("/s/0"))
+    private val isRoot: (java8.nio.file.Path) -> Boolean = { it in roots }
+
+    @Test
+    fun canNavigateUp_enteredStorage_notAboveItsRoot() {
+        val inStorage = TrailData.of(linuxPath("/")).navigateToRoot(linuxPath("/s/0"))
+
+        assertFalse(inStorage.canNavigateUp(isRoot))
+        assertTrue(inStorage.navigateTo(scrolled, linuxPath("/s/0/d")).canNavigateUp(isRoot))
+    }
+
+    @Test
+    fun canNavigateUp_cameFromRootByFolders_goesAboveStorageRoot() {
+        val trail = TrailData.of(linuxPath("/"))
+            .navigateTo(scrolled, linuxPath("/s"))
+            .navigateTo(scrolled, linuxPath("/s/0"))
+
+        assertTrue(trail.canNavigateUp(isRoot))
+        val up = trail.navigateBack()!!
+        assertEquals(linuxPath("/s"), up.currentPath)
+        assertTrue(up.canNavigateUp(isRoot))
+        assertFalse(up.navigateBack()!!.canNavigateUp(isRoot))
+    }
+
+    @Test
+    fun canNavigateUp_placeFromPlaces_isEntry() {
+        val trail = TrailData.of(linuxPath("/"))
+            .navigateTo(scrolled, linuxPath("/x"))
+            .navigateTo(scrolled, linuxPath("/s/0/d"), isEntry = true)
+            .navigateBack()!!
+
+        assertEquals(linuxPath("/s/0"), trail.currentPath)
+        assertFalse(trail.canNavigateUp(isRoot))
+    }
+
+    @Test
+    fun canNavigateUp_storageFromPlacesAfterJumpToRoot_notAboveIt() {
+        val trail = TrailData.of(linuxPath("/s/0/d"))
+            .jumpTo(scrolled, linuxPath("/"))
+            .navigateToRoot(linuxPath("/s/0"))
+
+        assertTrue(trail.hasJump) // прыжок в «/» помнится: всё внутри него
+        assertFalse(trail.isBackToJump)
+        assertFalse(trail.canNavigateUp(isRoot))
+    }
+
+    @Test
+    fun canNavigateUp_jumpTarget_isEntry() {
+        val trail = TrailData.of(linuxPath("/"))
+            .jumpTo(scrolled, linuxPath("/s/0/d"))
+            .navigateTo(other, linuxPath("/s/0"))
+
+        assertFalse(trail.canNavigateUp(isRoot))
+    }
 }

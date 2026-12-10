@@ -682,6 +682,7 @@
     <string name="file_properties_checksum_compare_no_match">Nenhum cálculo de hash correspondente encontrado</string>
     <string name="file_properties_checksum_calculate_format">Calcular %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Memória</string>
     <string name="storage_list_title">Armazenamento</string>
     <string name="storage_list_empty">Nenhum armazenamento</string>
     <string name="storage_add_storage_title">Adicionar armazenamento</string>
@@ -845,6 +846,7 @@
     <string name="storage_edit_webdav_server_none_hint">Sem nome de usuário e senha — se a pasta no servidor estiver aberta a todos.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s livre dos %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s livre</string>
     <string name="navigation_add_storage">Adicionar armazenamento…</string>
     <string name="navigation_standard_directory_alarms">Alarmes</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

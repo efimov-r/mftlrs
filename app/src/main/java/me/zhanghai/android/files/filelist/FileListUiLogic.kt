@@ -42,19 +42,6 @@ import java.net.URI
 // Логика главного экрана без LiveData и настроек: её вызывает FileListViewModel, проверяют
 // unit-тесты (src/test).
 
-internal fun fileListSubtitle(
-    stateful: Stateful<List<FileItem>>,
-    isSearching: Boolean,
-): FileListUiState.Subtitle = when {
-    stateful is Failure -> FileListUiState.Subtitle.Error
-    stateful is Loading && !isSearching -> FileListUiState.Subtitle.Loading
-    else -> {
-        val files = stateful.value.orEmpty()
-        val directoryCount = files.count { it.attributes.isDirectory }
-        FileListUiState.Subtitle.Counts(directoryCount, files.size - directoryCount)
-    }
-}
-
 // Ошибка на месте списка — только если файлов нет; иначе её показывает тост. isRefreshHeld — индикатор обновления
 // держится после быстрой загрузки, кроме загрузки с нуля: у неё свой индикатор по центру
 internal fun FileListUiState.Content.withStatus(

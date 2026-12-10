@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.storage
 
 import android.content.Context
-import android.os.Environment
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,13 +43,14 @@ private const val SPACE_TIMEOUT_MILLIS = 10_000L
 
 // Есть ли у хранилища место: FTP не сообщает, SMB на весь сервер (без общей папки) — суммировать нечего, у «Внешнего
 // хранилища» томов может быть несколько, Android/data и obb — та же внутренняя память, папка через системный выбор без
-// пути — неизвестно где
+// пути — неизвестно где. Root — дерево разделов (системные только для чтения, /data, тома, /proc): одного числа нет,
+// корень `/` — системный раздел, всегда «0 Б свободно» (владелец, 2026-12-11: скрываем)
 internal fun isStorageSpaceSupported(storage: Storage): Boolean =
     when (storage) {
         is FtpServer -> false
         is SftpServer, is WebDavServer -> true
         is SmbServer -> storage.relativePath.isNotEmpty()
-        is ExternalStorageVolumes, is AndroidAppDirectory -> false
+        is ExternalStorageVolumes, is AndroidAppDirectory, is FileSystemRoot -> false
         else -> storage.linuxPath != null
     }
 
@@ -72,16 +72,11 @@ internal fun readStorageSpace(storage: Storage): StorageSpace? =
         else -> storage.linuxPath?.let { localStorageSpace(it) }
     }
 
-// Том по пути; не том (0 байт) — null. Корень `/` на новых Android — не раздел, тогда системный раздел
-// (https://source.android.com/devices/bootloader/system-as-root)
+// Том по пути; не том (0 байт) — null
 internal fun localStorageSpace(linuxPath: String): StorageSpace? {
     val totalSpace = JavaFile.getTotalSpace(linuxPath)
-    if (totalSpace != 0L) return StorageSpace(totalSpace, JavaFile.getFreeSpace(linuxPath))
-    if (linuxPath != FileSystemRoot.LINUX_PATH) return null
-    val systemPath = Environment.getRootDirectory().path
-    val systemTotalSpace = JavaFile.getTotalSpace(systemPath)
-    if (systemTotalSpace == 0L) return null
-    return StorageSpace(systemTotalSpace, JavaFile.getFreeSpace(systemPath))
+    if (totalSpace == 0L) return null
+    return StorageSpace(totalSpace, JavaFile.getFreeSpace(linuxPath))
 }
 
 // «1,2 ТБ свободно из 4 ТБ»
@@ -90,6 +85,13 @@ internal fun StorageSpace.format(context: Context): String =
         R.string.navigation_storage_subtitle_format,
         freeSpace.asFileSize().formatHumanReadable(context),
         totalSpace.asFileSize().formatHumanReadable(context),
+    )
+
+// «1,2 ТБ свободно» — под заголовком главного экрана: «из 4 ТБ» не влезает рядом с кнопками (владелец, 2026-12-11)
+internal fun StorageSpace.formatFree(context: Context): String =
+    context.getString(
+        R.string.file_list_storage_free_space_format,
+        freeSpace.asFileSize().formatHumanReadable(context),
     )
 
 // Место на странице хранилища: при открытии — обычным путём (у сервера — через открытое соединение, новую проверку не

@@ -26,12 +26,16 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsPage
 import me.zhanghai.android.files.storage.AddStoragePage
 import me.zhanghai.android.files.storage.AndroidAppDirectory
+import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.storage.AndroidAppDirectoryAccess
 import me.zhanghai.android.files.storage.ExternalStorageVolumes
+import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StoragePage
 import me.zhanghai.android.files.storage.format
+import me.zhanghai.android.files.storage.isStorageSpaceSupported
 import me.zhanghai.android.files.storage.localStorageSpace
+import me.zhanghai.android.files.storage.readStorageSpace
 import me.zhanghai.android.files.storage.mountedExternalStorageVolumes
 import me.zhanghai.android.files.storage.serverProtocolName
 import me.zhanghai.android.files.ui.page.MftlrsPage
@@ -101,9 +105,14 @@ private class PathStorageItem(
 
     override fun getTitle(context: Context): String = storage.getName(context)
 
-    // Local — free space; server — its protocol (temporarily, the design comes later).
+    // Local — free space, except Root (no single space, isStorageSpaceSupported()); server — its
+    // protocol (temporarily, the design comes later).
     override fun getSubtitle(context: Context): String? =
-        storage.linuxPath?.let { getStorageSubtitle(it, context) } ?: serverProtocolName(storage)
+        if (storage is FileSystemRoot) {
+            null
+        } else {
+            storage.linuxPath?.let { getStorageSubtitle(it, context) } ?: serverProtocolName(storage)
+        }
 
     override val isEditable: Boolean
         get() = true
@@ -113,6 +122,34 @@ private class PathStorageItem(
     }
 
     override fun getName(context: Context): String = getTitle(context)
+
+    override val hasSpace: Boolean
+        get() = isStorageSpaceSupported(storage)
+
+    override fun readSpace(): StorageSpace? = readStorageSpace(storage)
+}
+
+// Root, скрытый в панели мест, — всё равно корень крошек и заголовок экрана: любой локальный путь — в Root, в памяти
+// или на томе SD и USB (владелец, 2026-12-11)
+internal val hiddenFileSystemRoot: NavigationRoot?
+    get() = Settings.STORAGES.valueCompat
+        .firstOrNull { it is FileSystemRoot && !it.isVisible }
+        ?.let { HiddenStorageRoot(it) }
+
+private class HiddenStorageRoot(private val storage: Storage) : NavigationRoot {
+    override val path: Path
+        get() = storage.path!!
+
+    override val iconRes: Int
+        @DrawableRes
+        get() = storage.iconRes
+
+    override fun getName(context: Context): String = storage.getName(context)
+
+    override val hasSpace: Boolean
+        get() = isStorageSpaceSupported(storage)
+
+    override fun readSpace(): StorageSpace? = readStorageSpace(storage)
 }
 
 // Android/data и Android/obb: куда вести, решается при тапе — внутри mftlrs (напрямую, Shizuku, root), в системных
@@ -149,6 +186,11 @@ private class AndroidAppDirectoryItem(
     }
 
     override fun getName(context: Context): String = getTitle(context)
+
+    override val hasSpace: Boolean
+        get() = false
+
+    override fun readSpace(): StorageSpace? = null
 }
 
 // Подключённый том «Внешнего хранилища»: название и путь — от системы, правка — страница всей записи
@@ -176,6 +218,11 @@ private class StorageVolumeItem(
     }
 
     override fun getName(context: Context): String = getTitle(context)
+
+    override val hasSpace: Boolean
+        get() = true
+
+    override fun readSpace(): StorageSpace? = localStorageSpace(storageVolume.pathCompat)
 }
 
 // The same as on the storage page (storage/StorageSpaces.kt).

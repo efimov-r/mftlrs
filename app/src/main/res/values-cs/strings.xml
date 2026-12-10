@@ -706,6 +706,7 @@
     <string name="file_properties_checksum_compare_no_match">Žádný odpovídající kontrolní součet</string>
     <string name="file_properties_checksum_calculate_format">Spočítat %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Paměť</string>
     <string name="storage_list_title">Úložiště</string>
     <string name="storage_list_empty">Žádné úložiště</string>
     <string name="storage_add_storage_title">Přidat úložiště</string>
@@ -869,6 +870,7 @@
     <string name="storage_edit_webdav_server_none_hint">Bez uživatelského jména a hesla — pokud je složka na serveru otevřená všem.</string>
 
     <string name="navigation_storage_subtitle_format">%1$svolných z %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s volných</string>
     <string name="navigation_add_storage">Přidat úložiště…</string>
     <string name="navigation_standard_directory_alarms">Budíky</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

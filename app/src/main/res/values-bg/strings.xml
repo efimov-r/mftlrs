@@ -652,6 +652,7 @@
     <string name="file_properties_checksum_compare_no_match">Няма съвпадаща контролна сума</string>
     <string name="file_properties_checksum_calculate_format">Изчисляване на %1$s</string>
     <string name="storage_file_system_root_title">Коренова папка</string>
+    <string name="storage_primary_storage_volume_title">Памет</string>
     <string name="storage_list_title">Хранилище</string>
     <string name="storage_list_empty">Няма хранилища</string>
     <string name="storage_add_storage_title">Добавяне на хранилище</string>
@@ -815,6 +816,7 @@
     <string name="storage_edit_webdav_server_none_hint">Без потребителско име и парола — ако папката на сървъра е отворена за всички.</string>
 
     <string name="navigation_storage_subtitle_format">Свободни са %1$s от %2$s</string>
+    <string name="file_list_storage_free_space_format">Свободни %1$s</string>
     <string name="navigation_add_storage">Добавяне на хранилище…</string>
     <string name="navigation_standard_directory_alarms">Будилници</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

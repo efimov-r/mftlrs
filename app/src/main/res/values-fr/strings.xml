@@ -682,6 +682,7 @@
     <string name="file_properties_checksum_compare_no_match">Aucune somme de contrôle correspondante trouvée</string>
     <string name="file_properties_checksum_calculate_format">Calculer %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Mémoire</string>
     <string name="storage_list_title">Support de stockage</string>
     <string name="storage_list_empty">Pas de support de stockage</string>
     <string name="storage_add_storage_title">Ajouter un support de stockage</string>
@@ -845,6 +846,7 @@
     <string name="storage_edit_webdav_server_none_hint">Sans nom d\'utilisateur ni mot de passe — si le dossier du serveur est ouvert à tous.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s de libre sur %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s de libre</string>
     <string name="navigation_add_storage">Ajouter un support de stockage…</string>
     <string name="navigation_standard_directory_alarms">Alarmes</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

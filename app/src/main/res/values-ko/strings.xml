@@ -623,6 +623,7 @@
     <string name="file_properties_checksum_compare_no_match">일치하는 체크섬 없음</string>
     <string name="file_properties_checksum_calculate_format">%1$s 계산</string>
     <string name="storage_file_system_root_title">루트</string>
+    <string name="storage_primary_storage_volume_title">내부 저장소</string>
     <string name="storage_list_title">저장소</string>
     <string name="storage_list_empty">저장소 없음</string>
     <string name="storage_add_storage_title">저장소 추가</string>
@@ -786,6 +787,7 @@
     <string name="storage_edit_webdav_server_none_hint">사용자 이름과 비밀번호 없이 접속합니다. 서버의 폴더가 모두에게 공개되어 있을 때 씁니다.</string>
 
     <string name="navigation_storage_subtitle_format">%2$s 중 %1$s 남음</string>
+    <string name="file_list_storage_free_space_format">%1$s 남음</string>
     <string name="navigation_add_storage">저장소 추가…</string>
     <string name="navigation_standard_directory_alarms">알람 벨소리</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -31,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
+import me.zhanghai.android.files.filelist.selectionCounts
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsButton
 import me.zhanghai.android.files.ui.compose.MftlrsFastScrollbar
@@ -50,6 +54,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsFastScrollbar
 private val GRID_COLUMN_WIDTH = 180.dp // как FileListFragment.updateSpanCount: ширина / 180 dp, не меньше 2
 private const val HIGHLIGHT_ALPHA = 0.24f
 private const val HIGHLIGHT_ANIMATION_MILLIS = 400
+private const val COUNTS_ITEM_KEY = "mftlrs:counts" // ключи файлов — пути
 
 // Позиция прокрутки для TrailData вместо состояния GridLayoutManager
 @Parcelize
@@ -183,6 +188,22 @@ private fun FileGrid(
                     pickOptions = state.pickOptions,
                     listener = listener,
                     modifier = modifier,
+                )
+            }
+        }
+        // «2 папки, 5 файлов» — последней строкой, был подзаголовок сверху; в поиске — найденное. В режиме выбора нет:
+        // внимание на выборе, отмеченное считает островок (владелец, 2026-12-11)
+        if (!state.isSelectionMode && state.files.isNotEmpty()) {
+            item(key = COUNTS_ITEM_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = COUNTS_ITEM_KEY) {
+                val counts = remember(state.files) { selectionCounts(state.files) }
+                Text(
+                    text = selectionCountsText(counts),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = dimensionResource(R.dimen.screen_edge_margin), vertical = 16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }

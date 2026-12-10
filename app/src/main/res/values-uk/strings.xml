@@ -712,6 +712,7 @@
     <string name="file_properties_checksum_compare_no_match">Відповідної контрольної суми не знайдено</string>
     <string name="file_properties_checksum_calculate_format">Обчислити %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Пам’ять</string>
     <string name="storage_list_title">Сховище</string>
     <string name="storage_list_empty">Нема сховища</string>
     <string name="storage_add_storage_title">Додати сховище</string>
@@ -875,6 +876,7 @@
     <string name="storage_edit_webdav_server_none_hint">Без імені та пароля — якщо папка на сервері відкрита всім.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s вільно з %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s вільно</string>
     <string name="navigation_add_storage">Додати сховище…</string>
     <string name="navigation_standard_directory_alarms">Нагадування</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

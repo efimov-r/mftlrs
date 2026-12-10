@@ -10,7 +10,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.os.Parcelable
+import android.os.SystemClock
 import android.text.TextUtils
+import android.util.Log
 import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.lifecycle.LiveData
@@ -21,9 +23,12 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -43,6 +48,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
@@ -105,6 +111,8 @@ import me.zhanghai.android.files.storage.findServerLinkPath
 import me.zhanghai.android.files.storage.parseServerLink
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.navigation.NavigationRoot
+import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.provider.archive.archiveRefresh
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -140,10 +148,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // when navigating away.
     var scrollPosition = ScrollPosition(0, 0)
 
-    fun navigateTo(path: Path) {
+    // isEntry — папка из панели мест: «Назад» не поднимется выше корня её хранилища (TrailData)
+    fun navigateTo(path: Path, isEntry: Boolean = false) {
         revealPath = null
         collapseSearch()
-        trailLiveData.navigateTo(scrollPosition, path)
+        trailLiveData.navigateTo(scrollPosition, path, isEntry)
     }
 
     // Прыжок: «Назад» в папке прыжка вернёт сюда (TrailData). revealPath — файл, который подсветить в папке прыжка
@@ -323,6 +332,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             setRefreshHeld(false)
         }
         reload()
+        readStorageSpace(force = true)
     }
 
     private fun setRefreshHeld(held: Boolean) {
@@ -353,6 +363,54 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
 
     val breadcrumbLiveData: LiveData<BreadcrumbData> = BreadcrumbLiveData(trailLiveData)
+
+    // Место хранилища под заголовком (владелец, 2026-12-11): при переходах по хранилищу — не чаще раза в минуту, после
+    // фоновой операции и «Обновить» — сразу; пока читается и если не прочиталось — прежнее. Хранилище — корень крошек
+    private var spaceRoot: NavigationRoot? = null
+    private var spaceReadMillis = 0L
+    private var spaceJob: Job? = null
+
+    private fun onBreadcrumbChanged(data: BreadcrumbData) {
+        val root = data.root
+        if (root?.path != spaceRoot?.path) {
+            spaceJob?.cancel()
+            spaceReadMillis = 0L
+            _uiState.update { it.copy(topBar = it.topBar.copy(storageSpace = null)) }
+        }
+        spaceRoot = root // и при том же пути: хранилище могли поправить
+        _uiState.update { it.copy(topBar = it.topBar.copy(hasStorageSpace = root?.hasSpace == true)) }
+        readStorageSpace(force = false)
+    }
+
+    private fun readStorageSpace(force: Boolean) {
+        val root = spaceRoot ?: return
+        if (!root.hasSpace || spaceJob?.isActive == true) return
+        val now = SystemClock.elapsedRealtime()
+        if (!force && spaceReadMillis != 0L && now - spaceReadMillis < SPACE_READ_INTERVAL_MILLIS) return
+
+        spaceReadMillis = now
+        spaceJob = viewModelScope.launch {
+            // Сетевой вызов прерыванию не поддаётся — ждём только ответа, как StorageSpaceViewModel
+            val request = CoroutineScope(Dispatchers.IO).async { root.readSpace() }
+            val space = try {
+                withTimeoutOrNull(SPACE_TIMEOUT_MILLIS) { request.await() }
+            } catch (e: CancellationException) {
+                request.cancel()
+                throw e
+            } catch (e: Exception) {
+                Log.w(LOG_TAG, "Не удалось узнать место ${root.path}", e)
+                return@launch
+            }
+            if (space == null) {
+                request.cancel()
+                if (_uiState.value.topBar.storageSpace == null) { // не сообщает — строку под заголовком не держим
+                    _uiState.update { it.copy(topBar = it.topBar.copy(hasStorageSpace = false)) }
+                }
+                return@launch
+            }
+            _uiState.update { it.copy(topBar = it.topBar.copy(storageSpace = space)) }
+        }
+    }
 
     private val _viewTypeLiveData = FileViewTypeLiveData(currentPathLiveData)
     val viewTypeLiveData: LiveData<FileViewType> = _viewTypeLiveData
@@ -548,6 +606,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
             launch { pasteStateLiveData.asFlow().collect { updateBottomBar() } }
             launch { Settings.FILE_NAME_ELLIPSIZE.asFlow().collect { onFileNameEllipsizeChanged(it) } }
             launch { _fileList.collect { onFileListChanged(it) } }
+            launch { breadcrumbLiveData.asFlow().collect { onBreadcrumbChanged(it) } }
+            launch { FileJobService.jobFinishes.collect { readStorageSpace(force = true) } }
             launch {
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.asFlow().collect { onShowHiddenFilesChanged(it) }
             }
@@ -711,7 +771,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
             it.copy(
                 content = it.content.withStatus(stateful, isSearching, isRefreshHeld)
                     .copy(isStorageAccessMissing = isStorageAccessMissing),
-                topBar = it.topBar.copy(subtitle = fileListSubtitle(stateful, isSearching)),
             )
         }
         if (files != null) {
@@ -1512,6 +1571,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
         private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
         private const val HIGHLIGHT_MILLIS = 1500L // подсветка файла после «Перейти к цели»
+
+        private const val SPACE_READ_INTERVAL_MILLIS = 60_000L
+        private const val SPACE_TIMEOUT_MILLIS = 10_000L // как на странице хранилища
+
+        private const val LOG_TAG = "FileListViewModel"
     }
 }
 
@@ -1541,7 +1605,10 @@ internal data class FileListUiState(
 
     data class TopBar(
         val pickOptions: PickOptions? = null, // the title depends on it
-        val subtitle: Subtitle? = null,
+        // Место хранилища под заголовком; hasStorageSpace — хранилище его сообщает: строка держится и до ответа,
+        // заголовок не прыгает
+        val hasStorageSpace: Boolean = false,
+        val storageSpace: StorageSpace? = null,
         val isSearchExpanded: Boolean = false,
         val searchQuery: String = "", // the initial text of the search field
         // Фокус и клавиатура в поле при раскрытии; при возврате из прыжка к результатам — нет
@@ -1559,14 +1626,6 @@ internal data class FileListUiState(
         // the last pick directory is opened instead.
         val canNavigateTo: Boolean
             get() = pickOptions == null && !isSelectionMode && !isSearchExpanded
-    }
-
-    sealed interface Subtitle {
-        data object Loading : Subtitle
-
-        data object Error : Subtitle
-
-        data class Counts(val directoryCount: Int, val fileCount: Int) : Subtitle
     }
 
     // The selection island; isVisible is the selection mode, the island shows with nothing

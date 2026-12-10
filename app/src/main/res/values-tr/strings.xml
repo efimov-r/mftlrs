@@ -574,6 +574,7 @@
     <string name="file_properties_apk_signature_digests_empty">Uygun imza bulunamadı</string>
     <string name="file_properties_apk_past_signature_digests">Eski imzalar</string>
     <string name="storage_file_system_root_title">Kök</string>
+    <string name="storage_primary_storage_volume_title">Bellek</string>
     <string name="storage_list_title">Depolama</string>
     <string name="storage_list_empty">Depolama yok</string>
     <string name="storage_add_storage_title">Depolama ekle</string>
@@ -735,6 +736,7 @@
     <string name="storage_edit_webdav_server_access_token_error_empty">Bir erişim belirteci gir</string>
     <string name="storage_edit_webdav_server_none_hint">Kullanıcı adı ve parola olmadan — sunucudaki klasör herkese açıksa.</string>
     <string name="navigation_storage_subtitle_format">%2$s alandan %1$s boş</string>
+    <string name="file_list_storage_free_space_format">%1$s boş</string>
     <string name="navigation_add_storage">Depolama ekle…</string>
     <string name="navigation_standard_directory_alarms">Alarmlar</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

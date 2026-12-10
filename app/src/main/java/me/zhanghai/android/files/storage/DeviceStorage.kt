@@ -70,8 +70,9 @@ data class PrimaryStorageVolume(
         @DrawableRes
         get() = R.drawable.sd_card_icon_white_24dp
 
+    // Короткое своё имя, а не от системы («Внутренний общий накопитель»): оно в заголовке главного экрана
     override fun getDefaultName(context: Context): String =
-        storageVolume.getDescription(context)
+        context.getString(R.string.storage_primary_storage_volume_title)
 
     override val linuxPath: String
         get() = storageVolume.pathCompat

@@ -751,6 +751,8 @@
     <string name="file_properties_checksum_sha_512" translatable="false">SHA-512</string>
 
     <string name="storage_file_system_root_title">Root</string>
+    <!-- Short default name of the internal shared storage: the title of the main screen and the list of places -->
+    <string name="storage_primary_storage_volume_title">Internal</string>
     <string name="storage_list_title">Storage</string>
     <string name="storage_list_empty">No storage</string>
     <string name="storage_add_storage_title">Add storage</string>
@@ -942,6 +944,8 @@
     <string name="storage_edit_webdav_server_none_hint">Without a username and password — if the folder on the server is open to everyone.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s free of %2$s</string>
+    <!-- Under the storage name in the title of the main screen: free space only, the total doesn't fit -->
+    <string name="file_list_storage_free_space_format">%1$s free</string>
     <string name="navigation_add_storage">Add storage…</string>
     <string name="navigation_standard_directory_alarms">Alarms</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

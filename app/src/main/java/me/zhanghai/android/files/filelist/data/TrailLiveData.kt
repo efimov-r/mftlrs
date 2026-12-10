@@ -11,13 +11,13 @@ import androidx.lifecycle.LiveData
 import java8.nio.file.Path
 
 class TrailLiveData : LiveData<TrailData>() {
-    fun navigateTo(lastState: Parcelable, path: Path) {
+    fun navigateTo(lastState: Parcelable, path: Path, isEntry: Boolean = false) {
         val oldTrailData = value
         if (oldTrailData == null) {
             resetTo(path)
             return
         }
-        value = oldTrailData.navigateTo(lastState, path)
+        value = oldTrailData.navigateTo(lastState, path, isEntry)
     }
 
     fun jumpTo(lastState: Parcelable, path: Path, search: JumpSearch? = null) {

@@ -652,6 +652,7 @@
     <string name="file_properties_checksum_compare_no_match">Nem található egyező ellenőrző összeg</string>
     <string name="file_properties_checksum_calculate_format">%1$s kiszámítása</string>
     <string name="storage_file_system_root_title">Gyökér</string>
+    <string name="storage_primary_storage_volume_title">Tárhely</string>
     <string name="storage_list_title">Tároló</string>
     <string name="storage_list_empty">Nincs tároló</string>
     <string name="storage_add_storage_title">Tároló hozzáadása</string>
@@ -815,6 +816,7 @@
     <string name="storage_edit_webdav_server_none_hint">Felhasználónév és jelszó nélkül — ha a kiszolgálón lévő mappa mindenki számára nyitott.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s szabad ennyiből: %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s szabad</string>
     <string name="navigation_add_storage">Tároló hozzáadása…</string>
     <string name="navigation_standard_directory_alarms">Riasztások</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

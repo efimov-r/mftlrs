@@ -235,7 +235,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
     // the place is the current directory, unless the selection is persistent.
     override fun navigateTo(path: Path) {
         viewModel.endSelectionForNewList()
-        viewModel.navigateTo(path)
+        viewModel.navigateTo(path, isEntry = true)
     }
 
     override val currentPath: Path

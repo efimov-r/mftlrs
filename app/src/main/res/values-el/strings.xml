@@ -652,6 +652,7 @@
     <string name="file_properties_checksum_compare_no_match">Δεν βρέθηκε άθροισμα ελέγχου που ταιριάζει</string>
     <string name="file_properties_checksum_calculate_format">Υπολογισμός %1$s</string>
     <string name="storage_file_system_root_title">Ρίζα</string>
+    <string name="storage_primary_storage_volume_title">Μνήμη</string>
     <string name="storage_list_title">Χώρος αποθήκευσης</string>
     <string name="storage_list_empty">Χωρίς χώρο αποθήκευσης</string>
     <string name="storage_add_storage_title">Προσθήκη χώρου αποθήκευσης</string>
@@ -815,6 +816,7 @@
     <string name="storage_edit_webdav_server_none_hint">Χωρίς όνομα χρήστη και κωδικό — αν ο φάκελος στον διακομιστή είναι ανοιχτός σε όλους.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s ελεύθερα από %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s ελεύθερα</string>
     <string name="navigation_add_storage">Προσθήκη χώρου αποθήκευσης…</string>
     <string name="navigation_standard_directory_alarms">Ξυπνητήρια</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

@@ -712,6 +712,7 @@
     <string name="file_properties_checksum_compare_no_match">Нет совпадающей контрольной суммы</string>
     <string name="file_properties_checksum_calculate_format">Посчитать %1$s</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Память</string>
     <string name="storage_list_title">Хранилища</string>
     <string name="storage_list_empty">Нет хранилищ</string>
     <string name="storage_add_storage_title">Добавить хранилище</string>
@@ -875,6 +876,7 @@
     <string name="storage_edit_webdav_server_none_hint">Без имени и пароля — если папка на сервере открыта всем.</string>
 
     <string name="navigation_storage_subtitle_format">%1$s свободно из %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s свободно</string>
     <string name="navigation_add_storage">Добавить хранилище…</string>
     <string name="navigation_standard_directory_alarms">Будильник</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>

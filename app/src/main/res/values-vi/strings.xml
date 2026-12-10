@@ -558,6 +558,7 @@
     <string name="file_properties_apk_signature_digests_empty">Không có chữ ký hợp lệ</string>
     <string name="file_properties_apk_past_signature_digests">Chữ kí cũ</string>
     <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_primary_storage_volume_title">Bộ nhớ</string>
     <string name="storage_list_title">Kho lưu trữ</string>
     <string name="storage_list_empty">Không có kho lưu trữ</string>
     <string name="storage_add_storage_title">Thêm kho lưu trữ</string>
@@ -719,6 +720,7 @@
     <string name="storage_edit_webdav_server_access_token_error_empty">Nhập token truy cập</string>
     <string name="storage_edit_webdav_server_none_hint">Không cần tên người dùng và mật khẩu — nếu thư mục trên máy chủ mở cho mọi người.</string>
     <string name="navigation_storage_subtitle_format">%1$s trống trong số %2$s</string>
+    <string name="file_list_storage_free_space_format">%1$s trống</string>
     <string name="navigation_add_storage">Thêm kho lưu trữ…</string>
     <string name="navigation_standard_directory_alarms">Báo thức</string>
     <string name="navigation_standard_directory_dcim">Máy ảnh</string>
