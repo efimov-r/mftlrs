@@ -5,7 +5,7 @@
 ## `SocketTimeoutException` — это `InterruptedIOException`: копирование молча исчезает
 - **Что случится:** операция с файлами (копирование, перенос, извлечение) обрывается без окна ошибки и без уведомления — будто её отменили; недописанный файл удалён
 - **Причина:** найдено 2026-12-09 на стенде с таймаутом чтения SMB: `SocketTimeoutException` наследует `InterruptedIOException`, а задачи в `filejob/` ловят `InterruptedIOException` как отмену пользователем (`FileJob.run` — только `printStackTrace`, без toast)
-- **Как правильно:** таймаут из своего кода — обычный `IOException` с `SocketTimeoutException` в причине (`AbstractFileByteChannel.ReadBuffer.readTimedOut`): окно ошибки с «Повторить», а распознавание «Сервер не ответил» (`ServerConnectionProblem`) ищет его по цепочке причин. Сокетный таймаут библиотеки, всплывающий как есть, даст то же молчание
+- **Как правильно:** таймаут из своего кода — обычный `IOException` с `SocketTimeoutException` в причине (`AbstractFileByteChannel.ReadBuffer.readTimedOut`): окно ошибки с «Повторить», а распознавание «Сервер не ответил» (`ServerConnectionProblem`) ищет его по цепочке причин. Сокетный таймаут библиотеки, всплывающий как есть, даст то же молчание — так у WebDAV: OkHttp бросает `SocketTimeoutException` напрямую (найдено 2026-12-10, [bugs.md](bugs.md), «WebDAV: таймаут чтения молча обрывает копирование»)
 
 ## `withTimeout` вокруг `runInterruptible` не срабатывает, пока сетевой вызов не сдастся сам
 - **Что случится:** обещанный таймаут (место на странице хранилища — 10 с) не наступает: «Узнаём место…» висит минуту и больше, если сервер недоступен

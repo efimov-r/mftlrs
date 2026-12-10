@@ -8,8 +8,13 @@ package me.zhanghai.android.files.filejob
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.os.Environment
+import android.os.SystemClock
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
 import androidx.annotation.AnyRes
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
@@ -124,7 +129,9 @@ private fun FileJob.postNotification(
     max: Int,
     progress: Int,
     indeterminate: Boolean,
-    showCancel: Boolean
+    showCancel: Boolean,
+    // Expanded, the text may run longer, on its own lines.
+    bigText: CharSequence? = text
 ) {
     val notification = fileJobNotificationTemplate.createBuilder(service).apply {
         setContentTitle(title)
@@ -132,6 +139,9 @@ private fun FileJob.postNotification(
         setSubText(subText)
         setContentInfo(info)
         setProgress(max, progress, indeterminate)
+        if (bigText != null) {
+            setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+        }
         // TODO
         //setContentIntent()
         if (showCancel) {
@@ -145,7 +155,7 @@ private fun FileJob.postNotification(
             )
         }
     }.build()
-    service.notificationManager.notify(id, notification)
+    showNotification(notification)
 }
 
 private const val PROGRESS_INTERVAL_MILLIS = 200L
@@ -342,32 +352,52 @@ private fun FileJob.postTransferSizeNotification(
     @StringRes titleOneRes: Int,
     @PluralsRes titleMultipleRes: Int
 ) {
+    // Progress is posted when data comes; the tick keeps the speed and "no data" current when it doesn't.
+    setProgressTick {
+        if (transferInfo.speed.isTransferring) {
+            postTransferSizeNotification(transferInfo, currentSource, titleOneRes, titleMultipleRes)
+        }
+    }
     if (!transferInfo.shouldPostNotification()) {
         return
     }
     val title: String
-    val text: String
     val fileCount = transferInfo.fileCount
     val target = transferInfo.target!!
     val size = transferInfo.size
     val transferredSize = transferInfo.transferredSize
+    val sizeString = size.asFileSize().formatHumanReadableShort(service)
+    val transferredSizeString = transferredSize.asFileSize().formatHumanReadableShort(service)
+    val sizeText = getString(
+        R.string.file_job_transfer_size_notification_text_one_format,
+        TransferText.dropSharedUnit(transferredSizeString, sizeString), sizeString
+    )
+    val progressParts = mutableListOf<String>()
     if (fileCount == 1) {
         title = getString(titleOneRes, getFileName(currentSource), getFileName(target))
-        val sizeString = size.asFileSize().formatHumanReadable(service)
-        val transferredSizeString = transferredSize.asFileSize().formatHumanReadable(service)
-        text = getString(
-            R.string.file_job_transfer_size_notification_text_one_format, transferredSizeString,
-            sizeString
-        )
     } else {
         title = getQuantityString(titleMultipleRes, fileCount, fileCount, getFileName(target))
         val currentFileIndex = (transferInfo.transferredFileCount + 1)
             .coerceAtMost(fileCount)
-        text = getString(
+        progressParts += getString(
             R.string.file_job_transfer_size_notification_text_multiple_format, currentFileIndex,
             fileCount
         )
     }
+    progressParts += sizeText
+    val speedTexts = if (transferInfo.isWaitingForAnswer) {
+        TransferSpeedTexts(null, null, getString(R.string.file_job_transfer_waiting))
+    } else {
+        getTransferSpeedTexts(transferInfo.speed, size - transferredSize)
+    }
+    // Collapsed, one short line: how much and how long. Expanded, always two: what is done, then how it goes; each
+    // line changes only in its figures, so the text doesn't jump between one line and two.
+    val text = TransferText.join(listOfNotNull(sizeText, speedTexts.status ?: speedTexts.remaining))
+    val speedLine = TransferText.join(
+        speedTexts.status?.let { listOf(it) } ?: listOfNotNull(speedTexts.speed, speedTexts.remaining)
+    )
+    val progressLine = TransferText.join(progressParts)
+    val bigText = if (speedLine.isEmpty()) progressLine else "$progressLine\n$speedLine"
     val max: Int
     val progress: Int
     if (size <= Int.MAX_VALUE) {
@@ -383,7 +413,70 @@ private fun FileJob.postTransferSizeNotification(
         max = maxLong.toInt()
         progress = progressLong.toInt()
     }
-    postNotification(title, text, null, null, max, progress, false, true)
+    postNotification(title, text, null, null, max, progress, false, true, bigText)
+}
+
+// After this long without data the speed gives way to "No data for …": the connection may have hung.
+private const val TRANSFER_IDLE_NOTICE_MILLIS = 10_000L
+
+// Either a status ("No data for …", "Waiting for your answer") or speed with remaining; all null while the speed is
+// still being measured.
+private class TransferSpeedTexts(val speed: String?, val remaining: String?, val status: String?)
+
+// While a dialog waits for an answer, the notification says so instead of the speed or "no data" it froze at.
+private inline fun <T> TransferInfo.awaitingAnswer(postNotification: () -> Unit, showDialog: () -> T): T {
+    isWaitingForAnswer = true
+    postNextNotification()
+    postNotification()
+    try {
+        return showDialog()
+    } finally {
+        isWaitingForAnswer = false
+        postNextNotification()
+    }
+}
+
+private fun FileJob.getTransferSpeedTexts(
+    speed: TransferSpeed,
+    remainingBytes: Long
+): TransferSpeedTexts {
+    val nowMillis = SystemClock.elapsedRealtime()
+    val idleMillis = speed.idleMillis(nowMillis)
+    if (idleMillis >= TRANSFER_IDLE_NOTICE_MILLIS) {
+        return TransferSpeedTexts(
+            null, null,
+            getString(R.string.file_job_transfer_idle_format, formatTransferDuration(idleMillis))
+        )
+    }
+    val bytesPerSecond = speed.bytesPerSecond(nowMillis)
+        ?: return TransferSpeedTexts(null, null, null)
+    val speedText = getString(
+        R.string.file_job_transfer_speed_format,
+        bytesPerSecond.asFileSize().formatHumanReadableShort(service)
+    )
+    val remainingText = speed.remainingMillis(remainingBytes, nowMillis)?.let {
+        getString(R.string.file_job_transfer_remaining_format, formatTransferDuration(it))
+    }
+    return TransferSpeedTexts(speedText, remainingText, null)
+}
+
+// "6 s", "2 min", "1 h 10 min" in the language of the app, by ICU.
+private fun FileJob.formatTransferDuration(millis: Long): String {
+    val duration = RoundedDuration.of(millis)
+    val measures = buildList {
+        if (duration.hours > 0) {
+            add(Measure(duration.hours, MeasureUnit.HOUR))
+        }
+        if (duration.minutes > 0) {
+            add(Measure(duration.minutes, MeasureUnit.MINUTE))
+        }
+        if (duration.seconds > 0 || isEmpty()) {
+            add(Measure(duration.seconds, MeasureUnit.SECOND))
+        }
+    }
+    val locale = service.resources.configuration.locales[0]
+    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT)
+        .formatMeasures(*measures.toTypedArray())
 }
 
 private fun FileJob.postTransferCountNotification(
@@ -422,17 +515,43 @@ private fun FileJob.postTransferCountNotification(
     postNotification(title, text, null, null, max, progress, indeterminate, true)
 }
 
+// Read from the notification ticker too, hence volatile.
 private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
+    @Volatile
     var fileCount: Int = scanInfo.fileCount
         private set
+    @Volatile
     var transferredFileCount = 0
         private set
+    @Volatile
     var size: Long = scanInfo.size
         private set
+    @Volatile
     var transferredSize = 0L
         private set
 
+    // Only bytes actually transferred, not files counted as done without copying (merged directories).
+    val speed = TransferSpeed()
+
+    // A conflict, error or other dialog waits for an answer: see awaitingAnswer.
+    @Volatile
+    var isWaitingForAnswer = false
+
     private var lastNotificationTimeMillis = 0L
+
+    // The next notification isn't skipped as too soon: it shows a change of state, not just progress.
+    @Synchronized
+    fun postNextNotification() {
+        lastNotificationTimeMillis = 0L
+    }
+
+    fun onTransferStart() {
+        speed.onTransferStart(SystemClock.elapsedRealtime())
+    }
+
+    fun onTransferEnd() {
+        speed.onTransferEnd(SystemClock.elapsedRealtime())
+    }
 
     fun incrementTransferredFileCount() {
         ++transferredFileCount
@@ -466,8 +585,15 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
 
     fun addToTransferredSize(size: Long) {
         transferredSize += size
+        speed.add(size, SystemClock.elapsedRealtime())
     }
 
+    // The speed keeps its bytes: they did go over the network, and a break before the retry restarts it anyway.
+    fun rollBackTransferredSize(transferredSize: Long) {
+        this.transferredSize = transferredSize
+    }
+
+    @Synchronized
     fun shouldPostNotification(): Boolean {
         val currentTimeMillis = System.currentTimeMillis()
         return if (lastNotificationTimeMillis + NOTIFICATION_INTERVAL_MILLIS < currentTimeMillis) {
@@ -691,10 +817,15 @@ private fun FileJob.archive(
     transferInfo: TransferInfo
 ) {
     try {
+        transferInfo.onTransferStart()
         postArchiveNotification(transferInfo, file)
-        writer.write(file, entryName, PROGRESS_INTERVAL_MILLIS) {
-            transferInfo.addToTransferredSize(it)
-            postArchiveNotification(transferInfo, file)
+        try {
+            writer.write(file, entryName, PROGRESS_INTERVAL_MILLIS) {
+                transferInfo.addToTransferredSize(it)
+                postArchiveNotification(transferInfo, file)
+            }
+        } finally {
+            transferInfo.onTransferEnd()
         }
         transferInfo.incrementTransferredFileCount()
         postArchiveNotification(transferInfo, file)
@@ -702,18 +833,20 @@ private fun FileJob.archive(
         throw e
     } catch (e: IOException) {
         e.printStackTrace()
-        val result = showErrorDialog(
-            getString(R.string.file_job_archive_error_title_format, getFileName(file)),
-            getString(
-                R.string.file_job_archive_error_message_format, getFileName(archiveFile),
-                e.toString()
-            ),
-            getReadOnlyFileStore(archiveFile, e),
-            false,
-            null,
-            getString(android.R.string.cancel),
-            null
-        )
+        val result = transferInfo.awaitingAnswer({ postArchiveNotification(transferInfo, file) }) {
+            showErrorDialog(
+                getString(R.string.file_job_archive_error_title_format, getFileName(file)),
+                getString(
+                    R.string.file_job_archive_error_message_format, getFileName(archiveFile),
+                    e.toString()
+                ),
+                getReadOnlyFileStore(archiveFile, e),
+                false,
+                null,
+                getString(android.R.string.cancel),
+                null
+            )
+        }
         when (result.action) {
             FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED ->
                 throw InterruptedIOException()
@@ -1203,21 +1336,23 @@ private fun FileJob.copyOrMove(
             postCopyMoveNotification(transferInfo, source, type)
             return false
         }
-        val result = showErrorDialog(
-            getString(
-                type.getResourceId(
-                    R.string.file_job_cannot_copy_into_itself_title,
-                    R.string.file_job_cannot_extract_into_itself_title,
-                    R.string.file_job_cannot_move_into_itself_title
-                )
-            ),
-            getString(R.string.file_job_cannot_copy_move_into_itself_message),
-            null,
-            true,
-            getString(R.string.skip),
-            getString(android.R.string.cancel),
-            null
-        )
+        val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
+            showErrorDialog(
+                getString(
+                    type.getResourceId(
+                        R.string.file_job_cannot_copy_into_itself_title,
+                        R.string.file_job_cannot_extract_into_itself_title,
+                        R.string.file_job_cannot_move_into_itself_title
+                    )
+                ),
+                getString(R.string.file_job_cannot_copy_move_into_itself_message),
+                null,
+                true,
+                getString(R.string.skip),
+                getString(android.R.string.cancel),
+                null
+            )
+        }
         return when (result.action) {
             FileJobErrorAction.POSITIVE -> {
                 if (result.isAll) {
@@ -1243,21 +1378,23 @@ private fun FileJob.copyOrMove(
             postCopyMoveNotification(transferInfo, source, type)
             return false
         }
-        val result = showErrorDialog(
-            getString(
-                type.getResourceId(
-                    R.string.file_job_cannot_copy_over_itself_title,
-                    R.string.file_job_cannot_extract_over_itself_title,
-                    R.string.file_job_cannot_move_over_itself_title
-                )
-            ),
-            getString(R.string.file_job_cannot_copy_move_over_itself_message),
-            null,
-            true,
-            getString(R.string.skip),
-            getString(android.R.string.cancel),
-            null
-        )
+        val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
+            showErrorDialog(
+                getString(
+                    type.getResourceId(
+                        R.string.file_job_cannot_copy_over_itself_title,
+                        R.string.file_job_cannot_extract_over_itself_title,
+                        R.string.file_job_cannot_move_over_itself_title
+                    )
+                ),
+                getString(R.string.file_job_cannot_copy_move_over_itself_message),
+                null,
+                true,
+                getString(R.string.skip),
+                getString(android.R.string.cancel),
+                null
+            )
+        }
         return when (result.action) {
             FileJobErrorAction.POSITIVE -> {
                 if (result.isAll) {
@@ -1295,16 +1432,27 @@ private fun FileJob.copyOrMove(
             }
         }.toTypedArray()
         try {
+            transferInfo.onTransferStart()
             postCopyMoveNotification(transferInfo, source, type)
+            val transferredSizeBeforeAttempt = transferInfo.transferredSize
             try {
-                if (useCopy) {
-                    source.copyTo(target, *options)
-                } else {
-                    source.moveTo(target, *options)
+                try {
+                    if (useCopy) {
+                        source.copyTo(target, *options)
+                    } else {
+                        source.moveTo(target, *options)
+                    }
+                } catch (e: UnsupportedOperationException) {
+                    // SAF, FTP, WebDAV не умеют создавать ссылки — как обычная ошибка, а не обрыв всей операции
+                    throw IOException(e.message, e)
                 }
-            } catch (e: UnsupportedOperationException) {
-                // SAF, FTP, WebDAV не умеют создавать ссылки — как обычная ошибка, а не обрыв всей операции
-                throw IOException(e.message, e)
+            } catch (e: Throwable) {
+                // Bytes of a failed attempt aren't progress: a retry copies the file anew, a skip takes its whole
+                // size off the total.
+                transferInfo.rollBackTransferredSize(transferredSizeBeforeAttempt)
+                throw e
+            } finally {
+                transferInfo.onTransferEnd()
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)
@@ -1332,7 +1480,9 @@ private fun FileJob.copyOrMove(
                 postCopyMoveNotification(transferInfo, source, type)
                 return false
             }
-            val result = showConflictDialog(sourceFile, targetFile, type)
+            val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
+                showConflictDialog(sourceFile, targetFile, type)
+            }
             return when (result.action) {
                 FileJobConflictAction.MERGE_OR_REPLACE -> {
                     if (result.isAll) {
@@ -1393,7 +1543,9 @@ private fun FileJob.copyOrMove(
                 return false
             }
             if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
+                val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
+                    showUserAction(e)
+                }
                 if (result) {
                     retry = true
                     continue
@@ -1436,15 +1588,17 @@ private fun FileJob.copyOrMove(
                     ), getFileName(targetParent), e.toString()
                 )
             }
-            val result = showErrorDialog(
-                title,
-                message,
-                getReadOnlyFileStore(target, e),
-                true,
-                getString(R.string.retry),
-                getString(R.string.skip),
-                getString(android.R.string.cancel)
-            )
+            val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
+                showErrorDialog(
+                    title,
+                    message,
+                    getReadOnlyFileStore(target, e),
+                    true,
+                    getString(R.string.retry),
+                    getString(R.string.skip),
+                    getString(android.R.string.cancel)
+                )
+            }
             return when (result.action) {
                 FileJobErrorAction.POSITIVE -> {
                     retry = true

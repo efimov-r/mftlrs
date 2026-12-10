@@ -157,6 +157,10 @@
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_transfer_speed_format">%1$s/秒</string>
+    <string name="file_job_transfer_remaining_format">残り %1$s</string>
+    <string name="file_job_transfer_idle_format">%1$s データなし</string>
+    <string name="file_job_transfer_waiting">応答待ち</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="other">ファイル %1$,d 件の削除を準備中</item>
     </plurals>

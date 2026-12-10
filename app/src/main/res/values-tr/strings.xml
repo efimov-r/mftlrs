@@ -159,6 +159,10 @@
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_transfer_speed_format">%1$s/sn</string>
+    <string name="file_job_transfer_remaining_format">%1$s kaldı</string>
+    <string name="file_job_transfer_idle_format">%1$s süredir veri yok</string>
+    <string name="file_job_transfer_waiting">Yanıtınız bekleniyor</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="one">%1$,d dosya silinmeye hazırlanıyor</item>
         <item quantity="other">%1$,d dosya silinmeye hazırlanıyor</item>

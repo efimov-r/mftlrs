@@ -172,6 +172,11 @@
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <!-- mftlrs: speed, time left and a stalled transfer in the progress notification, %1$s is a size or a duration -->
+    <string name="file_job_transfer_speed_format">%1$s/s</string>
+    <string name="file_job_transfer_remaining_format">%1$s left</string>
+    <string name="file_job_transfer_idle_format">No data for %1$s</string>
+    <string name="file_job_transfer_waiting">Waiting for your answer</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="one">Preparing to delete %1$,d file</item>
         <item quantity="other">Preparing to delete %1$,d files</item>

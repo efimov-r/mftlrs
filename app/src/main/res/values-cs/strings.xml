@@ -184,6 +184,10 @@
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s/%2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_transfer_speed_format">%1$s/s</string>
+    <string name="file_job_transfer_remaining_format">zbývá %1$s</string>
+    <string name="file_job_transfer_idle_format">Žádná data %1$s</string>
+    <string name="file_job_transfer_waiting">Čeká na vaši odpověď</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="one">Připrava ke smazání %1$,d souboru</item>
         <item quantity="few">Příprava ke smazání %1$,d souborů</item>

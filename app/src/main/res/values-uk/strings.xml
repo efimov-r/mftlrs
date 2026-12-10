@@ -186,6 +186,10 @@
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_transfer_speed_format">%1$s/с</string>
+    <string name="file_job_transfer_remaining_format">ще %1$s</string>
+    <string name="file_job_transfer_idle_format">Немає даних %1$s</string>
+    <string name="file_job_transfer_waiting">Чекає на відповідь</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="one">Підготовка до видалення %1$,d файлу</item>
         <item quantity="few">Підготовка до видалення %1$,d файлів</item>

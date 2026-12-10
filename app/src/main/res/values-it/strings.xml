@@ -175,6 +175,10 @@
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_transfer_speed_format">%1$s/s</string>
+    <string name="file_job_transfer_remaining_format">mancano %1$s</string>
+    <string name="file_job_transfer_idle_format">Nessun dato da %1$s</string>
+    <string name="file_job_transfer_waiting">In attesa della tua risposta</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="one">Preparazione per eliminare %1$,d file</item>
         <item quantity="many">Preparazione per eliminare %1$,d file</item>

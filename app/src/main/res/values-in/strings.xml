@@ -157,6 +157,10 @@
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_transfer_speed_format">%1$s/dtk</string>
+    <string name="file_job_transfer_remaining_format">sisa %1$s</string>
+    <string name="file_job_transfer_idle_format">Tidak ada data selama %1$s</string>
+    <string name="file_job_transfer_waiting">Menunggu jawaban Anda</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="other">Mempersiapkan untuk menghapus %1$,d berkas</item>
     </plurals>
