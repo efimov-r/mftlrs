@@ -30,6 +30,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
 import me.zhanghai.android.files.provider.sftp.client.hostKeyChangedMessage
 import me.zhanghai.android.files.settings.FileSortOptions
+import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.storage.createOrLog
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -100,6 +101,29 @@ private fun isInHiddenDirectory(path: Path, searchDirectory: Path): Boolean {
         parent = parent.parent
     }
     return false
+}
+
+// Общие вид и сортировка — у папок без своих
+internal data class ViewSortDefaults(
+    val viewType: FileViewType,
+    val sortOptions: FileSortOptions,
+)
+
+// Открытие панели «Вид и сортировка»: папка и общие вид и сортировка в этот момент
+internal data class ViewSortOpening(
+    val path: Path,
+    val defaults: ViewSortDefaults,
+)
+
+// «Только для этой папки» включили после изменений: изменённое за это открытие панели остаётся в папке, общим —
+// вернуть то, что было при открытии. null — возвращать нечего: не меняли, другая папка, панель не открывали
+internal fun viewSortDefaultsToRestore(
+    opening: ViewSortOpening?,
+    path: Path,
+    defaults: ViewSortDefaults,
+): ViewSortDefaults? {
+    if (opening == null || opening.path != path || opening.defaults == defaults) return null
+    return opening.defaults
 }
 
 // Действия островка выделения, по важности: что не влезло в ряд, уходит в ⋮ с конца списка. Были

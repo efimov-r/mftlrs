@@ -161,6 +161,20 @@ class FileListUiLogicTest {
         assertFalse(isFileHidden(fileItem(archivePath("/d/b.zip", ".h/a")), archiveDir)) // в архивах скрытых нет
     }
 
+    // «Только для этой папки» после изменений
+
+    @Test
+    fun viewSortDefaultsToRestore_returnsDefaultsFromPanelOpening() {
+        val opened = ViewSortDefaults(FileViewType.LIST, FileSortOptions(By.NAME, Order.ASCENDING, true))
+        val changed = ViewSortDefaults(FileViewType.GRID, FileSortOptions(By.SIZE, Order.DESCENDING, true))
+        val opening = ViewSortOpening(dir, opened)
+
+        assertEquals(opened, viewSortDefaultsToRestore(opening, dir, changed))
+        assertNull(viewSortDefaultsToRestore(opening, dir, opened)) // не меняли
+        assertNull(viewSortDefaultsToRestore(opening, linuxPath("/e"), changed)) // открывали в другой папке
+        assertNull(viewSortDefaultsToRestore(null, dir, changed)) // панель не открывали
+    }
+
     // Панель выделения
 
     @Test

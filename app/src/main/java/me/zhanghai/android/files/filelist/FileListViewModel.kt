@@ -506,6 +506,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _viewSortPathSpecificLiveData.putValue(value)
         }
 
+    private var viewSortOpening: ViewSortOpening? = null // для «Только для этой папки» после изменений
+
     private val _pickOptionsLiveData = MutableLiveData<PickOptions?>()
     val pickOptionsLiveData: LiveData<PickOptions?>
         get() = _pickOptionsLiveData
@@ -778,6 +780,25 @@ class FileListViewModel : ViewModel(), FileItemListener {
             setSortDirectoriesFirst(!sortOptions.isDirectoriesFirst)
         }
     }
+
+    // Включение копирует в папку нынешние общие — с изменениями этого открытия панели; общие затем возвращаются к
+    // тому, что было при открытии. Порядок «сначала изменить, потом включить» не меняет остальные папки
+    private fun toggleViewSortPathSpecific() {
+        if (isViewSortPathSpecific) {
+            isViewSortPathSpecific = false
+            return
+        }
+
+        isViewSortPathSpecific = true
+        val defaults = viewSortDefaultsToRestore(viewSortOpening, currentPath, viewSortDefaults()) ?: return
+        Settings.FILE_LIST_VIEW_TYPE.putValue(defaults.viewType)
+        Settings.FILE_LIST_SORT_OPTIONS.putValue(defaults.sortOptions)
+    }
+
+    private fun viewSortDefaults() = ViewSortDefaults(
+        viewType = Settings.FILE_LIST_VIEW_TYPE.valueCompat,
+        sortOptions = Settings.FILE_LIST_SORT_OPTIONS.valueCompat,
+    )
 
     private fun onSortOptionsChanged(sortOptions: FileSortOptions) {
         _uiState.update { it.copy(topBar = it.topBar.copy(sortOptions = sortOptions)) }
@@ -1089,8 +1110,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     if (sortOptions.order != Order.ASCENDING) Order.ASCENDING else Order.DESCENDING
                 )
             FileListTopBarAction.SORT_DIRECTORIES_FIRST -> toggleDirectoriesFirst()
-            FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC ->
-                isViewSortPathSpecific = !isViewSortPathSpecific
+            FileListTopBarAction.VIEW_SORT_PATH_SPECIFIC -> toggleViewSortPathSpecific()
             FileListTopBarAction.NEW_TASK -> sendEvent(FileListEvent.OpenInNewTask(currentPath))
             FileListTopBarAction.NAVIGATE_TO -> windowStack.reset(NavigateToPage(currentPath))
             FileListTopBarAction.REFRESH -> refresh()
@@ -1220,6 +1240,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     internal fun openViewSort() {
+        viewSortOpening = ViewSortOpening(currentPath, viewSortDefaults())
         viewSortStack.reset(ViewSortPage)
     }
 
