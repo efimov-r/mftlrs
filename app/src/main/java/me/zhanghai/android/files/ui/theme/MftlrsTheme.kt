@@ -65,11 +65,12 @@ val MFTLRS_ELEVATION_FLOATING = 6.dp // над списком: островок 
 val MFTLRS_ELEVATION_LIFTED = 8.dp // поднятый пальцем элемент под контекстным меню
 
 // Скругления — шкала M3, задана явно: менять здесь (владелец, 2026-12-01). Места берут MaterialTheme.shapes.*;
-// полностью круглое (кнопки M3, «таблетка» места, крошки, ручка прокрутки) — CircleShape, вне шкалы
+// полностью круглое (кнопки M3, «таблетка» места, ручка прокрутки) — CircleShape, вне шкалы
 private val SHAPES = Shapes(
     extraSmall = RoundedCornerShape(4.dp), // подложка флажка на плитке
-    small = RoundedCornerShape(8.dp), // превью плитки сетки
-    medium = RoundedCornerShape(12.dp), // поднятый элемент, карточки «О программе», рамка списка в «Удалить»
+    small = RoundedCornerShape(8.dp), // превью плитки сетки, наведение и фокус крошки
+    // поднятый элемент, карточки «О программе», рамка списка в «Удалить», наведение и фокус кнопки-значка
+    medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(16.dp), // меню (MFTLRS_MENU_SHAPE), окно у кнопки, плитки «+»
     extraLarge = RoundedCornerShape(28.dp), // островок, панель снизу (верх), окно по центру, диалоги M3
 )

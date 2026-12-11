@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ui.compose
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.IndicationNodeFactory
@@ -13,7 +14,6 @@ import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,8 +27,11 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -39,7 +42,9 @@ import kotlin.time.TimeSource
 // Отклик на нажатие вместо волны (ripple), как в iOS: у элемента с фоном или в рамке (строка, пункт меню, кнопка с
 // заливкой) — ровная подсветка, у элемента без фона (значок, текст) бледнеет содержимое. Появляется сразу, после
 // отпускания гаснет; короткий тап виден не меньше PRESS_MIN_MILLIS — в прокручиваемом списке нажатие приходит вместе с
-// отпусканием. Наведение мышью и фокус с клавиатуры — слабая подсветка у обоих. Волну M3 выключает MftlrsTheme
+// отпусканием. Наведение мышью и пером — слабая подсветка у обоих. Фокус с клавиатуры: у элемента с фоном — подсветка
+// сильнее, у элемента без фона — рамка primary (подложку фокуса не отличить от подложки наведения). Волну M3
+// выключает MftlrsTheme
 
 private const val PRESS_MIN_MILLIS = 100L
 private const val FADE_OUT_MILLIS = 150
@@ -47,20 +52,25 @@ private const val PRESSED_HIGHLIGHT_ALPHA = 0.16f
 private const val FOCUSED_HIGHLIGHT_ALPHA = 0.12f
 private const val HOVERED_HIGHLIGHT_ALPHA = 0.08f
 private const val PRESSED_CONTENT_ALPHA = 0.4f
+private val FOCUS_RING_WIDTH = 2.dp
 
 // Ровная подсветка по форме shape — для строки, пункта меню, плитки. Её же даёт LocalIndication (MftlrsTheme):
 // clickable, toggleable и selectable без своей indication
 @Composable
 fun mftlrsPressHighlight(shape: Shape = RectangleShape): Indication {
     val color = MaterialTheme.colorScheme.onSurface
-    return remember(shape, color) { PressIndication(isFade = false, shape, color) }
+    return remember(shape, color) { PressIndication(isFade = false, shape, color, focusColor = color) }
 }
 
-// Бледнеет содержимое — для значка и текста без фона; наведение и фокус — подсветка по форме shape
+// Бледнеет содержимое — для значка и текста без фона; подложка наведения и рамка фокуса — по форме shape: у кнопки-
+// значка — shapes.medium (пропорции скругления как у FAB), у крошки — shapes.small. Не круг: в mftlrs всё —
+// прямоугольники со скруглением (владелец, 2026-12-12)
 @Composable
-fun mftlrsPressFade(shape: Shape = CircleShape): Indication {
-    val color = MaterialTheme.colorScheme.onSurface
-    return remember(shape, color) { PressIndication(isFade = true, shape, color) }
+fun mftlrsPressFade(shape: Shape = MaterialTheme.shapes.medium): Indication {
+    val colorScheme = MaterialTheme.colorScheme
+    val color = colorScheme.onSurface
+    val focusColor = colorScheme.primary
+    return remember(shape, color, focusColor) { PressIndication(isFade = true, shape, color, focusColor) }
 }
 
 // Фон компонента M3 (кнопка, FAB, сегмент, карточка) с подсветкой нажатия. Не indication поверх: место для касания у
@@ -80,9 +90,10 @@ private data class PressIndication(
     val isFade: Boolean,
     val shape: Shape,
     val color: Color,
+    val focusColor: Color, // рамка фокуса — только у isFade
 ) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
-        PressNode(interactionSource, isFade, shape, color)
+        PressNode(interactionSource, isFade, shape, color, focusColor)
 }
 
 private class PressNode(
@@ -90,6 +101,7 @@ private class PressNode(
     private val isFade: Boolean,
     private val shape: Shape,
     private val color: Color,
+    private val focusColor: Color,
 ) : Modifier.Node(), DrawModifierNode {
     private val state = PressState()
     private val layerPaint = Paint()
@@ -111,16 +123,30 @@ private class PressNode(
 
         val alpha = state.highlightAlpha(isFade)
         if (alpha > 0f) drawOutline(shape.createOutline(size, layoutDirection, this), color, alpha)
+
+        // Рамка внутри границ элемента: снаружи её срезал бы clip родителя
+        val focused = state.focused.value
+        if (isFade && focused > 0f) {
+            val width = FOCUS_RING_WIDTH.toPx()
+            inset(width / 2) {
+                drawOutline(shape.createOutline(size, layoutDirection, this), focusColor, focused, Stroke(width))
+            }
+        }
     }
 }
 
-// Отклик по interactionSource: pressed — доля нажатия (1 — нажат), highlight — подсветка наведения и фокуса
+// Отклик по interactionSource: доли от 0 до 1 — pressed (1 — нажат), hovered (наведение), focused (фокус)
 private class PressState {
     val pressed = Animatable(0f)
-    val highlight = Animatable(0f)
+    val hovered = Animatable(0f)
+    val focused = Animatable(0f)
 
-    fun highlightAlpha(isFade: Boolean): Float =
-        maxOf(highlight.value, if (isFade) 0f else pressed.value * PRESSED_HIGHLIGHT_ALPHA)
+    // Подложка: у isFade — только наведение (нажатие — бледнением, фокус — рамкой)
+    fun highlightAlpha(isFade: Boolean): Float {
+        val hover = hovered.value * HOVERED_HIGHLIGHT_ALPHA
+        if (isFade) return hover
+        return maxOf(hover, focused.value * FOCUSED_HIGHLIGHT_ALPHA, pressed.value * PRESSED_HIGHLIGHT_ALPHA)
+    }
 
     suspend fun collect(interactionSource: InteractionSource): Unit = coroutineScope {
         val presses = mutableListOf<PressInteraction.Press>()
@@ -128,7 +154,8 @@ private class PressState {
         val focuses = mutableListOf<FocusInteraction.Focus>()
         var pressMark = TimeSource.Monotonic.markNow()
         var pressJob: Job? = null
-        var highlightJob: Job? = null
+        var hoverJob: Job? = null
+        var focusJob: Job? = null
 
         // Отпустили — гаснет, но тап держится PRESS_MIN_MILLIS; отмена (началась прокрутка) — гаснет сразу
         fun release(press: PressInteraction.Press, isTap: Boolean) {
@@ -139,6 +166,16 @@ private class PressState {
             pressJob = launch {
                 delay(wait)
                 pressed.animateTo(0f, tween(FADE_OUT_MILLIS))
+            }
+        }
+
+        // Появляется сразу, гаснет плавно
+        fun show(animatable: Animatable<Float, AnimationVector1D>, isShown: Boolean, job: Job?): Job? {
+            val target = if (isShown) 1f else 0f
+            if (target == animatable.targetValue) return job
+            job?.cancel()
+            return launch {
+                if (isShown) animatable.snapTo(target) else animatable.animateTo(target, tween(FADE_OUT_MILLIS))
             }
         }
 
@@ -158,17 +195,8 @@ private class PressState {
                 is FocusInteraction.Unfocus -> focuses -= interaction.focus
             }
 
-            val target = when {
-                focuses.isNotEmpty() -> FOCUSED_HIGHLIGHT_ALPHA
-                hovers.isNotEmpty() -> HOVERED_HIGHLIGHT_ALPHA
-                else -> 0f
-            }
-            if (target != highlight.targetValue) {
-                highlightJob?.cancel()
-                highlightJob = launch {
-                    if (target > highlight.value) highlight.snapTo(target) else highlight.animateTo(target, tween(FADE_OUT_MILLIS))
-                }
-            }
+            hoverJob = show(hovered, hovers.isNotEmpty(), hoverJob)
+            focusJob = show(focused, focuses.isNotEmpty(), focusJob)
         }
     }
 }

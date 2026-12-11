@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TabRowDefaults
@@ -33,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -152,7 +150,8 @@ private fun BreadcrumbItem(
     var nameWidth by remember { mutableStateOf(0.dp) } // ширина полоски под именем активной
     val interactionSource = remember { MutableInteractionSource() }
     val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled = true)
-    val pressFade = mftlrsPressFade(RectangleShape) // текст без фона — бледнеет; наведение и фокус — по форме крошки
+    // Текст без фона — бледнеет; подложка наведения и рамка фокуса — прямоугольник со скруглением, не таблетка
+    val pressFade = mftlrsPressFade(MaterialTheme.shapes.small)
     val density = LocalDensity.current
     val colorScheme = MaterialTheme.colorScheme
 
@@ -165,7 +164,6 @@ private fun BreadcrumbItem(
             modifier = Modifier
                 .height(ITEM_HEIGHT)
                 .mftlrsContextMenuSource(contextMenu)
-                .clip(CircleShape) // форма подсветки наведения и фокуса
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = if (contextMenu.isLifted) null else pressFade, // поднята — не бледнеет
