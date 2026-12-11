@@ -51,8 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -644,20 +642,20 @@ private fun StorageStatusItems(status: StorageStatus, onRefresh: () -> Unit, onC
             }
         }
         if (status.isChecking) {
-            val cancelLabel = stringResource(R.string.storage_edit_server_cancel)
-            MftlrsIconButton(onClick = { if (isCancelEnabled) onCancel() }) {
+            MftlrsIconButton(
+                onClick = { if (isCancelEnabled) onCancel() },
+                label = stringResource(R.string.storage_edit_server_cancel),
+            ) {
                 CircularProgressIndicator(
-                    modifier = Modifier
-                        .size(PROGRESS_SIZE - 4.dp)
-                        .semantics { contentDescription = cancelLabel },
+                    modifier = Modifier.size(PROGRESS_SIZE - 4.dp),
                     strokeWidth = PROGRESS_STROKE_WIDTH,
                 )
             }
         } else {
-            MftlrsIconButton(onClick = onRefresh) {
+            MftlrsIconButton(onClick = onRefresh, label = stringResource(R.string.refresh)) {
                 Icon(
                     painter = painterResource(R.drawable.refresh_icon_control_normal_24dp),
-                    contentDescription = stringResource(R.string.refresh),
+                    contentDescription = null,
                 )
             }
         }

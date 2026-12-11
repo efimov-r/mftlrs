@@ -109,14 +109,16 @@ private fun BoxScope.HeaderIcon(
     alpha: () -> Float,
     onClick: () -> Unit,
 ) {
-    MftlrsIconButton(
-        onClick = onClick,
+    // align — у обёртки: подсказка вокруг кнопки не передаёт его Box шапки
+    Box(
         modifier = Modifier
             .align(alignment)
             .padding(horizontal = ICON_INSET)
             .graphicsLayer { this.alpha = alpha() },
     ) {
-        Icon(painter = painterResource(iconRes), contentDescription = description)
+        MftlrsIconButton(onClick = onClick, label = description) {
+            Icon(painter = painterResource(iconRes), contentDescription = null)
+        }
     }
 }
 

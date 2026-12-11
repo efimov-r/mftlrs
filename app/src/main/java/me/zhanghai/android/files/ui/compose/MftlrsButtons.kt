@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 // Кнопки M3 с откликом mftlrs вместо волны (MftlrsPress.kt). Кнопки с фоном или в рамке — фон темнеет, текстовая и
 // значки — бледнеют. В приложении — только они, не кнопки M3 напрямую: у тех отклика нет совсем (волну выключает
@@ -97,9 +99,13 @@ fun MftlrsOutlinedButton(
     )
 }
 
+// Кнопка-значок. label — название: его читает TalkBack (на самой кнопке: у неактивной описание значка не сливается
+// в её узел) и показывает подсказка (MftlrsTooltip); у значка внутри contentDescription = null. modifier — у самой
+// кнопки, подсказка вокруг неё: align и weight родителя до кнопки не дойдут — обернуть в Box
 @Composable
 fun MftlrsIconButton(
     onClick: () -> Unit,
+    label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
@@ -107,21 +113,27 @@ fun MftlrsIconButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
-    IconButton(
-        onClick = onClick,
-        modifier = modifier.indication(interactionSource, mftlrsPressFade()),
-        enabled = enabled,
-        colors = colors,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    MftlrsTooltip(label) {
+        IconButton(
+            onClick = onClick,
+            modifier = modifier
+                .semantics { contentDescription = label }
+                .indication(interactionSource, mftlrsPressFade()),
+            enabled = enabled,
+            colors = colors,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
 }
 
-// Переключатель-значок; при нажатии бледнеет целиком. Включённый в mftlrs — без фона: свой значок цвета primary
+// Переключатель-значок; при нажатии бледнеет целиком. Включённый в mftlrs — без фона: свой значок цвета primary.
+// label — как у MftlrsIconButton
 @Composable
 fun MftlrsIconToggleButton(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: IconToggleButtonColors = IconButtonDefaults.iconToggleButtonColors(),
@@ -129,15 +141,19 @@ fun MftlrsIconToggleButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
-    IconToggleButton(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier.indication(interactionSource, mftlrsPressFade()),
-        enabled = enabled,
-        colors = colors,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    MftlrsTooltip(label) {
+        IconToggleButton(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = modifier
+                .semantics { contentDescription = label }
+                .indication(interactionSource, mftlrsPressFade()),
+            enabled = enabled,
+            colors = colors,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
 }
 
 @Composable

@@ -608,6 +608,7 @@
     <string name="storage_access_documents_ui">Sistemin Dosyalar uygulamasında</string>
     <string name="storage_access_none">Shizuku veya root gerekli</string>
     <string name="storage_show_in_places">Konumlar panelinde göster</string>
+    <string name="places_panel">Konumlar paneli</string>
     <string name="storage_show_in_places_when_connected">Bağlandığında</string>
     <string name="storage_connection_settings">Bağlantı ayarları</string>
     <string name="storage_remove_message_format">“%1$s” depolama listesinden kaldırılsın mı? Dosyaların kendisi silinmeyecek.</string>

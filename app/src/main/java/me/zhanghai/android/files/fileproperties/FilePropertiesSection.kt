@@ -163,10 +163,10 @@ internal fun FilePropertyItem(
         if (hasButtons) {
             Spacer(Modifier.width(MFTLRS_ICON_TEXT_GAP - ICON_BUTTON_INSET))
             action?.let {
-                MftlrsIconButton(onClick = it.onClick) {
+                MftlrsIconButton(onClick = it.onClick, label = it.contentDescription) {
                     Icon(
                         painter = painterResource(it.iconRes),
-                        contentDescription = it.contentDescription,
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

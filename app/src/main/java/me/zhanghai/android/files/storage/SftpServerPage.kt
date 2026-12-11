@@ -289,10 +289,14 @@ private fun PrivateKeyField(
         isError = errorRes != null && !isReading,
         isEnabled = isEnabled,
         trailingIcon = {
-            MftlrsIconButton(onClick = onOpenFile, enabled = isEnabled) {
+            MftlrsIconButton(
+                onClick = onOpenFile,
+                label = stringResource(R.string.storage_edit_sftp_server_private_key_open_file),
+                enabled = isEnabled,
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.file_icon_white_24dp),
-                    contentDescription = stringResource(R.string.storage_edit_sftp_server_private_key_open_file),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

@@ -122,7 +122,10 @@ fun MftlrsPasswordField(
         supportingText = supportingText?.let { { Text(it) } },
         isError = isError,
         trailingIcon = {
-            MftlrsIconButton(onClick = { onVisibleChange(!isVisible) }) {
+            MftlrsIconButton(
+                onClick = { onVisibleChange(!isVisible) },
+                label = stringResource(com.google.android.material.R.string.password_toggle_content_description),
+            ) {
                 Icon(
                     painter = painterResource(
                         if (isVisible) {
@@ -131,9 +134,7 @@ fun MftlrsPasswordField(
                             com.google.android.material.R.drawable.design_ic_visibility
                         }
                     ),
-                    contentDescription = stringResource(
-                        com.google.android.material.R.string.password_toggle_content_description
-                    ),
+                    contentDescription = null,
                 )
             }
         },

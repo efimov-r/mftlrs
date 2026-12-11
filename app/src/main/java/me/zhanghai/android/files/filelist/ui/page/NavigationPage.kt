@@ -196,10 +196,10 @@ private fun NavigationRow(
             }
         }
         if (item.isEditable) { // TODO(mftlrs): временно — изменение хранилища и закладки без долгого нажатия
-            MftlrsIconButton(onClick = onEdit) {
+            MftlrsIconButton(onClick = onEdit, label = stringResource(R.string.edit)) {
                 Icon(
                     painter = painterResource(R.drawable.edit_icon),
-                    contentDescription = stringResource(R.string.edit),
+                    contentDescription = null,
                     tint = contentColor,
                 )
             }

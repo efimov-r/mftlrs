@@ -32,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.compose.MftlrsTooltip
 import me.zhanghai.android.files.ui.compose.mftlrsPressedColor
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 
@@ -60,29 +61,32 @@ internal fun FileListFab(
                 label = "fabAlpha",
             ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
             val interactionSource = remember { MutableInteractionSource() }
+            val label = stringResource(R.string.places_panel)
 
-            FloatingActionButton(
-                onClick = onClick,
-                modifier = Modifier
-                    .testTag("navigationFab")
-                    .graphicsLayer {
-                        this.alpha = alpha.value
-                        compositingStrategy = CompositingStrategy.ModulateAlpha // без буфера: тень не обрезается
-                    },
-                containerColor = mftlrsPressedColor(MaterialTheme.colorScheme.secondaryContainer, interactionSource),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                elevation = FloatingActionButtonDefaults.elevation(
-                    defaultElevation = MFTLRS_ELEVATION_FLOATING,
-                    pressedElevation = MFTLRS_ELEVATION_FLOATING,
-                    focusedElevation = MFTLRS_ELEVATION_FLOATING,
-                    hoveredElevation = MFTLRS_ELEVATION_FLOATING,
-                ),
-                interactionSource = interactionSource,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.menu_icon_control_normal_24dp),
-                    contentDescription = stringResource(R.string.open_navigation_drawer),
-                )
+            MftlrsTooltip(label) {
+                FloatingActionButton(
+                    onClick = onClick,
+                    modifier = Modifier
+                        .testTag("navigationFab")
+                        .graphicsLayer {
+                            this.alpha = alpha.value
+                            compositingStrategy = CompositingStrategy.ModulateAlpha // без буфера: тень не обрезается
+                        },
+                    containerColor = mftlrsPressedColor(MaterialTheme.colorScheme.secondaryContainer, interactionSource),
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = MFTLRS_ELEVATION_FLOATING,
+                        pressedElevation = MFTLRS_ELEVATION_FLOATING,
+                        focusedElevation = MFTLRS_ELEVATION_FLOATING,
+                        hoveredElevation = MFTLRS_ELEVATION_FLOATING,
+                    ),
+                    interactionSource = interactionSource,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.menu_icon_control_normal_24dp),
+                        contentDescription = label,
+                    )
+                }
             }
         }
     }

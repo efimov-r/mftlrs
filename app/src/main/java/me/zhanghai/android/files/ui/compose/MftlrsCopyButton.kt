@@ -43,13 +43,14 @@ fun MftlrsCopyButton(text: String) {
             clipboardManager.copyText(text, context)
             ++copyCount
         },
+        label = stringResource(android.R.string.copy),
     ) {
         Crossfade(targetState = isCopied, label = "copied") { isCopied ->
             Icon(
                 painter = painterResource(
                     if (isCopied) R.drawable.check_icon_control_normal_24dp else R.drawable.copy_icon_control_normal_24dp
                 ),
-                contentDescription = stringResource(android.R.string.copy),
+                contentDescription = null,
                 tint = if (isCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

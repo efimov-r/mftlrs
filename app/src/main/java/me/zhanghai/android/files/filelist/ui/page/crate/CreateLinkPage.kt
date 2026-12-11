@@ -150,10 +150,13 @@ private fun CreateLinkPageContent(
             state = targetField,
             label = stringResource(R.string.file_create_link_target),
             trailingIcon = {
-                MftlrsIconButton(onClick = onPickTarget) {
+                MftlrsIconButton(
+                    onClick = onPickTarget,
+                    label = stringResource(R.string.file_create_link_pick_target),
+                ) {
                     Icon(
                         painter = painterResource(R.drawable.directory_icon_white_24dp),
-                        contentDescription = stringResource(R.string.file_create_link_pick_target),
+                        contentDescription = null,
                     )
                 }
             },

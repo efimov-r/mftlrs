@@ -682,8 +682,8 @@ private fun MenuGroupDivider() {
 }
 
 // Ряд кнопок над пунктами меню — одни значки, без подписей (проба, владелец, 2026-11-30), крупнее значков пунктов, как
-// в островке выделения; название — для TalkBack. Четыре места одной ширины: кнопок три (битая ссылка) — последнее
-// место пустое, остальные не сдвигаются
+// в островке выделения; название — для TalkBack и в подсказке. Четыре места одной ширины: кнопок три (битая ссылка) —
+// последнее место пустое, остальные не сдвигаются
 @Composable
 private fun FileItemMenuRow(
     items: List<FileItemMenuItem>,
@@ -705,11 +705,12 @@ private fun FileItemMenuRow(
                             onDismiss()
                             item.onClick()
                         },
+                        label = stringResource(item.action.titleRes),
                         modifier = Modifier.size(ISLAND_BUTTON_SIZE), // как кнопки островка выделения
                     ) {
                         Icon(
                             painter = painterResource(item.action.iconRes),
-                            contentDescription = stringResource(item.action.titleRes),
+                            contentDescription = null,
                             modifier = Modifier.size(ISLAND_ICON_SIZE),
                         )
                     }

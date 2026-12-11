@@ -42,8 +42,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -261,9 +259,7 @@ private fun IslandButton(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val description = stringResource(descriptionRes)
-    val modifier = Modifier
-        .size(ISLAND_BUTTON_SIZE)
-        .semantics { contentDescription = description }
+    val modifier = Modifier.size(ISLAND_BUTTON_SIZE)
     val icon = @Composable {
         Icon(
             painter = painterResource(iconRes),
@@ -275,6 +271,7 @@ private fun IslandButton(
     if (isChecked == null) {
         MftlrsIconButton(
             onClick = onClick,
+            label = description,
             modifier = modifier,
             colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.onSurface),
         ) {
@@ -284,6 +281,7 @@ private fun IslandButton(
         MftlrsIconToggleButton(
             checked = isChecked,
             onCheckedChange = { onClick() },
+            label = description,
             modifier = modifier,
             colors = IconButtonDefaults.iconToggleButtonColors(
                 contentColor = colorScheme.onSurface,

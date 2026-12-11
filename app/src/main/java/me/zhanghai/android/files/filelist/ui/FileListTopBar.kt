@@ -46,8 +46,6 @@ import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -270,7 +268,7 @@ private fun SelectionToggle(
     MftlrsIconToggleButton(
         checked = isChecked,
         onCheckedChange = { onClick() },
-        modifier = Modifier.semantics { contentDescription = description },
+        label = description,
         colors = IconButtonDefaults.iconToggleButtonColors(
             contentColor = colorScheme.onSurface,
             checkedContainerColor = Color.Transparent,
@@ -503,8 +501,7 @@ private fun OverflowMenu(
 }
 
 // Иконка панели: цвет — ?colorControlNormal темы панели (textColorPrimary, то есть onSurface); недоступная —
-// с прозрачностью 0,38, как неактивный пункт меню. Нужна и нижней панели. Описание — на самой кнопке:
-// у неактивной описание иконки не сливается в узел кнопки, и тест видит иконку активной
+// с прозрачностью 0,38, как неактивный пункт меню. Нужна и нижней панели
 @Composable
 internal fun BarIcon(
     @DrawableRes iconRes: Int,
@@ -513,11 +510,10 @@ internal fun BarIcon(
     onClick: () -> Unit,
 ) {
     val color = MaterialTheme.colorScheme.onSurface
-    val description = stringResource(descriptionRes)
 
     MftlrsIconButton(
         onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = description },
+        label = stringResource(descriptionRes),
         enabled = enabled,
     ) {
         Icon(
