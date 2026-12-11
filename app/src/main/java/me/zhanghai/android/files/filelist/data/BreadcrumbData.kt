@@ -23,6 +23,8 @@ data class BreadcrumbData(
     val canNavigateBack: Boolean = false,
     // Крошки — символические ссылки: значок у имени. Пусто, пока не проверено (проверка в фоне)
     val linkIndexes: Set<Int> = emptySet(),
+    // Крошки — корень архива (сам архив, внутри которого путь): значок архива у имени
+    val archiveIndexes: Set<Int> = emptySet(),
 ) {
     // У крошки-ссылки и у всех правее неё путь не реальный — в меню «Перейти к реальному пути»
     fun isBelowLink(index: Int): Boolean {

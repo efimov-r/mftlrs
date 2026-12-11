@@ -58,7 +58,8 @@ private val ROW_HEIGHT = 36.dp // было 48: экономим высоту э�
 private val ITEM_HEIGHT = 32.dp
 private val ITEM_PADDING_START = 12.dp
 private val ICON_SIZE = 20.dp // значок хранилища первой крошки: по высоте с текстом 14 sp
-private val LINK_ICON_SIZE = 16.dp // значок ссылки перед именем — как бейдж в списке
+private val BADGE_SIZE = 16.dp // значок ссылки или архива перед именем — как бейдж ссылки в списке
+private val BADGE_PADDING_END = 4.dp
 
 @Composable
 internal fun FileListBreadcrumbs(
@@ -103,7 +104,12 @@ internal fun FileListBreadcrumbs(
                 name = data.nameProducers[index](context),
                 // Первая — хранилище, его имя в заголовке экрана: здесь только значок, влезает больше крошек
                 iconRes = if (index == 0) data.root?.iconRes else null,
-                isLink = index in data.linkIndexes,
+                // Архив — тем же значком, что у файла-архива в списке
+                badgeRes = when (index) {
+                    in data.linkIndexes -> R.drawable.symbolic_link_badge_icon_18dp
+                    in data.archiveIndexes -> R.drawable.file_archive_icon
+                    else -> null
+                },
                 isSelected = index == data.selectedIndex,
                 isLast = index == data.paths.lastIndex,
                 onClick = {
@@ -124,15 +130,16 @@ internal fun FileListBreadcrumbs(
 }
 
 // Крошка: имя и стрелка (кроме последней). Активная (текущая папка) — имя цвета primary и полоска под ним, как у
-// выбранной вкладки «Свойств»; без фона, как включённые кнопки (decisions.md). Крошка — символическая ссылка: значок
-// ссылки перед именем. Долгое нажатие пальцем — как у файла: крошка поднимается над затемнённым экраном карточкой, меню
+// выбранной вкладки «Свойств»; без фона, как включённые кнопки (decisions.md). Крошка — символическая ссылка или корень
+// архива: значок перед именем, полоска активной — под значком и именем. Долгое нажатие пальцем — как у файла: крошка поднимается над затемнённым экраном карточкой, меню
 // у неё, в широком окне — у места нажатия (MftlrsContextMenuHost); мышью (и без слоя — превью) — меню под крошкой, без
 // подъёма и вибрации
 @Composable
 private fun BreadcrumbItem(
     name: String,
     @DrawableRes iconRes: Int?, // вместо имени; имя — для TalkBack
-    isLink: Boolean,
+    @DrawableRes badgeRes: Int?, // перед именем: ссылка или архив
+
     isSelected: Boolean,
     isLast: Boolean,
     onClick: () -> Unit,
@@ -179,13 +186,13 @@ private fun BreadcrumbItem(
         ) {
             val nameColor = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
             val nameModifier = Modifier.padding(end = if (isLast) 8.dp else 4.dp) // у стрелки было marginStart -4dp
-            if (isLink) {
+            if (badgeRes != null) {
                 Icon(
-                    painter = painterResource(R.drawable.symbolic_link_badge_icon_18dp),
-                    contentDescription = null, // ссылка ли — для TalkBack не важно, имя есть
+                    painter = painterResource(badgeRes),
+                    contentDescription = null, // ссылка ли, архив ли — для TalkBack не важно, имя есть
                     modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(LINK_ICON_SIZE),
+                        .padding(end = BADGE_PADDING_END)
+                        .size(BADGE_SIZE),
                     tint = nameColor,
                 )
             }
@@ -217,14 +224,14 @@ private fun BreadcrumbItem(
                 )
             }
         }
-        // Вне Row: поднятая для меню крошка уходит без полоски. Со значком ссылки полоска — под именем, правее значка
+        // Вне Row: поднятая для меню крошка уходит без полоски. Со значком перед именем полоска — под значком и именем
         if (isSelected) {
-            val linkIconWidth = if (isLink) LINK_ICON_SIZE + 4.dp else 0.dp
+            val badgeWidth = if (badgeRes != null) BADGE_SIZE + BADGE_PADDING_END else 0.dp
             TabRowDefaults.PrimaryIndicator(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = ITEM_PADDING_START + linkIconWidth),
-                width = nameWidth,
+                    .padding(start = ITEM_PADDING_START),
+                width = badgeWidth + nameWidth,
             )
         }
         MftlrsDropdownMenu(

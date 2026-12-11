@@ -13,6 +13,7 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.navigation.NavigationRoot
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.util.valueCompat
 
 // linkPathsLiveData — какие папки цепочки пути символические ссылки (проверяет FileListViewModel в фоне)
@@ -50,12 +51,17 @@ class BreadcrumbLiveData(
             }
         }
         val linkIndexes = paths.indices.filterTo(mutableSetOf()) { paths[it] in linkPaths }
+        // Корень архива — путь архива без родителя; архив в архиве — у каждого свой
+        val archiveIndexes = paths.indices.filterTo(mutableSetOf()) {
+            paths[it].isArchivePath && paths[it].parent == null
+        }
         // A jump to "/" is remembered everywhere (all is inside it): "Back" returns to a jump only in
         // its target, and goes up by the entry (the internal storage tapped in the places: its root
         // exits).
         val canNavigateBack = trailData.canNavigateBack({ it in navigationRootMap }, selectedIndex)
         value = BreadcrumbData(
             paths, nameProducers, selectedIndex, trailData.hasJump, root, canNavigateBack, linkIndexes,
+            archiveIndexes,
         )
     }
 }

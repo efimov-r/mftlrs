@@ -7,13 +7,19 @@ package me.zhanghai.android.files.filelist.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
@@ -68,6 +74,8 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 internal val TITLE_START = 72.dp // contentInsetStartWithNavigation тулбара; нужен и нижней панели
 private val TITLE_SIZE = 20.sp // titleLarge — 22 sp: влезает больше имени хранилища (владелец, 2026-12-11)
 private val SUBTITLE_SIZE = 12.sp // TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small, там 12dp
+private val SUBTITLE_ICON_SIZE = 14.dp // значок архива перед именем во второй строке: по высоте с текстом 12 sp
+private val SUBTITLE_ICON_PADDING_END = 4.dp
 // Действия островка выделения (FileListSelectionIsland): кнопки в ряд, что не влезло — в ⋮. OPEN и CREATE
 // (выбор файла для другого приложения) — заметная кнопка с текстом
 internal enum class FileListSelectionAction(
@@ -123,12 +131,14 @@ internal fun fileListTitle(pickOptions: PickOptions?): String {
 
 // Верхняя панель; в режиме выбора не меняется, кроме кнопки выделения — она включённая. Действия над
 // отмеченными — в FileListSelectionIsland внизу. Заголовок — хранилище открытой папки (storageName — как первая
-// крошка), под ним его место; при выборе для другого приложения — заголовок режима, хранилище под ним (владелец,
-// 2026-12-11)
+// крошка), под ним его место, внутри архива вместо места — значок архива и его имя; при выборе для другого приложения
+// — заголовок режима, хранилище под ним (владелец, 2026-12-11)
 @Composable
 internal fun FileListTopBar(
     state: FileListUiState.TopBar,
     storageName: String?,
+    archiveName: String?, // открытая папка — внутри этого архива
+
     onSearchExpand: () -> Unit,
     onSearchCollapse: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -196,14 +206,19 @@ internal fun FileListTopBar(
             val context = LocalContext.current
             val pickOptions = state.pickOptions
             val title: String
-            val subtitle: String?
+            val subtitle: TitleSubtitle?
             if (pickOptions != null) {
                 title = fileListTitle(pickOptions)
-                subtitle = storageName
+                subtitle = storageName?.let { TitleSubtitle(it) }
             } else {
                 title = storageName ?: stringResource(R.string.file_list_title)
-                // Место ещё не пришло — пустая строка: заголовок не прыгает
-                subtitle = if (state.hasStorageSpace) state.storageSpace?.formatFree(context).orEmpty() else null
+                subtitle = when {
+                    // В архив не пишут — место хранилища здесь не нужно, а архив, когда его крошка уехала, не видно
+                    archiveName != null -> TitleSubtitle(archiveName, R.drawable.file_archive_icon)
+                    // Место ещё не пришло — пустая строка: заголовок не прыгает
+                    state.hasStorageSpace -> TitleSubtitle(state.storageSpace?.formatFree(context).orEmpty())
+                    else -> null
+                }
             }
             // Без значка слева заголовок — у края экрана с обычным отступом
             Title(
@@ -275,13 +290,30 @@ private fun SelectionToggle(
     }
 }
 
-// subtitle: null — без второй строки, заголовок по центру; "" — строка держит место
+// Вторая строка заголовка; iconRes — значок перед текстом, цвета текста
+private data class TitleSubtitle(
+    val text: String,
+    @DrawableRes val iconRes: Int? = null,
+)
+
+// Последняя непустая вторая строка: пока строка уходит, она видна (null уже пришёл)
+private class TitleSubtitleHolder {
+    var value: TitleSubtitle? = null
+}
+
+// subtitle: null — без второй строки, заголовок по центру; text "" — строка держит место. Строка появляется и уходит
+// плавно: высота столбца меняется постепенно, и заголовок вместе с ней плавно отъезжает вверх или к центру (владелец,
+// 2026-12-11: рывок заголовка не нравился)
 @Composable
 private fun Title(
     title: String,
-    subtitle: String?,
+    subtitle: TitleSubtitle?,
     modifier: Modifier = Modifier,
 ) {
+    val duration = integerResource(android.R.integer.config_shortAnimTime)
+    val lastSubtitle = remember { TitleSubtitleHolder() }
+    if (subtitle != null) lastSubtitle.value = subtitle
+
     Column(modifier = modifier) {
         Text(
             text = title,
@@ -290,20 +322,40 @@ private fun Title(
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleLarge.copy(fontSize = TITLE_SIZE),
         )
-        // Подзаголовок сменяется через затухание, как в CrossfadeSubtitleToolbar
-        Crossfade(
-            targetState = subtitle,
-            animationSpec = tween(durationMillis = integerResource(android.R.integer.config_shortAnimTime)),
-            label = "subtitle",
-        ) { text ->
-            if (text != null) {
-                Text(
-                    text = text,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = SUBTITLE_SIZE),
-                )
+        AnimatedVisibility(
+            visible = subtitle != null,
+            enter = fadeIn(tween(duration)) + expandVertically(tween(duration), expandFrom = Alignment.Top),
+            exit = fadeOut(tween(duration)) + shrinkVertically(tween(duration), shrinkTowards = Alignment.Top),
+            label = "subtitle visibility",
+        ) {
+            // Подзаголовок сменяется через затухание, как в CrossfadeSubtitleToolbar
+            Crossfade(
+                targetState = lastSubtitle.value,
+                animationSpec = tween(durationMillis = duration),
+                label = "subtitle",
+            ) { subtitle ->
+                if (subtitle != null) {
+                    val color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (subtitle.iconRes != null) {
+                            Icon(
+                                painter = painterResource(subtitle.iconRes),
+                                contentDescription = null, // имя архива и так читается
+                                modifier = Modifier
+                                    .padding(end = SUBTITLE_ICON_PADDING_END)
+                                    .size(SUBTITLE_ICON_SIZE),
+                                tint = color,
+                            )
+                        }
+                        Text(
+                            text = subtitle.text,
+                            color = color,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = SUBTITLE_SIZE),
+                        )
+                    }
+                }
             }
         }
     }

@@ -127,6 +127,11 @@ private fun FileListRootContent(
     val storageName = breadcrumbData?.let { data ->
         data.root?.getName(context) ?: data.nameProducers.firstOrNull()?.invoke(context)
     }
+    // Архив, внутри которого открытая папка (в архиве в архиве — внутренний): под заголовком вместо места. Крошки
+    // правее текущей (после «Назад») не в счёт
+    val archiveName = breadcrumbData?.let { data ->
+        data.archiveIndexes.filter { it <= data.selectedIndex }.maxOrNull()?.let { data.nameProducers[it](context) }
+    }
 
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
     // приложения) отметки при переходе остаются — FAB видна, над островком
@@ -153,6 +158,7 @@ private fun FileListRootContent(
                     FileListTopBar(
                         state = state.topBar,
                         storageName = storageName,
+                        archiveName = archiveName,
                         onSearchExpand = { viewModel.expandSearch() },
                         onSearchCollapse = { viewModel.collapseSearch() },
                         onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
