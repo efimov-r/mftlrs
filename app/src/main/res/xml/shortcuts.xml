@@ -13,8 +13,10 @@
         android:icon="@mipmap/downloads_shortcut_icon"
         android:shortcutShortLabel="@string/shortcut_downloads_title">
 
+        <!-- Класс указан: у MaterialFiles то же действие, без класса система спрашивает, чем открыть -->
         <intent
             android:action="me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
+            android:targetClass="me.zhanghai.android.files.filelist.SeparateFileListActivity"
             android:targetPackage="io.github.efimov_r.mftlrs" />
     </shortcut>
 
@@ -25,6 +27,7 @@
 
         <intent
             android:action="me.zhanghai.android.files.intent.action.MANAGE_FTP_SERVER"
+            android:targetClass="me.zhanghai.android.files.ftpserver.FtpServerActivity"
             android:targetPackage="io.github.efimov_r.mftlrs" />
     </shortcut>
 </shortcuts>

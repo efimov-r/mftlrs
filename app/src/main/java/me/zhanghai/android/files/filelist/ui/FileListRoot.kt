@@ -102,8 +102,9 @@ private fun FileListRootContent(
 
     // Порядок как у колбэков фрагмента: добавленный позже срабатывает первым. Условия — только
     // через enabled: BackHandler, появившийся в композиции позже, встал бы в начало очереди
+    // Только в своих окнах (значок, новое окно, ярлык); окно другого приложения и выбор — «Назад» системе
     FileListExitConfirmation(
-        enabled = state.topBar.pickOptions == null,
+        enabled = state.topBar.pickOptions == null && state.asksOnExit,
         stack = viewModel.windowStack,
     )
     // Вверх по крошкам или к прыжку («Перейти к…», цель ссылки, папка из поиска) — TrailData. Пришли в память из Root —
@@ -169,6 +170,7 @@ private fun FileListRootContent(
                         onCopyPath = { viewModel.copyPathToClipboard(it) },
                         onOpenInNewTask = onOpenInNewTask,
                         onShowProperties = { viewModel.showPropertiesDialog(it) },
+                        onNavigateToRealPath = { viewModel.navigateToRealPath(it) },
                     )
                 },
                 content = { bottomInset ->

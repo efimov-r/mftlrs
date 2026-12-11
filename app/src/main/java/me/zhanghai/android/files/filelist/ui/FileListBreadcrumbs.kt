@@ -58,6 +58,7 @@ private val ROW_HEIGHT = 36.dp // было 48: экономим высоту э�
 private val ITEM_HEIGHT = 32.dp
 private val ITEM_PADDING_START = 12.dp
 private val ICON_SIZE = 20.dp // значок хранилища первой крошки: по высоте с текстом 14 sp
+private val LINK_ICON_SIZE = 16.dp // значок ссылки перед именем — как бейдж в списке
 
 @Composable
 internal fun FileListBreadcrumbs(
@@ -66,6 +67,7 @@ internal fun FileListBreadcrumbs(
     onCopyPath: (Path) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
     onShowProperties: (Path) -> Unit,
+    onNavigateToRealPath: (Path) -> Unit,
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -101,6 +103,7 @@ internal fun FileListBreadcrumbs(
                 name = data.nameProducers[index](context),
                 // Первая — хранилище, его имя в заголовке экрана: здесь только значок, влезает больше крошек
                 iconRes = if (index == 0) data.root?.iconRes else null,
+                isLink = index in data.linkIndexes,
                 isSelected = index == data.selectedIndex,
                 isLast = index == data.paths.lastIndex,
                 onClick = {
@@ -113,25 +116,30 @@ internal fun FileListBreadcrumbs(
                 onCopyPath = { onCopyPath(path) },
                 onOpenInNewTask = { onOpenInNewTask(path) },
                 onShowProperties = { onShowProperties(path) },
+                // У крошки-ссылки и всех правее неё путь не реальный
+                onNavigateToRealPath = if (data.isBelowLink(index)) ({ onNavigateToRealPath(path) }) else null,
             )
         }
     }
 }
 
 // Крошка: имя и стрелка (кроме последней). Активная (текущая папка) — имя цвета primary и полоска под ним, как у
-// выбранной вкладки «Свойств»; без фона, как включённые кнопки (decisions.md). Долгое нажатие пальцем — как у файла:
-// крошка поднимается над затемнённым экраном карточкой, меню у неё, в широком окне — у места нажатия
-// (MftlrsContextMenuHost); мышью (и без слоя — превью) — меню под крошкой, без подъёма и вибрации
+// выбранной вкладки «Свойств»; без фона, как включённые кнопки (decisions.md). Крошка — символическая ссылка: значок
+// ссылки перед именем. Долгое нажатие пальцем — как у файла: крошка поднимается над затемнённым экраном карточкой, меню
+// у неё, в широком окне — у места нажатия (MftlrsContextMenuHost); мышью (и без слоя — превью) — меню под крошкой, без
+// подъёма и вибрации
 @Composable
 private fun BreadcrumbItem(
     name: String,
     @DrawableRes iconRes: Int?, // вместо имени; имя — для TalkBack
+    isLink: Boolean,
     isSelected: Boolean,
     isLast: Boolean,
     onClick: () -> Unit,
     onCopyPath: () -> Unit,
     onOpenInNewTask: () -> Unit,
     onShowProperties: () -> Unit,
+    onNavigateToRealPath: (() -> Unit)?, // null — путь реальный, пункта нет
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     var nameWidth by remember { mutableStateOf(0.dp) } // ширина полоски под именем активной
@@ -158,7 +166,9 @@ private fun BreadcrumbItem(
                     onLongClick = {
                         val kind = MftlrsContextMenuSourceKind.CHIP
                         val isLifted = contextMenu.open(contextMenu.pressPosition, kind) { close ->
-                            BreadcrumbMenuContent(close, onCopyPath, onOpenInNewTask, onShowProperties)
+                            BreadcrumbMenuContent(
+                                close, onCopyPath, onOpenInNewTask, onShowProperties, onNavigateToRealPath,
+                            )
                         }
                         if (!isLifted) isMenuExpanded = true
                     },
@@ -169,6 +179,16 @@ private fun BreadcrumbItem(
         ) {
             val nameColor = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
             val nameModifier = Modifier.padding(end = if (isLast) 8.dp else 4.dp) // у стрелки было marginStart -4dp
+            if (isLink) {
+                Icon(
+                    painter = painterResource(R.drawable.symbolic_link_badge_icon_18dp),
+                    contentDescription = null, // ссылка ли — для TalkBack не важно, имя есть
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .size(LINK_ICON_SIZE),
+                    tint = nameColor,
+                )
+            }
             if (iconRes != null) {
                 Icon(
                     painter = painterResource(iconRes),
@@ -197,12 +217,13 @@ private fun BreadcrumbItem(
                 )
             }
         }
-        // Вне Row: поднятая для меню крошка уходит без полоски
+        // Вне Row: поднятая для меню крошка уходит без полоски. Со значком ссылки полоска — под именем, правее значка
         if (isSelected) {
+            val linkIconWidth = if (isLink) LINK_ICON_SIZE + 4.dp else 0.dp
             TabRowDefaults.PrimaryIndicator(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = ITEM_PADDING_START),
+                    .padding(start = ITEM_PADDING_START + linkIconWidth),
                 width = nameWidth,
             )
         }
@@ -210,20 +231,33 @@ private fun BreadcrumbItem(
             expanded = isMenuExpanded,
             onDismissRequest = { isMenuExpanded = false },
         ) {
-            BreadcrumbMenuContent({ isMenuExpanded = false }, onCopyPath, onOpenInNewTask, onShowProperties)
+            BreadcrumbMenuContent(
+                { isMenuExpanded = false }, onCopyPath, onOpenInNewTask, onShowProperties, onNavigateToRealPath,
+            )
         }
     }
 }
 
 // Пункты меню крошки; значки — те же, что у этих действий в ⋮ сверху и в меню файла. Пункт сначала закрывает меню, потом
-// действует
+// действует. «Перейти к реальному пути» — первым: у крошки-ссылки это главное действие
 @Composable
 private fun BreadcrumbMenuContent(
     onDismiss: () -> Unit,
     onCopyPath: () -> Unit,
     onOpenInNewTask: () -> Unit,
     onShowProperties: () -> Unit,
+    onNavigateToRealPath: (() -> Unit)?,
 ) {
+    if (onNavigateToRealPath != null) {
+        MftlrsMenuItem(
+            textRes = R.string.file_list_breadcrumb_action_navigate_to_real_path,
+            iconRes = R.drawable.symbolic_link_badge_icon_18dp,
+            onClick = {
+                onDismiss()
+                onNavigateToRealPath()
+            },
+        )
+    }
     MftlrsMenuItem(
         textRes = R.string.file_list_breadcrumb_action_copy_path,
         iconRes = R.drawable.link_icon_control_normal_24dp,

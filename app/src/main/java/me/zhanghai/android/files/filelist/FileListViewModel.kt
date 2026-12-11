@@ -38,7 +38,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -116,7 +118,11 @@ import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.provider.archive.archiveRefresh
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.linux.isInStorageVolume
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.linux.isLocalSymbolicLink
+import me.zhanghai.android.files.provider.linux.localRealPathOrNull
+import me.zhanghai.android.files.provider.linux.storageVolumeRealPathOrNull
 import me.zhanghai.android.files.settings.FileSortOptions
 import me.zhanghai.android.files.settings.FileSortOptions.By
 import me.zhanghai.android.files.settings.FileSortOptions.Order
@@ -148,30 +154,72 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // when navigating away.
     var scrollPosition = ScrollPosition(0, 0)
 
-    // isEntry — папка из панели мест: «Назад» не поднимется выше корня её хранилища (TrailData)
+    // isEntry — папка из панели мест: «Назад» не поднимется выше корня её хранилища (TrailData); путь через системную
+    // ссылку (/sdcard/…) — по реальному пути. Крошки — как есть
     fun navigateTo(path: Path, isEntry: Boolean = false) {
+        if (!isEntry) {
+            navigateToPath(path, isEntry = false)
+            return
+        }
+        withStorageVolumePath(path) { directory, _ -> navigateToPath(directory, isEntry = true) }
+    }
+
+    private fun navigateToPath(path: Path, isEntry: Boolean) {
         revealPath = null
         collapseSearch()
         trailLiveData.navigateTo(scrollPosition, path, isEntry)
     }
 
-    // Прыжок: «Назад» в папке прыжка вернёт сюда (TrailData). revealPath — файл, который подсветить в папке прыжка
+    // Прыжок: «Назад» в папке прыжка вернёт сюда (TrailData). revealPath — файл, который подсветить в папке прыжка.
+    // Путь через системную ссылку (/sdcard/…) — по реальному пути
     private fun jumpTo(path: Path, revealPath: Path? = null, search: JumpSearch? = null) {
-        this.revealPath = revealPath
-        collapseSearch()
-        trailLiveData.jumpTo(scrollPosition, path, search)
+        withStorageVolumePath(path) { directory, isReal ->
+            this.revealPath = if (isReal && revealPath != null) directory.resolve(revealPath.fileName) else revealPath
+            collapseSearch()
+            trailLiveData.jumpTo(scrollPosition, directory, search)
+        }
     }
 
     // Папка из списка: из результатов поиска — прыжок с запросом и, если поиск закончился, результатами (кеш для
-    // возврата), иначе — обычный переход
+    // возврата); системная ссылка в том (sdcard в Root) — прыжок по реальному пути, «Назад» вернёт; иначе — переход
     private fun openDirectory(path: Path) {
         val searchState = searchState
-        if (!searchState.isSearching) {
-            navigateTo(path)
+        val files = (_fileList.value as? Success)?.value
+        withStorageVolumePath(path) { directory, isReal ->
+            when {
+                searchState.isSearching -> jumpTo(directory, search = JumpSearch(searchState.query, files))
+                isReal -> jumpTo(directory)
+                else -> navigateToPath(directory, isEntry = false)
+            }
+        }
+    }
+
+    // Локальный путь вне томов хранилищ, который на деле в томе (/sdcard/…), — по реальному пути (realpath в фоне,
+    // isReal = true); остальные — сразу. Списка системных ссылок нет: решает ФС
+    private fun withStorageVolumePath(path: Path, onPath: (path: Path, isReal: Boolean) -> Unit) {
+        if (!path.isLinuxPath || path.isInStorageVolume) {
+            onPath(path, false)
             return
         }
-        val files = (_fileList.value as? Success)?.value
-        jumpTo(path, search = JumpSearch(searchState.query, files))
+        viewModelScope.launch {
+            val realPath = withContext(Dispatchers.IO) { path.storageVolumeRealPathOrNull() }
+            if (realPath != null) onPath(realPath, true) else onPath(path, false)
+        }
+    }
+
+    // То же сразу, в этом потоке: только при открытии окна (start())
+    private fun Path.inStorageVolume(): Path = storageVolumeRealPathOrNull() ?: this
+
+    // «Перейти к реальному пути» у крошки: та же папка без ссылок в пути — прыжком, «Назад» вернёт
+    fun navigateToRealPath(path: Path) {
+        viewModelScope.launch {
+            val realPath = withContext(Dispatchers.IO) { path.localRealPathOrNull() }
+            if (realPath == null) {
+                sendEvent(FileListEvent.ShowToast(R.string.file_list_real_path_error))
+                return@launch
+            }
+            if (realPath != currentPath) jumpTo(realPath)
+        }
     }
 
     // «Перейти к цели» ссылки на файл: после загрузки папки цели прокрутить к файлу и подсветить его
@@ -207,7 +255,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     fun navigateToRoot(path: Path) {
         revealPath = null
         collapseSearch()
-        trailLiveData.navigateToRoot(path)
+        trailLiveData.navigateToRoot(scrollPosition, path)
     }
 
     // Сервер, добавленный по ссылке из другого приложения: панель мест закрыть, открыть его папку; ссылка вела на файл —
@@ -220,7 +268,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
         revealPath = fileName?.let { directory.resolve(it) }
     }
 
-    fun resetTo(path: Path) = trailLiveData.resetTo(path)
 
     // Вверх или, в папке прыжка, обратно туда, откуда прыгнули; прыгнули из результатов поиска — к ним
     fun navigateBack(): Boolean {
@@ -362,7 +409,24 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _searchViewQueryLiveData.value = value
         }
 
-    val breadcrumbLiveData: LiveData<BreadcrumbData> = BreadcrumbLiveData(trailLiveData)
+    // Какие папки цепочки пути — символические ссылки: значок у крошки. lstat в своём процессе, без root, в фоне —
+    // крошки сразу, значки следом
+    private val linkPathsLiveData = MutableLiveData<Set<Path>>(emptySet())
+
+    init {
+        viewModelScope.launch {
+            trailLiveData.asFlow()
+                .map { it.trail }
+                .distinctUntilChanged()
+                .collectLatest { trail ->
+                    linkPathsLiveData.value = withContext(Dispatchers.IO) {
+                        trail.filterTo(mutableSetOf()) { it.isLocalSymbolicLink() }
+                    }
+                }
+        }
+    }
+
+    val breadcrumbLiveData: LiveData<BreadcrumbData> = BreadcrumbLiveData(trailLiveData, linkPathsLiveData)
 
     // Место хранилища под заголовком (владелец, 2026-12-11): при переходах по хранилищу — не чаще раза в минуту, после
     // фоновой операции и «Обновить» — сразу; пока читается и если не прочиталось — прежнее. Хранилище — корень крошек
@@ -871,13 +935,15 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private var callingPackage: String? = null
 
     // The start path and the pick mode from
-    // the intent of FileListActivity.
-    fun start(intent: Intent, callingPackage: String?) {
+    // the intent of FileListActivity. launch — как открыто окно: «Назад» в начальной папке и вопрос при выходе.
+    // Путь через системную ссылку (/sdcard/…) — по реальному пути (realpath сразу: один раз при открытии окна)
+    fun start(intent: Intent, callingPackage: String?, launch: FileListLaunch) {
         if (hasTrail) {
             return
         }
         this.callingPackage = callingPackage
-        var path = intent.extraPath
+        _uiState.update { it.copy(asksOnExit = launch.asksOnExit) }
+        var path = intent.extraPath?.inStorageVolume()
         var pickOptions: PickOptions? = null
         var serverLinkPage: MftlrsPage? = null
         when (val action = intent.action) {
@@ -921,7 +987,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     PickOptions.Mode.OPEN_ANY, null, true, listOf(MimeType.ANY), false, false,
                     sameStorageAs = path,
                 )
-            ACTION_VIEW_DOWNLOADS ->
+            FileListActivity.ACTION_VIEW_DOWNLOADS ->
                 path = Paths.get(
                     Environment.getExternalStoragePublicDirectory(
                         Environment.DIRECTORY_DOWNLOADS
@@ -942,13 +1008,19 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 }
             }
         }
+        // Выбор, ответа на который никто не ждёт (ошибка вызвавшего или «открыть любой файловый менеджер»): выбранное
+        // не передать — обычный просмотр
+        if (pickOptions != null && launch != FileListLaunch.PICK) {
+            pickOptions = null
+            sendEvent(FileListEvent.ShowToast(R.string.file_list_pick_without_result))
+        }
         if (path == null && pickOptions != null) {
             path = LastPickDirectories.get(callingPackage, pickOptions.mode)
         }
         if (path == null) {
             path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
         }
-        resetTo(path)
+        trailLiveData.resetTo(path.inStorageVolume(), launch.exitsAtStart)
         serverLinkPage?.let { navigationStack.open(it) }
         if (pickOptions != null) {
             this.pickOptions = pickOptions
@@ -1564,9 +1636,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
     companion object {
         private val _pasteStateLiveData = MutableLiveData(PasteState())
 
-        private const val ACTION_VIEW_DOWNLOADS =
-            "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
-
         private const val SEARCH_DELAY_MILLIS = 1000L
 
         private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
@@ -1586,6 +1655,7 @@ internal data class FileListUiState(
     val selectionBar: SelectionBar = SelectionBar(),
     val bottomBar: BottomBar = BottomBar(),
     val isNavigationOpen: Boolean = false, // the modal navigation drawer
+    val asksOnExit: Boolean = true, // «Назад» при выходе — по настройке (FileListLaunch.asksOnExit), иначе — системе
 ) {
     data class Content(
         val files: List<FileItem> = emptyList(), // filtered and sorted

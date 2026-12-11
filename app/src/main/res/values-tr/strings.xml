@@ -334,6 +334,13 @@
     <string name="file_list_create_shortcut_with_preview">Önizlemeli</string>
     <string name="file_list_create_shortcut_without_preview">Önizlemesiz</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Yeni pencerede aç</string>
+    <string name="file_list_breadcrumb_action_navigate_to_real_path">Gerçek yola git</string>
+    <string name="file_list_real_path_error">Gerçek yol bulunamadı</string>
+    <!-- A pick request nobody waits the result of: the window is a plain file list -->
+    <string name="file_list_pick_without_result">Bu uygulama seçilen dosyayı beklemiyor — görüntüleme için açıldı</string>
+    <!-- The card of a window opened by another app in Recents: app name · from the other app -->
+    <string name="file_list_task_from_app_format">%1$s · %2$s uygulamasından</string>
+    <string name="file_list_task_from_other_app_format">%1$s · başka bir uygulamadan</string>
     <string name="file_list_paste_move_title_format">%1$,d taşınıyor</string>
     <string name="file_list_paste_copy_title_format">%1$,d kopyalanıyor</string>
     <string name="file_list_paste_extract_title_format">%1$,d çıkartılıyor</string>

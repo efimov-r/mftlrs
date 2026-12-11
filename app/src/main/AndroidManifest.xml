@@ -66,6 +66,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!--
+          ~ Окно в своей задаче: папка, архив, ссылка на сервер, выбор файла из другого приложения, ярлыки папок
+          ~ (filelist/SeparateFileListActivity.kt). taskAffinity="": с NEW_TASK — новая задача, а не поверх окна со
+          ~ значка; без него — в задаче вызвавшего. Карточка в «Недавних» — пока окно открыто.
+          -->
+        <activity
+            android:name="me.zhanghai.android.files.filelist.SeparateFileListActivity"
+            android:autoRemoveFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize">
             <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -146,9 +162,6 @@
                 <action android:name="me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
         </activity>
 
         <!--

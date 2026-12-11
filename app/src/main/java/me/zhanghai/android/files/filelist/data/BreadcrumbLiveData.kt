@@ -15,17 +15,21 @@ import me.zhanghai.android.files.navigation.NavigationRoot
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.util.valueCompat
 
+// linkPathsLiveData — какие папки цепочки пути символические ссылки (проверяет FileListViewModel в фоне)
 class BreadcrumbLiveData(
-    private val trailLiveData: LiveData<TrailData>
+    private val trailLiveData: LiveData<TrailData>,
+    private val linkPathsLiveData: LiveData<Set<Path>>,
 ) : MediatorLiveData<BreadcrumbData>() {
     init {
         addSource(trailLiveData) { loadValue() }
         addSource(NavigationRootMapLiveData) { loadValue() }
+        addSource(linkPathsLiveData) { loadValue() }
     }
 
     private fun loadValue() {
+        val trailData = trailLiveData.value ?: return
         val navigationRootMap = NavigationRootMapLiveData.valueCompat
-        val trailData = trailLiveData.valueCompat
+        val linkPaths = linkPathsLiveData.value.orEmpty()
         val paths = mutableListOf<Path>()
         val nameProducers = mutableListOf<(Context) -> String>()
         var selectedIndex = trailData.currentIndex
@@ -45,11 +49,13 @@ class BreadcrumbLiveData(
                 nameProducers.add { path.name }
             }
         }
+        val linkIndexes = paths.indices.filterTo(mutableSetOf()) { paths[it] in linkPaths }
         // A jump to "/" is remembered everywhere (all is inside it): "Back" returns to a jump only in
         // its target, and goes up by the entry (the internal storage tapped in the places: its root
         // exits).
-        val canNavigateBack = selectedIndex > 0 || trailData.isBackToJump ||
-            trailData.canNavigateUp { it in navigationRootMap }
-        value = BreadcrumbData(paths, nameProducers, selectedIndex, trailData.hasJump, root, canNavigateBack)
+        val canNavigateBack = trailData.canNavigateBack({ it in navigationRootMap }, selectedIndex)
+        value = BreadcrumbData(
+            paths, nameProducers, selectedIndex, trailData.hasJump, root, canNavigateBack, linkIndexes,
+        )
     }
 }

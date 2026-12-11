@@ -62,8 +62,18 @@ import me.zhanghai.android.files.util.startActivitySafe
 // The whole screen is FileListRoot in Compose, the logic and the screen
 // state are in FileListViewModel. This activity executes the one-time events, keeps the states of
 // Compose elements and is the listener of the navigation; permissions are in FileListPermissions.
-class FileListActivity : AppActivity(), NavigationItem.Listener {
+// Окно в своей задаче (другое приложение, ярлык) — SeparateFileListActivity
+open class FileListActivity : AppActivity(), NavigationItem.Listener {
     private val viewModel by viewModels<FileListViewModel>()
+
+    // Окно в своей задаче (SeparateFileListActivity)
+    protected open val isSeparateWindow: Boolean
+        get() = false
+
+    // Как открыто окно: «Назад» в начальной папке и вопрос при выходе
+    protected val launch: FileListLaunch by lazy {
+        FileListLaunch.of(intent, isSeparateWindow, isResultExpected = callingActivity != null)
+    }
 
     // Registers its launchers on creation.
     private val permissions = FileListPermissions(this) { viewModel }
@@ -134,7 +144,7 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
         setNavigationOpen(savedInstanceState?.getBoolean(STATE_NAVIGATION_OPEN) == true)
 
         // The start path and the pick mode are read from the intent by the view model.
-        viewModel.start(intent, callingPackage)
+        viewModel.start(intent, callingPackage, launch)
         viewModel.pickOptionsLiveData.observe(this) { initCreateFileName(it) }
         lifecycleScope.launch {
             snapshotFlow { gridState.scrollPosition }.collect { viewModel.scrollPosition = it }
@@ -294,6 +304,12 @@ class FileListActivity : AppActivity(), NavigationItem.Listener {
 
         // The target of a new link: a file or a directory on the storage of extraPath, starting there.
         internal const val ACTION_PICK_LINK_TARGET = "me.zhanghai.android.files.intent.action.PICK_LINK_TARGET"
+
+        // «Загрузки» из ярлыков значка (res/xml/shortcuts.xml)
+        internal const val ACTION_VIEW_DOWNLOADS = "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
+
+        // Окно открыто ярлыком папки на рабочем столе (FileListLaunch.SHORTCUT)
+        internal const val EXTRA_SHORTCUT = "me.zhanghai.android.files.extra.SHORTCUT"
 
         fun createViewIntent(path: Path): Intent =
             FileListActivity::class.createIntent()

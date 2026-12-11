@@ -334,6 +334,13 @@
     <string name="file_list_create_shortcut_with_preview">Dengan pratinjau</string>
     <string name="file_list_create_shortcut_without_preview">Tanpa pratinjau</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Buka di jendela baru</string>
+    <string name="file_list_breadcrumb_action_navigate_to_real_path">Buka jalur asli</string>
+    <string name="file_list_real_path_error">Jalur asli tidak ditemukan</string>
+    <!-- A pick request nobody waits the result of: the window is a plain file list -->
+    <string name="file_list_pick_without_result">Aplikasi ini tidak menunggu file yang dipilih — dibuka untuk dilihat</string>
+    <!-- The card of a window opened by another app in Recents: app name · from the other app -->
+    <string name="file_list_task_from_app_format">%1$s · dari %2$s</string>
+    <string name="file_list_task_from_other_app_format">%1$s · dari aplikasi lain</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="other">%1$,d tautan</item>
     </plurals>

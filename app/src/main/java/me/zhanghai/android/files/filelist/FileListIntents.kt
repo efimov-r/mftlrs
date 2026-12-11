@@ -116,8 +116,9 @@ internal fun createShareIntent(paths: List<Path>, mimeTypes: List<MimeType>): In
         .createSendStreamIntent(mimeTypes)
         .withChooser()
 
-// Ярлык на рабочем столе: папка открывается в новой задаче, файл — через OpenFileActivity. icon = null — общая иконка
-// папки или файла. id — новый на каждый ярлык: с прежним id лаунчер не обновит иконку и название уже добавленного
+// Ярлык на рабочем столе: папка открывается отдельным окном в своей задаче (SeparateFileListActivity) — основное окно
+// не трогается; файл — через OpenFileActivity. icon = null — общая иконка папки или файла. id — новый на каждый ярлык:
+// с прежним id лаунчер не обновит иконку и название уже добавленного
 internal fun createShortcutInfo(
     context: Context,
     path: Path,
@@ -127,8 +128,11 @@ internal fun createShortcutInfo(
 ): ShortcutInfoCompat {
     val isDirectory = mimeType == MimeType.DIRECTORY
     val intent = if (isDirectory) {
-        FileListActivity.createViewIntent(path)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        SeparateFileListActivity::class.createIntent()
+            .setAction(Intent.ACTION_VIEW)
+            .putExtra(FileListActivity.EXTRA_SHORTCUT, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .apply { extraPath = path }
     } else {
         OpenFileActivity.createIntent(path, mimeType)
     }

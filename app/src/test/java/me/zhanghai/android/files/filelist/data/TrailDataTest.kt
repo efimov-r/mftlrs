@@ -316,4 +316,102 @@ class TrailDataTest {
 
         assertFalse(trail.canNavigateUp(isRoot))
     }
+
+    @Test
+    fun canNavigateBack_appWindow_upToStorageRoot() {
+        val trail = TrailData.of(linuxPath("/s/0/d"))
+
+        assertTrue(trail.canNavigateBack(isRoot, selectedIndex = 1))
+        assertFalse(trail.navigateBack()!!.canNavigateBack(isRoot, selectedIndex = 0))
+    }
+
+    // Окно ради папки (ярлык, другое приложение, выбор): в начальной папке «Назад» — выход, уход — история мест
+
+    @Test
+    fun exitsAtStart_noBackAtStart() {
+        val trail = TrailData.of(linuxPath("/s/0/d"), exitsAtStart = true)
+
+        assertFalse(trail.canNavigateBack(isRoot, selectedIndex = 1))
+    }
+
+    @Test
+    fun exitsAtStart_deeperGoesUpToStart() {
+        val trail = TrailData.of(linuxPath("/s/0/d"), exitsAtStart = true)
+            .navigateTo(scrolled, linuxPath("/s/0/d/e"))
+
+        assertTrue(trail.canNavigateBack(isRoot, selectedIndex = 2))
+        val up = trail.navigateBack()!!
+        assertEquals(linuxPath("/s/0/d"), up.currentPath)
+        assertEquals(scrolled, up.pendingState)
+        assertFalse(up.canNavigateBack(isRoot, selectedIndex = 1))
+    }
+
+    @Test
+    fun exitsAtStart_breadcrumbAboveIsLeave() {
+        val trail = TrailData.of(linuxPath("/s/0/d"), exitsAtStart = true)
+            .navigateTo(scrolled, linuxPath("/s/0")) // крошка выше начальной папки
+            .navigateTo(other, linuxPath("/s/0/x"))
+
+        val atPlace = trail.navigateBack()!!
+        assertEquals(linuxPath("/s/0"), atPlace.currentPath)
+        assertTrue(atPlace.canNavigateBack(isRoot, selectedIndex = 0))
+
+        val atStart = atPlace.navigateBack()!!
+        assertEquals(linuxPath("/s/0/d"), atStart.currentPath)
+        assertEquals(scrolled, atStart.pendingState)
+        assertFalse(atStart.canNavigateBack(isRoot, selectedIndex = 1))
+    }
+
+    @Test
+    fun exitsAtStart_breadcrumbBelowIsNotLeave() {
+        val trail = TrailData.of(linuxPath("/s/0/d/e"), exitsAtStart = true)
+            .navigateTo(scrolled, linuxPath("/s/0/d/e/f"))
+            .navigateUp()!!
+            .navigateTo(other, linuxPath("/s/0/d/e/f")) // крошка справа — глубже, внутри места
+
+        assertFalse(trail.hasJump)
+        assertEquals(linuxPath("/s/0/d/e"), trail.navigateBack()!!.currentPath)
+    }
+
+    @Test
+    fun exitsAtStart_placesHistory() {
+        // Выбор в /s/0/t/docs → крошкой в корень памяти → dcim/cam → местом в /s/0/dl → docs
+        val trail = TrailData.of(linuxPath("/s/0/t/docs"), exitsAtStart = true)
+            .navigateTo(scrolled, linuxPath("/s/0"))
+            .navigateTo(other, linuxPath("/s/0/dcim"))
+            .navigateTo(other, linuxPath("/s/0/dcim/cam"))
+            .navigateTo(other, linuxPath("/s/0/dl"), isEntry = true)
+            .navigateTo(other, linuxPath("/s/0/dl/docs"))
+
+        val toDownload = trail.navigateBack()!!
+        assertEquals(linuxPath("/s/0/dl"), toDownload.currentPath)
+        val toStorageRoot = toDownload.navigateBack()!!
+        assertEquals(linuxPath("/s/0"), toStorageRoot.currentPath) // папка прежнего места, а не cam
+        val toStart = toStorageRoot.navigateBack()!!
+        assertEquals(linuxPath("/s/0/t/docs"), toStart.currentPath)
+        assertEquals(scrolled, toStart.pendingState)
+        assertFalse(toStart.canNavigateBack(isRoot, selectedIndex = 2))
+    }
+
+    @Test
+    fun exitsAtStart_storageFromPlacesIsLeave() {
+        val trail = TrailData.of(linuxPath("/s/0/d"), exitsAtStart = true)
+            .navigateToRoot(linuxPath("/s/1"), scrolled)
+
+        assertTrue(trail.canNavigateBack(isRoot, selectedIndex = 0))
+        val back = trail.navigateBack()!!
+        assertEquals(linuxPath("/s/0/d"), back.currentPath)
+        assertEquals(scrolled, back.pendingState)
+    }
+
+    @Test
+    fun exitsAtStart_jumpReturnsToWhereMade() {
+        val trail = TrailData.of(linuxPath("/s/0/d"), exitsAtStart = true)
+            .navigateTo(scrolled, linuxPath("/s/0/d/e"))
+            .jumpTo(other, linuxPath("/x"))
+
+        val back = trail.navigateBack()!!
+        assertEquals(linuxPath("/s/0/d/e"), back.currentPath)
+        assertEquals(linuxPath("/s/0/d"), back.navigateBack()!!.currentPath)
+    }
 }

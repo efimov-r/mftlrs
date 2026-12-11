@@ -334,6 +334,13 @@
     <string name="file_list_create_shortcut_with_preview">带预览</string>
     <string name="file_list_create_shortcut_without_preview">不带预览</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">在新窗口中打开</string>
+    <string name="file_list_breadcrumb_action_navigate_to_real_path">转到真实路径</string>
+    <string name="file_list_real_path_error">无法获取真实路径</string>
+    <!-- A pick request nobody waits the result of: the window is a plain file list -->
+    <string name="file_list_pick_without_result">此应用未等待所选文件 — 已以浏览方式打开</string>
+    <!-- The card of a window opened by another app in Recents: app name · from the other app -->
+    <string name="file_list_task_from_app_format">%1$s · 来自 %2$s</string>
+    <string name="file_list_task_from_other_app_format">%1$s · 来自其他应用</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="other">%1$,d 个链接</item>
     </plurals>

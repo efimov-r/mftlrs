@@ -409,6 +409,13 @@
     <string name="file_list_create_shortcut_with_preview">S náhledem</string>
     <string name="file_list_create_shortcut_without_preview">Bez náhledu</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Otevřít v novém okně</string>
+    <string name="file_list_breadcrumb_action_navigate_to_real_path">Přejít na skutečnou cestu</string>
+    <string name="file_list_real_path_error">Skutečnou cestu se nepodařilo zjistit</string>
+    <!-- A pick request nobody waits the result of: the window is a plain file list -->
+    <string name="file_list_pick_without_result">Tato aplikace na vybraný soubor nečeká — otevřeno pro prohlížení</string>
+    <!-- The card of a window opened by another app in Recents: app name · from the other app -->
+    <string name="file_list_task_from_app_format">%1$s · z %2$s</string>
+    <string name="file_list_task_from_other_app_format">%1$s · z jiné aplikace</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d odkaz</item>
         <item quantity="few">%1$,d odkazy</item>

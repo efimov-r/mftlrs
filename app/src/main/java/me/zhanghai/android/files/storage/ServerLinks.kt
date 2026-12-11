@@ -22,7 +22,7 @@ import me.zhanghai.android.files.provider.webdav.createWebDavRootPath
 
 // Ссылки на серверы из других приложений (smb://, sftp://, ftp://, ftps://, ftpes://, dav://, davs://, webdav://,
 // webdavs://; владелец, 2026-12-06): такой сервер уже есть — сразу путь из ссылки на нём, нет — форма с полями из ссылки.
-// Схемы — в intent-filter FileListActivity
+// Схемы — в intent-filter SeparateFileListActivity
 
 internal enum class ServerLinkType {
     FTP,

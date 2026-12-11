@@ -21,4 +21,12 @@ data class BreadcrumbData(
     val root: NavigationRoot? = null,
     // "Back" goes up or to a jump; above the storage root, if came from above it (see TrailData).
     val canNavigateBack: Boolean = false,
-)
+    // Крошки — символические ссылки: значок у имени. Пусто, пока не проверено (проверка в фоне)
+    val linkIndexes: Set<Int> = emptySet(),
+) {
+    // У крошки-ссылки и у всех правее неё путь не реальный — в меню «Перейти к реальному пути»
+    fun isBelowLink(index: Int): Boolean {
+        val firstLinkIndex = linkIndexes.minOrNull() ?: return false
+        return index >= firstLinkIndex
+    }
+}

@@ -29,13 +29,14 @@ class TrailLiveData : LiveData<TrailData>() {
         value = oldTrailData.jumpTo(lastState, path, search)
     }
 
-    fun navigateToRoot(path: Path) {
+    fun navigateToRoot(lastState: Parcelable, path: Path) {
         val oldTrailData = value
-        value = oldTrailData?.navigateToRoot(path) ?: TrailData.of(path)
+        value = oldTrailData?.navigateToRoot(path, lastState) ?: TrailData.of(path)
     }
 
-    fun resetTo(path: Path) {
-        value = TrailData.of(path)
+    // exitsAtStart — окно открыто ради папки: в начальной папке «Назад» — выход (TrailData)
+    fun resetTo(path: Path, exitsAtStart: Boolean = value?.exitsAtStart ?: false) {
+        value = TrailData.of(path, exitsAtStart)
     }
 
     fun replaceFileWithParent(): Boolean {

@@ -19,15 +19,26 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 // The entry path is where the user came in (a place, "Go to", a path from another app): "Back"
 // goes up to the storage root of the entry, not above (see canNavigateUp()). Came into Root and
 // went down into the internal storage: "Back" leaves its root for Root again.
+// exitsAtStart — окно открыто ради папки (ярлык, другое приложение, выбор файла): «Назад» поднимается только до места
+// (entryPath), в начальной папке — выход. Уход из места крошкой выше или местом из панели — прыжок, «Назад» в новом
+// месте вернёт в папку прежнего места: история мест (leaveTo())
 class TrailData private constructor(
     val trail: List<Path>,
     private val states: MutableList<Parcelable?>,
     val currentIndex: Int,
     private val jump: Jump?,
     private val entryPath: Path,
+    val exitsAtStart: Boolean,
 ) {
     // isEntry: a directory from the places (a standard directory, a bookmark) is an entry too.
     fun navigateTo(lastState: Parcelable, path: Path, isEntry: Boolean = false): TrailData {
+        if (exitsAtStart && path != currentPath && (isEntry || entryPath !in createTrail(path))) {
+            return leaveTo(lastState, path, isRoot = false)
+        }
+        return navigateToInPlace(lastState, path, isEntry)
+    }
+
+    private fun navigateToInPlace(lastState: Parcelable?, path: Path, isEntry: Boolean): TrailData {
         val newTrail = createTrail(path)
         val newStates = mutableListOf<Parcelable?>()
         val newIndex = newTrail.size - 1
@@ -53,7 +64,7 @@ class TrailData private constructor(
         // The entry is kept while it is in the new trail: a directory of the same tree.
         val newEntryPath = if (!isEntry && entryPath in newTrail) entryPath else path
         return TrailData(
-            newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, jump), newEntryPath
+            newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, jump), newEntryPath, exitsAtStart
         )
     }
 
@@ -61,24 +72,43 @@ class TrailData private constructor(
     // from, to return to.
     fun jumpTo(lastState: Parcelable, path: Path, search: JumpSearch? = null): TrailData {
         if (path == currentPath) {
-            return navigateTo(lastState, path)
+            return navigateToInPlace(lastState, path, isEntry = false)
         }
         // A copy: the states of the returned trail are cleared when consumed.
         val fromStates = states.toMutableList().apply { set(currentIndex, lastState) }
-        val from = TrailData(trail, fromStates, currentIndex, jump, entryPath)
-        val to = navigateTo(lastState, path, isEntry = true)
-        return TrailData(to.trail, to.states, to.currentIndex, Jump(path, from, search), path)
+        val from = TrailData(trail, fromStates, currentIndex, jump, entryPath, exitsAtStart)
+        val to = navigateToInPlace(lastState, path, isEntry = true)
+        return TrailData(to.trail, to.states, to.currentIndex, Jump(path, from, search), path, exitsAtStart)
     }
 
     // A storage root from the navigation: the trail starts anew, a jump is still remembered if the
-    // root is inside its target.
-    fun navigateToRoot(path: Path): TrailData {
+    // root is inside its target. В окне ради папки — уход из места (leaveTo())
+    fun navigateToRoot(path: Path, lastState: Parcelable? = null): TrailData {
+        if (exitsAtStart && path != currentPath) {
+            return leaveTo(lastState, path, isRoot = true)
+        }
+        return navigateToRootInPlace(path)
+    }
+
+    private fun navigateToRootInPlace(path: Path): TrailData {
         val newTrail = createTrail(path)
         val newIndex = newTrail.size - 1
         val newStates = MutableList<Parcelable?>(newTrail.size) { null }
         return TrailData(
-            newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, jump), path
+            newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, jump), path, exitsAtStart
         )
+    }
+
+    // Уход из места в окне ради папки — прыжок: «Назад» в новом месте вернёт в папку прежнего места (а не туда, откуда
+    // ушёл) с её прокруткой, оттуда — к месту ещё раньше, в начальной папке — выход
+    private fun leaveTo(lastState: Parcelable?, path: Path, isRoot: Boolean): TrailData {
+        val fromStates = states.toMutableList().apply { set(currentIndex, lastState) }
+        val entryIndex = trail.indexOf(entryPath).takeIf { it in 0..currentIndex } ?: currentIndex
+        val from = TrailData(
+            trail, fromStates, entryIndex, rememberedJump(trail, entryIndex, jump), entryPath, exitsAtStart
+        )
+        val to = if (isRoot) navigateToRootInPlace(path) else navigateToInPlace(lastState, path, isEntry = true)
+        return TrailData(to.trail, to.states, to.currentIndex, Jump(path, from, null), path, exitsAtStart)
     }
 
     // The current path turned out to be a file: its parent instead, in place of it. A jump to the
@@ -97,7 +127,7 @@ class TrailData private constructor(
         val newEntryPath = if (entryPath == currentPath) newTrail[newIndex] else entryPath
         return TrailData(
             newTrail, newStates, newIndex, rememberedJump(newTrail, newIndex, newJump),
-            newEntryPath
+            newEntryPath, exitsAtStart
         )
     }
 
@@ -106,19 +136,27 @@ class TrailData private constructor(
             return null
         }
         val newIndex = currentIndex - 1
-        return TrailData(trail, states, newIndex, rememberedJump(trail, newIndex, jump), entryPath)
+        return TrailData(trail, states, newIndex, rememberedJump(trail, newIndex, jump), entryPath, exitsAtStart)
     }
 
     // Whether "Back" may go up: above the current directory, but not above the storage root of the
-    // entry (isRoot: the storage roots, as the breadcrumbs see them).
+    // entry (isRoot: the storage roots, as the breadcrumbs see them). В окне ради папки — не выше самого места
     fun canNavigateUp(isRoot: (Path) -> Boolean): Boolean {
         val entryIndex = trail.indexOf(entryPath)
         if (entryIndex == -1) {
             return false
         }
+        if (exitsAtStart) {
+            return currentIndex > entryIndex
+        }
         val entryRootIndex = (entryIndex downTo 0).firstOrNull { isRoot(trail[it]) } ?: 0
         return currentIndex > entryRootIndex
     }
+
+    // «Назад» ведёт внутри окна; нет — выход (в окне ради папки — сразу, иначе по настройке). selectedIndex — крошка
+    // текущей папки (BreadcrumbData): в своём окне глубже корня хранилища крошек «Назад» поднимается
+    fun canNavigateBack(isRoot: (Path) -> Boolean, selectedIndex: Int): Boolean =
+        isBackToJump || canNavigateUp(isRoot) || (!exitsAtStart && selectedIndex > 0)
 
     // In the target of a jump, back to where it was made; otherwise up.
     fun navigateBack(): TrailData? {
@@ -151,11 +189,11 @@ class TrailData private constructor(
     private class Jump(val target: Path, val from: TrailData, val search: JumpSearch?)
 
     companion object {
-        fun of(path: Path): TrailData {
+        fun of(path: Path, exitsAtStart: Boolean = false): TrailData {
             val trail: List<Path> = createTrail(path)
             val states = MutableList<Parcelable?>(trail.size) { null }
             val index = trail.size - 1
-            return TrailData(trail, states, index, null, path)
+            return TrailData(trail, states, index, null, path, exitsAtStart)
         }
 
         // The jump stays while its target is in the trail up to the current directory; otherwise
