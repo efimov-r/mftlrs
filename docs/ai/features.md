@@ -34,11 +34,10 @@
 | Темы | 490 (0,9%) | 1 | `ui/theme/` | **Переделано**: две фиксированные темы, палитра mftlrs |
 | Просмотр картинок | 470 (0,9%) | 4 | `viewer/image/` | **Оставить** — есть проблемы жестов и поворота по EXIF |
 | Свойства APK | 410 (0,8%) | 0 | `fileproperties/apk/` | **Оставить** |
-| О программе | 270 (0,5%) | 1 | `about/`, `ui/view/Licenses*` | **Переделано**: ссылки на форк, пункт «Основано на» |
+| О программе | 270 (0,5%) | 1 | `filelist/ui/page/about/` | **Переделано**: ссылки на форк, пункт «Основано на» |
 | Контрольные суммы | 210 (0,4%) | 0 | `fileproperties/checksum/` | **Оставить** |
 | Hidden API | 80 (0,1%) | 0 | `hiddenapi/`, `jni/hiddenapi.c` | **Оставить** — нужен `compat/` |
 | «Сохранить как» | 46 (0,1%) | 0 | `viewer/saveas/` | **Оставить** |
-| Папки QQ, TIM, WeChat | ~40 (<0,1%) | 0 | `navigation/NavigationItems.kt`, входят в боковую панель | **Убрано 2026-11-28** вместе с `minSdk` 30 |
 | «Открыть в Termux» | ~200 (0,3%) | 0 | `terminal/Termux.kt`, «Рекомендации» в `settings/SettingsPage.kt` | **Переделано 2026-11-28** — только Termux, через `RUN_COMMAND`; Android Terminal Emulator (`TermHere`) убран — [decisions.md](decisions.md), «„Открыть в Termux“…» |
 | Samsung DeX, оконный режим | — | 0 | манифест: `resizeableActivity`, `touchscreen required=false` | **Оставить** |
 | Переводы (22) | — | 0 | `res/values-*` | **Оставить**; новые строки — сразу во все локали ([style.md](style.md), «Тексты») |
@@ -49,7 +48,7 @@
 
 - **Инфраструктура (15):** `kotlin-stdlib-jdk8`, `kotlinx-coroutines-android`, `kotlinx-coroutines-core`, `activity-ktx`, `appcompat`, `core-ktx`, `fragment-ktx`, `lifecycle-common-java8`, `lifecycle-livedata-ktx`, `lifecycle-process`, `lifecycle-runtime-ktx`, `lifecycle-viewmodel-ktx`, `recyclerview`, `material`, `foregroundcompat`.
 - **Ядро ФС (2):** `retrofile` (бэкпорт `java.nio.file`), `desugar_jdk_libs`.
-- **Другие экраны на Views (1):** `fastscroll` (текстовый редактор); `swiperefreshlayout` (поиск SMB) убран 2026-12-05 — поиск на Compose.
+- **Другие экраны на Views (1):** `fastscroll` (текстовый редактор).
 - **Локальные файлы (1):** `libselinux`.
 - **SMB (7):** `smbj` 0.11.5, `dcerpc`, `guava-android`, `listenablefuture` (заглушка от конфликта Guava с AndroidX), `jcifs-ng` (имена NetBIOS, поиск в сети; инициализируется при старте приложения), `slf4j-android`, BouncyCastle `bcprov`.
 - **Root и Shizuku (3):** `libsu:service`, Shizuku `api`, Shizuku `provider`.

@@ -1,45 +1,42 @@
 # Экраны и компоненты UI
 
-Перечень Activity, Fragment, диалогов, настроек, адаптеров, своих View и ресурсов разметки, по группам. Пакет везде — `me.zhanghai.android.files.<подпакет>`. Как устроены главный экран и боковая панель — [architecture.md](architecture.md); элементы на Compose — [compose.md](compose.md). Подсчёт — на 2026-11-15, обновлён после переноса главного экрана и «Свойств» на Compose (2026-11-21).
+Перечень Activity, Fragment, диалогов, настроек, адаптеров, своих View и ресурсов разметки — того, что ещё на Views. Пакет везде — `me.zhanghai.android.files.<подпакет>`. Главный экран, «Свойства», настройки, хранилища, формы серверов, «О программе» — на Compose (страницы `ui/page/`): как устроены — [architecture.md](architecture.md), элементы — [compose.md](compose.md).
 
 ## Сводка
 
 | Группа | Кол-во |
 |---|---|
-| Activity | 15 + база `AppActivity` (`AboutActivity` удалена 2026-11-28: «О программе» — страница стека мест; `StorageListActivity` и 6 Activity окон хранилищ — 2026-12-05: страницы `StorageListPage`, `StoragePage`, `AddStoragePage`; 5 Activity форм серверов — 2026-12-05: страницы `FtpServerPage`, `SftpServerPage`, `SmbServerPage`, `WebDavServerPage`, `LanSmbServerListPage`) |
-| Fragment полноэкранные | 5 (`SettingsFragment` удалён 2026-12-04: настройки — страница `SettingsPage` на Compose; `StorageListFragment` и 2 без UI, 5 фрагментов форм серверов — 2026-12-05) |
+| Activity | 16 + база `AppActivity` |
+| Fragment полноэкранные | 5 |
 | PreferenceFragment | 2 + база |
-| DialogFragment | 9 + 1 база (4 окна хранилищ удалены 2026-12-05) |
+| DialogFragment | 9 + 1 база |
 | Свои Preference | 8 |
-| Адаптеры | 2 + 4 базы в `ui/view/` |
-| Свои View и помощники в `ui/view/` | 33 + 5 на Compose в `ui/compose/` |
-| Разметка `res/` | layout 12, menu 2, XML настроек 1 |
-
-Объём: Kotlin в пакете приложения — ~59 тыс. строк; пакеты с экранами (`filelist`, `storage`, `fileproperties`, `viewer`, `settings`, `navigation`, `ftpserver`, `about`) — ~17,5 тыс. вместе с ViewModel и моделями; `ui/` — ~4,3 тыс.; `layout`, `menu`, `xml` — ~4,6 тыс.
+| Адаптеры | 2 + 4 базы в `ui/view/` (3 не используются) |
+| Свои View и помощники в `ui/view/` | 18 файлов (5 не используются) |
+| Разметка `res/` | layout 12, menu 2, xml 3 (из них настроек 1) |
 
 ## Activity
 
-Все наследуют `app/AppActivity` (`AppCompatActivity`). Объявлены в `AndroidManifest.xml`.
+Все наследуют `app/AppActivity` (`AppCompatActivity`). Объявлены в `AndroidManifest.xml`; что принимают — [architecture.md](architecture.md), «Точки входа».
 
-### Экраны (7)
+### Экраны (8)
 
 Тема `Theme.MaterialFiles.Material3`, у просмотра картинок — `.Immersive`.
 
-| Activity | Пакет | Fragment внутри | Откуда открывается |
+| Activity | Пакет | Внутри | Откуда открывается |
 |---|---|---|---|
-| `FileListActivity` | `filelist` | нет: `setContent { FileListRoot }`, Compose целиком | лаунчер; открытие папок и архивов; выбор файла для других приложений (`GET_CONTENT`, `OPEN_DOCUMENT`, `CREATE_DOCUMENT`); ярлыки |
+| `FileListActivity` | `filelist` | Compose: `FileListRoot` | лаунчер; «Открыть в новом окне»; выбор файла и папки внутри приложения |
+| `SeparateFileListActivity` | `filelist` | как у `FileListActivity` (наследник) | папки, архивы и ссылки на серверы из других приложений; системный выбор файла; ярлыки папок и «Загрузки» |
 | `TextEditorActivity` | `viewer.text` | `TextEditorFragment` | `VIEW` для `text/*`, JSON, XML и др. |
 | `ImageViewerActivity` | `viewer.image` | `ImageViewerFragment` | `VIEW` для `image/*` |
-| `SettingsActivity` | `settings` | нет: прозрачная, `setContent` — стек со страницей `SettingsPage` в `MftlrsPageContainer` | `APPLICATION_PREFERENCES`; в приложении настройки — страница стека мест, без этой Activity |
+| `SettingsActivity` | `settings` | прозрачная, Compose: стек со страницей `SettingsPage` | только `APPLICATION_PREFERENCES`; в приложении настройки — страница стека мест |
 | `StandardDirectoryListActivity` | `settings` | `StandardDirectoryListFragment` | настройки |
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
-| `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | меню; долгое нажатие на плитку в шторке |
-
-Формы серверов (FTP, SFTP, SMB, WebDAV) и поиск SMB в сети — страницы на Compose с 2026-12-05 ([compose.md](compose.md)).
+| `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | панель мест; долгое нажатие на плитку в шторке |
 
 ### Хосты диалогов (5)
 
-Прозрачная тема `.Translucent`: Activity только показывает один `DialogFragment`. Нужны, чтобы диалог можно было открыть из уведомления, из фонового сервиса или из другой Activity. Окна хранилищ (добавить, изменить память, папку SAF, ярлык Android/data) удалены 2026-12-05 — страницы `AddStoragePage`, `StoragePage`.
+Прозрачная тема `.Translucent`: Activity только показывает один `DialogFragment` — чтобы диалог можно было открыть из уведомления, фонового сервиса или другой Activity.
 
 | Activity | Пакет | Диалог |
 |---|---|---|
@@ -57,7 +54,7 @@
 |---|---|---|
 | `OpenFileActivity` | `fileaction` | открывает файл из ярлыка (`intent.action.OPEN_FILE`) |
 | `EditFileActivity` | `fileaction` | передаёт файл внешнему редактору (`createEditIntent`) |
-| `SaveAsActivity` | `viewer.saveas` | «Сохранить как» для `VIEW`/`SEND` от других приложений: запускает выбор места через `FileListActivity.CreateFileContract` |
+| `SaveAsActivity` | `viewer.saveas` | «Сохранить как» для `VIEW`/`SEND` от других приложений: выбор места через `FileListActivity.CreateFileContract` |
 
 ## Fragment
 
@@ -75,7 +72,7 @@
 
 ### Настройки — PreferenceFragment (2)
 
-Наследуют `ui/view/PreferenceFragmentCompat` (над `preferencex` от takisoft). Сами настройки — страница `SettingsPage` на Compose ([compose.md](compose.md)).
+Наследуют `ui/view/PreferenceFragmentCompat` (над `preferencex` от takisoft).
 
 | Fragment | Пакет | XML |
 |---|---|---|
@@ -84,7 +81,7 @@
 
 ## Диалоги — DialogFragment (9)
 
-Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`. Диалоги главного экрана, «Свойства» и их окна — страницы на Compose (`ui/page/`, [compose.md](compose.md)).
+Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`.
 
 ### Файлы — `fileaction` (1)
 
@@ -104,7 +101,7 @@
 
 ### Закладки (1)
 
-Вызывается через свою Activity-хост. Окна хранилищ — страницы на Compose с 2026-12-05.
+Вызывается через свою Activity-хост (из списка закладок и панели мест).
 
 | Диалог | Пакет | Layout |
 |---|---|---|
@@ -122,31 +119,29 @@
 
 | Диалог | Пакет | Где |
 |---|---|---|
-| `MaterialListPreferenceDialogFragmentCompat` | `ui` | диалог выбора у `ListPreference`; после перевода настроек на Compose (2026-12-04) `ListPreference` нет ни на одном экране |
+| `MaterialListPreferenceDialogFragmentCompat` | `ui.view` | диалог выбора у `ListPreference` (из `PreferenceFragmentCompat`); `ListPreference` нет ни на одном экране — не используется |
 
 ### Абстрактные базы (2)
 
 | Класс | Пакет | Наследники |
 |---|---|---|
-| `MaterialPreferenceDialogFragmentCompat` | `ui` | `MaterialListPreferenceDialogFragmentCompat` |
-| `PreferenceFragmentCompat` | `ui` | 2 PreferenceFragment |
+| `MaterialPreferenceDialogFragmentCompat` | `ui.view` | `MaterialListPreferenceDialogFragmentCompat` |
+| `PreferenceFragmentCompat` | `ui.view` | 2 PreferenceFragment |
 
 ## Свои Preference (8)
 
-Элементы экранов на `androidx.preference` (остался экран FTP-сервера), наследуют `androidx.preference.Preference` и его подклассы. Preference главных настроек удалены 2026-12-04 вместе с `res/xml/settings.xml`.
+Наследуют `androidx.preference.Preference` и его подклассы; все — на экране FTP-сервера (`xml/ftp_server.xml`).
 
 | Пакет | Классы |
 |---|---|
 | `settings` (4) | `PathPreference` (база `FtpServerHomeDirectoryPreference`), `PasswordPreference`, `NonNegativeIntegerPreference`, `DefaultIfEmptyEditTextPreference` |
 | `ftpserver` (4) | `FtpServerStatePreference`, `FtpServerUrlPreference`, `FtpServerHomeDirectoryPreference`, `FtpServerAddTilePreference` |
 
-`simplemenu-preference` (rikka) больше нигде не используется — осталась только зависимость в `app/build.gradle`.
+`simplemenu-preference` (rikka) в коде не используется — осталась только зависимость в `app/build.gradle`.
 
 ## Адаптеры
 
 ### Экранные (2)
-
-Список файлов, боковая панель, списки «Свойств», хранилищ и найденных SMB-серверов — на Compose, адаптеров у них нет.
 
 | Адаптер | Пакет | База | Где |
 |---|---|---|---|
@@ -155,21 +150,21 @@
 
 ### Базы в `ui/view/` (4)
 
-`SimpleAdapter`, `ListAdapter`, `StaticAdapter`, `ViewPagerAdapter`; к ним — `ListDiffer`. `UnfilteredArrayAdapter` (выпадающие списки форм серверов) удалён 2026-12-05.
+`SimpleAdapter` — база обоих адаптеров. Не используются: `ListAdapter` (с `ListDiffer`), `StaticAdapter`, `ViewPagerAdapter`.
 
 ## Свои View и помощники UI
 
-Почти всё — в `ui/view/`; главный экран и «Свойства» своих View не используют.
+Все — в `ui/view/`.
 
-| Назначение | Классы в `ui/view/` |
-|---|---|
-| Панели и прокрутка других экранов | `CoordinatorAppBarLayout`, `FitsSystemWindowsAppBarLayout`, `CoordinatorScrollingFrameLayout`, `CoordinatorScrollingLinearLayout`, `ScrollingViewOnApplyWindowInsetsListener` |
-| Fast scroll | `ThemedFastScroller` (текстовый редактор) |
-| Элементы списка | `CheckableFrameLayout`, `CheckableForegroundLinearLayout`, `AspectRatioImageView`, `DisabledAlphaImageView`, `AutoGoneTextView` |
-| Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` (диалог закладок), `ScrollingChildEditText`, `FixLayoutSearchView`, `AllowSoftInputHackAlertDialogCustomView` |
-| Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `ViewPagerTransformers` |
+| Назначение | Используются | Не используются |
+|---|---|---|
+| Панели и прокрутка | `CoordinatorAppBarLayout` (на базе `FitsSystemWindowsAppBarLayout`), `CoordinatorScrollingFrameLayout` — разметка закладок, стандартных папок, FTP, текстового редактора; `ScrollingViewOnApplyWindowInsetsListener` — закладки | `CoordinatorScrollingLinearLayout` |
+| Fast scroll | `ThemedFastScroller` — текстовый редактор | |
+| Элементы списка | `DisabledAlphaImageView` (на базе `AspectRatioImageView`) — окно конфликта | `CheckableFrameLayout`, `CheckableForegroundLinearLayout`, `AutoGoneTextView` |
+| Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` — диалог закладки; `ScrollingChildEditText` — текстовый редактор; `AllowSoftInputHackAlertDialogCustomView` — пароль архива | `FixLayoutSearchView` |
+| Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `DepthPageTransformer` (`ViewPagerTransformers.kt`) — просмотр картинок | `ZoomOutPageTransformer` |
 
-Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание в списке закладок; у хранилищ — свой `ui/compose/MftlrsReorder.kt`), `subsampling-scale-image-view` и PhotoView (картинки), `preferencex`, `simplemenu-preference`, `insetter` (`swiperefreshlayout` убран 2026-12-05 вместе с поиском SMB на Views). `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
+Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание в закладках), `subsampling-scale-image-view` и PhotoView (картинки), `systemuihelper`, `insetter`, `preferencex`. `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
 
 ## Прочий UI вне экранов
 
@@ -184,6 +179,6 @@
 
 | Папка | Кол-во | Что |
 |---|---|---|
-| `res/layout/` | 12 | экраны, диалоги, элементы списков; у главного экрана, «Свойств», настроек, страниц хранилищ и форм серверов разметки нет |
-| `res/menu/` | 2 | `text_editor`, `image_viewer`; меню главного экрана — на Compose |
-| `res/xml/` | 1 настроек | `ftp_server.xml`; ещё `shortcuts.xml`, `netework_security_config.xml` |
+| `res/layout/` | 12 | экраны, диалоги и элементы списков на Views; `switch_preference_compat_widget_material3` — виджет переключателя для стиля Preference |
+| `res/menu/` | 2 | `text_editor`, `image_viewer` |
+| `res/xml/` | 3 | `ftp_server.xml` (настройки), `shortcuts.xml`, `netework_security_config.xml` |
