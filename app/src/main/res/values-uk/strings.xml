@@ -67,6 +67,8 @@
     <string name="merge">Об\'єднати</string>
     <string name="none">Жодного</string>
     <string name="places_panel">Панель місць</string>
+    <string name="settings_folder_swipe_title">Гортання папок свайпом</string>
+    <string name="settings_folder_swipe_summary">Свайп убік по списку — до сусідньої частини шляху; під час зміни папки екран зсувається</string>
     <string name="paste">Вставити</string>
     <string name="refresh">Оновити</string>
     <string name="reload">Перезавантажити</string>

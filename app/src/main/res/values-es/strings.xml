@@ -65,6 +65,8 @@
     <string name="merge">Combinar</string>
     <string name="none">Ninguno</string>
     <string name="places_panel">Panel de lugares</string>
+    <string name="settings_folder_swipe_title">Cambiar de carpeta deslizando</string>
+    <string name="settings_folder_swipe_summary">Desliza de lado sobre la lista para moverte por la ruta; al cambiar de carpeta la pantalla se desplaza</string>
     <string name="paste">Pegar</string>
     <string name="refresh">Actualizar</string>
     <string name="reload">Recargar</string>

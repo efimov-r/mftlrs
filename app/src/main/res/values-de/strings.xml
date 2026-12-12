@@ -65,6 +65,8 @@
     <string name="merge">Zusammenführen</string>
     <string name="none">Nichts</string>
     <string name="places_panel">Ortsleiste</string>
+    <string name="settings_folder_swipe_title">Ordner per Wischen wechseln</string>
+    <string name="settings_folder_swipe_summary">Seitlich über die Liste wischen, um sich entlang des Pfads zu bewegen; beim Ordnerwechsel gleitet der Bildschirm</string>
     <string name="paste">Einfügen</string>
     <string name="refresh">Aktualisieren</string>
     <string name="reload">Neu laden</string>

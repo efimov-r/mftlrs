@@ -36,10 +36,13 @@ import java.io.IOException
  * The files of the directory, read at once, on [reloads] and when the directory changes. Changes
  * while the screen isn't shown ([isShown] is false) are only noted, and the directory is read
  * again once it's shown. A new read interrupts the unfinished one. Was FileListLiveData.
+ * cachedFiles — список папки из кэша крошек: сразу как прочитанный, первое чтение — без «Загрузки» (список уже на
+ * экране, индикатор обновления не нужен)
  */
 fun Path.directoryFiles(
     isShown: StateFlow<Boolean>,
-    reloads: Flow<Unit>
+    reloads: Flow<Unit>,
+    cachedFiles: List<FileItem>? = null,
 ): Flow<Stateful<List<FileItem>>> =
     channelFlow {
         val loads = Channel<Unit>(Channel.CONFLATED)
@@ -64,9 +67,11 @@ fun Path.directoryFiles(
             }
         }
 
-        var files: List<FileItem>? = null
+        var files: List<FileItem>? = cachedFiles
+        var isSilentLoad = cachedFiles != null
+        if (cachedFiles != null) send(Success(cachedFiles))
         loads.receiveAsFlow().collectLatest {
-            send(Loading(files))
+            if (isSilentLoad) isSilentLoad = false else send(Loading(files))
             val stateful: Stateful<List<FileItem>> = try {
                 Success(runInterruptible(Dispatchers.IO) { readDirectory(this@directoryFiles) })
             } catch (e: CancellationException) {

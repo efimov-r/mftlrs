@@ -193,6 +193,13 @@ object Settings {
             OpenApkDefaultAction::class.java
         )
 
+    // Листание папок свайпом по крошкам: со сдвигом экрана и кэшем списков крошек. Выключено — всё как без него
+    val FILE_LIST_FOLDER_SWIPE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_folder_swipe,
+            R.bool.pref_default_value_file_list_folder_swipe
+        )
+
     val READ_REMOTE_FILES_FOR_THUMBNAIL: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_read_remote_files_for_thumbnail,

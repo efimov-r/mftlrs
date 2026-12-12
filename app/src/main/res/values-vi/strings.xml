@@ -65,6 +65,8 @@
     <string name="merge">Hợp nhất</string>
     <string name="none">Không có</string>
     <string name="places_panel">Bảng vị trí</string>
+    <string name="settings_folder_swipe_title">Vuốt để chuyển thư mục</string>
+    <string name="settings_folder_swipe_summary">Vuốt ngang trên danh sách để di chuyển theo đường dẫn; khi đổi thư mục, màn hình sẽ trượt</string>
     <string name="paste">Dán</string>
     <string name="refresh">Làm mới</string>
     <string name="reload">Tải lại</string>

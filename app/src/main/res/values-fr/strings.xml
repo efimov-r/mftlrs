@@ -67,6 +67,8 @@
     <string name="merge">Fusionner</string>
     <string name="none">Aucun</string>
     <string name="places_panel">Panneau des emplacements</string>
+    <string name="settings_folder_swipe_title">Changer de dossier par balayage</string>
+    <string name="settings_folder_swipe_summary">Balayez la liste sur le côté pour vous déplacer dans le chemin ; au changement de dossier, l’écran glisse</string>
     <string name="paste">Coller</string>
     <string name="refresh">Rafraîchir</string>
     <string name="reload">Recharger</string>

@@ -134,6 +134,7 @@ internal data object SettingsPage : MftlrsPage {
         val isReadRemoteFilesForThumbnail by Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.observeAsState(
             Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.valueCompat
         )
+        val isFolderSwipe by Settings.FILE_LIST_FOLDER_SWIPE.observeAsState(Settings.FILE_LIST_FOLDER_SWIPE.valueCompat)
         val rootBackActionNarrow by Settings.ROOT_BACK_ACTION_NARROW.observeAsState(
             Settings.ROOT_BACK_ACTION_NARROW.valueCompat
         )
@@ -179,6 +180,7 @@ internal data object SettingsPage : MftlrsPage {
             archiveEncodingText = remember(archiveEncoding) { Encodings.displayName(archiveEncoding) },
             openApkDefaultAction = openApkDefaultAction,
             isReadRemoteFilesForThumbnail = isReadRemoteFilesForThumbnail,
+            isFolderSwipe = isFolderSwipe,
             rootBackActionNarrow = rootBackActionNarrow,
             rootBackActionWide = rootBackActionWide,
         )
@@ -229,6 +231,7 @@ internal data object SettingsPage : MftlrsPage {
                     is SettingsAction.SetOpenApkDefaultAction -> Settings.OPEN_APK_DEFAULT_ACTION.putValue(action.action)
                     is SettingsAction.SetReadRemoteFilesForThumbnail ->
                         Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.putValue(action.isEnabled)
+                    is SettingsAction.SetFolderSwipe -> Settings.FILE_LIST_FOLDER_SWIPE.putValue(action.isEnabled)
                     is SettingsAction.SetRootBackAction -> if (action.isWide) {
                         Settings.ROOT_BACK_ACTION_WIDE.putValue(action.action)
                     } else {
@@ -265,6 +268,7 @@ internal data class SettingsUiState(
     val archiveEncodingText: String,
     val openApkDefaultAction: OpenApkDefaultAction,
     val isReadRemoteFilesForThumbnail: Boolean,
+    val isFolderSwipe: Boolean,
     val rootBackActionNarrow: RootBackAction,
     val rootBackActionWide: RootBackAction,
 )
@@ -283,6 +287,7 @@ internal sealed interface SettingsAction {
     data object OpenArchiveEncoding : SettingsAction
     data class SetOpenApkDefaultAction(val action: OpenApkDefaultAction) : SettingsAction
     data class SetReadRemoteFilesForThumbnail(val isEnabled: Boolean) : SettingsAction
+    data class SetFolderSwipe(val isEnabled: Boolean) : SettingsAction
     data class SetRootBackAction(val isWide: Boolean, val action: RootBackAction) : SettingsAction
 }
 
@@ -344,6 +349,12 @@ private fun SettingsPageContent(
             selected = state.fileNameEllipsize,
             label = { ellipsizeLabels[it.ordinal] },
             onSelect = { onAction(SettingsAction.SetFileNameEllipsize(it)) },
+        )
+        MftlrsSwitchRow(
+            text = stringResource(R.string.settings_folder_swipe_title),
+            isChecked = state.isFolderSwipe,
+            supportingText = stringResource(R.string.settings_folder_swipe_summary),
+            onCheckedChange = { onAction(SettingsAction.SetFolderSwipe(it)) },
         )
 
         MftlrsGroupHeader(stringResource(R.string.settings_behavior_title))
@@ -463,6 +474,7 @@ private val PREVIEW_STATE = SettingsUiState(
     archiveEncodingText = "UTF-8",
     openApkDefaultAction = OpenApkDefaultAction.ASK,
     isReadRemoteFilesForThumbnail = true,
+    isFolderSwipe = false,
     rootBackActionNarrow = RootBackAction.ASK,
     rootBackActionWide = RootBackAction.ASK,
 )

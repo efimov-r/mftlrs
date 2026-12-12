@@ -65,6 +65,8 @@
     <string name="merge">Обединаване</string>
     <string name="none">Няма</string>
     <string name="places_panel">Панел с места</string>
+    <string name="settings_folder_swipe_title">Прелистване на папки с плъзгане</string>
+    <string name="settings_folder_swipe_summary">Плъзгане встрани по списъка — преход по пътеката; при смяна на папка екранът се измества</string>
     <string name="paste">Поставяне</string>
     <string name="refresh">Презареждане</string>
     <string name="reload">Презареждане</string>

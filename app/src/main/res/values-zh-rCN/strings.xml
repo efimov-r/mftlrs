@@ -65,6 +65,8 @@
     <string name="merge">合并</string>
     <string name="none">无</string>
     <string name="places_panel">位置面板</string>
+    <string name="settings_folder_swipe_title">滑动切换文件夹</string>
+    <string name="settings_folder_swipe_summary">在列表上横向滑动可沿路径移动；切换文件夹时屏幕会滑动</string>
     <string name="paste">粘贴</string>
     <string name="refresh">刷新</string>
     <string name="reload">重新加载</string>

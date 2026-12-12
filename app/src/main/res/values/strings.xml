@@ -68,6 +68,8 @@
     <string name="merge">Merge</string>
     <string name="none">None</string>
     <string name="places_panel">Places panel</string>
+    <string name="settings_folder_swipe_title">Swipe between folders</string>
+    <string name="settings_folder_swipe_summary">Swipe sideways across the list to move along the breadcrumbs; switching folders slides the screen</string>
     <string name="paste">Paste</string>
     <string name="refresh">Refresh</string>
     <string name="reload">Reload</string>

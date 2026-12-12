@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -350,11 +351,38 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         restoredSearch = null
                         path.searchFiles(searchState.query, fileListReloads, cachedFiles)
                     } else {
-                        path.directoryFiles(isFileListShown, fileListReloads)
+                        val cachedFiles = cachedFileList(path)
+                        isCachedFileListPending = cachedFiles != null
+                        path.directoryFiles(isFileListShown, fileListReloads, cachedFiles)
+                            .onEach { if (it is Success) cacheFileList(path, it.value) }
                     }
                 }
                 .collect { _fileList.value = it }
         }
+    }
+
+    // Кэш списков папок крошек — при настройке «Листание папок свайпом»: папка крошки открывается сразу со списком
+    // (сдвиг экрана, FileListFolderTransition) и перечитывается в фоне. Только папки ряда крошек, без поиска; настройка
+    // выключена — кэша нет
+    private val fileListCache = mutableMapOf<Path, List<FileItem>>()
+    private var isCachedFileListPending = false // первый Success новой папки — из кэша: прокрутка — её, а не прежней
+
+    private val isFolderSwipe: Boolean
+        get() = Settings.FILE_LIST_FOLDER_SWIPE.valueCompat
+
+    fun hasCachedFileList(path: Path): Boolean = isFolderSwipe && path in fileListCache
+
+    private fun cachedFileList(path: Path): List<FileItem>? {
+        if (!isFolderSwipe) {
+            fileListCache.clear()
+            return null
+        }
+        fileListCache.keys.retainAll(trailLiveData.valueCompat.trail.toSet())
+        return fileListCache[path]
+    }
+
+    private fun cacheFileList(path: Path, files: List<FileItem>) {
+        if (isFolderSwipe && path in trailLiveData.valueCompat.trail) fileListCache[path] = files
     }
 
     fun reload() {
@@ -855,7 +883,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _uiState.update {
             it.copy(
                 content = it.content.withStatus(stateful, isSearching, isRefreshHeld)
-                    .copy(isStorageAccessMissing = isStorageAccessMissing),
+                    .copy(isStorageAccessMissing = isStorageAccessMissing, directory = currentPath),
             )
         }
         if (files != null) {
@@ -866,7 +894,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _events.trySend(FileListEvent.ScrollTo(ScrollPosition(0, 0)))
         }
         if (stateful is Success) {
-            (pendingState as? ScrollPosition)?.let { _events.trySend(FileListEvent.ScrollTo(it)) }
+            // Список из кэша — без пустого «Загрузка…», сброса прокрутки не было: у папки без своей прокрутки — с начала
+            val defaultPosition = if (isCachedFileListPending) ScrollPosition(0, 0) else null
+            isCachedFileListPending = false
+            ((pendingState as? ScrollPosition) ?: defaultPosition)?.let { _events.trySend(FileListEvent.ScrollTo(it)) }
             revealPendingPath()
         }
     }
@@ -1692,6 +1723,7 @@ internal data class FileListUiState(
         val highlightedPath: Path? = null, // briefly highlighted after "go to target" of a link
         // Папка в общей памяти, SD или USB, а «Доступа ко всем файлам» нет: вместо списка — «Нет доступа к файлам»
         val isStorageAccessMissing: Boolean = false,
+        val directory: Path? = null, // чей список: смена — сдвиг экрана (FileListFolderTransition)
     )
 
     data class TopBar(

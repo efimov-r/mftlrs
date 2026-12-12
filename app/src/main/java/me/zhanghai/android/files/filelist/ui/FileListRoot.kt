@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -24,13 +25,17 @@ import androidx.core.graphics.Insets
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.compose.MftlrsContextMenuHost
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
 import me.zhanghai.android.files.ui.page.MftlrsRootPageContainer
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageAnchor
+import me.zhanghai.android.files.util.valueCompat
 
 // Экран для страниц окон главного экрана (filelist/ui/page/): не через viewModel() — у записи стека своё хранилище
 // ViewModel, в нём был бы новый FileListViewModel. Колбэки в поля страницы не положить: она Parcelable
@@ -109,8 +114,25 @@ private fun FileListRootContent(
     )
     // Вверх по крошкам или к прыжку («Перейти к…», цель ссылки, папка из поиска) — TrailData. Пришли в память из Root —
     // из её корня тоже вверх, крошки снова Root
+    // Листание папок свайпом (настройка): сдвиг экрана при смене папки — FileListFolderTransition
+    val isFolderSwipe by Settings.FILE_LIST_FOLDER_SWIPE.observeAsState(Settings.FILE_LIST_FOLDER_SWIPE.valueCompat)
+    val folderTransition = rememberFolderTransitionState()
     BackHandler(enabled = breadcrumbData?.canNavigateBack == true) {
+        if (isFolderSwipe) folderTransition.expectShift(direction = -1)
         viewModel.navigateBack()
+    }
+    // Открытие папки или архива из списка — короткий сдвиг вглубь; открылось не оно (файл, окно APK) — сдвига нет
+    val fileItemListener: FileItemListener = remember(viewModel, folderTransition, isFolderSwipe) {
+        if (!isFolderSwipe) {
+            viewModel
+        } else {
+            object : FileItemListener by viewModel {
+                override fun openFile(file: FileItem) {
+                    if (file.isListable) folderTransition.expectShift(direction = 1)
+                    viewModel.openFile(file)
+                }
+            }
+        }
     }
     BackHandler(enabled = state.topBar.isSearchExpanded) { viewModel.collapseSearch() }
     // Постоянный режим выбора (несколько файлов для другого приложения) «Назад» не закрывает: обычный «Назад», отметки
@@ -172,7 +194,19 @@ private fun FileListRootContent(
                 breadcrumbs = {
                     FileListBreadcrumbs(
                         data = breadcrumbData,
-                        onNavigate = { viewModel.navigateTo(it) },
+                        // Крошка со списком в кэше — полный сдвиг, правее текущей — справа; нет в кэше — прыжок
+                        onNavigate = { path ->
+                            val data = breadcrumbData
+                            val index = data?.paths?.indexOf(path) ?: -1
+                            if (isFolderSwipe && data != null && index != -1 && index != data.selectedIndex &&
+                                viewModel.hasCachedFileList(path)) {
+                                val direction = if (index > data.selectedIndex) 1 else -1
+                                val outgoing = FolderTransitionOutgoing(state.content, gridState.scrollPosition)
+                                folderTransition.slide(direction, outgoing) { viewModel.navigateTo(path) }
+                            } else {
+                                viewModel.navigateTo(path)
+                            }
+                        },
                         onCopyPath = { viewModel.copyPathToClipboard(it) },
                         onOpenInNewTask = onOpenInNewTask,
                         onShowProperties = { viewModel.showPropertiesDialog(it) },
@@ -180,14 +214,21 @@ private fun FileListRootContent(
                     )
                 },
                 content = { bottomInset ->
-                    FileListContent(
-                        state = state.content,
+                    FileListFolderTransition(
+                        state = folderTransition,
+                        content = state.content,
                         gridState = gridState,
-                        listener = viewModel,
-                        bottomInset = bottomInset,
-                        onRefresh = { viewModel.refresh() },
-                        onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
-                    )
+                        isEnabled = isFolderSwipe,
+                    ) { content, listGridState ->
+                        FileListContent(
+                            state = content,
+                            gridState = listGridState,
+                            listener = fileItemListener,
+                            bottomInset = bottomInset,
+                            onRefresh = { viewModel.refresh() },
+                            onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
+                        )
+                    }
                 },
                 bottomBar = {
                     FileListBottomBar(

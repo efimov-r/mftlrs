@@ -65,6 +65,8 @@
     <string name="merge">Samenvoegen</string>
     <string name="none">Geen</string>
     <string name="places_panel">Plaatsenpaneel</string>
+    <string name="settings_folder_swipe_title">Van map wisselen met vegen</string>
+    <string name="settings_folder_swipe_summary">Veeg opzij over de lijst om langs het pad te gaan; bij het wisselen van map schuift het scherm</string>
     <string name="paste">Plakken</string>
     <string name="refresh">Verversen</string>
     <string name="reload">Herladen</string>

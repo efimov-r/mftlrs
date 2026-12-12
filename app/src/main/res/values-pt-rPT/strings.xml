@@ -67,6 +67,8 @@
     <string name="merge">Juntar</string>
     <string name="none">Nenhum</string>
     <string name="places_panel">Painel de locais</string>
+    <string name="settings_folder_swipe_title">Mudar de pasta deslizando</string>
+    <string name="settings_folder_swipe_summary">Deslize para o lado na lista para percorrer o caminho; ao mudar de pasta, o ecrã desliza</string>
     <string name="paste">Colar</string>
     <string name="refresh">Recarregar</string>
     <string name="reload">Recarregar</string>

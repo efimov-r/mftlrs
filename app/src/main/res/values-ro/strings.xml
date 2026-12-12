@@ -65,6 +65,8 @@
     <string name="merge">Îmbinare</string>
     <string name="none">Niciunul</string>
     <string name="places_panel">Panoul de locații</string>
+    <string name="settings_folder_swipe_title">Schimbarea folderului prin glisare</string>
+    <string name="settings_folder_swipe_summary">Glisați lateral pe listă pentru a vă deplasa pe cale; la schimbarea folderului ecranul alunecă</string>
     <string name="paste">Lipește</string>
     <string name="refresh">Reîmprospătare</string>
     <string name="reload">Reîncarcă</string>

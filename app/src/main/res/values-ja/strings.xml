@@ -65,6 +65,8 @@
     <string name="merge">マージ</string>
     <string name="none">なし</string>
     <string name="places_panel">場所パネル</string>
+    <string name="settings_folder_swipe_title">スワイプでフォルダを切り替え</string>
+    <string name="settings_folder_swipe_summary">リストを横にスワイプするとパスに沿って移動します。フォルダを切り替えると画面がスライドします</string>
     <string name="paste">貼り付け</string>
     <string name="refresh">更新</string>
     <string name="reload">再読み込み</string>

@@ -65,6 +65,8 @@
     <string name="merge">Sloučit</string>
     <string name="none">Nic</string>
     <string name="places_panel">Panel míst</string>
+    <string name="settings_folder_swipe_title">Listování složkami přejetím</string>
+    <string name="settings_folder_swipe_summary">Přejetím do strany po seznamu se přesunete po cestě; při změně složky se obrazovka posune</string>
     <string name="paste">Vložit</string>
     <string name="refresh">Obnovit</string>
     <string name="reload">Obnovit</string>

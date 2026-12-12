@@ -65,6 +65,8 @@
     <string name="merge">Συγχώνευση</string>
     <string name="none">Χωρίς</string>
     <string name="places_panel">Πλαίσιο τοποθεσιών</string>
+    <string name="settings_folder_swipe_title">Εναλλαγή φακέλων με σάρωση</string>
+    <string name="settings_folder_swipe_summary">Σαρώστε πλάγια στη λίστα για να κινηθείτε στη διαδρομή· με την αλλαγή φακέλου η οθόνη ολισθαίνει</string>
     <string name="paste">Επικόλληση</string>
     <string name="refresh">Ανανέωση</string>
     <string name="reload">Επαναφόρτωση</string>

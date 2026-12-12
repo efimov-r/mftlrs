@@ -65,6 +65,8 @@
     <string name="merge">合併</string>
     <string name="none">無</string>
     <string name="places_panel">位置面板</string>
+    <string name="settings_folder_swipe_title">滑動切換資料夾</string>
+    <string name="settings_folder_swipe_summary">在清單上橫向滑動可沿路徑移動；切換資料夾時畫面會滑動</string>
     <string name="paste">貼上</string>
     <string name="refresh">更新</string>
     <string name="reload">重新載入</string>

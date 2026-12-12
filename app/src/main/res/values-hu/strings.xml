@@ -65,6 +65,8 @@
     <string name="merge">Egyesítés</string>
     <string name="none">Nincs</string>
     <string name="places_panel">Helyek panel</string>
+    <string name="settings_folder_swipe_title">Mappaváltás húzással</string>
+    <string name="settings_folder_swipe_summary">Oldalirányú húzás a listán: mozgás az útvonalon; mappaváltáskor a képernyő elcsúszik</string>
     <string name="paste">Beillesztés</string>
     <string name="refresh">Frissítés</string>
     <string name="reload">Újratöltés</string>

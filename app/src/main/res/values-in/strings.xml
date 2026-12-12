@@ -65,6 +65,8 @@
     <string name="merge">Gabung</string>
     <string name="none">Tidak ada</string>
     <string name="places_panel">Panel tempat</string>
+    <string name="settings_folder_swipe_title">Geser untuk berpindah folder</string>
+    <string name="settings_folder_swipe_summary">Geser ke samping pada daftar untuk berpindah di sepanjang jalur; saat berganti folder layar bergeser</string>
     <string name="paste">Tempel</string>
     <string name="refresh">Segarkan</string>
     <string name="reload">Muat ulang</string>
