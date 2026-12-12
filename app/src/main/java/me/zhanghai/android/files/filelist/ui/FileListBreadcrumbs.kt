@@ -6,15 +6,21 @@
 package me.zhanghai.android.files.filelist.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -25,20 +31,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import java8.nio.file.Path
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
@@ -49,6 +58,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
 import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
 import me.zhanghai.android.files.ui.compose.mftlrsPressFade
 import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
+import kotlin.math.roundToInt
 
 // Хлебные крошки главного экрана — перенос BreadcrumbLayout и menu/file_list_breadcrumb.xml
 
@@ -58,6 +68,7 @@ private val ITEM_PADDING_START = 12.dp
 private val ICON_SIZE = 20.dp // значок хранилища первой крошки: по высоте с текстом 14 sp
 private val BADGE_SIZE = 16.dp // значок ссылки или архива перед именем — как бейдж ссылки в списке
 private val BADGE_PADDING_END = 4.dp
+private const val SELECTION_MOVE_MILLIS = 250 // полоска и цвет текущей крошки переходят к новой
 
 @Composable
 internal fun FileListBreadcrumbs(
@@ -72,10 +83,32 @@ internal fun FileListBreadcrumbs(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var isFirstScroll by remember { mutableStateOf(true) }
+    val underlineWidths = remember { mutableStateMapOf<Path, Int>() } // ширина полоски крошки, px
+    var underlineMove by remember { mutableFloatStateOf(1f) } // 0 — полоска у прежней крошки, 1 — у текущей
+    var underlineFrom by remember { mutableStateOf<Path?>(null) }
+    var underlineTo by remember { mutableStateOf<Path?>(null) } // крошка, к которой едет полоска; null — текущая
+    val paths = data?.paths
+    val selectedPath = data?.let { it.paths[it.selectedIndex] }
 
-    // Выбранная крошка — к левому краю; первый раз без анимации, дальше плавно, как в BreadcrumbLayout
-    LaunchedEffect(data) {
-        if (data == null) return@LaunchedEffect
+    // Ключ — ряд и текущая крошка, не data: та приходит заново и без перехода (проверка ссылок в фоне), перезапуск
+    // оборвал бы переезд и поставил полоску на место рывком
+    LaunchedEffect(paths, selectedPath) {
+        if (data == null || paths == null || selectedPath == null) return@LaunchedEffect
+        underlineWidths.keys.retainAll(paths.toSet())
+
+        // Полоска переезжает, только если прежняя крошка осталась в ряду: вглубь, вверх, тап по крошке. Ряд сменился
+        // целиком (место, «Перейти к…», поиск) — сразу на месте, иначе пролетела бы через весь экран. Откуда, куда и
+        // доля — подряд, без приостановки: иначе кадр с новой «откуда» и старой долей 1 — полоска мелькнула бы у цели
+        val previous = underlineTo
+        val isAlongRow = previous != null && previous != selectedPath && previous in paths
+        underlineFrom = if (isAlongRow) previous else null
+        underlineTo = selectedPath
+        underlineMove = if (isAlongRow) 0f else 1f
+        if (isAlongRow) {
+            launch { animate(0f, 1f, animationSpec = tween(SELECTION_MOVE_MILLIS)) { value, _ -> underlineMove = value } }
+        }
+
+        // Выбранная крошка — к левому краю; первый раз без анимации, дальше плавно, как в BreadcrumbLayout
         if (isFirstScroll) {
             listState.scrollToItem(data.selectedIndex)
         } else {
@@ -84,54 +117,110 @@ internal fun FileListBreadcrumbs(
         isFirstScroll = false
     }
 
-    LazyRow(
-        state = listState,
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(ROW_HEIGHT),
-        // Текст первой крошки — под заголовком верхней панели, у края экрана
-        contentPadding = PaddingValues(
-            start = dimensionResource(R.dimen.screen_edge_margin) - ITEM_PADDING_START,
-            end = dimensionResource(R.dimen.screen_edge_margin_minus_12dp),
-        ),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (data == null) return@LazyRow
-        itemsIndexed(data.paths) { index, path ->
-            BreadcrumbItem(
-                name = data.nameProducers[index](context),
-                // Первая — хранилище, его имя в заголовке экрана: здесь только значок, влезает больше крошек
-                iconRes = if (index == 0) data.root?.iconRes else null,
-                // Архив — тем же значком, что у файла-архива в списке
-                badgeRes = when (index) {
-                    in data.linkIndexes -> R.drawable.symbolic_link_badge_icon_18dp
-                    in data.archiveIndexes -> R.drawable.file_archive_icon
-                    else -> null
-                },
-                isSelected = index == data.selectedIndex,
-                isLast = index == data.paths.lastIndex,
-                onClick = {
-                    if (index == data.selectedIndex) {
-                        scope.launch { listState.animateScrollToItem(index) }
-                    } else {
-                        onNavigate(path)
-                    }
-                },
-                onCopyPath = { onCopyPath(path) },
-                onOpenInNewTask = { onOpenInNewTask(path) },
-                onShowProperties = { onShowProperties(path) },
-                // У крошки-ссылки и всех правее неё путь не реальный
-                onNavigateToRealPath = if (data.isBelowLink(index)) ({ onNavigateToRealPath(path) }) else null,
-            )
+        LazyRow(
+            state = listState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(ROW_HEIGHT),
+            // Текст первой крошки — под заголовком верхней панели, у края экрана
+            contentPadding = PaddingValues(
+                start = dimensionResource(R.dimen.screen_edge_margin) - ITEM_PADDING_START,
+                end = dimensionResource(R.dimen.screen_edge_margin_minus_12dp),
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (data == null) return@LazyRow
+            itemsIndexed(data.paths) { index, path ->
+                BreadcrumbItem(
+                    name = data.nameProducers[index](context),
+                    // Первая — хранилище, его имя в заголовке экрана: здесь только значок, влезает больше крошек
+                    iconRes = if (index == 0) data.root?.iconRes else null,
+                    // Архив — тем же значком, что у файла-архива в списке
+                    badgeRes = when (index) {
+                        in data.linkIndexes -> R.drawable.symbolic_link_badge_icon_18dp
+                        in data.archiveIndexes -> R.drawable.file_archive_icon
+                        else -> null
+                    },
+                    isSelected = index == data.selectedIndex,
+                    isLast = index == data.paths.lastIndex,
+                    onUnderlineWidth = { underlineWidths[path] = it },
+                    onClick = {
+                        if (index == data.selectedIndex) {
+                            scope.launch { listState.animateScrollToItem(index) }
+                        } else {
+                            onNavigate(path)
+                        }
+                    },
+                    onCopyPath = { onCopyPath(path) },
+                    onOpenInNewTask = { onOpenInNewTask(path) },
+                    onShowProperties = { onShowProperties(path) },
+                    // У крошки-ссылки и всех правее неё путь не реальный
+                    onNavigateToRealPath = if (data.isBelowLink(index)) ({ onNavigateToRealPath(path) }) else null,
+                )
+            }
+        }
+        if (data != null) {
+            // До запуска эффекта ряд уже новый, а полоска ещё у прежней крошки (underlineTo): нарисовать её сразу у
+            // текущей — кадр у цели, потом скачок назад к началу переезда
+            val to = underlineTo?.takeIf { it in data.paths } ?: data.paths[data.selectedIndex]
+            BreadcrumbUnderline(data, listState, underlineWidths, underlineFrom, to) { underlineMove }
         }
     }
 }
 
+// Полоска текущей крошки — одна на ряд, поверх него: переезжает от прежней крошки к текущей и меняет ширину под её
+// имя, ряд при этом прокручивается. Вне крошек: поднятая для меню крошка уходит без полоски. Перестраивается только
+// она — каждый кадр переезда и прокрутки ряда
+@Composable
+private fun BoxScope.BreadcrumbUnderline(
+    data: BreadcrumbData,
+    listState: LazyListState,
+    widths: Map<Path, Int>,
+    from: Path?,
+    to: Path,
+    move: () -> Float,
+) {
+    val density = LocalDensity.current
+    val itemPaddingStart = with(density) { ITEM_PADDING_START.roundToPx() }
+
+    // Начало и ширина полоски крошки в ряду, px; крошка за краем ряда — полоска за тем же краем
+    fun underline(path: Path): Pair<Float, Float>? {
+        val width = widths[path] ?: return null
+        val index = data.paths.indexOf(path)
+        val layoutInfo = listState.layoutInfo
+        val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+        val start = when {
+            item != null -> item.offset - layoutInfo.viewportStartOffset + itemPaddingStart
+            index < (layoutInfo.visibleItemsInfo.firstOrNull()?.index ?: 0) -> -width
+            else -> layoutInfo.viewportSize.width
+        }
+        return start.toFloat() to width.toFloat()
+    }
+
+    val toUnderline = underline(to) ?: return
+    val fromUnderline = from?.let { underline(it) } ?: toUnderline
+    val fraction = move()
+    val start = lerp(fromUnderline.first, toUnderline.first, fraction)
+    val width = lerp(fromUnderline.second, toUnderline.second, fraction)
+    TabRowDefaults.PrimaryIndicator(
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .offset { IntOffset(start.roundToInt(), 0) },
+        width = with(density) { width.toDp() },
+    )
+}
+
 // Крошка: имя и стрелка (кроме последней). Активная (текущая папка) — имя цвета primary и полоска под ним, как у
-// выбранной вкладки «Свойств»; без фона, как включённые кнопки (decisions.md). Крошка — символическая ссылка или корень
-// архива: значок перед именем, полоска активной — под значком и именем. Долгое нажатие пальцем — как у файла: крошка поднимается над затемнённым экраном карточкой, меню
-// у неё, в широком окне — у места нажатия (MftlrsContextMenuHost); мышью (и без слоя — превью) — меню под крошкой, без
-// подъёма и вибрации
+// выбранной вкладки «Свойств»; без фона, как включённые кнопки (decisions.md). Полоску рисует ряд, крошка сообщает её
+// ширину (onUnderlineWidth). Крошка — символическая ссылка или корень архива: значок перед именем, полоска активной —
+// под значком и именем. Долгое нажатие пальцем — как у файла: крошка поднимается над затемнённым экраном карточкой,
+// меню у неё, в широком окне — у места нажатия (MftlrsContextMenuHost); мышью (и без слоя — превью) — меню под
+// крошкой, без подъёма и вибрации
 @Composable
 private fun BreadcrumbItem(
     name: String,
@@ -140,6 +229,7 @@ private fun BreadcrumbItem(
 
     isSelected: Boolean,
     isLast: Boolean,
+    onUnderlineWidth: (Int) -> Unit, // px: значок перед именем и имя
     onClick: () -> Unit,
     onCopyPath: () -> Unit,
     onOpenInNewTask: () -> Unit,
@@ -147,13 +237,13 @@ private fun BreadcrumbItem(
     onNavigateToRealPath: (() -> Unit)?, // null — путь реальный, пункта нет
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
-    var nameWidth by remember { mutableStateOf(0.dp) } // ширина полоски под именем активной
     val interactionSource = remember { MutableInteractionSource() }
     val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled = true)
     // Текст без фона — бледнеет; подложка наведения и рамка фокуса — прямоугольник со скруглением, не таблетка
     val pressFade = mftlrsPressFade(MaterialTheme.shapes.small)
     val density = LocalDensity.current
     val colorScheme = MaterialTheme.colorScheme
+    val badgeWidth = if (badgeRes != null) with(density) { (BADGE_SIZE + BADGE_PADDING_END).roundToPx() } else 0
 
     // Во всю высоту ряда: полоска активной — у нижнего края, как у вкладок «Свойств»
     Box(
@@ -182,7 +272,10 @@ private fun BreadcrumbItem(
                 .padding(start = ITEM_PADDING_START, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val nameColor = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
+            val nameColor by animateColorAsState(
+                if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
+                tween(SELECTION_MOVE_MILLIS),
+            )
             val nameModifier = Modifier.padding(end = if (isLast) 8.dp else 4.dp) // у стрелки было marginStart -4dp
             if (badgeRes != null) {
                 Icon(
@@ -200,7 +293,7 @@ private fun BreadcrumbItem(
                     contentDescription = name,
                     modifier = nameModifier
                         .size(ICON_SIZE)
-                        .onSizeChanged { nameWidth = with(density) { it.width.toDp() } },
+                        .onSizeChanged { onUnderlineWidth(badgeWidth + it.width) },
                     tint = nameColor,
                 )
             } else {
@@ -211,7 +304,7 @@ private fun BreadcrumbItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleSmall, // TextAppearance.Design.Tab: 14sp, medium
-                    onTextLayout = { nameWidth = with(density) { it.size.width.toDp() } },
+                    onTextLayout = { onUnderlineWidth(badgeWidth + it.size.width) },
                 )
             }
             if (!isLast) {
@@ -221,16 +314,6 @@ private fun BreadcrumbItem(
                     tint = colorScheme.onSurfaceVariant,
                 )
             }
-        }
-        // Вне Row: поднятая для меню крошка уходит без полоски. Со значком перед именем полоска — под значком и именем
-        if (isSelected) {
-            val badgeWidth = if (badgeRes != null) BADGE_SIZE + BADGE_PADDING_END else 0.dp
-            TabRowDefaults.PrimaryIndicator(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = ITEM_PADDING_START),
-                width = badgeWidth + nameWidth,
-            )
         }
         MftlrsDropdownMenu(
             expanded = isMenuExpanded,
