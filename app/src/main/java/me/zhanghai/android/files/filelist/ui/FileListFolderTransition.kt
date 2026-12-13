@@ -7,9 +7,14 @@ package me.zhanghai.android.files.filelist.ui
 
 import android.os.SystemClock
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -19,14 +24,28 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -36,36 +55,63 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.filelist.FileListUiState
+import kotlin.math.abs
+import kotlin.math.max
 
 // Сдвиг экрана при смене папки — при настройке «Листание папок свайпом» (decisions.md, «Листание папок свайпом по
 // крошкам»). Тап по крошке со списком в кэше — полный сдвиг: прежняя папка уезжает, новая въезжает с другой стороны
 // (крошка правее — справа), дальняя крошка — как соседняя. Прежняя — второй список по её данным и прокрутке, только на
-// время сдвига: снимков экрана нет. Открытие папки и «Назад» — короткий сдвиг новой папки на 30 dp с проявлением. Кто
-// меняет папку, заранее говорит как (slide, expectShift); сдвиг начинается в том кадре, где содержимое уже другой папки
-// (Content.directory), — без кадра новой папки на месте до начала
+// время сдвига: снимков экрана нет. Открытие папки и «Назад» — короткий сдвиг новой папки на 30 dp с проявлением.
+// Свайп вбок — к соседней крошке: папка едет за пальцем, рядом соседняя (из кэша, нет — загрузка); дальше порога или
+// бросок — переход, иначе обратно; соседа нет — тянется с сопротивлением. Кто меняет папку, заранее говорит как (slide,
+// expectShift, свайп); сдвиг начинается в том кадре, где содержимое уже другой папки (Content.directory), — без кадра
+// новой папки на месте до начала
 
 private const val SLIDE_MILLIS = 300
 private const val SHIFT_MILLIS = 200
 private val SHIFT_DISTANCE = 30.dp
 private const val EXPECT_TIMEOUT_MILLIS = 1000L // папка так и не сменилась (открылся файл, ошибка) — без сдвига
+private const val SWIPE_THRESHOLD = 0.4f // доля ширины: дальше — переход
+private val SWIPE_FLING_VELOCITY = 600.dp // в секунду: бросок — переход или отмена, где бы ни был палец
+private const val SWIPE_MAX_SLOPE = 0.58f // tg 30°: круче — прокрутка списка, а не свайп
+private val SWIPE_EDGE = 24.dp // у краёв экрана — системный «Назад», если он уже
+private const val RUBBER_RESISTANCE = 0.3f // соседа нет: экран идёт за пальцем на треть
+private const val RUBBER_MAX = 1 / 3f // доля ширины
 
-internal enum class FolderTransitionKind { SLIDE, SHIFT }
+internal enum class FolderTransitionKind { SLIDE, SHIFT, DRAG }
 
-// Прежняя папка при полном сдвиге: что было на экране и где прокручено
+// Папка не на экране: прежняя при полном сдвиге, соседняя при свайпе — что показать и где прокручено
 internal class FolderTransitionOutgoing(val content: FileListUiState.Content, val scrollPosition: ScrollPosition)
+
+// Соседняя крошка для свайпа: direction — 1 правее (вглубь), -1 левее (вверх)
+internal class FolderSwipeTarget(val path: Path, val preview: FolderTransitionOutgoing)
 
 @Stable
 internal class FolderTransitionState(private val scope: CoroutineScope) {
-    // Доля читается при отрисовке: кадр сдвига перерисовывает слои, без перекомпоновки
+    // Доля и сдвиг читаются при отрисовке: кадр сдвига перерисовывает слои, без перекомпоновки
     internal var kind by mutableStateOf<FolderTransitionKind?>(null)
         private set
     internal var direction = 1 // 1 — новая папка справа (вглубь), -1 — слева
         private set
     internal var progress by mutableFloatStateOf(1f)
         private set
-    internal var outgoing by mutableStateOf<FolderTransitionOutgoing?>(null)
+    internal var outgoing by mutableStateOf<FolderTransitionOutgoing?>(null) // прежняя при полном сдвиге
         private set
-    internal var isHolding by mutableStateOf(false) // прежняя поверх на месте, пока не пришла новая папка
+    internal var preview by mutableStateOf<FolderTransitionOutgoing?>(null) // соседняя при свайпе
+        private set
+    internal var swipeTarget by mutableStateOf<Path?>(null) // её крошка: к ней едет полоска под крошками
+        private set
+    internal var rubber by mutableFloatStateOf(0f) // px: свайп без соседа
+        private set
+    // Крошка, к которой свайп уже довёл полоску: крошки при переходе к ней не переезжают второй раз. Отдельно от
+    // swipeTarget: новая папка в списке может прийти раньше, чем крошки узнают о переходе. Снимают крошки
+    internal var swipeArrival by mutableStateOf<Path?>(null)
+        private set
+
+    internal fun consumeSwipeArrival() {
+        swipeArrival = null
+    }
+    internal var isHolding by mutableStateOf(false) // ждём новую папку: текущая скрыта, на месте прежняя или соседняя
         private set
 
     private class Expected(val kind: FolderTransitionKind, val direction: Int, val from: Path?, val millis: Long)
@@ -74,6 +120,9 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
     private var shownDirectory: Path? = null
     private var run = 0 // отменённая анимация не убирает следующую
     private var job: Job? = null
+
+    internal val isIdle: Boolean
+        get() = kind == null
 
     // Открытие папки (1) и «Назад» (-1)
     fun expectShift(direction: Int) {
@@ -84,24 +133,82 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
     fun slide(direction: Int, outgoing: FolderTransitionOutgoing, navigate: () -> Unit) {
         val current = ++run
         job?.cancel()
+        clear()
+        swipeArrival = null
         kind = FolderTransitionKind.SLIDE
         this.direction = direction
         progress = 0f
         this.outgoing = outgoing
         isHolding = true
-        val expectation = Expected(FolderTransitionKind.SLIDE, direction, shownDirectory, SystemClock.uptimeMillis())
+        awaitDirectory(FolderTransitionKind.SLIDE, current)
+        navigate()
+    }
+
+    internal fun startSwipe(direction: Int, target: FolderSwipeTarget?) {
+        ++run
+        job?.cancel()
+        clear()
+        swipeArrival = null
+        kind = FolderTransitionKind.DRAG
+        this.direction = direction
+        progress = 0f
+        preview = target?.preview
+        swipeTarget = target?.path
+    }
+
+    // reveal — px в сторону соседа, dx — px по экрану. true — переход сейчас случился бы (для вибрации на пороге)
+    internal fun swipeBy(reveal: Float, dx: Float, width: Float): Boolean {
+        if (preview != null) {
+            progress = (progress + reveal / width).coerceIn(0f, 1f)
+        } else {
+            val max = width * RUBBER_MAX
+            rubber = (rubber + dx * RUBBER_RESISTANCE).coerceIn(-max, max)
+        }
+        return preview != null && progress > SWIPE_THRESHOLD
+    }
+
+    // revealVelocity — px/с в сторону соседа
+    internal fun endSwipe(revealVelocity: Float, flingVelocity: Float, navigate: (Path) -> Unit) {
+        val target = swipeTarget
+        val isCommit = preview != null && target != null &&
+            (revealVelocity > flingVelocity || progress > SWIPE_THRESHOLD && revealVelocity > -flingVelocity)
+        val current = ++run
+        job?.cancel()
+        job = scope.launch {
+            if (isCommit) {
+                val millis = max(120, ((1f - progress) * SLIDE_MILLIS).toInt())
+                animate(progress, 1f, animationSpec = tween(millis)) { value, _ -> progress = value }
+                isHolding = true
+                swipeArrival = target
+                awaitDirectory(FolderTransitionKind.DRAG, current)
+                navigate(target)
+            } else {
+                if (preview != null) {
+                    val millis = max(120, (progress * SLIDE_MILLIS).toInt())
+                    animate(progress, 0f, animationSpec = tween(millis)) { value, _ -> progress = value }
+                } else {
+                    animate(rubber, 0f, animationSpec = spring()) { value, _ -> rubber = value }
+                }
+                if (run == current) clear()
+            }
+        }
+    }
+
+    // Папка так и не сменилась за секунду — всё на место
+    private fun awaitDirectory(kind: FolderTransitionKind, current: Int) {
+        val expectation = Expected(kind, direction, shownDirectory, SystemClock.uptimeMillis())
         expected = expectation
         job = scope.launch {
             delay(EXPECT_TIMEOUT_MILLIS)
             if (run == current && expected === expectation) {
                 expected = null
+                swipeArrival = null
                 clear()
             }
         }
-        navigate()
     }
 
-    // Из SideEffect: кадр с новой папкой ещё не нарисован — доля 0 успевает к нему
+    // Из SideEffect: кадр с новой папкой ещё не нарисован — доля 0 (или конец свайпа) успевает к нему
     internal fun onDirectory(directory: Path?) {
         if (directory == shownDirectory) return
         val previous = shownDirectory
@@ -109,7 +216,9 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
         val expectation = expected
         expected = null
         if (expectation == null || previous == null || expectation.from != previous ||
-            SystemClock.uptimeMillis() - expectation.millis > EXPECT_TIMEOUT_MILLIS) {
+            SystemClock.uptimeMillis() - expectation.millis > EXPECT_TIMEOUT_MILLIS ||
+            expectation.kind == FolderTransitionKind.DRAG) {
+            // Свайп уже довёл соседнюю на место: новая папка встаёт под неё в этом же кадре
             ++run
             job?.cancel()
             clear()
@@ -140,6 +249,9 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
         kind = null
         progress = 1f
         outgoing = null
+        preview = null
+        swipeTarget = null
+        rubber = 0f
         isHolding = false
     }
 }
@@ -150,21 +262,36 @@ internal fun rememberFolderTransitionState(): FolderTransitionState {
     return remember(scope) { FolderTransitionState(scope) }
 }
 
-// Содержимое экрана (список) со сдвигом; content — список по данным и своей прокрутке. Выключено — список как есть.
-// Обрезано по своей области: в широком окне не заезжает на панель мест
+// Содержимое экрана (список) со сдвигом; list — список по данным и своей прокрутке. Выключено — список как есть.
+// swipeTarget — соседняя крошка (1 — правее, -1 — левее), null — нет; isSwipeEnabled — свайп сейчас можно (не в
+// режиме выбора, не в поиске). Обрезано по своей области: в широком окне не заезжает на панель мест
 @Composable
 internal fun FileListFolderTransition(
     state: FolderTransitionState,
     content: FileListUiState.Content,
     gridState: LazyGridState,
     isEnabled: Boolean,
+    isSwipeEnabled: Boolean,
+    swipeTarget: (direction: Int) -> FolderSwipeTarget?,
+    onSwipeNavigate: (Path) -> Unit,
     list: @Composable (content: FileListUiState.Content, gridState: LazyGridState) -> Unit,
 ) {
     SideEffect { state.onDirectory(content.directory) }
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
 
-    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        val incomingModifier = if (isEnabled) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .then(
+                if (isEnabled) {
+                    Modifier.folderSwipe(state, sign, isSwipeEnabled, swipeTarget, onSwipeNavigate)
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        val currentModifier = if (isEnabled) {
             Modifier.graphicsLayer {
                 val fraction = 1f - state.progress
                 // Прозрачность — без отдельного буфера: строки не перекрываются
@@ -178,6 +305,11 @@ internal fun FileListFolderTransition(
                         translationX = sign * state.direction * SHIFT_DISTANCE.toPx() * fraction
                         alpha = state.progress
                     }
+                    // Текущая уезжает, соседняя приезжает; без соседа — за пальцем с сопротивлением
+                    FolderTransitionKind.DRAG -> {
+                        translationX = -sign * state.direction * size.width * state.progress + state.rubber
+                        alpha = if (state.isHolding) 0f else 1f
+                    }
                     null -> {
                         translationX = 0f
                         alpha = 1f
@@ -187,17 +319,24 @@ internal fun FileListFolderTransition(
         } else {
             Modifier
         }
-        Box(modifier = Modifier.fillMaxSize().then(incomingModifier)) { list(content, gridState) }
+        Box(modifier = Modifier.fillMaxSize().then(currentModifier)) { list(content, gridState) }
 
-        val outgoing = state.outgoing
-        if (isEnabled && outgoing != null) {
-            val outgoingGridState = remember(outgoing) {
-                LazyGridState(outgoing.scrollPosition.index, outgoing.scrollPosition.offset)
+        val other = if (isEnabled) state.outgoing ?: state.preview else null
+        if (other != null) {
+            val otherGridState = remember(other) {
+                LazyGridState(other.scrollPosition.index, other.scrollPosition.offset)
             }
+            val isPreview = other === state.preview
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { translationX = -sign * state.direction * size.width * state.progress }
+                    .graphicsLayer {
+                        translationX = if (isPreview) {
+                            sign * state.direction * size.width * (1f - state.progress)
+                        } else {
+                            -sign * state.direction * size.width * state.progress
+                        }
+                    }
                     // Только картинка: касания не доходят ни до неё, ни сквозь неё; TalkBack её не видит
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
@@ -208,8 +347,102 @@ internal fun FileListFolderTransition(
                     }
                     .clearAndSetSemantics {},
             ) {
-                list(outgoing.content, outgoingGridState)
+                list(other.content, otherGridState)
             }
         }
     }
+}
+
+// Свайп вбок по списку. Пока не ясно, свайп ли это, касание — и списку (прокрутка, тап, долгое нажатие); ясно — дальше
+// касание только свайпу, строки и список его не получают. Не свайп: палец круче 30°, простоял дольше долгого нажатия
+// (меню элемента, ручка полосы прокрутки), мышь, полоса системного «Назад» у края экрана
+private fun Modifier.folderSwipe(
+    state: FolderTransitionState,
+    sign: Int,
+    isSwipeEnabled: Boolean,
+    swipeTarget: (direction: Int) -> FolderSwipeTarget?,
+    onSwipeNavigate: (Path) -> Unit,
+): Modifier = composed {
+    val isEnabled by rememberUpdatedState(isSwipeEnabled)
+    val target by rememberUpdatedState(swipeTarget)
+    val navigate by rememberUpdatedState(onSwipeNavigate)
+    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val touchSlop = LocalViewConfiguration.current.touchSlop
+    val gestureInsets = WindowInsets.systemGestures
+    val minEdge = with(density) { SWIPE_EDGE.toPx() }
+    val edgeStart = max(gestureInsets.getLeft(density, layoutDirection).toFloat(), minEdge)
+    val edgeEnd = max(gestureInsets.getRight(density, layoutDirection).toFloat(), minEdge)
+    val flingVelocity = with(density) { SWIPE_FLING_VELOCITY.toPx() }
+    // Левый край области и ширина окна, px: для полос системного «Назад»
+    val bounds = remember { floatArrayOf(0f, 0f) }
+
+    onGloballyPositioned {
+        bounds[0] = it.positionInWindow().x
+        bounds[1] = it.findRootCoordinates().size.width.toFloat()
+    }
+        .pointerInput(sign, edgeStart, edgeEnd, flingVelocity, touchSlop) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val windowX = bounds[0] + down.position.x
+                if (!isEnabled || !state.isIdle || down.type == PointerType.Mouse ||
+                    windowX < edgeStart || windowX > bounds[1] - edgeEnd) {
+                    return@awaitEachGesture
+                }
+
+                // Решаем раньше списка (проход Initial): и пока он едет по инерции — тогда касание он берёт сразу, без
+                // порога, и свайп иначе не распознался бы (владелец, 2026-12-13). Палец простоял дольше долгого
+                // нажатия, не уйдя вбок, — не свайп: дальше меню элемента или ручка полосы прокрутки
+                val longPressMillis = viewConfiguration.longPressTimeoutMillis
+                var totalX = 0f
+                var totalY = 0f
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                    if (!change.pressed || event.changes.size > 1) return@awaitEachGesture
+                    // Забрал кто-то выше списка
+                    if (change.isConsumed && !change.changedToDownIgnoreConsumed()) return@awaitEachGesture
+                    if (change.uptimeMillis - down.uptimeMillis > longPressMillis) return@awaitEachGesture
+                    val delta = change.positionChangeIgnoreConsumed()
+                    totalX += delta.x
+                    totalY += delta.y
+                    if (abs(totalX) > touchSlop && abs(totalY) < abs(totalX) * SWIPE_MAX_SLOPE) {
+                        change.consume()
+                        break
+                    }
+                    if (abs(totalY) > touchSlop) return@awaitEachGesture
+                }
+
+                // Палец к концу строки (вправо при письме слева направо) — открывается крошка левее
+                val direction = if (totalX * sign > 0) -1 else 1
+                state.startSwipe(direction, target(direction))
+                val width = size.width.toFloat()
+                val velocityTracker = VelocityTracker()
+                var isPastThreshold = false
+                var isEnded = false
+                try {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        velocityTracker.addPointerInputChange(change)
+                        // Сдвиг — до consume(): после него positionChange() — ноль
+                        val dx = change.positionChangeIgnoreConsumed().x
+                        event.changes.forEach { it.consume() }
+                        if (!change.pressed) break
+                        val isPast = state.swipeBy(reveal = -dx * sign * direction, dx = dx, width = width)
+                        if (isPast != isPastThreshold) {
+                            isPastThreshold = isPast
+                            haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                        }
+                    }
+                    val velocityX = velocityTracker.calculateVelocity().x
+                    state.endSwipe(-velocityX * sign * direction, flingVelocity) { navigate(it) }
+                    isEnded = true
+                } finally {
+                    // Касание забрала система (жест «Назад», уведомление) — обратно на место
+                    if (!isEnded) state.endSwipe(-flingVelocity * 2, flingVelocity) {}
+                }
+            }
+        }
 }

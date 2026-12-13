@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ui.compose
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,7 +71,9 @@ private const val MIN_SCREENS_TO_DRAG = 3 // короче — только ин�
  * тянут и пока мышь или перо у правого края; гаснет через [HIDE_DELAY_MILLIS] после остановки. В покое — тонкая
  * неяркая ручка без дорожки; взятая — шире, цвета primary, с дорожкой. Берут только саму ручку, пока она видна и
  * список не короче [MIN_SCREENS_TO_DRAG] экранов: свайп у края — обычная прокрутка (владелец, 2026-12-12).
- * Считает, что у всех строк одна высота. [bottomPadding] — отступ полосы снизу (системная панель).
+ * Считает, что у всех строк одна высота. [bottomPadding] — отступ полосы снизу (системная панель). [isSuppressed] —
+ * список уезжает с экрана (сдвиг папок): полоса гаснет сразу, без затухания, иначе пролетела бы через экран вместе с
+ * ним, и после не возвращается до новой прокрутки.
  */
 @Composable
 fun MftlrsFastScrollbar(
@@ -77,6 +81,7 @@ fun MftlrsFastScrollbar(
     columnCount: Int,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 0.dp,
+    isSuppressed: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -99,8 +104,10 @@ fun MftlrsFastScrollbar(
     var isShown by remember { mutableStateOf(false) }
     val isScrolling = state.isScrollInProgress
 
-    LaunchedEffect(isScrolling, isDragging, isEdgeHovered) {
-        if (isScrolling || isDragging || isEdgeHovered) {
+    LaunchedEffect(isScrolling, isDragging, isEdgeHovered, isSuppressed) {
+        if (isSuppressed) {
+            isShown = false
+        } else if (isScrolling || isDragging || isEdgeHovered) {
             isShown = true
         } else {
             delay(HIDE_DELAY_MILLIS)
@@ -108,7 +115,17 @@ fun MftlrsFastScrollbar(
         }
     }
 
-    val alpha by animateFloatAsState(if (isShown) 1f else 0f, tween(if (isShown) SHOW_MILLIS else HIDE_MILLIS))
+    val animatedAlpha = remember { Animatable(0f) }
+    LaunchedEffect(isShown, isSuppressed) {
+        if (isSuppressed) {
+            animatedAlpha.snapTo(0f)
+        } else {
+            animatedAlpha.animateTo(if (isShown) 1f else 0f, tween(if (isShown) SHOW_MILLIS else HIDE_MILLIS))
+        }
+    }
+    // Гаснет в том же кадре, где список поехал: эффект выше сработал бы кадром позже
+    val alpha = if (isSuppressed) 0f else animatedAlpha.value
+    val isSuppressedNow by rememberUpdatedState(isSuppressed) // для касаний: обработчик не перезапускается
     val thumbWidth by animateDpAsState(if (isDragging) THUMB_DRAGGED_WIDTH else THUMB_WIDTH, tween(SHOW_MILLIS))
     val thumbColor by animateColorAsState(
         if (isDragging) colorScheme.primary else colorScheme.onSurfaceVariant, tween(SHOW_MILLIS),
@@ -122,7 +139,7 @@ fun MftlrsFastScrollbar(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val isAtEdge = isAtEdge(down.position.x, size.width, TOUCH_WIDTH.toPx(), layoutDirection)
-                    if (!isShown || !isDraggable || !isAtEdge) return@awaitEachGesture
+                    if (!isShown || isSuppressedNow || !isDraggable || !isAtEdge) return@awaitEachGesture
 
                     val thumbHeight = THUMB_HEIGHT.toPx()
                     val trackLength = size.height - bottomPadding.toPx() - thumbHeight

@@ -76,6 +76,7 @@ internal fun FileListContent(
     bottomInset: Dp, // под панелью навигации: список уходит под неё, последний элемент — над ней
     onRefresh: () -> Unit,
     onRequestStorageAccess: () -> Unit, // «Разрешить» на «Нет доступа к файлам»
+    isScrollbarSuppressed: Boolean = false, // список уезжает (сдвиг папок) — полоса прокрутки гаснет сразу
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Без «Доступа ко всем файлам» Android показывает в общей памяти лишь часть файлов — вместо списка сообщение
@@ -107,6 +108,7 @@ internal fun FileListContent(
                     columnCount = columnCount,
                     modifier = Modifier.fillMaxSize(),
                     bottomPadding = bottomInset,
+                    isSuppressed = isScrollbarSuppressed,
                 ) {
                     FileGrid(
                         state = state,

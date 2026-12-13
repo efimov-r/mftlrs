@@ -9,21 +9,19 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TabRowDefaults
@@ -32,14 +30,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
@@ -68,21 +70,35 @@ private val ITEM_PADDING_START = 12.dp
 private val ICON_SIZE = 20.dp // значок хранилища первой крошки: по высоте с текстом 14 sp
 private val BADGE_SIZE = 16.dp // значок ссылки или архива перед именем — как бейдж ссылки в списке
 private val BADGE_PADDING_END = 4.dp
-private const val SELECTION_MOVE_MILLIS = 250 // полоска и цвет текущей крошки переходят к новой
+private const val SELECTION_MOVE_MILLIS = 250 // полоска и цвет текущей крошки переходят к новой; ряд листается так же
+private val SCROLL_PEEK = 40.dp // краешек соседних крошек рядом с текущей при прокрутке ряда
 
 @Composable
 internal fun FileListBreadcrumbs(
     data: BreadcrumbData?,
+    // Свайп по списку (FileListFolderTransition): крошка, к которой тянут, и доля пути до неё — полоска едет за пальцем
+    swipeTarget: () -> Path?,
+    swipeProgress: () -> Float,
+    // Крошка, к которой свайп уже довёл полоску: переход к ней — без второго переезда; показали — onSwipeArrivalShown
+    swipeArrival: () -> Path?,
+    onSwipeArrivalShown: () -> Unit,
     onNavigate: (Path) -> Unit,
     onCopyPath: (Path) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
     onShowProperties: (Path) -> Unit,
     onNavigateToRealPath: (Path) -> Unit,
 ) {
-    val listState = rememberLazyListState()
+    val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    var isFirstScroll by remember { mutableStateOf(true) }
+    val density = LocalDensity.current
+    val paddingStart = dimensionResource(R.dimen.screen_edge_margin) - ITEM_PADDING_START
+    val paddingEnd = dimensionResource(R.dimen.screen_edge_margin_minus_12dp)
+    val paddingStartPx = with(density) { paddingStart.roundToPx() }
+    val paddingEndPx = with(density) { paddingEnd.roundToPx() }
+    val peekPx = with(density) { SCROLL_PEEK.roundToPx() }
+    var rowWidth by remember { mutableIntStateOf(0) }
+    val itemBounds = remember { mutableStateMapOf<Path, ItemBounds>() } // крошки в ряду без прокрутки, px
     val underlineWidths = remember { mutableStateMapOf<Path, Int>() } // ширина полоски крошки, px
     var underlineMove by remember { mutableFloatStateOf(1f) } // 0 — полоска у прежней крошки, 1 — у текущей
     var underlineFrom by remember { mutableStateOf<Path?>(null) }
@@ -90,17 +106,49 @@ internal fun FileListBreadcrumbs(
     val paths = data?.paths
     val selectedPath = data?.let { it.paths[it.selectedIndex] }
 
+    // Прокрутка ряда (decisions.md, «Прокрутка ряда крошек»): крошка видна целиком и с краешком соседей (SCROLL_PEEK;
+    // у первой и последней — до края ряда); видна — ряд стоит, нет — сдвигается ровно настолько. Из scroll; null —
+    // крошка ещё не измерена
+    fun scrollToShow(path: Path, scroll: Int): Int? {
+        val rowPaths = paths ?: return null
+        val bounds = itemBounds[path] ?: return null
+        val index = rowPaths.indexOf(path)
+        val left = paddingStartPx + bounds.start - scroll
+        val right = left + bounds.width
+        val leftLimit = if (index == 0) paddingStartPx else peekPx
+        val rightLimit = rowWidth - if (index == rowPaths.lastIndex) paddingEndPx else peekPx
+        val delta = when {
+            left < leftLimit -> left - leftLimit
+            right > rightLimit -> minOf(right - rightLimit, left - leftLimit) // не влезает — видно начало
+            else -> 0
+        }
+        return (scroll + delta).coerceIn(0, scrollState.maxValue)
+    }
+
+    suspend fun animateScrollToShow(path: Path) {
+        val target = scrollToShow(path, scrollState.value) ?: return
+        if (target != scrollState.value) {
+            scrollState.animateScrollTo(target, tween(SELECTION_MOVE_MILLIS))
+        }
+    }
+
     // Ключ — ряд и текущая крошка, не data: та приходит заново и без перехода (проверка ссылок в фоне), перезапуск
-    // оборвал бы переезд и поставил полоску на место рывком
+    // оборвал бы переезд и поставил полоску на место рывком. Листаем только здесь и в начале свайпа: ручная прокрутка
+    // ряда остаётся до следующего перехода
     LaunchedEffect(paths, selectedPath) {
         if (data == null || paths == null || selectedPath == null) return@LaunchedEffect
         underlineWidths.keys.retainAll(paths.toSet())
+        itemBounds.keys.retainAll(paths.toSet())
 
         // Полоска переезжает, только если прежняя крошка осталась в ряду: вглубь, вверх, тап по крошке. Ряд сменился
         // целиком (место, «Перейти к…», поиск) — сразу на месте, иначе пролетела бы через весь экран. Откуда, куда и
         // доля — подряд, без приостановки: иначе кадр с новой «откуда» и старой долей 1 — полоска мелькнула бы у цели
         val previous = underlineTo
-        val isAlongRow = previous != null && previous != selectedPath && previous in paths
+        // Свайп уже довёл полоску до этой крошки — дальше без переезда
+        val arrival = swipeArrival()
+        if (selectedPath == arrival) onSwipeArrivalShown()
+        val isAlongRow = previous != null && previous != selectedPath && previous in paths &&
+            selectedPath != arrival && selectedPath != swipeTarget()
         underlineFrom = if (isAlongRow) previous else null
         underlineTo = selectedPath
         underlineMove = if (isAlongRow) 0f else 1f
@@ -108,34 +156,42 @@ internal fun FileListBreadcrumbs(
             launch { animate(0f, 1f, animationSpec = tween(SELECTION_MOVE_MILLIS)) { value, _ -> underlineMove = value } }
         }
 
-        // Выбранная крошка — к левому краю; первый раз без анимации, дальше плавно, как в BreadcrumbLayout
-        if (isFirstScroll) {
-            listState.scrollToItem(data.selectedIndex)
+        // Новые крошки измеряются в кадре после смены — ждём его. Ряд сменился целиком — сразу на месте: с начала, если
+        // текущая так видна, иначе текущая у правого края; вдоль ряда — плавно, вместе с полоской
+        val isNewRow = previous == null || previous !in paths
+        withFrameNanos {}
+        if (isNewRow) {
+            scrollToShow(selectedPath, 0)?.let { scrollState.scrollTo(it) }
         } else {
-            listState.animateScrollToItem(data.selectedIndex)
+            animateScrollToShow(selectedPath)
         }
-        isFirstScroll = false
+    }
+
+    // Свайп начался — крошка, к которой тянут, должна быть видна: полоска едет к ней, а не за край ряда. После перехода
+    // текущая уже видна — второй прокрутки нет
+    val dragTarget = swipeTarget()
+    LaunchedEffect(dragTarget) {
+        if (dragTarget != null && paths != null && dragTarget in paths) animateScrollToShow(dragTarget)
     }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(ROW_HEIGHT),
+            .height(ROW_HEIGHT)
+            .onSizeChanged { rowWidth = it.width },
     ) {
-        LazyRow(
-            state = listState,
+        // Обычный ряд, не ленивый: крошек немного, а прокрутка к любой из них считается по её месту и ширине
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(ROW_HEIGHT),
-            // Текст первой крошки — под заголовком верхней панели, у края экрана
-            contentPadding = PaddingValues(
-                start = dimensionResource(R.dimen.screen_edge_margin) - ITEM_PADDING_START,
-                end = dimensionResource(R.dimen.screen_edge_margin_minus_12dp),
-            ),
+                .height(ROW_HEIGHT)
+                .horizontalScroll(scrollState)
+                // Текст первой крошки — под заголовком верхней панели, у края экрана
+                .padding(start = paddingStart, end = paddingEnd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (data == null) return@LazyRow
-            itemsIndexed(data.paths) { index, path ->
+            if (data == null) return@Row
+            data.paths.forEachIndexed { index, path ->
                 BreadcrumbItem(
                     name = data.nameProducers[index](context),
                     // Первая — хранилище, его имя в заголовке экрана: здесь только значок, влезает больше крошек
@@ -151,10 +207,14 @@ internal fun FileListBreadcrumbs(
                     onUnderlineWidth = { underlineWidths[path] = it },
                     onClick = {
                         if (index == data.selectedIndex) {
-                            scope.launch { listState.animateScrollToItem(index) }
+                            scope.launch { animateScrollToShow(path) }
                         } else {
                             onNavigate(path)
                         }
+                    },
+                    modifier = Modifier.onPlaced {
+                        val bounds = ItemBounds(it.positionInParent().x.roundToInt(), it.size.width)
+                        if (itemBounds[path] != bounds) itemBounds[path] = bounds
                     },
                     onCopyPath = { onCopyPath(path) },
                     onOpenInNewTask = { onOpenInNewTask(path) },
@@ -168,10 +228,16 @@ internal fun FileListBreadcrumbs(
             // До запуска эффекта ряд уже новый, а полоска ещё у прежней крошки (underlineTo): нарисовать её сразу у
             // текущей — кадр у цели, потом скачок назад к началу переезда
             val to = underlineTo?.takeIf { it in data.paths } ?: data.paths[data.selectedIndex]
-            BreadcrumbUnderline(data, listState, underlineWidths, underlineFrom, to) { underlineMove }
+            BreadcrumbUnderline(
+                data, scrollState, paddingStartPx, itemBounds, underlineWidths, underlineFrom, to, swipeTarget,
+                swipeProgress, swipeArrival,
+            ) { underlineMove }
         }
     }
 }
+
+// Крошка в ряду без прокрутки, px: начало от отступа ряда и ширина вместе со стрелкой
+private data class ItemBounds(val start: Int, val width: Int)
 
 // Полоска текущей крошки — одна на ряд, поверх него: переезжает от прежней крошки к текущей и меняет ширину под её
 // имя, ряд при этом прокручивается. Вне крошек: поднятая для меню крошка уходит без полоски. Перестраивается только
@@ -179,38 +245,46 @@ internal fun FileListBreadcrumbs(
 @Composable
 private fun BoxScope.BreadcrumbUnderline(
     data: BreadcrumbData,
-    listState: LazyListState,
+    scrollState: ScrollState,
+    paddingStart: Int, // px: отступ ряда до первой крошки
+    bounds: Map<Path, ItemBounds>,
     widths: Map<Path, Int>,
     from: Path?,
     to: Path,
+    swipeTarget: () -> Path?,
+    swipeProgress: () -> Float,
+    swipeArrival: () -> Path?,
     move: () -> Float,
 ) {
     val density = LocalDensity.current
     val itemPaddingStart = with(density) { ITEM_PADDING_START.roundToPx() }
 
-    // Начало и ширина полоски крошки в ряду, px; крошка за краем ряда — полоска за тем же краем
+    // Начало (в ряду без прокрутки) и ширина полоски крошки, px; крошка ещё не измерена — null
     fun underline(path: Path): Pair<Float, Float>? {
         val width = widths[path] ?: return null
-        val index = data.paths.indexOf(path)
-        val layoutInfo = listState.layoutInfo
-        val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
-        val start = when {
-            item != null -> item.offset - layoutInfo.viewportStartOffset + itemPaddingStart
-            index < (layoutInfo.visibleItemsInfo.firstOrNull()?.index ?: 0) -> -width
-            else -> layoutInfo.viewportSize.width
-        }
-        return start.toFloat() to width.toFloat()
+        val itemBounds = bounds[path] ?: return null
+        return (paddingStart + itemBounds.start + itemPaddingStart).toFloat() to width.toFloat()
     }
 
-    val toUnderline = underline(to) ?: return
-    val fromUnderline = from?.let { underline(it) } ?: toUnderline
-    val fraction = move()
+    // Пока тянут свайпом — от текущей к той, к которой тянут, по доле пальца. Свайп довёл, а крошки ещё не перешли —
+    // у той, куда довёл. Новая крошка ещё не измерена — полоска пока у прежней
+    val target = swipeTarget()?.takeIf { it in data.paths && underline(it) != null }
+    val arrival = swipeArrival()?.takeIf { it != to && it in data.paths && underline(it) != null }
+    val fromPath = when {
+        target != null -> to
+        arrival != null -> arrival
+        else -> from ?: to
+    }
+    val fromUnderline = underline(fromPath) ?: underline(to) ?: return
+    val toUnderline = underline(target ?: arrival ?: to) ?: fromUnderline
+    val fraction = if (target != null) swipeProgress() else move()
     val start = lerp(fromUnderline.first, toUnderline.first, fraction)
     val width = lerp(fromUnderline.second, toUnderline.second, fraction)
     TabRowDefaults.PrimaryIndicator(
         modifier = Modifier
             .align(Alignment.BottomStart)
-            .offset { IntOffset(start.roundToInt(), 0) },
+            // Прокрутка ряда — при размещении: полоска едет вместе с крошками без перекомпоновки
+            .offset { IntOffset(start.roundToInt() - scrollState.value, 0) },
         width = with(density) { width.toDp() },
     )
 }
@@ -235,6 +309,7 @@ private fun BreadcrumbItem(
     onOpenInNewTask: () -> Unit,
     onShowProperties: () -> Unit,
     onNavigateToRealPath: (() -> Unit)?, // null — путь реальный, пункта нет
+    modifier: Modifier = Modifier,
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -247,7 +322,7 @@ private fun BreadcrumbItem(
 
     // Во всю высоту ряда: полоска активной — у нижнего края, как у вкладок «Свойств»
     Box(
-        modifier = Modifier.height(ROW_HEIGHT),
+        modifier = modifier.height(ROW_HEIGHT),
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(

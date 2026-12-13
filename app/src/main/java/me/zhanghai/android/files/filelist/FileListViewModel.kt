@@ -90,6 +90,7 @@ import me.zhanghai.android.files.filelist.ui.FileItemListener
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
 import me.zhanghai.android.files.filelist.ui.FileListTopBarAction
+import me.zhanghai.android.files.filelist.ui.FolderTransitionOutgoing
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.BrokenLinkPage
@@ -129,6 +130,7 @@ import me.zhanghai.android.files.settings.FileSortOptions.By
 import me.zhanghai.android.files.settings.FileSortOptions.Order
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.settings.OpenApkDefaultAction
+import me.zhanghai.android.files.settings.PathSettings
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
@@ -371,6 +373,32 @@ class FileListViewModel : ViewModel(), FileItemListener {
         get() = Settings.FILE_LIST_FOLDER_SWIPE.valueCompat
 
     fun hasCachedFileList(path: Path): Boolean = isFolderSwipe && path in fileListCache
+
+    // Соседняя папка при свайпе по крошкам: список из кэша с её видом, сортировкой и прокруткой; нет в кэше — загрузка.
+    // Отметок и подсветки нет: при переходе их тоже не будет
+    internal fun folderPreview(path: Path): FolderTransitionOutgoing {
+        val files = if (isFolderSwipe) fileListCache[path] else null
+        val topBar = _uiState.value.topBar
+        val viewType = PathSettings.getFileListViewType(path).value ?: Settings.FILE_LIST_VIEW_TYPE.valueCompat
+        val sortOptions =
+            PathSettings.getFileListSortOptions(path).value ?: Settings.FILE_LIST_SORT_OPTIONS.valueCompat
+        val shownFiles = files?.let { filterAndSortFiles(it, topBar.showHiddenFiles, sortOptions, null, false) }
+        val content = _uiState.value.content.copy(
+            files = shownFiles.orEmpty(),
+            isRefreshing = false,
+            isLoading = shownFiles == null,
+            errorText = null,
+            isEmpty = shownFiles?.isEmpty() == true,
+            viewType = viewType,
+            isSelectionMode = false,
+            selectedPaths = emptySet(),
+            highlightedPath = null,
+            isStorageAccessMissing = isStorageAccessMissing(path),
+            directory = path,
+        )
+        val scrollPosition = trailLiveData.valueCompat.stateOf(path) as? ScrollPosition ?: ScrollPosition(0, 0)
+        return FolderTransitionOutgoing(content, scrollPosition)
+    }
 
     private fun cachedFileList(path: Path): List<FileItem>? {
         if (!isFolderSwipe) {

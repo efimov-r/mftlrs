@@ -194,6 +194,10 @@ private fun FileListRootContent(
                 breadcrumbs = {
                     FileListBreadcrumbs(
                         data = breadcrumbData,
+                        swipeTarget = { folderTransition.swipeTarget },
+                        swipeProgress = { folderTransition.progress },
+                        swipeArrival = { folderTransition.swipeArrival },
+                        onSwipeArrivalShown = { folderTransition.consumeSwipeArrival() },
                         // Крошка со списком в кэше — полный сдвиг, правее текущей — справа; нет в кэше — прыжок
                         onNavigate = { path ->
                             val data = breadcrumbData
@@ -219,6 +223,19 @@ private fun FileListRootContent(
                         content = state.content,
                         gridState = gridState,
                         isEnabled = isFolderSwipe,
+                        // Свайпа нет в режиме выбора и в поиске (decisions.md)
+                        isSwipeEnabled = !state.content.isSelectionMode && !state.topBar.isSearchExpanded,
+                        swipeTarget = { direction ->
+                            val data = breadcrumbData
+                            val index = if (data != null) data.selectedIndex + direction else -1
+                            if (data == null || index !in data.paths.indices) {
+                                null
+                            } else {
+                                val path = data.paths[index]
+                                FolderSwipeTarget(path, viewModel.folderPreview(path))
+                            }
+                        },
+                        onSwipeNavigate = { viewModel.navigateTo(it) },
                     ) { content, listGridState ->
                         FileListContent(
                             state = content,
@@ -227,6 +244,7 @@ private fun FileListRootContent(
                             bottomInset = bottomInset,
                             onRefresh = { viewModel.refresh() },
                             onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
+                            isScrollbarSuppressed = !folderTransition.isIdle,
                         )
                     }
                 },

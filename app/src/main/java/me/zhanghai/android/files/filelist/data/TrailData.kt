@@ -183,6 +183,10 @@ class TrailData private constructor(
     val pendingState: Parcelable?
         get() = states.set(currentIndex, null)
 
+    // Прокрутка другой папки ряда, не забирая её (pendingState забирает): соседняя папка при свайпе по крошкам
+    fun stateOf(path: Path): Parcelable? =
+        trail.indexOf(path).takeIf { it != -1 && it != currentIndex }?.let { states[it] }
+
     val currentPath: Path
         get() = trail[currentIndex]
 
