@@ -70,6 +70,11 @@
     <string name="places_panel">Places panel</string>
     <string name="settings_folder_swipe_title">Swipe between folders</string>
     <string name="settings_folder_swipe_summary">Swipe sideways across the list to move along the breadcrumbs; switching folders slides the screen</string>
+    <string name="settings_pick_start_directory_title">Start folder when picking for another app</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Suggested by the app</item>
+        <item>Last opened</item>
+    </string-array>
     <string name="paste">Paste</string>
     <string name="refresh">Refresh</string>
     <string name="reload">Reload</string>

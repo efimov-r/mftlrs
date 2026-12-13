@@ -77,6 +77,7 @@ import me.zhanghai.android.files.filelist.data.FileViewSortPathSpecificLiveData
 import me.zhanghai.android.files.filelist.data.FileViewTypeLiveData
 import me.zhanghai.android.files.filelist.data.JumpSearch
 import me.zhanghai.android.files.filelist.data.LastPickDirectories
+import me.zhanghai.android.files.filelist.data.toPickStartOrNull
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PathIsFileException
@@ -108,6 +109,7 @@ import me.zhanghai.android.files.filelist.ui.page.ReplacePage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.filelist.ui.page.PermissionRationalePage
 import me.zhanghai.android.files.fileproperties.FilePropertiesPage
+import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.storage.createFormPage
@@ -131,6 +133,7 @@ import me.zhanghai.android.files.settings.FileSortOptions.Order
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.settings.OpenApkDefaultAction
 import me.zhanghai.android.files.settings.PathSettings
+import me.zhanghai.android.files.settings.PickStartDirectory
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
@@ -140,6 +143,7 @@ import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.asFileNameOrNull
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.getParcelableExtraSafe
 import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.valueCompat
 
@@ -1094,13 +1098,23 @@ class FileListViewModel : ViewModel(), FileItemListener {
             pickOptions = null
             sendEvent(FileListEvent.ShowToast(R.string.file_list_pick_without_result))
         }
+        // Выбор для другого приложения: его подсказка (по настройке; подсказан файл — его папка, файл подсвечен),
+        // последняя папка выбора, «Папка по умолчанию» (decisions.md, «Стартовая папка выбора…»)
+        var revealFile: Path? = null
         if (path == null && pickOptions != null) {
-            path = LastPickDirectories.get(callingPackage, pickOptions.mode)
+            val pickStart = if (Settings.PICK_START_DIRECTORY.valueCompat == PickStartDirectory.SUGGESTED) {
+                intent.getParcelableExtraSafe<Uri>(DocumentsContractCompat.EXTRA_INITIAL_URI)?.toPickStartOrNull()
+            } else {
+                null
+            }
+            path = pickStart?.directory ?: LastPickDirectories.get(callingPackage, pickOptions.mode)
+            revealFile = pickStart?.revealFile
         }
         if (path == null) {
             path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
         }
         trailLiveData.resetTo(path.inStorageVolume(), launch.exitsAtStart)
+        revealPath = revealFile
         serverLinkPage?.let { navigationStack.open(it) }
         if (pickOptions != null) {
             this.pickOptions = pickOptions

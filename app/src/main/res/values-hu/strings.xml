@@ -67,6 +67,11 @@
     <string name="places_panel">Helyek panel</string>
     <string name="settings_folder_swipe_title">Mappaváltás húzással</string>
     <string name="settings_folder_swipe_summary">Oldalirányú húzás a listán: mozgás az útvonalon; mappaváltáskor a képernyő elcsúszik</string>
+    <string name="settings_pick_start_directory_title">Kezdőmappa másik alkalmazásnak történő választáskor</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Az alkalmazás által javasolt</item>
+        <item>Utoljára megnyitott</item>
+    </string-array>
     <string name="paste">Beillesztés</string>
     <string name="refresh">Frissítés</string>
     <string name="reload">Újratöltés</string>

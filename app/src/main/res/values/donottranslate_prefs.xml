@@ -21,6 +21,8 @@
     <string name="pref_default_value_file_list_search_view_type">0</string>
     <string name="pref_key_file_list_search_directories_first">key_file_list_search_directories_first</string>
     <bool name="pref_default_value_file_list_search_directories_first">false</bool>
+    <string name="pref_key_pick_start_directory">key_pick_start_directory</string>
+    <string name="pref_default_value_pick_start_directory">0</string>
     <string name="pref_key_file_list_folder_swipe">key_file_list_folder_swipe</string>
     <bool name="pref_default_value_file_list_folder_swipe">false</bool>
     <string name="pref_key_create_archive_type">key_create_archive_type</string>

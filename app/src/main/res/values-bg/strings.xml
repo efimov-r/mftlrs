@@ -67,6 +67,11 @@
     <string name="places_panel">Панел с места</string>
     <string name="settings_folder_swipe_title">Прелистване на папки с плъзгане</string>
     <string name="settings_folder_swipe_summary">Плъзгане встрани по списъка — преход по пътеката; при смяна на папка екранът се измества</string>
+    <string name="settings_pick_start_directory_title">Начална папка при избор за друго приложение</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Предложена от приложението</item>
+        <item>Последно отворена</item>
+    </string-array>
     <string name="paste">Поставяне</string>
     <string name="refresh">Презареждане</string>
     <string name="reload">Презареждане</string>

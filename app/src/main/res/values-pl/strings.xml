@@ -67,6 +67,11 @@
     <string name="places_panel">Panel miejsc</string>
     <string name="settings_folder_swipe_title">Zmiana folderu przesunięciem</string>
     <string name="settings_folder_swipe_summary">Przesuń w bok po liście, aby przejść wzdłuż ścieżki; przy zmianie folderu ekran się przesuwa</string>
+    <string name="settings_pick_start_directory_title">Folder startowy przy wyborze dla innej aplikacji</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Zaproponowany przez aplikację</item>
+        <item>Ostatnio otwarty</item>
+    </string-array>
     <string name="paste">Wklej</string>
     <string name="refresh">Odśwież</string>
     <string name="reload">Przeładuj</string>

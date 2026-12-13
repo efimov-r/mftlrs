@@ -67,6 +67,11 @@
     <string name="places_panel">Plaatsenpaneel</string>
     <string name="settings_folder_swipe_title">Van map wisselen met vegen</string>
     <string name="settings_folder_swipe_summary">Veeg opzij over de lijst om langs het pad te gaan; bij het wisselen van map schuift het scherm</string>
+    <string name="settings_pick_start_directory_title">Startmap bij kiezen voor een andere app</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Voorgesteld door de app</item>
+        <item>Laatst geopend</item>
+    </string-array>
     <string name="paste">Plakken</string>
     <string name="refresh">Verversen</string>
     <string name="reload">Herladen</string>

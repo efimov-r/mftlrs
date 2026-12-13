@@ -67,6 +67,11 @@
     <string name="places_panel">Panel míst</string>
     <string name="settings_folder_swipe_title">Listování složkami přejetím</string>
     <string name="settings_folder_swipe_summary">Přejetím do strany po seznamu se přesunete po cestě; při změně složky se obrazovka posune</string>
+    <string name="settings_pick_start_directory_title">Počáteční složka při výběru pro jinou aplikaci</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Navržená aplikací</item>
+        <item>Naposledy otevřená</item>
+    </string-array>
     <string name="paste">Vložit</string>
     <string name="refresh">Obnovit</string>
     <string name="reload">Obnovit</string>

@@ -67,6 +67,11 @@
     <string name="places_panel">Bảng vị trí</string>
     <string name="settings_folder_swipe_title">Vuốt để chuyển thư mục</string>
     <string name="settings_folder_swipe_summary">Vuốt ngang trên danh sách để di chuyển theo đường dẫn; khi đổi thư mục, màn hình sẽ trượt</string>
+    <string name="settings_pick_start_directory_title">Thư mục bắt đầu khi chọn cho ứng dụng khác</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Do ứng dụng đề xuất</item>
+        <item>Mở gần nhất</item>
+    </string-array>
     <string name="paste">Dán</string>
     <string name="refresh">Làm mới</string>
     <string name="reload">Tải lại</string>

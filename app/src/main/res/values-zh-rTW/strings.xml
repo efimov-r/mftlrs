@@ -67,6 +67,11 @@
     <string name="places_panel">位置面板</string>
     <string name="settings_folder_swipe_title">滑動切換資料夾</string>
     <string name="settings_folder_swipe_summary">在清單上橫向滑動可沿路徑移動；切換資料夾時畫面會滑動</string>
+    <string name="settings_pick_start_directory_title">為其他應用程式選擇時的起始資料夾</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>應用程式建議的資料夾</item>
+        <item>最近開啟的資料夾</item>
+    </string-array>
     <string name="paste">貼上</string>
     <string name="refresh">更新</string>
     <string name="reload">重新載入</string>

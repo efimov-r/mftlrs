@@ -67,6 +67,11 @@
     <string name="places_panel">Ortsleiste</string>
     <string name="settings_folder_swipe_title">Ordner per Wischen wechseln</string>
     <string name="settings_folder_swipe_summary">Seitlich über die Liste wischen, um sich entlang des Pfads zu bewegen; beim Ordnerwechsel gleitet der Bildschirm</string>
+    <string name="settings_pick_start_directory_title">Startordner bei der Auswahl für eine andere App</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Von der App vorgeschlagen</item>
+        <item>Zuletzt geöffnet</item>
+    </string-array>
     <string name="paste">Einfügen</string>
     <string name="refresh">Aktualisieren</string>
     <string name="reload">Neu laden</string>

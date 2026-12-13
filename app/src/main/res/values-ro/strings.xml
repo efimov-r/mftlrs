@@ -67,6 +67,11 @@
     <string name="places_panel">Panoul de locații</string>
     <string name="settings_folder_swipe_title">Schimbarea folderului prin glisare</string>
     <string name="settings_folder_swipe_summary">Glisați lateral pe listă pentru a vă deplasa pe cale; la schimbarea folderului ecranul alunecă</string>
+    <string name="settings_pick_start_directory_title">Folderul de pornire la alegerea pentru altă aplicație</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Sugerat de aplicație</item>
+        <item>Ultimul deschis</item>
+    </string-array>
     <string name="paste">Lipește</string>
     <string name="refresh">Reîmprospătare</string>
     <string name="reload">Reîncarcă</string>

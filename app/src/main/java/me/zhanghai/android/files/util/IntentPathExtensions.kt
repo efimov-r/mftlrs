@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
@@ -11,7 +12,6 @@ import android.net.Uri
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.BuildConfig
-import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.storage.createOrLog
 import java.io.Serializable
 import java.net.URI
@@ -23,8 +23,8 @@ var Intent.extraPath: Path?
         val extraPathUri = getStringExtra(EXTRA_PATH_URI)
         extraPathUri?.let { URI::class.createOrLog(it) }?.let { return Paths.get(it) }
         data?.toPathOrNull()?.let { return it }
-        val extraInitialUri = getParcelableExtraSafe<Uri>(DocumentsContractCompat.EXTRA_INITIAL_URI)
-        extraInitialUri?.toPathOrNull()?.let { return it }
+        // mftlrs: подсказку выбора (EXTRA_INITIAL_URI) не берём как путь content:// — её переводит в папку
+        // FileListViewModel.start() (filelist/data/PickStart.kt)
         val extraAbsolutePath = getStringExtra("org.openintents.extra.ABSOLUTE_PATH")
             ?.takeIfNotEmpty()
         extraAbsolutePath?.let { return Paths.get(it) }

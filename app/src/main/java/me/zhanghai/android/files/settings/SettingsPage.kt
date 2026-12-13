@@ -135,6 +135,7 @@ internal data object SettingsPage : MftlrsPage {
             Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.valueCompat
         )
         val isFolderSwipe by Settings.FILE_LIST_FOLDER_SWIPE.observeAsState(Settings.FILE_LIST_FOLDER_SWIPE.valueCompat)
+        val pickStartDirectory by Settings.PICK_START_DIRECTORY.observeAsState(Settings.PICK_START_DIRECTORY.valueCompat)
         val rootBackActionNarrow by Settings.ROOT_BACK_ACTION_NARROW.observeAsState(
             Settings.ROOT_BACK_ACTION_NARROW.valueCompat
         )
@@ -181,6 +182,7 @@ internal data object SettingsPage : MftlrsPage {
             openApkDefaultAction = openApkDefaultAction,
             isReadRemoteFilesForThumbnail = isReadRemoteFilesForThumbnail,
             isFolderSwipe = isFolderSwipe,
+            pickStartDirectory = pickStartDirectory,
             rootBackActionNarrow = rootBackActionNarrow,
             rootBackActionWide = rootBackActionWide,
         )
@@ -232,6 +234,7 @@ internal data object SettingsPage : MftlrsPage {
                     is SettingsAction.SetReadRemoteFilesForThumbnail ->
                         Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.putValue(action.isEnabled)
                     is SettingsAction.SetFolderSwipe -> Settings.FILE_LIST_FOLDER_SWIPE.putValue(action.isEnabled)
+                    is SettingsAction.SetPickStartDirectory -> Settings.PICK_START_DIRECTORY.putValue(action.value)
                     is SettingsAction.SetRootBackAction -> if (action.isWide) {
                         Settings.ROOT_BACK_ACTION_WIDE.putValue(action.action)
                     } else {
@@ -269,6 +272,7 @@ internal data class SettingsUiState(
     val openApkDefaultAction: OpenApkDefaultAction,
     val isReadRemoteFilesForThumbnail: Boolean,
     val isFolderSwipe: Boolean,
+    val pickStartDirectory: PickStartDirectory,
     val rootBackActionNarrow: RootBackAction,
     val rootBackActionWide: RootBackAction,
 )
@@ -288,6 +292,7 @@ internal sealed interface SettingsAction {
     data class SetOpenApkDefaultAction(val action: OpenApkDefaultAction) : SettingsAction
     data class SetReadRemoteFilesForThumbnail(val isEnabled: Boolean) : SettingsAction
     data class SetFolderSwipe(val isEnabled: Boolean) : SettingsAction
+    data class SetPickStartDirectory(val value: PickStartDirectory) : SettingsAction
     data class SetRootBackAction(val isWide: Boolean, val action: RootBackAction) : SettingsAction
 }
 
@@ -361,6 +366,14 @@ private fun SettingsPageContent(
         MftlrsNavigationRow(stringResource(R.string.settings_default_directory_title), state.defaultDirectoryText) {
             onAction(SettingsAction.PickDefaultDirectory)
         }
+        val pickStartLabels = stringArrayResource(R.array.settings_pick_start_directory_entries)
+        MftlrsSelectRow(
+            text = stringResource(R.string.settings_pick_start_directory_title),
+            options = PickStartDirectory.entries,
+            selected = state.pickStartDirectory,
+            label = { pickStartLabels[it.ordinal] },
+            onSelect = { onAction(SettingsAction.SetPickStartDirectory(it)) },
+        )
         MftlrsNavigationRow(stringResource(R.string.settings_storages_title), state.storagesText) {
             onAction(SettingsAction.OpenStorages)
         }
@@ -475,6 +488,7 @@ private val PREVIEW_STATE = SettingsUiState(
     openApkDefaultAction = OpenApkDefaultAction.ASK,
     isReadRemoteFilesForThumbnail = true,
     isFolderSwipe = false,
+    pickStartDirectory = PickStartDirectory.SUGGESTED,
     rootBackActionNarrow = RootBackAction.ASK,
     rootBackActionWide = RootBackAction.ASK,
 )

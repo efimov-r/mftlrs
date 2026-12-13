@@ -69,6 +69,11 @@
     <string name="places_panel">Панель місць</string>
     <string name="settings_folder_swipe_title">Гортання папок свайпом</string>
     <string name="settings_folder_swipe_summary">Свайп убік по списку — до сусідньої частини шляху; під час зміни папки екран зсувається</string>
+    <string name="settings_pick_start_directory_title">Початкова папка під час вибору для іншого застосунку</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Запропонована застосунком</item>
+        <item>Остання відкрита</item>
+    </string-array>
     <string name="paste">Вставити</string>
     <string name="refresh">Оновити</string>
     <string name="reload">Перезавантажити</string>

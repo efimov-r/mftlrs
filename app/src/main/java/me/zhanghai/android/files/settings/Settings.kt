@@ -193,6 +193,12 @@ object Settings {
             OpenApkDefaultAction::class.java
         )
 
+    val PICK_START_DIRECTORY: SettingLiveData<PickStartDirectory> =
+        EnumSettingLiveData(
+            R.string.pref_key_pick_start_directory, R.string.pref_default_value_pick_start_directory,
+            PickStartDirectory::class.java
+        )
+
     // Листание папок свайпом по крошкам: со сдвигом экрана и кэшем списков крошек. Выключено — всё как без него
     val FILE_LIST_FOLDER_SWIPE: SettingLiveData<Boolean> =
         BooleanSettingLiveData(

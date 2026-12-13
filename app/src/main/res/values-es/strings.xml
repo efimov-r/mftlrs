@@ -67,6 +67,11 @@
     <string name="places_panel">Panel de lugares</string>
     <string name="settings_folder_swipe_title">Cambiar de carpeta deslizando</string>
     <string name="settings_folder_swipe_summary">Desliza de lado sobre la lista para moverte por la ruta; al cambiar de carpeta la pantalla se desplaza</string>
+    <string name="settings_pick_start_directory_title">Carpeta inicial al elegir para otra aplicación</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Sugerida por la aplicación</item>
+        <item>La última abierta</item>
+    </string-array>
     <string name="paste">Pegar</string>
     <string name="refresh">Actualizar</string>
     <string name="reload">Recargar</string>

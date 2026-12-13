@@ -67,6 +67,11 @@
     <string name="places_panel">Pannello dei luoghi</string>
     <string name="settings_folder_swipe_title">Cambia cartella con uno scorrimento</string>
     <string name="settings_folder_swipe_summary">Scorri di lato sull’elenco per muoverti lungo il percorso; cambiando cartella lo schermo scorre</string>
+    <string name="settings_pick_start_directory_title">Cartella iniziale nella scelta per un’altra app</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Suggerita dall’app</item>
+        <item>Ultima aperta</item>
+    </string-array>
     <string name="paste">Incolla</string>
     <string name="refresh">Aggiorna</string>
     <string name="reload">Ricarica</string>

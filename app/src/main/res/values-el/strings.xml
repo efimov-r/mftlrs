@@ -67,6 +67,11 @@
     <string name="places_panel">Πλαίσιο τοποθεσιών</string>
     <string name="settings_folder_swipe_title">Εναλλαγή φακέλων με σάρωση</string>
     <string name="settings_folder_swipe_summary">Σαρώστε πλάγια στη λίστα για να κινηθείτε στη διαδρομή· με την αλλαγή φακέλου η οθόνη ολισθαίνει</string>
+    <string name="settings_pick_start_directory_title">Αρχικός φάκελος κατά την επιλογή για άλλη εφαρμογή</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Προτεινόμενος από την εφαρμογή</item>
+        <item>Τελευταίος που ανοίχτηκε</item>
+    </string-array>
     <string name="paste">Επικόλληση</string>
     <string name="refresh">Ανανέωση</string>
     <string name="reload">Επαναφόρτωση</string>

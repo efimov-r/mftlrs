@@ -611,6 +611,11 @@
     <string name="places_panel">Konumlar paneli</string>
     <string name="settings_folder_swipe_title">Kaydırarak klasör değiştirme</string>
     <string name="settings_folder_swipe_summary">Yol boyunca ilerlemek için listede yana kaydırın; klasör değişince ekran kayar</string>
+    <string name="settings_pick_start_directory_title">Başka bir uygulama için seçerken başlangıç klasörü</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Uygulamanın önerdiği</item>
+        <item>Son açılan</item>
+    </string-array>
     <string name="storage_show_in_places_when_connected">Bağlandığında</string>
     <string name="storage_connection_settings">Bağlantı ayarları</string>
     <string name="storage_remove_message_format">“%1$s” depolama listesinden kaldırılsın mı? Dosyaların kendisi silinmeyecek.</string>

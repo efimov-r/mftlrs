@@ -67,6 +67,11 @@
     <string name="places_panel">위치 패널</string>
     <string name="settings_folder_swipe_title">스와이프로 폴더 전환</string>
     <string name="settings_folder_swipe_summary">목록을 옆으로 스와이프하면 경로를 따라 이동합니다. 폴더를 바꾸면 화면이 밀려납니다</string>
+    <string name="settings_pick_start_directory_title">다른 앱을 위해 선택할 때 시작 폴더</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>앱이 제안한 폴더</item>
+        <item>마지막으로 연 폴더</item>
+    </string-array>
     <string name="paste">붙여넣기</string>
     <string name="refresh">새로고침</string>
     <string name="reload">다시 불러오기</string>

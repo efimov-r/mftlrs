@@ -69,6 +69,11 @@
     <string name="places_panel">Painel de locais</string>
     <string name="settings_folder_swipe_title">Mudar de pasta deslizando</string>
     <string name="settings_folder_swipe_summary">Deslize para o lado na lista para percorrer o caminho; ao mudar de pasta, o ecrã desliza</string>
+    <string name="settings_pick_start_directory_title">Pasta inicial ao escolher para outra aplicação</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Sugerida pela aplicação</item>
+        <item>Última aberta</item>
+    </string-array>
     <string name="paste">Colar</string>
     <string name="refresh">Recarregar</string>
     <string name="reload">Recarregar</string>

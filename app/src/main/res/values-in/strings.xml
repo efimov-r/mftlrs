@@ -67,6 +67,11 @@
     <string name="places_panel">Panel tempat</string>
     <string name="settings_folder_swipe_title">Geser untuk berpindah folder</string>
     <string name="settings_folder_swipe_summary">Geser ke samping pada daftar untuk berpindah di sepanjang jalur; saat berganti folder layar bergeser</string>
+    <string name="settings_pick_start_directory_title">Folder awal saat memilih untuk aplikasi lain</string>
+    <string-array name="settings_pick_start_directory_entries">
+        <item>Disarankan oleh aplikasi</item>
+        <item>Terakhir dibuka</item>
+    </string-array>
     <string name="paste">Tempel</string>
     <string name="refresh">Segarkan</string>
     <string name="reload">Muat ulang</string>
