@@ -39,9 +39,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -84,6 +84,7 @@ import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PathIsFileException
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.SearchState
+import me.zhanghai.android.files.filelist.data.TrailData
 import me.zhanghai.android.files.filelist.data.TrailLiveData
 import me.zhanghai.android.files.filelist.data.directoryFiles
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
@@ -175,8 +176,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     private fun navigateToPath(path: Path, isEntry: Boolean) {
         revealPath = null
-        collapseSearch()
-        trailLiveData.navigateTo(scrollPosition, path, isEntry)
+        changeListSource {
+            collapseSearch()
+            trailLiveData.navigateTo(scrollPosition, path, isEntry)
+        }
     }
 
     // Прыжок: «Назад» в папке прыжка вернёт сюда (TrailData). revealPath — файл, который подсветить в папке прыжка.
@@ -184,8 +187,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private fun jumpTo(path: Path, revealPath: Path? = null, search: JumpSearch? = null) {
         withStorageVolumePath(path) { directory, isReal ->
             this.revealPath = if (isReal && revealPath != null) directory.resolve(revealPath.fileName) else revealPath
-            collapseSearch()
-            trailLiveData.jumpTo(scrollPosition, directory, search)
+            changeListSource {
+                collapseSearch()
+                trailLiveData.jumpTo(scrollPosition, directory, search)
+            }
         }
     }
 
@@ -263,8 +268,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     fun navigateToRoot(path: Path) {
         revealPath = null
-        collapseSearch()
-        trailLiveData.navigateToRoot(scrollPosition, path)
+        changeListSource {
+            collapseSearch()
+            trailLiveData.navigateToRoot(scrollPosition, path)
+        }
     }
 
     // Сервер, добавленный по ссылке из другого приложения: панель мест закрыть, открыть его папку; ссылка вела на файл —
@@ -282,9 +289,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
     fun navigateBack(): Boolean {
         revealPath = null
         val jumpSearch = trailLiveData.value?.backSearch
-        if (!trailLiveData.navigateBack()) return false
-        jumpSearch?.let { restoreSearch(it) }
-        return true
+        return changeListSource {
+            if (!trailLiveData.navigateBack()) return@changeListSource false
+            jumpSearch?.let { restoreSearch(it) }
+            true
+        }
     }
 
     // Результаты поиска, к которым вернулись из прыжка: их показывает loadFileList() вместо нового поиска, если
@@ -303,29 +312,26 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     val currentPathLiveData = trailLiveData.map { it.currentPath }
     val currentPath: Path
-        get() = currentPathLiveData.valueCompat
+        get() = trailLiveData.valueCompat.currentPath // не из map: он обновляется, только пока его наблюдают
 
-    private val _searchStateLiveData = MutableLiveData(SearchState(false, ""))
-    val searchStateLiveData: LiveData<SearchState> = _searchStateLiveData
-    val searchState: SearchState
-        get() = _searchStateLiveData.valueCompat
+    private var searchState = SearchState(false, "")
 
     // A new query is a new list: the selection ends (see endSelectionForNewList()).
-    fun search(query: String) {
-        val searchState = _searchStateLiveData.valueCompat
+    private fun search(query: String) {
         if (searchState.isSearching && searchState.query == query) {
             return
         }
         endSelectionForNewList()
-        _searchStateLiveData.value = SearchState(true, query)
+        searchState = SearchState(true, query)
+        publishListSource()
     }
 
-    fun stopSearching() {
-        val searchState = _searchStateLiveData.valueCompat
+    private fun stopSearching() {
         if (!searchState.isSearching) {
             return
         }
-        _searchStateLiveData.value = SearchState(false, "")
+        searchState = SearchState(false, "")
+        publishListSource()
     }
 
     // The files of the current directory or the search results. The directory is read again when
@@ -339,18 +345,47 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private val fileListReloads =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    // Что показывает список: папка и поиск в ней — одним значением. Путь и поиск часто меняются вместе (прыжок из
+    // результатов, место или крошка во время поиска, «Назад» к результатам) — это одна транзакция (changeListSource):
+    // иначе список увидел бы промежуточную пару и на кадр показал бы прежнюю папку. TrailData и SearchState сравниваются по
+    // экземпляру: любая смена цепочки перечитывает список, даже в той же папке (и забирает pendingState), а повторная
+    // публикация того же — нет
+    private data class ListSource(val trail: TrailData, val searchState: SearchState)
+
+    private val listSource = MutableStateFlow<ListSource?>(null)
+    private var isListSourceHeld = false
+
     init {
+        viewModelScope.launch { trailLiveData.asFlow().collect { publishListSource() } }
         loadFileList()
+    }
+
+    private fun publishListSource() {
+        if (isListSourceHeld) return
+        val trail = trailLiveData.value ?: return // до start()
+        listSource.value = ListSource(trail, searchState)
+    }
+
+    // Изменения внутри — одна публикация в конце
+    private inline fun <T> changeListSource(change: () -> T): T {
+        isListSourceHeld = true
+        try {
+            return change()
+        } finally {
+            isListSourceHeld = false
+            publishListSource()
+        }
     }
 
     // A new directory or search interrupts the unfinished read of the previous one.
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun loadFileList() {
         viewModelScope.launch {
-            combine(currentPathLiveData.asFlow(), _searchStateLiveData.asFlow()) { path, searchState ->
-                path to searchState
-            }
-                .flatMapLatest { (path, searchState) ->
+            listSource
+                .filterNotNull()
+                .flatMapLatest { source ->
+                    val path = source.trail.currentPath
+                    val searchState = source.searchState
                     val files = if (searchState.isSearching) {
                         val cachedFiles = restoredSearch
                             ?.takeIf { (directory, search) -> directory == path && search.query == searchState.query }

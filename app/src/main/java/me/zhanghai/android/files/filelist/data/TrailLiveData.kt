@@ -52,8 +52,4 @@ class TrailLiveData : LiveData<TrailData>() {
         value = trailData
         return true
     }
-
-    fun reload() {
-        value = value
-    }
 }
