@@ -70,6 +70,7 @@ private val BOTTOM_PADDING = 4.dp
 private val PRIMARY_BUTTON_WIDTH = 120.dp // оценка кнопки с текстом: под неё освобождается место в ряду
 private val ISLAND_PADDING = 8.dp
 private val ISLAND_MAX_WIDTH = 640.dp
+private val SHADOW_SPACE = 12.dp // запас буфера прозрачности под тень MFTLRS_ELEVATION_FLOATING; меньше screen_edge_margin
 
 // Высота островка: под неё FileListContent поднимает последний элемент списка
 internal val SELECTION_ISLAND_HEIGHT = LABEL_TOP_PADDING + LABEL_HEIGHT + ISLAND_BUTTON_SIZE + BOTTOM_PADDING
@@ -107,24 +108,34 @@ internal fun FileListSelectionIsland(
     if (isShown) lastShown[0] = state
     val shownState = lastShown[0]
 
-    // Пустое место слоя не забирает касания: список под ним работает
+    // Пустое место слоя не забирает касания: список под ним работает. Отступы — за вычетом запаса под тень (ниже)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(start = margin + startPadding, end = margin + endPadding, bottom = margin + bottomPadding),
+            .padding(
+                start = margin + startPadding - SHADOW_SPACE,
+                end = margin + endPadding - SHADOW_SPACE,
+                bottom = margin + bottomPadding - SHADOW_SPACE,
+            ),
     ) {
-        val maxIslandWidth = minOf(maxWidth, ISLAND_MAX_WIDTH)
+        val maxIslandWidth = minOf(maxWidth - SHADOW_SPACE * 2, ISLAND_MAX_WIDTH)
+        // fadeIn/fadeOut рисуют содержимое в буфер его размера: был бы по островку — тень обрезана до конца анимации и в
+        // последнем кадре возникает рывком (gotchas.md). Островок — с запасом SHADOW_SPACE вокруг: тень целиком и гаснет
+        // вместе с ним. Без буфера (ModulateAlpha, как у FAB) тень не гаснет, а внутренний фон островка просвечивает
+        // отдельным прямоугольником
         AnimatedVisibility(
             visible = isShown,
             modifier = Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            Island(
-                state = shownState,
-                maxWidth = maxIslandWidth,
-                onAction = onAction,
-            )
+            Box(modifier = Modifier.padding(SHADOW_SPACE)) {
+                Island(
+                    state = shownState,
+                    maxWidth = maxIslandWidth,
+                    onAction = onAction,
+                )
+            }
         }
     }
 }
