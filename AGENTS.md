@@ -27,6 +27,7 @@
 - Сборка проверена агентом 2026-11-15: `assembleDebug lintVitalRelease` — успешно, первая сборка ~5,5 мин; `gradlew` требует `JAVA_HOME` (JDK 17+), daemon по `gradle/gradle-daemon-jvm.properties` — JDK 25. Предупреждения компилятора — из кода upstream.
 - Release: R8 (`minifyEnabled`, `shrinkResources`), правила — `app/proguard-rules.pro`.
 - Подводные камни сборки — [docs/ai/gotchas.md](docs/ai/gotchas.md).
+- **Логи** пишем обычные (`Log.d`, `Log.i` — по стилю), не подстраиваясь под прошивку телефона. Пропали в logcat (на Infinix — глобальное `log.tag = E`) — включить через adb: `adb shell setprop log.tag D` (все теги) или `setprop log.tag.<тег> D`; действует сразу, без перезапуска приложения, до перезагрузки телефона; вернуть — `setprop log.tag E`. Подробности — [docs/ai/testing.md](docs/ai/testing.md), «Лог на слабом телефоне».
 
 ## Структура кода
 
