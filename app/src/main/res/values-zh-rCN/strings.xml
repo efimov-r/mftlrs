@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">失效的链接</string>
     <string name="file_list_broken_link_message_format">链接“%1$s”指向 %2$s，但该文件或文件夹不存在。</string>
+    <string name="file_list_broken_link_outside_archive_message_format">链接“%1$s”指向 %2$s，位于压缩包之外，因此无法打开。</string>
+    <string name="file_list_broken_link_loop_message_format">链接“%1$s”指向 %2$s，但那里的链接形成了循环。</string>
+    <string name="file_list_link_access_denied_title">无访问权限</string>
+    <string name="file_list_link_access_denied_message_format">链接“%1$s”指向 %2$s，但 mftlrs 无权访问。</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">目标在压缩包之外 → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">链接循环 → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">无权访问目标 → %1$s</string>
     <string name="file_list_broken_link_delete">删除链接</string>
     <string name="file_item_action_create_symbolic_link">创建链接</string>
     <string name="file_list_paste_move_title">移动：%1$s</string>

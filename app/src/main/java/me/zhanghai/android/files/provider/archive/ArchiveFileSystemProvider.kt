@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.archive
@@ -96,8 +97,9 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
     @Throws(IOException::class)
     override fun newInputStream(file: Path, vararg options: OpenOption): InputStream {
         file as? ArchivePath ?: throw ProviderMismatchException(file.toString())
-        options.toOpenOptions().checkForArchive()
-        return file.fileSystem.newInputStream(file)
+        val openOptions = options.toOpenOptions()
+        openOptions.checkForArchive()
+        return file.fileSystem.newInputStream(file, !openOptions.noFollowLinks)
     }
 
     override fun newFileChannel(
@@ -217,7 +219,7 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
     override fun checkAccess(path: Path, vararg modes: AccessMode) {
         path as? ArchivePath ?: throw ProviderMismatchException(path.toString())
         val accessModes = modes.toAccessModes()
-        path.fileSystem.getEntry(path)
+        path.fileSystem.getEntry(path, true) // как access(2): по ссылке
         if (accessModes.write || accessModes.execute) {
             throw AccessDeniedException(path.toString())
         }
@@ -233,7 +235,7 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
             return null
         }
         @Suppress("UNCHECKED_CAST")
-        return getFileAttributeView(path) as V
+        return getFileAttributeView(path, *options) as V
     }
 
     internal fun supportsFileAttributeView(type: Class<out FileAttributeView>): Boolean =
@@ -250,11 +252,12 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
             throw UnsupportedOperationException(type.toString())
         }
         @Suppress("UNCHECKED_CAST")
-        return getFileAttributeView(path).readAttributes() as A
+        return getFileAttributeView(path, *options).readAttributes() as A
     }
 
-    private fun getFileAttributeView(path: ArchivePath): ArchiveFileAttributeView =
-        ArchiveFileAttributeView(path)
+    // Без NOFOLLOW_LINKS — атрибуты цели ссылки, как stat(2); раньше всегда были атрибуты самой ссылки
+    private fun getFileAttributeView(path: ArchivePath, vararg options: LinkOption): ArchiveFileAttributeView =
+        ArchiveFileAttributeView(path, LinkOption.NOFOLLOW_LINKS in options)
 
     override fun readAttributes(
         path: Path,

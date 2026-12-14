@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Tautan rusak</string>
     <string name="file_list_broken_link_message_format">Tautan “%1$s” mengarah ke %2$s, tetapi file atau folder tersebut tidak ada.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Tautan “%1$s” mengarah ke %2$s, yang berada di luar arsip, jadi tidak dapat dibuka.</string>
+    <string name="file_list_broken_link_loop_message_format">Tautan “%1$s” mengarah ke %2$s, tetapi tautan di sana berputar-putar.</string>
+    <string name="file_list_link_access_denied_title">Tidak ada akses</string>
+    <string name="file_list_link_access_denied_message_format">Tautan “%1$s” mengarah ke %2$s, tetapi mftlrs tidak memiliki akses ke sana.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Target di luar arsip → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Tautan berputar → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Tidak ada akses ke target → %1$s</string>
     <string name="file_list_broken_link_delete">Hapus tautan</string>
     <string name="file_item_action_create_symbolic_link">Buat tautan</string>
     <string name="file_list_paste_move_title">Memindahkan: %1$s</string>

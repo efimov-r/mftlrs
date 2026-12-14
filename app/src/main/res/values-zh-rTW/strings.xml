@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">失效的連結</string>
     <string name="file_list_broken_link_message_format">連結「%1$s」指向 %2$s，但該檔案或資料夾不存在。</string>
+    <string name="file_list_broken_link_outside_archive_message_format">連結「%1$s」指向 %2$s，位於壓縮檔之外，因此無法開啟。</string>
+    <string name="file_list_broken_link_loop_message_format">連結「%1$s」指向 %2$s，但那裡的連結形成了循環。</string>
+    <string name="file_list_link_access_denied_title">沒有存取權</string>
+    <string name="file_list_link_access_denied_message_format">連結「%1$s」指向 %2$s，但 mftlrs 沒有存取權。</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">目標在壓縮檔之外 → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">連結循環 → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">無法存取目標 → %1$s</string>
     <string name="file_list_broken_link_delete">刪除連結</string>
     <string name="file_item_action_create_symbolic_link">建立連結</string>
     <string name="file_list_paste_move_title">移動：%1$s</string>

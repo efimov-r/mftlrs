@@ -83,11 +83,12 @@ import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.SymbolicLinkTargetProblem
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
+import me.zhanghai.android.files.file.isSymbolicLinkTargetUnreadable
 import me.zhanghai.android.files.file.name
-import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
 import me.zhanghai.android.files.file.supportsThumbnail
-import me.zhanghai.android.files.file.toUserFriendlyString
+import me.zhanghai.android.files.file.symbolicLinkTargetDisplayPath
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.fileItemMenuLayout
 import me.zhanghai.android.files.provider.common.isEncrypted
@@ -170,7 +171,7 @@ internal fun isFileSelectable(file: FileItem, pickOptions: PickOptions?): Boolea
     pickOptions ?: return true
     return when (pickOptions.mode) {
         PickOptions.Mode.OPEN_FILE ->
-            !file.attributes.isDirectory && !file.isBrokenSymbolicLink // битую не открыть
+            !file.attributes.isDirectory && !file.isSymbolicLinkTargetUnreadable // битую и без доступа не открыть
                 && pickOptions.mimeTypes.any { it.match(file.mimeType) }
         PickOptions.Mode.CREATE_FILE ->
             !file.attributes.isDirectory && pickOptions.mimeTypes.any { it.match(file.mimeType) }
@@ -238,9 +239,21 @@ private class FileItemMenuItem(
 // Первая строка меню у ссылки — полный путь цели, над пунктами
 private class FileItemMenuHeader(
     val targetPath: String,
-    val isBroken: Boolean, // красным «Цель не найдена», не нажимается
+    @StringRes val formatRes: Int, // «→ цель» или причина: «Цель не найдена → цель»
+    val isBroken: Boolean, // красным, не нажимается
     val onClick: (() -> Unit)?,
 )
+
+// Строка цели ссылки: «→ цель» или почему цель не прочитана
+@StringRes
+private fun symbolicLinkDescriptionFormatRes(problem: SymbolicLinkTargetProblem?): Int =
+    when (problem) {
+        null -> R.string.file_item_description_symbolic_link_format
+        SymbolicLinkTargetProblem.NOT_FOUND -> R.string.file_item_description_broken_symbolic_link_format
+        SymbolicLinkTargetProblem.OUTSIDE_ARCHIVE -> R.string.file_item_description_symbolic_link_outside_archive_format
+        SymbolicLinkTargetProblem.LOOP -> R.string.file_item_description_symbolic_link_loop_format
+        SymbolicLinkTargetProblem.ACCESS_DENIED -> R.string.file_item_description_symbolic_link_access_denied_format
+    }
 
 // Меню элемента: у ссылки сверху её цель, под ней ряд кнопок, ниже группы пунктов
 private class FileItemMenu(
@@ -262,15 +275,15 @@ private class FileItemActions(
 private fun rememberFileItemUi(file: FileItem): FileItemUi {
     val context = LocalContext.current
     val separator = stringResource(R.string.file_item_description_separator) // не через context: lint, смена конфигурации
-    val linkFormat = stringResource(R.string.file_item_description_symbolic_link_format)
-    val brokenLinkFormat = stringResource(R.string.file_item_description_broken_symbolic_link_format)
-    return remember(file, separator, linkFormat, brokenLinkFormat) {
+    // У ссылки — «→ цель» или причина; без доступа к цели — серым, как у рабочей: ссылка не битая
+    val linkFormat = stringResource(symbolicLinkDescriptionFormatRes(file.symbolicLinkTargetProblem))
+    return remember(file, separator, linkFormat) {
         val attributes = file.attributes
         val isDirectory = attributes.isDirectory
         val linkTarget = file.symbolicLinkTarget
         val isBrokenLink = file.isBrokenSymbolicLink
         val description = when {
-            linkTarget != null -> (if (isBrokenLink) brokenLinkFormat else linkFormat).format(linkTarget)
+            linkTarget != null -> linkFormat.format(linkTarget)
             isDirectory -> null
             else -> {
                 val lastModificationTime = attributes.lastModifiedTime().toInstant().formatShort(context)
@@ -279,7 +292,7 @@ private fun rememberFileItemUi(file: FileItem): FileItemUi {
             }
         }
         val badgeRes = if (file.attributesNoFollowLinks.isSymbolicLink) {
-            if (file.isSymbolicLinkBroken) {
+            if (isBrokenLink) {
                 R.drawable.error_badge_icon_18dp
             } else {
                 R.drawable.symbolic_link_badge_icon_18dp
@@ -337,9 +350,11 @@ private fun rememberFileItemActions(
 
 private fun symbolicLinkMenuHeader(file: FileItem, listener: FileItemListener): FileItemMenuHeader? {
     val target = file.symbolicLinkTarget ?: return null
-    val targetPath = file.path.resolveSymbolicLinkTarget(target).toUserFriendlyString()
-    if (file.isBrokenSymbolicLink) return FileItemMenuHeader(targetPath, true, null)
-    return FileItemMenuHeader(targetPath, false) { listener.navigateToSymbolicLinkTarget(file) }
+    val targetPath = file.symbolicLinkTargetDisplayPath(target)
+    val formatRes = symbolicLinkDescriptionFormatRes(file.symbolicLinkTargetProblem)
+    if (file.isBrokenSymbolicLink) return FileItemMenuHeader(targetPath, formatRes, true, null)
+    // Без доступа к цели — тоже переход: папку с целью, может быть, открыть можно
+    return FileItemMenuHeader(targetPath, formatRes, false) { listener.navigateToSymbolicLinkTarget(file) }
 }
 
 private fun onFileItemMenuAction(
@@ -869,13 +884,8 @@ private fun FileItemIcon(
 // Цвет задан явно: у неактивного пункта меню (битая) иначе был бы бледный
 @Composable
 private fun SymbolicLinkTargetText(header: FileItemMenuHeader) {
-    val formatRes = if (header.isBroken) {
-        R.string.file_item_description_broken_symbolic_link_format
-    } else {
-        R.string.file_item_description_symbolic_link_format
-    }
     Text(
-        text = stringResource(formatRes, header.targetPath),
+        text = stringResource(header.formatRes, header.targetPath),
         color = if (header.isBroken) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         overflow = TextOverflow.MiddleEllipsis,
         softWrap = false,

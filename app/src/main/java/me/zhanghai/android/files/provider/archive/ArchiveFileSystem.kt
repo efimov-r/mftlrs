@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.archive
@@ -59,24 +60,32 @@ internal class ArchiveFileSystem(
 
     private var tree: Map<Path, List<Path>>? = null
 
+    // Ссылки внутри пути разрешаются (resolveArchiveEntryPath); последняя часть — при followLinks
     @Throws(IOException::class)
-    fun getEntry(path: Path): ReadArchive.Entry =
+    fun getEntry(path: Path, followLinks: Boolean): ReadArchive.Entry =
         synchronized(lock) {
             ensureEntriesLocked(path)
-            getEntryLocked(path)
+            getEntryLocked(path, followLinks)
         }
 
     @Throws(IOException::class)
-    private fun getEntryLocked(path: Path): ReadArchive.Entry =
+    private fun getEntryLocked(path: Path, followLinks: Boolean): ReadArchive.Entry =
         synchronized(lock) {
-            entries!![path] ?: throw NoSuchFileException(path.toString())
+            val entryPath = resolveEntryPathLocked(path, followLinks)
+            entries!![entryPath] ?: throw NoSuchFileException(path.toString())
         }
 
     @Throws(IOException::class)
-    fun newInputStream(file: Path): InputStream =
+    private fun resolveEntryPathLocked(path: Path, followLinks: Boolean): Path {
+        val entries = entries!!
+        return resolveArchiveEntryPath(path, followLinks) { entries[it] }
+    }
+
+    @Throws(IOException::class)
+    fun newInputStream(file: Path, followLinks: Boolean): InputStream =
         synchronized(lock) {
             ensureEntriesLocked(file)
-            val entry = getEntryLocked(file)
+            val entry = getEntryLocked(file, followLinks)
             if (entry.isDirectory) {
                 throw IsDirectoryException(file.toString())
             }
@@ -92,18 +101,21 @@ internal class ArchiveFileSystem(
     fun getDirectoryChildren(directory: Path): List<Path> =
         synchronized(lock) {
             ensureEntriesLocked(directory)
-            val entry = getEntryLocked(directory)
+            val entryPath = resolveEntryPathLocked(directory, true)
+            val entry = entries!![entryPath] ?: throw NoSuchFileException(directory.toString())
             if (!entry.isDirectory) {
                 throw NotDirectoryException(directory.toString())
             }
-            tree!![directory]!!
+            val children = tree!![entryPath]!!
+            // Папка через ссылку: дети — по пути ссылки, а не цели, чтобы крошки и «Назад» остались на нём
+            if (entryPath == directory) children else children.map { directory.resolve(it.fileName) }
         }
 
     @Throws(IOException::class)
     fun readSymbolicLink(link: Path): String =
         synchronized(lock) {
             ensureEntriesLocked(link)
-            val entry = getEntryLocked(link)
+            val entry = getEntryLocked(link, false)
             if (!entry.isSymbolicLink) {
                 throw NotLinkException(link.toString())
             }

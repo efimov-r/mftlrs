@@ -13,6 +13,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Пошкоджене посилання</string>
     <string name="file_list_broken_link_message_format">Посилання «%1$s» веде на %2$s, але такого файлу чи папки немає.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Посилання «%1$s» веде на %2$s — це поза архівом, перейти за ним не можна.</string>
+    <string name="file_list_broken_link_loop_message_format">Посилання «%1$s» веде на %2$s, але посилання там ідуть по колу.</string>
+    <string name="file_list_link_access_denied_title">Немає доступу</string>
+    <string name="file_list_link_access_denied_message_format">Посилання «%1$s» веде на %2$s, але mftlrs не має до нього доступу.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Ціль поза архівом → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Петля посилань → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Немає доступу до цілі → %1$s</string>
     <string name="file_list_broken_link_delete">Видалити посилання</string>
     <string name="file_item_action_create_symbolic_link">Створити посилання</string>
     <string name="file_list_paste_move_title">Переміщення: %1$s</string>

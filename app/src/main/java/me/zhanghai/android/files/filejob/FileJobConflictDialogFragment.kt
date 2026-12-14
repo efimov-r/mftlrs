@@ -38,6 +38,7 @@ import me.zhanghai.android.files.file.contentPath
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
+import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.file.supportsThumbnail
 import me.zhanghai.android.files.provider.common.isEncrypted
@@ -185,7 +186,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
         }
         badgeImage.apply {
             val badgeIconRes = if (file.attributesNoFollowLinks.isSymbolicLink) {
-                if (file.isSymbolicLinkBroken) {
+                if (file.isBrokenSymbolicLink) { // без доступа к цели — значок ссылки: она не битая
                     R.drawable.error_badge_icon_18dp
                 } else {
                     R.drawable.symbolic_link_badge_icon_18dp

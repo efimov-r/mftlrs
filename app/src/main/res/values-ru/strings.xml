@@ -13,6 +13,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Битая ссылка</string>
     <string name="file_list_broken_link_message_format">Ссылка «%1$s» ведёт на %2$s, но такого файла или папки нет.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Ссылка «%1$s» ведёт на %2$s — это вне архива, перейти по ней нельзя.</string>
+    <string name="file_list_broken_link_loop_message_format">Ссылка «%1$s» ведёт на %2$s, но ссылки там идут по кругу.</string>
+    <string name="file_list_link_access_denied_title">Нет доступа</string>
+    <string name="file_list_link_access_denied_message_format">Ссылка «%1$s» ведёт на %2$s, но у mftlrs нет к нему доступа.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Цель вне архива → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Петля ссылок → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Нет доступа к цели → %1$s</string>
     <string name="file_list_broken_link_delete">Удалить ссылку</string>
     <string name="file_item_action_create_symbolic_link">Создать ссылку</string>
     <string name="file_list_paste_move_title">Перемещение: %1$s</string>

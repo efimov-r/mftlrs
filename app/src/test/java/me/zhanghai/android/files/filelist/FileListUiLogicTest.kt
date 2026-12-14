@@ -271,6 +271,24 @@ class FileListUiLogicTest {
         assertNull(symbolicLinkNavigation(brokenLink("/d/link")))
     }
 
+    // Без доступа к цели: перейти можно (папка цели, цель подсвечена), выбор «путь ссылки / путь цели» есть; открыть,
+    // отправить и выбрать для другого приложения — нет
+    @Test
+    fun accessDeniedLink_navigableButNotOpenable() {
+        val link = accessDeniedLink("/d/link", "/data/x/secret.txt")
+
+        assertEquals(
+            SymbolicLinkNavigation(linuxPath("/data/x"), linuxPath("/data/x/secret.txt")),
+            symbolicLinkNavigation(link),
+        )
+        assertEquals(CopyPathPage(linuxPath("/d/link"), linuxPath("/data/x/secret.txt")), copyPathPage(link))
+        assertFalse(isFileSelectable(link, pickOptions(PickOptions.Mode.OPEN_FILE)))
+        assertEquals(
+            listOf(CUT, COPY, DELETE, SELECT_ALL, ARCHIVE, CREATE_LINK),
+            selectionBarActions(listOf(file("/d/a"), link), null, dir),
+        )
+    }
+
     @Test
     fun selectionBar_pickModes() {
         val selected = listOf(file("/d/a"))

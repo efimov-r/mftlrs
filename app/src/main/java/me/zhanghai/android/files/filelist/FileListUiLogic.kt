@@ -12,7 +12,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isArchiveFile
-import me.zhanghai.android.files.file.isBrokenSymbolicLink
+import me.zhanghai.android.files.file.isSymbolicLinkTargetUnreadable
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.parseSymbolicLinkTargetInput
 import me.zhanghai.android.files.file.supportsSymbolicLinks
@@ -170,8 +170,9 @@ internal fun selectionBarActions(
         if (files.all { it.path.supportsSymbolicLinks }) {
             add(FileListSelectionAction.CREATE_LINK)
         }
-        // Битую и папку не отправить (папка — не поток байтов), а молча пропустить — отправится не всё отмеченное
-        if (files.none { it.isBrokenSymbolicLink || it.attributes.isDirectory }) {
+        // Битую, без доступа к цели и папку не отправить (папка — не поток байтов), а молча пропустить — отправится
+        // не всё отмеченное
+        if (files.none { it.isSymbolicLinkTargetUnreadable || it.attributes.isDirectory }) {
             add(FileListSelectionAction.SHARE)
         }
     }
@@ -191,7 +192,9 @@ internal fun fileItemMenuActions(
     val isPicking = pickOptions != null
     val isReadOnly = path.fileSystem.isReadOnly
     val isDirectory = file.attributes.isDirectory // и ссылка на папку
-    val isBrokenLink = file.isBrokenSymbolicLink // нечего открыть, отправить и запустить ярлыком
+    // Битая или без доступа к цели: нечего открыть, отправить и запустить ярлыком. «Перейти к цели» без доступа —
+    // строкой цели над меню
+    val isBrokenLink = file.isSymbolicLinkTargetUnreadable
     val canOpen = !isDirectory && !isBrokenLink // папку открывает тап, отправить её нельзя
     return listOf(
         buildList {

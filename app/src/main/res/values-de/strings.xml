@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Defekter Link</string>
     <string name="file_list_broken_link_message_format">Der Link „%1$s“ zeigt auf %2$s, aber diese Datei oder dieser Ordner existiert nicht.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Der Link „%1$s“ zeigt auf %2$s – das liegt außerhalb des Archivs, daher kann er nicht geöffnet werden.</string>
+    <string name="file_list_broken_link_loop_message_format">Der Link „%1$s“ zeigt auf %2$s, aber die Links dort führen im Kreis.</string>
+    <string name="file_list_link_access_denied_title">Kein Zugriff</string>
+    <string name="file_list_link_access_denied_message_format">Der Link „%1$s“ zeigt auf %2$s, aber mftlrs hat keinen Zugriff darauf.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Ziel außerhalb des Archivs → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Link-Schleife → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Kein Zugriff auf das Ziel → %1$s</string>
     <string name="file_list_broken_link_delete">Link löschen</string>
     <string name="file_item_action_create_symbolic_link">Verknüpfung erstellen</string>
     <string name="file_list_paste_move_title">Verschieben: %1$s</string>

@@ -10,6 +10,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.SymbolicLinkTargetProblem
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.getCollationKeyForFileName
 import me.zhanghai.android.files.file.name
@@ -56,13 +57,21 @@ internal fun fileItem(
     return FileItem(path, nameCollationKey, attributes, null, null, isHidden, mimeType)
 }
 
-// Битая символическая ссылка: атрибуты самой ссылки, цели нет
-internal fun brokenLink(path: String, target: String = "missing"): FileItem {
+// Символическая ссылка, цель которой не прочитана: атрибуты самой ссылки и причина. По умолчанию — битая, цели нет
+internal fun brokenLink(
+    path: String,
+    target: String = "missing",
+    problem: SymbolicLinkTargetProblem = SymbolicLinkTargetProblem.NOT_FOUND,
+): FileItem {
     val linkPath = linuxPath(path)
     val nameCollationKey = Collator.getInstance(Locale.ROOT).getCollationKeyForFileName(linkPath.name)
     val attributes = TestAttributes(false, target.length.toLong(), 0, isSymbolicLink = true)
-    return FileItem(linkPath, nameCollationKey, attributes, target, null, false, "inode/symlink".asMimeType())
+    return FileItem(linkPath, nameCollationKey, attributes, target, null, false, "inode/symlink".asMimeType(), problem)
 }
+
+// Ссылка, к цели которой нет доступа: не битая, но прочитать цель нельзя
+internal fun accessDeniedLink(path: String, target: String): FileItem =
+    brokenLink(path, target, SymbolicLinkTargetProblem.ACCESS_DENIED)
 
 // Рабочая символическая ссылка: target — строка цели как есть, у цели свои атрибуты
 internal fun link(path: String, target: String, isTargetDirectory: Boolean = false): FileItem {

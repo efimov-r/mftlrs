@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Uszkodzony link</string>
     <string name="file_list_broken_link_message_format">Link „%1$s” wskazuje na %2$s, ale taki plik lub folder nie istnieje.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Link „%1$s” wskazuje na %2$s, poza archiwum, więc nie można go otworzyć.</string>
+    <string name="file_list_broken_link_loop_message_format">Link „%1$s” wskazuje na %2$s, ale linki prowadzą tam w kółko.</string>
+    <string name="file_list_link_access_denied_title">Brak dostępu</string>
+    <string name="file_list_link_access_denied_message_format">Link „%1$s” wskazuje na %2$s, ale mftlrs nie ma do niego dostępu.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Cel poza archiwum → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Pętla linków → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Brak dostępu do celu → %1$s</string>
     <string name="file_list_broken_link_delete">Usuń link</string>
     <string name="file_item_action_create_symbolic_link">Utwórz link</string>
     <string name="file_list_paste_move_title">Przenoszenie: %1$s</string>

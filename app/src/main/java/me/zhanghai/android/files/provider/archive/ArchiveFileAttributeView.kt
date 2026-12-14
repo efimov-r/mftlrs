@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.archive
@@ -14,13 +15,16 @@ import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
 import java.io.IOException
 
-internal class ArchiveFileAttributeView(private val path: Path) : PosixFileAttributeView {
+internal class ArchiveFileAttributeView(
+    private val path: Path,
+    private val noFollowLinks: Boolean
+) : PosixFileAttributeView {
     override fun name(): String = NAME
 
     @Throws(IOException::class)
     override fun readAttributes(): ArchiveFileAttributes {
         val fileSystem = path.fileSystem as ArchiveFileSystem
-        val entry = fileSystem.getEntry(path)
+        val entry = fileSystem.getEntry(path, !noFollowLinks)
         return ArchiveFileAttributes.from(fileSystem.archiveFile, entry)
     }
 

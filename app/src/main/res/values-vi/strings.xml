@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Liên kết hỏng</string>
     <string name="file_list_broken_link_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng tệp hoặc thư mục này không tồn tại.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Liên kết “%1$s” trỏ tới %2$s, nằm ngoài tệp nén nên không thể mở.</string>
+    <string name="file_list_broken_link_loop_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng các liên kết ở đó tạo thành vòng lặp.</string>
+    <string name="file_list_link_access_denied_title">Không có quyền truy cập</string>
+    <string name="file_list_link_access_denied_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng mftlrs không có quyền truy cập.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Đích nằm ngoài tệp nén → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Vòng lặp liên kết → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Không có quyền truy cập đích → %1$s</string>
     <string name="file_list_broken_link_delete">Xóa liên kết</string>
     <string name="file_item_action_create_symbolic_link">Tạo liên kết</string>
     <string name="file_list_paste_move_title">Đang di chuyển: %1$s</string>

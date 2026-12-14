@@ -14,6 +14,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Broken link</string>
     <string name="file_list_broken_link_message_format">Link “%1$s” points to %2$s, which doesn\'t exist.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Link “%1$s” points to %2$s, which is outside the archive, so it can\'t be followed.</string>
+    <string name="file_list_broken_link_loop_message_format">Link “%1$s” points to %2$s, but the links there go round in a loop.</string>
+    <string name="file_list_link_access_denied_title">No access</string>
+    <string name="file_list_link_access_denied_message_format">Link “%1$s” points to %2$s, but mftlrs has no access to it.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Target outside archive → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Link loop → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">No access to target → %1$s</string>
     <string name="file_list_broken_link_delete">Delete link</string>
     <string name="file_item_action_create_symbolic_link">Create link</string>
     <string name="file_list_paste_move_title">Moving: %1$s</string>

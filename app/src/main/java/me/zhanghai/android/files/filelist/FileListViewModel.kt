@@ -62,6 +62,7 @@ import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
+import me.zhanghai.android.files.file.isSymbolicLinkTargetAccessDenied
 import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.listablePath
 import me.zhanghai.android.files.file.loadFileItem
@@ -95,6 +96,7 @@ import me.zhanghai.android.files.filelist.ui.FolderTransitionOutgoing
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.BrokenLinkPage
+import me.zhanghai.android.files.filelist.ui.page.linkkontext.LinkAccessDeniedPage
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CreateLinksPage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreateNamePage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreatePage
@@ -1380,6 +1382,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
         if (file.isBrokenSymbolicLink) { // вместо системного «Открыть с» для inode/symlink
             windowStack.reset(BrokenLinkPage(file))
+            return
+        }
+        if (file.isSymbolicLinkTargetAccessDenied) { // цель есть, но не прочитать: открыть нечего
+            windowStack.reset(LinkAccessDeniedPage(file))
             return
         }
         if (file.mimeType.isApk) {

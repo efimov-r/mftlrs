@@ -37,10 +37,12 @@ import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.getMimeTypeName
 import me.zhanghai.android.files.file.getName
+import me.zhanghai.android.files.file.SymbolicLinkTargetProblem
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
+import me.zhanghai.android.files.file.isSymbolicLinkTargetUnreadable
 import me.zhanghai.android.files.file.name
-import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
 import me.zhanghai.android.files.file.supportsSymbolicLinks
+import me.zhanghai.android.files.file.symbolicLinkTargetDisplayPath
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.fileproperties.FilePropertyAction
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
@@ -98,7 +100,7 @@ internal fun FilePropertiesBasicItems(
                 ),
                 directoryContentsText(contents),
             )
-        } else if (!file.isBrokenSymbolicLink) { // у битой размер — длина строки цели, не нужен
+        } else if (!file.isSymbolicLinkTargetUnreadable) { // у битой и без доступа размер — длина строки цели, не нужен
             FilePropertyItem(
                 stringResource(if (isWorkingLink) R.string.file_properties_basic_target_size else R.string.file_properties_basic_size),
                 sizeText(file, context),
@@ -178,13 +180,14 @@ private fun SymbolicLinkTargetItem(
     onEdit: () -> Unit,
 ) {
     val path = file.path
-    val resolvedTarget = path.resolveSymbolicLinkTarget(target).toUserFriendlyString()
-    val canNavigate = onNavigate != null && !file.isBrokenSymbolicLink
+    val resolvedTarget = file.symbolicLinkTargetDisplayPath(target) // вне архива — строка как записана
+    val canNavigate = onNavigate != null && !file.isBrokenSymbolicLink // без доступа — переход есть
+    val isOutsideArchive = file.symbolicLinkTargetProblem == SymbolicLinkTargetProblem.OUTSIDE_ARCHIVE
     FilePropertyItem(
         label = stringResource(R.string.file_properties_basic_symbolic_link_target),
         text = resolvedTarget,
         copyText = resolvedTarget,
-        supportingText = if (target.startsWith('/')) {
+        supportingText = if (target.startsWith('/') || isOutsideArchive) {
             null
         } else {
             stringResource(R.string.file_properties_basic_symbolic_link_target_written_format, target)

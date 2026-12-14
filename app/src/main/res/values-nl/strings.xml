@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Verbroken koppeling</string>
     <string name="file_list_broken_link_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, maar dat bestand of die map bestaat niet.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, buiten het archief, dus deze kan niet worden geopend.</string>
+    <string name="file_list_broken_link_loop_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, maar de koppelingen daar gaan in een kringetje rond.</string>
+    <string name="file_list_link_access_denied_title">Geen toegang</string>
+    <string name="file_list_link_access_denied_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, maar mftlrs heeft er geen toegang toe.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Doel buiten het archief → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Koppelingslus → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Geen toegang tot doel → %1$s</string>
     <string name="file_list_broken_link_delete">Koppeling verwijderen</string>
     <string name="file_item_action_create_symbolic_link">Koppeling maken</string>
     <string name="file_list_paste_move_title">Verplaatsen: %1$s</string>

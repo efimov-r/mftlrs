@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Κατεστραμμένος σύνδεσμος</string>
     <string name="file_list_broken_link_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, αλλά αυτό το αρχείο ή ο φάκελος δεν υπάρχει.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, που βρίσκεται εκτός του αρχείου συμπίεσης, οπότε δεν μπορεί να ανοίξει.</string>
+    <string name="file_list_broken_link_loop_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, αλλά οι σύνδεσμοι εκεί κάνουν κύκλο.</string>
+    <string name="file_list_link_access_denied_title">Χωρίς πρόσβαση</string>
+    <string name="file_list_link_access_denied_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, αλλά το mftlrs δεν έχει πρόσβαση σε αυτό.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Προορισμός εκτός αρχείου συμπίεσης → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Βρόχος συνδέσμων → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Χωρίς πρόσβαση στον προορισμό → %1$s</string>
     <string name="file_list_broken_link_delete">Διαγραφή συνδέσμου</string>
     <string name="file_item_action_create_symbolic_link">Δημιουργία συνδέσμου</string>
     <string name="file_list_paste_move_title">Μετακίνηση: %1$s</string>

@@ -13,6 +13,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Link quebrado</string>
     <string name="file_list_broken_link_message_format">O link “%1$s” aponta para %2$s, mas esse arquivo ou pasta não existe.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">O link “%1$s” aponta para %2$s, fora do arquivo compactado, então não pode ser aberto.</string>
+    <string name="file_list_broken_link_loop_message_format">O link “%1$s” aponta para %2$s, mas os links ali formam um ciclo.</string>
+    <string name="file_list_link_access_denied_title">Sem acesso</string>
+    <string name="file_list_link_access_denied_message_format">O link “%1$s” aponta para %2$s, mas o mftlrs não tem acesso a ele.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Destino fora do arquivo compactado → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Ciclo de links → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Sem acesso ao destino → %1$s</string>
     <string name="file_list_broken_link_delete">Excluir link</string>
     <string name="file_item_action_create_symbolic_link">Criar link</string>
     <string name="file_list_paste_move_title">Movendo: %1$s</string>

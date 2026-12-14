@@ -11,6 +11,13 @@
     <!-- Exit confirmation on the main screen. -->
     <string name="file_list_broken_link_title">Enlace roto</string>
     <string name="file_list_broken_link_message_format">El enlace «%1$s» apunta a %2$s, pero ese archivo o carpeta no existe.</string>
+    <string name="file_list_broken_link_outside_archive_message_format">El enlace «%1$s» apunta a %2$s, que está fuera del archivo comprimido, así que no se puede abrir.</string>
+    <string name="file_list_broken_link_loop_message_format">El enlace «%1$s» apunta a %2$s, pero los enlaces ahí forman un bucle.</string>
+    <string name="file_list_link_access_denied_title">Sin acceso</string>
+    <string name="file_list_link_access_denied_message_format">El enlace «%1$s» apunta a %2$s, pero mftlrs no tiene acceso.</string>
+    <string name="file_item_description_symbolic_link_outside_archive_format">Destino fuera del archivo comprimido → %1$s</string>
+    <string name="file_item_description_symbolic_link_loop_format">Bucle de enlaces → %1$s</string>
+    <string name="file_item_description_symbolic_link_access_denied_format">Sin acceso al destino → %1$s</string>
     <string name="file_list_broken_link_delete">Eliminar enlace</string>
     <string name="file_item_action_create_symbolic_link">Crear enlace</string>
     <string name="file_list_paste_move_title">Moviendo: %1$s</string>

@@ -37,7 +37,7 @@ val FileItem.extension: String
     }
 
 fun FileItem.getMimeTypeName(context: Context): String {
-        if (attributesNoFollowLinks.isSymbolicLink && isSymbolicLinkBroken) {
+        if (isBrokenSymbolicLink) { // без доступа к цели — тип самой ссылки
             return MimeType.getBrokenSymbolicLinkName(context)
         }
         return mimeType.getName(extension, context)

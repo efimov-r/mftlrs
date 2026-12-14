@@ -11,6 +11,8 @@ import java8.nio.file.InvalidPathException
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import me.zhanghai.android.files.filejob.getPathForDuplicate
+import me.zhanghai.android.files.provider.archive.archiveFile
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.createSymbolicLink
 import me.zhanghai.android.files.provider.common.exists
 import me.zhanghai.android.files.provider.common.isDirectory
@@ -70,16 +72,36 @@ fun Path.resolveSymbolicLinkTarget(target: String): Path {
     return parent.resolve(target).normalize()
 }
 
+// Битая: цели нет, она вне архива или ссылки идут по кругу. Нет доступа к цели — не битая: цель есть
 val FileItem.isBrokenSymbolicLink: Boolean
-    get() = attributesNoFollowLinks.isSymbolicLink && isSymbolicLinkBroken
+    get() = symbolicLinkTargetProblem.let { it != null && it != SymbolicLinkTargetProblem.ACCESS_DENIED }
 
-// Путь цели у рабочей ссылки, null — не ссылка или битая
+// Цель есть, но прочитать её нельзя: «Перейти к цели» есть, открыть и отправить — нечего
+val FileItem.isSymbolicLinkTargetAccessDenied: Boolean
+    get() = symbolicLinkTargetProblem == SymbolicLinkTargetProblem.ACCESS_DENIED
+
+// Цель не прочитана, битая или без доступа: нечего открыть, отправить, выбрать для другого приложения
+val FileItem.isSymbolicLinkTargetUnreadable: Boolean
+    get() = symbolicLinkTargetProblem != null
+
+// Путь цели у ссылки, по которой можно перейти (рабочая или без доступа), null — не ссылка или битая
 val FileItem.symbolicLinkTargetPath: Path?
     get() {
         val target = symbolicLinkTarget ?: return null
-        if (isSymbolicLinkBroken) return null
+        if (isBrokenSymbolicLink) return null
         return path.resolveSymbolicLinkTarget(target)
     }
+
+// Цель для показа: вне архива — строка как записана (путь в архиве ввёл бы в заблуждение); в архиве — путь архива и
+// путь внутри него, как в крошках («…/a.tar/dir/x»), а не URI archive://; иначе — полный путь
+fun FileItem.symbolicLinkTargetDisplayPath(target: String): String {
+    if (symbolicLinkTargetProblem == SymbolicLinkTargetProblem.OUTSIDE_ARCHIVE) return target
+    val targetPath = path.resolveSymbolicLinkTarget(target)
+    if (targetPath.isArchivePath) {
+        return targetPath.archiveFile.toUserFriendlyString().trimEnd('/') + targetPath.toString()
+    }
+    return targetPath.toUserFriendlyString()
+}
 
 // Путь, откуда читать содержимое: у рабочей ссылки — цель
 val FileItem.contentPath: Path

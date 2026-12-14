@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filelist.ui.page.linkkontext
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,9 +18,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.SymbolicLinkTargetProblem
 import me.zhanghai.android.files.file.name
-import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
-import me.zhanghai.android.files.file.toUserFriendlyString
+import me.zhanghai.android.files.file.symbolicLinkTargetDisplayPath
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
@@ -31,7 +32,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 
 // Тап по битой ссылке: что не так и «Удалить ссылку» — вместо системного «Открыть с» для inode/symlink. Внутри архива
-// удалить нельзя — одна «Закрыть»
+// удалить нельзя — одна «Закрыть». Текст — по причине: цели нет, она вне архива, ссылки по кругу
 @Parcelize
 internal data class BrokenLinkPage(val file: FileItem) : MftlrsPage {
     override val dialogWidth: Dp
@@ -46,9 +47,10 @@ internal data class BrokenLinkPage(val file: FileItem) : MftlrsPage {
     @Composable
     override fun MftlrsPageScope.Content() {
         val screen = LocalFileListViewModel.current
-        val target = file.path.resolveSymbolicLinkTarget(file.symbolicLinkTarget.orEmpty()).toUserFriendlyString()
+        val target = file.symbolicLinkTargetDisplayPath(file.symbolicLinkTarget.orEmpty())
 
         BrokenLinkPageContent(
+            messageRes = brokenLinkMessageRes(file.symbolicLinkTargetProblem),
             name = file.name,
             target = target,
             canDelete = !file.path.fileSystem.isReadOnly,
@@ -61,10 +63,19 @@ internal data class BrokenLinkPage(val file: FileItem) : MftlrsPage {
     }
 }
 
+@StringRes
+private fun brokenLinkMessageRes(problem: SymbolicLinkTargetProblem?): Int =
+    when (problem) {
+        SymbolicLinkTargetProblem.OUTSIDE_ARCHIVE -> R.string.file_list_broken_link_outside_archive_message_format
+        SymbolicLinkTargetProblem.LOOP -> R.string.file_list_broken_link_loop_message_format
+        else -> R.string.file_list_broken_link_message_format
+    }
+
 @Composable
 private fun BrokenLinkPageContent(
+    @StringRes messageRes: Int, // формат: имя ссылки, цель
     name: String,
-    target: String, // полный путь цели
+    target: String, // полный путь цели; вне архива — строка как записана
     canDelete: Boolean, // false — ФС только для чтения: одна «Закрыть»
     onDelete: () -> Unit,
     onCancel: () -> Unit,
@@ -80,7 +91,7 @@ private fun BrokenLinkPageContent(
 
     MftlrsChoice(buttons = buttons) {
         Text(
-            text = stringResource(R.string.file_list_broken_link_message_format, name, target),
+            text = stringResource(messageRes, name, target),
             modifier = Modifier.padding(bottom = 8.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
@@ -93,6 +104,7 @@ private fun BrokenLinkPageContent(
 private fun BrokenLinkPageSheetPreview() {
     PagePreview(title = stringResource(R.string.file_list_broken_link_title), isDialog = false, hasCancel = true) {
         BrokenLinkPageContent(
+            messageRes = R.string.file_list_broken_link_message_format,
             name = "link_broken",
             target = "/data/local/tmp/test/missing",
             canDelete = true,
@@ -102,7 +114,7 @@ private fun BrokenLinkPageSheetPreview() {
     }
 }
 
-// Внутри архива: удалить нельзя
+// Внутри архива: удалить нельзя; цель вне архива
 @PreviewLightDark
 @Composable
 private fun BrokenLinkPageReadOnlyPreview() {
@@ -113,8 +125,9 @@ private fun BrokenLinkPageReadOnlyPreview() {
         hasCancel = true,
     ) {
         BrokenLinkPageContent(
-            name = "link_broken",
-            target = "/data/local/tmp/links.tar/missing",
+            messageRes = R.string.file_list_broken_link_outside_archive_message_format,
+            name = "link_absolute",
+            target = "/etc/hosts",
             canDelete = false,
             onDelete = {},
             onCancel = {},
