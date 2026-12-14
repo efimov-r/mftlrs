@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java8.nio.file.Path
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isListable
@@ -117,7 +118,7 @@ private fun FileListRootContent(
     // Листание папок свайпом (настройка): сдвиг экрана при смене папки — FileListFolderTransition
     val isFolderSwipe by Settings.FILE_LIST_FOLDER_SWIPE.observeAsState(Settings.FILE_LIST_FOLDER_SWIPE.valueCompat)
     val folderTransition = rememberFolderTransitionState()
-    FileListScreenTrace(state, breadcrumbData, folderTransition) // журнал: что в кадре, рассинхрон частей
+    if (BuildConfig.DEBUG) FileListScreenTrace(state, breadcrumbData, folderTransition) // журнал: что в кадре, рассинхрон
     BackHandler(enabled = breadcrumbData?.canNavigateBack == true) {
         if (isFolderSwipe) folderTransition.expectShift(direction = -1)
         viewModel.navigateBack()

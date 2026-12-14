@@ -7,8 +7,8 @@ package me.zhanghai.android.files.log
 
 private val log = Logger("Crash")
 
-// Необработанное исключение любого потока (и корутин): в журнал вместе с последними событиями и сразу на диск, дальше —
-// прежний обработчик (окно системы, процесс завершается)
+// Необработанное исключение любого потока (и корутин): в журнал и сразу на диск, дальше — прежний обработчик (окно
+// системы, процесс завершается). Ошибка самого журнала здесь глотается: прежний обработчик вызывается в любом случае
 internal fun installCrashHandler() {
     val previous = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->

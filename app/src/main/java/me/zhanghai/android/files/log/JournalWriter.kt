@@ -19,16 +19,12 @@ import java.util.concurrent.LinkedBlockingQueue
 import kotlin.concurrent.thread
 
 // Файлы журнала — в своём потоке: строки копятся в очереди, пишутся пачкой и сразу сбрасываются на диск. Папка —
-// Android/data/<пакет>/files/logs (adb pull забирает и у release), файл на день; старые удаляются при открытии файла дня
+// Android/data/<пакет>/files/logs (adb pull забирает и у release), файл на день; старые удаляются при открытии файла дня.
+// Ошибка ввода-вывода — файл открывается заново (MAX_FAILURES подряд — запись прекращается); любая другая — часть
+// выключается, очередь больше не копится
 internal class JournalWriter(private val context: Context) {
-    private sealed interface Item
-
-    private class Line(val entry: JournalEntry) : Item
-
-    // Последние события из памяти (release) — блоком в файл дня, когда случился сбой
-    private class Dump(val reason: String, val entries: List<JournalEntry>, val wallMillis: Long) : Item
-
-    private val queue = LinkedBlockingQueue<Item>()
+    private val part = JournalPart("файл журнала")
+    private val queue = LinkedBlockingQueue<JournalEntry>()
     private val lock = Any()
 
     private var directory: File? = null
@@ -41,35 +37,38 @@ internal class JournalWriter(private val context: Context) {
 
     fun start() {
         thread(name = "mftlrs-journal", isDaemon = true) {
-            while (true) {
-                val item = queue.take()
-                synchronized(lock) {
-                    writeItem(item)
-                    drain()
+            part.guard {
+                while (true) {
+                    val entry = queue.take()
+                    synchronized(lock) {
+                        writeEntry(entry)
+                        drain()
+                    }
                 }
             }
+            queue.clear()
         }
     }
 
     fun add(entry: JournalEntry) {
-        queue.offer(Line(entry))
-    }
-
-    fun addDump(reason: String, entries: List<JournalEntry>) {
-        queue.offer(Dump(reason, entries, System.currentTimeMillis()))
+        if (!part.isFailed) queue.offer(entry)
     }
 
     // Сейчас, в вызывающем потоке: при падении процесс завершится раньше, чем поток журнала дойдёт до очереди
     fun flush() {
-        synchronized(lock) { drain() }
+        part.guard { synchronized(lock) { drain() } }
     }
 
     // Для стеков ANR: папка создаётся при первом обращении
-    fun directory(): File? = synchronized(lock) { resolveDirectory() }
+    fun directory(): File? {
+        var directory: File? = null
+        part.guard { directory = synchronized(lock) { resolveDirectory() } }
+        return directory
+    }
 
     private fun drain() {
         while (true) {
-            writeItem(queue.poll() ?: break)
+            writeEntry(queue.poll() ?: break)
         }
         try {
             out?.flush()
@@ -78,18 +77,10 @@ internal class JournalWriter(private val context: Context) {
         }
     }
 
-    private fun writeItem(item: Item) {
+    private fun writeEntry(entry: JournalEntry) {
         if (failures >= MAX_FAILURES) return
         try {
-            val zone = ZoneId.systemDefault()
-            when (item) {
-                is Line -> write(item.entry.wallMillis, item.entry.level, formatJournalLine(item.entry, zone))
-                is Dump -> {
-                    write(item.wallMillis, LogLevel.DEBUG, "----- перед «${item.reason}»: последние события -----")
-                    item.entries.forEach { write(item.wallMillis, it.level, formatJournalLine(it, zone)) }
-                    write(item.wallMillis, LogLevel.DEBUG, "----- конец последних событий -----")
-                }
-            }
+            write(entry.wallMillis, entry.level, formatJournalLine(entry, ZoneId.systemDefault()))
             failures = 0
         } catch (e: IOException) {
             onError(e)
@@ -154,7 +145,7 @@ internal class JournalWriter(private val context: Context) {
     // Файл открывается заново со следующей строкой; несколько ошибок подряд — запись в файл прекращается до перезапуска
     private fun onError(e: IOException) {
         failures++
-        Log.w(TAG, "Не записать журнал (ошибка $failures из $MAX_FAILURES)", e)
+        Journal.reportFailure("файл не записан (ошибка $failures из $MAX_FAILURES подряд)", e)
         closeFile()
     }
 

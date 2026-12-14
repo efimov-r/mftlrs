@@ -19,13 +19,13 @@ import kotlin.math.max
 internal const val FRAMES_TAG = "Frames"
 
 private val log = Logger(FRAMES_TAG)
+private val part = JournalPart("кадры")
 
 private const val NANOS_PER_MILLI = 1_000_000L
 
-// Кадры каждого окна приложения (FrameMetrics, пока Activity на экране; разбор — в своём потоке): замёрзший кадр (от
-// FROZEN_MILLIS, как у Android vitals) — W с разбивкой по фазам и тем, после чего, и последние события на диск; долгий (от
-// SLOW_MILLIS) — D; в debug — каждый кадр дольше двух сроков (V). Итог за время на экране — при уходе: I, если были
-// долгие, иначе D
+// Кадры каждого окна приложения — только debug (Journal): FrameMetrics, пока Activity на экране, разбор — в своём потоке.
+// Замёрзший кадр (от FROZEN_MILLIS, как у Android vitals) — W с разбивкой по фазам и тем, после чего; долгий (от
+// SLOW_MILLIS) — D; каждый кадр дольше двух сроков — V. Итог за время на экране — при уходе: I, если были долгие, иначе D
 internal object FrameJournal : Application.ActivityLifecycleCallbacks {
     const val SLOW_MILLIS = 100L
     const val FROZEN_MILLIS = 700L
@@ -34,26 +34,25 @@ internal object FrameJournal : Application.ActivityLifecycleCallbacks {
     private val listeners = HashMap<Activity, FrameListener>() // только в главном потоке
 
     fun register(application: Application) {
-        application.registerActivityLifecycleCallbacks(this)
+        part.guard { application.registerActivityLifecycleCallbacks(this) }
     }
 
     override fun onActivityResumed(activity: Activity) {
-        if (activity in listeners) return
-        val refreshRate = runCatching { activity.display?.refreshRate }.getOrNull() ?: 60f
-        val listener = FrameListener(activity.javaClass.simpleName, refreshRate)
-        try {
+        part.guard {
+            if (activity in listeners) return
+            val refreshRate = runCatching { activity.display?.refreshRate }.getOrNull() ?: 60f
+            val listener = FrameListener(activity.javaClass.simpleName, refreshRate)
             activity.window.addOnFrameMetricsAvailableListener(listener, handler)
-        } catch (e: RuntimeException) {
-            log.w(e) { "Кадры ${listener.screen} не замерить" }
-            return
+            listeners[activity] = listener
         }
-        listeners[activity] = listener
     }
 
     override fun onActivityPaused(activity: Activity) {
-        val listener = listeners.remove(activity) ?: return
-        activity.window.removeOnFrameMetricsAvailableListener(listener)
-        handler.post { listener.logSummary() } // после кадров, что ещё в очереди потока
+        part.guard {
+            val listener = listeners.remove(activity) ?: return
+            activity.window.removeOnFrameMetricsAvailableListener(listener)
+            handler.post { part.guard { listener.logSummary() } } // после кадров, что ещё в очереди потока
+        }
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
@@ -79,6 +78,10 @@ private class FrameListener(val screen: String, refreshRate: Float) : Window.OnF
     private var firstFrameMillis: Long? = null
 
     override fun onFrameMetricsAvailable(window: Window, metrics: FrameMetrics, dropCountSinceLastInvocation: Int) {
+        part.guard { onFrame(metrics, dropCountSinceLastInvocation) }
+    }
+
+    private fun onFrame(metrics: FrameMetrics, dropCountSinceLastInvocation: Int) {
         lostReports += dropCountSinceLastInvocation
         val totalNanos = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
         val millis = totalNanos / NANOS_PER_MILLI
@@ -96,7 +99,6 @@ private class FrameListener(val screen: String, refreshRate: Float) : Window.OnF
             millis >= FrameJournal.FROZEN_MILLIS -> {
                 frozenFrames++
                 slowFrames++
-                Journal.dumpRecent("замёрзший кадр")
                 log.w { "Замёрзший кадр $screen: ${describe(metrics)}" }
             }
             millis >= FrameJournal.SLOW_MILLIS -> {

@@ -22,9 +22,23 @@ private val SYSTEM_PACKAGES = listOf(
 // в падение. Одно место — одна запись W со стеком (первая); повторы — числом при уходе приложения в фон (logRepeats).
 // Политика главного потока строится от текущей: сеть в главном потоке по-прежнему падает, как в release
 internal object StrictModeJournal {
+    private val part = JournalPart("StrictMode")
     private val counts = ConcurrentHashMap<String, Int>()
 
     fun enable() {
+        part.guard { setPolicies() }
+    }
+
+    // Сколько раз повторилось каждое нарушение с запуска процесса
+    fun logRepeats() {
+        part.guard {
+            val repeats = counts.entries.filter { it.value > 1 }.sortedByDescending { it.value }
+            if (repeats.isEmpty()) return
+            log.d { "Повторы нарушений: " + repeats.joinToString("; ") { "${it.key} ×${it.value}" } }
+        }
+    }
+
+    private fun setPolicies() {
         val executor = Executors.newSingleThreadExecutor { Thread(it, "mftlrs-strictmode").apply { isDaemon = true } }
         StrictMode.setThreadPolicy(
             StrictMode.ThreadPolicy.Builder(StrictMode.getThreadPolicy())
@@ -34,7 +48,7 @@ internal object StrictModeJournal {
                 .detectCustomSlowCalls()
                 .detectResourceMismatches()
                 .detectUnbufferedIo()
-                .penaltyListener(executor) { onViolation(it) }
+                .penaltyListener(executor) { part.guard { onViolation(it) } }
                 .build()
         )
         StrictMode.setVmPolicy(
@@ -45,16 +59,9 @@ internal object StrictModeJournal {
                 .detectActivityLeaks()
                 .detectFileUriExposure()
                 .detectContentUriWithoutPermission()
-                .penaltyListener(executor) { onViolation(it) }
+                .penaltyListener(executor) { part.guard { onViolation(it) } }
                 .build()
         )
-    }
-
-    // Сколько раз повторилось каждое нарушение с запуска процесса
-    fun logRepeats() {
-        val repeats = counts.entries.filter { it.value > 1 }.sortedByDescending { it.value }
-        if (repeats.isEmpty()) return
-        log.d { "Повторы нарушений: " + repeats.joinToString("; ") { "${it.key} ×${it.value}" } }
     }
 
     // Место — первый кадр стека из кода приложения: там и править, даже если читает библиотека. Кода приложения в стеке

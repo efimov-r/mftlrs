@@ -8,7 +8,6 @@ package me.zhanghai.android.files.log
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import me.zhanghai.android.files.BuildConfig
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
@@ -16,20 +15,22 @@ import kotlin.concurrent.withLock
 internal const val MAIN_THREAD_TAG = "MainThread"
 
 private val log = Logger(MAIN_THREAD_TAG)
+private val part = JournalPart("сторож главного потока")
 
-// Сторож главного потока, пока приложение на экране: фоновый поток каждые PERIOD_MILLIS ставит в очередь главного
-// отметку. Не выполнилась за порог — поток занят: снимаются его стеки, пока не освободится; потом одна запись — сколько
-// не отвечал, после чего и где стоял (одинаковые стеки — один раз с числом). Дольше ANR_WARNING_MILLIS — запись сразу,
-// не дожидаясь: система может завершить процесс по ANR
+// Сторож главного потока — только debug (в release выключен: владелец, 2026-12-14; включает Journal), пока приложение на
+// экране: фоновый поток каждые PERIOD_MILLIS ставит в очередь главного отметку. Не выполнилась за порог — поток занят:
+// снимаются его стеки, пока не освободится; потом одна запись — сколько не отвечал, после чего и где стоял (одинаковые
+// стеки — один раз с числом). Дольше ANR_WARNING_MILLIS — запись сразу, не дожидаясь: система может завершить процесс
+// по ANR
 internal object MainThreadWatchdog {
     private const val PERIOD_MILLIS = 100L
     private const val CHECK_MILLIS = 50L
-    private const val WARNING_MILLIS = 500L // от него — W и последние события на диск; короче — D (бывает только в debug)
+    private const val THRESHOLD_MILLIS = 200L
+    private const val WARNING_MILLIS = 500L // от него — W, короче — D
     private const val SAMPLE_MILLIS = 250L
     private const val MAX_SAMPLES = 8
     private const val ANR_WARNING_MILLIS = 4000L
     private const val STACK_DEPTH = 25
-    private val THRESHOLD_MILLIS = if (BuildConfig.DEBUG) 200L else WARNING_MILLIS
 
     private val lock = ReentrantLock()
     private val foregroundChanged = lock.newCondition()
@@ -38,13 +39,15 @@ internal object MainThreadWatchdog {
 
     // Из главного потока, по жизненному циклу процесса (Journal)
     fun setForeground(foreground: Boolean) {
-        lock.withLock {
-            isForeground = foreground
-            if (foreground && !isStarted) {
-                isStarted = true
-                thread(name = "mftlrs-watchdog", isDaemon = true) { run() }
+        part.guard {
+            lock.withLock {
+                isForeground = foreground
+                if (foreground && !isStarted) {
+                    isStarted = true
+                    thread(name = "mftlrs-watchdog", isDaemon = true) { part.guard { loop() } }
+                }
+                foregroundChanged.signalAll()
             }
-            foregroundChanged.signalAll()
         }
     }
 
@@ -59,9 +62,9 @@ internal object MainThreadWatchdog {
         }
     }
 
-    private fun run() {
+    private fun loop() {
         val handler = Handler(Looper.getMainLooper())
-        while (true) {
+        while (!part.isFailed) {
             lock.withLock {
                 while (!isForeground) foregroundChanged.await()
             }
@@ -90,7 +93,6 @@ internal object MainThreadWatchdog {
             }
             if (!isAnrWarned && now - tick.postedMillis >= ANR_WARNING_MILLIS) {
                 isAnrWarned = true
-                Journal.dumpRecent("главный поток не отвечает")
                 log.w { "Главный поток не отвечает уже ${now - tick.postedMillis} мс${after(context)}${format(stacks)}" }
                 Journal.flush()
             }
@@ -100,12 +102,7 @@ internal object MainThreadWatchdog {
         val millis = tick.answeredMillis - tick.postedMillis
         if (millis < THRESHOLD_MILLIS) return
         val message = { "Главный поток не отвечал $millis мс${after(context)}${format(stacks)}" }
-        if (millis >= WARNING_MILLIS) {
-            if (!isAnrWarned) Journal.dumpRecent("главный поток не отвечал")
-            log.w(null, message)
-        } else {
-            log.d(message)
-        }
+        if (millis >= WARNING_MILLIS) log.w(null, message) else log.d(message)
     }
 
     private fun after(context: String?): String = context?.let { ", после «$it»" }.orEmpty()

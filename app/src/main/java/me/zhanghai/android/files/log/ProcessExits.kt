@@ -16,7 +16,10 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private val log = Logger("ProcessExit")
+internal const val PROCESS_EXIT_TAG = "ProcessExit"
+
+private val log = Logger(PROCESS_EXIT_TAG)
+private val part = JournalPart("причины завершения")
 
 private const val PREFERENCES_NAME = "journal"
 private const val KEY_LAST_EXIT_MILLIS = "last_exit_millis"
@@ -31,6 +34,10 @@ private val TRACE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")
 // отдельным файлом рядом с журналом), нативное падение, выгрузка по памяти. Каждый — один раз: время последнего
 // записанного — в своих настройках. Блокирующий: в фоне
 internal fun logPreviousProcessExits(context: Context) {
+    part.guard { logNewProcessExits(context) }
+}
+
+private fun logNewProcessExits(context: Context) {
     val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
     val lastMillis = preferences.getLong(KEY_LAST_EXIT_MILLIS, 0L)
     val activityManager = context.getSystemService(ActivityManager::class.java)

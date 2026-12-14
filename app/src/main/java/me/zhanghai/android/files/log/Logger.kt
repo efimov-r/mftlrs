@@ -7,27 +7,39 @@ package me.zhanghai.android.files.log
 
 import me.zhanghai.android.files.BuildConfig
 
-// Журнал одной области (тег): private val log = Logger("FileList"), затем log.d { "…" }. Строка — лямбдой. v — только
-// debug: в release R8 вырезает вызов вместе со строкой, для частых мест (каждый кадр, каждая часть поиска). Остальное —
-// Journal: debug пишет всё, release — в файл важное (I, W, E), D — только в память и на диск вокруг сбоя
+// Журнал одной области (тег): private val log = Logger("FileList"), затем log.d { "…" }. Строка — лямбдой.
+// v и d — только debug: в release R8 вырезает вызов вместе со строкой — ни вычисления, ни памяти (v — для частых мест:
+// каждый кадр, каждая часть поиска). i, w, e — и в release: в файл (Journal). Ошибка при сборке строки не уходит
+// вызывающему — только в logcat
 class Logger(val tag: String) {
     inline fun v(message: () -> String) {
-        if (BuildConfig.DEBUG) Journal.write(LogLevel.VERBOSE, tag, message(), null)
+        if (BuildConfig.DEBUG) write(LogLevel.VERBOSE, null, message)
     }
 
     inline fun d(message: () -> String) {
-        Journal.write(LogLevel.DEBUG, tag, message(), null)
+        if (BuildConfig.DEBUG) write(LogLevel.DEBUG, null, message)
     }
 
     inline fun i(message: () -> String) {
-        Journal.write(LogLevel.INFO, tag, message(), null)
+        write(LogLevel.INFO, null, message)
     }
 
     inline fun w(throwable: Throwable? = null, message: () -> String) {
-        Journal.write(LogLevel.WARN, tag, message(), throwable)
+        write(LogLevel.WARN, throwable, message)
     }
 
     inline fun e(throwable: Throwable? = null, message: () -> String) {
-        Journal.write(LogLevel.ERROR, tag, message(), throwable)
+        write(LogLevel.ERROR, throwable, message)
+    }
+
+    @PublishedApi
+    internal inline fun write(level: LogLevel, throwable: Throwable?, message: () -> String) {
+        val text = try {
+            message()
+        } catch (e: Throwable) {
+            Journal.reportFailure("строка $tag не собрана", e)
+            return
+        }
+        Journal.write(level, tag, text, throwable)
     }
 }

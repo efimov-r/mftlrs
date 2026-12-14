@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
@@ -425,13 +426,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     files.map { DirectoryFileList(path, searchState.isSearching, it) }
                 }
                 .collect {
-                    logFileList(it)
+                    if (BuildConfig.DEBUG) logFileList(it)
                     _fileList.value = it
                 }
         }
     }
 
-    // Каждая часть идущего поиска — только в debug: их много
+    // Только debug (v и d); каждая часть идущего поиска — v: их много
     private fun logFileList(fileList: DirectoryFileList) {
         val stateful = fileList.stateful
         val message = {

@@ -10,25 +10,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.LifecycleStartEffect
-import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.BreadcrumbData
-import me.zhanghai.android.files.log.Journal
+import me.zhanghai.android.files.log.JournalPart
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import java.lang.reflect.Modifier
 
 private val log = Logger("FileListScreen")
+private val part = JournalPart("снимок главного экрана")
 
 private const val NOTICEABLE_MISMATCH_MILLIS = 100L // дольше — видно глазом
 
 private val STATE_CLASS_NAME = FileListUiState::class.java.name
 
-// Журнал главного экрана по кадрам (снимок — в SideEffect: композиция кадра готова, отрисовка — следом):
+// Журнал главного экрана по кадрам — только debug (вызов в FileListRoot под BuildConfig.DEBUG: в release не нагружает).
+// Снимок — в SideEffect: композиция кадра готова, отрисовка — следом:
 // - снимок панели, крошки и списка — D при каждой смене: видно, в каком кадре меняется каждая часть;
-// - рассинхрон частей (FileListScreenSnapshot.mismatch) — сколько длился: заметный (от NOTICEABLE_MISMATCH_MILLIS) — W и
-//   последние события на диск, короткий — D (в debug — тоже W); итог за время на экране — I при уходе с экрана;
-// - только debug: какие поля состояния изменились (V)
+// - рассинхрон частей (FileListScreenSnapshot.mismatch) — W, сколько длился; итог за время на экране — I при уходе;
+// - какие поля состояния изменились — V
 @Composable
 internal fun FileListScreenTrace(
     state: FileListUiState,
@@ -50,9 +50,9 @@ internal fun FileListScreenTrace(
         transition = transition.kind,
         isTransitionHolding = transition.isHolding,
     )
-    SideEffect { tracker.onFrame(state, snapshot) }
+    SideEffect { part.guard { tracker.onFrame(state, snapshot) } }
     LifecycleStartEffect(tracker) {
-        onStopOrDispose { tracker.onStop() }
+        onStopOrDispose { part.guard { tracker.onStop() } }
     }
 }
 
@@ -67,7 +67,7 @@ private class ScreenTracker {
     private var longestMillis = 0L
 
     fun onFrame(state: FileListUiState, snapshot: FileListScreenSnapshot) {
-        if (BuildConfig.DEBUG) logStateDiff(state)
+        logStateDiff(state)
         if (snapshot == lastSnapshot) return
         lastSnapshot = snapshot
         log.d { "Кадр: ${snapshot.toLogString()}" }
@@ -101,13 +101,8 @@ private class ScreenTracker {
         val millis = now - mismatchStartMillis
         mismatchCount++
         longestMillis = maxOf(longestMillis, millis)
-        val isNoticeable = millis >= NOTICEABLE_MISMATCH_MILLIS
-        if (isNoticeable) {
-            noticeableCount++
-            Journal.dumpRecent("рассинхрон главного экрана")
-        }
-        val message = { "Рассинхрон $millis мс: $text" }
-        if (isNoticeable || BuildConfig.DEBUG) log.w(null, message) else log.d(message)
+        if (millis >= NOTICEABLE_MISMATCH_MILLIS) noticeableCount++
+        log.w { "Рассинхрон $millis мс: $text" }
     }
 
     private fun logStateDiff(state: FileListUiState) {
