@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2023 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.compat
@@ -9,13 +10,15 @@ import android.app.LocaleConfig
 import android.content.Context
 import android.content.res.XmlResourceParser
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.annotation.XmlRes
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.LocaleListCompat
+import me.zhanghai.android.files.log.Logger
 import org.xmlpull.v1.XmlPullParser
 import java.io.FileNotFoundException
+
+private val log = Logger("Compat")
 
 /**
  * @see android.app.LocaleConfig
@@ -70,7 +73,8 @@ class LocaleConfigCompat(context: Context) {
             val resourceId = try {
                 getLocaleConfigResourceId(context)
             } catch (e: Exception) {
-                Log.w(TAG, "The resource file pointed to by the given resource ID isn't found.", e)
+                log.w(e) { "Не найден файл localeConfig из манифеста" }
+                ResourcesCompat.ID_NULL
             }
             if (resourceId == ResourcesCompat.ID_NULL) {
                 status = STATUS_NOT_SPECIFIED
@@ -81,7 +85,7 @@ class LocaleConfigCompat(context: Context) {
                     status = STATUS_SUCCESS
                 } catch (e: Exception) {
                     val resourceEntryName = resources.getResourceEntryName(resourceId)
-                    Log.w(TAG, "Failed to parse XML configuration from $resourceEntryName", e)
+                    log.w(e) { "Не разобран localeConfig из $resourceEntryName" }
                     status = STATUS_PARSING_FAILED
                 }
             }
@@ -175,8 +179,6 @@ class LocaleConfigCompat(context: Context) {
         }
 
         companion object {
-            private const val TAG = "LocaleConfigCompat"
-
             private const val FILE_NAME_ANDROID_MANIFEST = "AndroidManifest.xml"
 
             private const val TAG_APPLICATION = "application"

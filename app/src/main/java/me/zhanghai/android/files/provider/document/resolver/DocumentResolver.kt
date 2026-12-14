@@ -20,6 +20,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
@@ -35,6 +36,8 @@ import java.io.OutputStream
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.coroutines.resume
+
+private val log = Logger("Document")
 
 object DocumentResolver {
     // @see com.android.shell.BugreportStorageProvider#AUTHORITY
@@ -141,7 +144,7 @@ object DocumentResolver {
         val mimeType = try {
             getMimeType(sourceUri)
         } catch (e: ResolverException) {
-            e.printStackTrace()
+            log.d(e) { "MIME-тип $sourceUri не получен" }
             null
         } ?: MimeType.GENERIC.value
         if (mimeType == MimeType.DIRECTORY.value) {
@@ -331,7 +334,7 @@ object DocumentResolver {
         val size = try {
             getSize(uri)
         } catch (e: ResolverException) {
-            e.printStackTrace()
+            log.d(e) { "Размер $uri не получен" }
             return
         } ?: return
         this(size)

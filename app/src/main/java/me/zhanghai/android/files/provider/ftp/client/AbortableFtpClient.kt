@@ -12,9 +12,12 @@ import java.net.SocketTimeoutException
 import java.util.Collections
 import java.util.WeakHashMap
 import javax.net.SocketFactory
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.noResponseError
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPSClient
+
+private val log = Logger("Ftp")
 
 // Сколько ждать ответа: соединение, каждый ответ управляющего соединения, каждое чтение и каждая часть записи данных.
 // Медленную связь не рвёт, только молчащую — как таймаут чтения SMB и SFTP
@@ -109,7 +112,7 @@ private class SocketTracker {
         try {
             close()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Сокет FTP не закрыт" }
         }
     }
 

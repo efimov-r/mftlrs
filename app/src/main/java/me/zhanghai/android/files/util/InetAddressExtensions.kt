@@ -1,16 +1,20 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
 
 import me.zhanghai.android.files.app.wifiManager
+import me.zhanghai.android.files.log.Logger
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.SocketException
 import java.net.UnknownHostException
 import kotlin.reflect.KClass
+
+private val log = Logger("Util")
 
 fun KClass<InetAddress>.getLocalAddress(): InetAddress? {
     val wifiInfo = wifiManager.connectionInfo
@@ -36,7 +40,7 @@ fun KClass<InetAddress>.getLocalAddress(): InetAddress? {
             }
         }
     } catch (e: SocketException) {
-        e.printStackTrace()
+        log.d(e) { "Сетевые интерфейсы не получены" }
     }
     return null
 }

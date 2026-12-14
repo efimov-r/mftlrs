@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
@@ -8,9 +9,12 @@ package me.zhanghai.android.files.util
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
+import me.zhanghai.android.files.log.Logger
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
+
+private val log = Logger("Util")
 
 fun PackageManager.getPackageInfoOrNull(packageName: String, flags: Int): PackageInfo? =
     getPackageManagerInfoOrNull { getPackageInfo(packageName, flags) }
@@ -26,7 +30,7 @@ private inline fun <T> getPackageManagerInfoOrNull(block: () -> T): T? {
     return try {
         block()
     } catch (e: PackageManager.NameNotFoundException) {
-        e.printStackTrace()
+        log.d(e) { "Пакет или разрешение не найдены" }
         null
     }
 }

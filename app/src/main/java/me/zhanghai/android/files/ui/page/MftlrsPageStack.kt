@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import me.zhanghai.android.files.log.Logger
+
+private val log = Logger("Pages")
 
 // Стек страниц одного окна: записи снизу вверх, пустой — окно закрыто. Обычная логика без Compose: хранится там, где
 // окно открывают и закрывают (например, FileListViewModel), и передаётся контейнеру — глобальных стеков нет. Одна
@@ -39,6 +42,7 @@ class MftlrsPageStack(val id: String) {
     fun open(page: MftlrsPage) {
         val entry = newEntry(page)
         _entries.update { it + entry }
+        logEntries()
     }
 
     // С первой страницы — закрыть
@@ -79,12 +83,25 @@ class MftlrsPageStack(val id: String) {
 
     private fun setEntries(entries: List<MftlrsPageEntry>) {
         _entries.value = entries
+        logEntries()
         if (_results.value.isEmpty()) return
         val ids = entries.mapTo(HashSet()) { it.id }
         _results.update { results -> results.filterKeys { it in ids } }
     }
 
     private fun newEntry(page: MftlrsPage) = MftlrsPageEntry(nextEntryId++, page)
+
+    // Только debug: какие страницы в окне — по нему видно, в каком окне что случилось
+    private fun logEntries() {
+        log.d {
+            val entries = _entries.value
+            if (entries.isEmpty()) {
+                "Окно $id закрыто"
+            } else {
+                "Окно $id: " + entries.joinToString(" → ") { it.page.javaClass.simpleName }
+            }
+        }
+    }
 }
 
 // id растёт с каждой новой записью стека: по нему контейнер понимает, вперёд сменилась страница или назад

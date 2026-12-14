@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.filejob
@@ -23,6 +24,7 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.requireViewByIdCompat
 import me.zhanghai.android.files.databinding.FileJobErrorDialogViewBinding
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.PosixFileStore
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -41,6 +43,8 @@ import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.readParcelable
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
+
+private val log = Logger("FileJob")
 
 class FileJobErrorDialogFragment : AppCompatDialogFragment() {
     private val args by args<Args>()
@@ -100,7 +104,7 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
             is ActionState.Success -> viewModel.finishRemounting()
             is ActionState.Error -> {
                 val throwable = state.throwable
-                throwable.printStackTrace()
+                log.w(throwable) { "Перемонтирование не удалось" }
                 showToast(throwable.toString())
                 viewModel.finishRemounting()
             }

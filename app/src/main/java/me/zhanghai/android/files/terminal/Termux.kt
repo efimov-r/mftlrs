@@ -22,6 +22,7 @@ import me.zhanghai.android.files.app.appOpsManager
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.app.packageManager
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.createViewAppInMarket
 import me.zhanghai.android.files.util.createViewIntent
@@ -29,6 +30,8 @@ import me.zhanghai.android.files.util.primaryText
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
+
+private val log = Logger("Termux")
 
 // «Открыть в Termux» — сразу в папке, через RUN_COMMAND (wiki Termux «RUN_COMMAND Intent»): нужны разрешение
 // RUN_COMMAND у mftlrs, доступ Termux к памяти и allow-external-apps в Termux. Пункт меню — только когда первые два
@@ -95,7 +98,7 @@ object Termux {
                 appOpsManager.unsafeCheckOpNoThrow(OPSTR_MANAGE_EXTERNAL_STORAGE, uid, PACKAGE_NAME) ==
                     AppOpsManager.MODE_ALLOWED
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.d(e) { "Доступ Termux ко всем файлам не проверен" }
                 false
             }
         }
@@ -180,7 +183,7 @@ object Termux {
             true
         } catch (e: Exception) {
             // Нет разрешения, Termux отключён или не даёт запустить сервис
-            e.printStackTrace()
+            log.d(e) { "Команда Termux не запущена в $path" }
             false
         }
     }

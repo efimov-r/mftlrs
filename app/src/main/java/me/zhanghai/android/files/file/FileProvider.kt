@@ -38,6 +38,8 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.storageManager
 import me.zhanghai.android.files.compat.ProxyFileDescriptorCallbackCompat
 import me.zhanghai.android.files.compat.openProxyFileDescriptorCompat
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.IsDirectoryException
 import me.zhanghai.android.files.provider.common.force
@@ -57,6 +59,8 @@ import java.io.InterruptedIOException
 import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedByInterruptException
+
+private val log = Logger("Files")
 
 class FileProvider : ContentProvider() {
     private lateinit var callbackThread: HandlerThread
@@ -107,7 +111,7 @@ class FileProvider : ContentProvider() {
                     val size = try {
                         path.size()
                     } catch (e: IOException) {
-                        e.printStackTrace()
+                        log.d(e) { "Размер не получен: ${path.toLogString()}" }
                         null
                     }
                     columns += column
@@ -132,7 +136,7 @@ class FileProvider : ContentProvider() {
                     val lastModified = try {
                         path.getLastModifiedTime().toMillis()
                     } catch (e: IOException) {
-                        e.printStackTrace()
+                        log.d(e) { "Время изменения не получено: ${path.toLogString()}" }
                         null
                     }
                     columns += column
@@ -340,7 +344,7 @@ class FileProvider : ContentProvider() {
             try {
                 channel.close()
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Канал файла не закрыт" }
             }
             released = true
         }
@@ -386,7 +390,7 @@ val Path.fileProviderUri: Uri
             try {
                 return documentUri
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "URI документа не получен: ${toLogString()}" }
             }
         }
         val uriPath = Uri.encode(toUri().toString())

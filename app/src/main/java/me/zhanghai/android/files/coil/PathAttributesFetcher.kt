@@ -32,6 +32,8 @@ import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.file.isRemotePath
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.lastModifiedInstant
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
@@ -54,6 +56,8 @@ import okio.source
 import java.io.Closeable
 import java.io.IOException
 import me.zhanghai.android.files.util.setDataSource as appSetDataSource
+
+private val log = Logger("Thumbnails")
 
 class PathAttributesKeyer : Keyer<Pair<Path, BasicFileAttributes>> {
     override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String {
@@ -86,7 +90,7 @@ class PathAttributesFetcher(
                             path as DocumentResolver.Path, width.px, height.px, signal
                         )
                     } catch (e: ResolverException) {
-                        e.printStackTrace()
+                        log.d(e) { "Миниатюра документа не получена: ${path.toLogString()}" }
                         null
                     }
                 }
@@ -111,7 +115,7 @@ class PathAttributesFetcher(
                 try {
                     return appIconFetcherFactory.create(path, options, imageLoader).fetch()
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    log.d(e) { "Иконка APK не получена: ${path.toLogString()}" }
                 }
             }
             mimeType.isImage || mimeType == MimeType.GENERIC -> {
@@ -128,7 +132,7 @@ class PathAttributesFetcher(
                         retriever.embeddedPicture
                     }
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    log.d(e) { "Обложка из файла не получена: ${path.toLogString()}" }
                     null
                 }
                 if (embeddedPicture != null) {
@@ -142,7 +146,7 @@ class PathAttributesFetcher(
                     try {
                         return videoFrameFetcherFactory.create(path, options, imageLoader).fetch()
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        log.d(e) { "Кадр видео не получен: ${path.toLogString()}" }
                     }
                 }
             }
@@ -150,7 +154,7 @@ class PathAttributesFetcher(
                 try {
                     return pdfPageFetcherFactory.create(path, options, imageLoader).fetch()
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    log.d(e) { "Страница PDF не получена: ${path.toLogString()}" }
                 }
             }
         }

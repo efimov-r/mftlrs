@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.smb
@@ -14,6 +15,8 @@ import com.hierynomus.smbj.share.Directory
 import java8.nio.file.Path
 import java8.nio.file.StandardWatchEventKinds
 import java8.nio.file.WatchEvent
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.FileSystemProviders
 import me.zhanghai.android.files.provider.common.AbstractWatchService
 import me.zhanghai.android.files.provider.smb.client.Client
@@ -23,6 +26,8 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.Future
 import java.util.concurrent.atomic.AtomicInteger
+
+private val log = Logger("Smb")
 
 // @see https://docs.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/05869c32-39f0-4726-afc9-671b76ae5ca7
 internal class SmbWatchService : AbstractWatchService<SmbWatchKey>() {
@@ -70,7 +75,7 @@ internal class SmbWatchService : AbstractWatchService<SmbWatchKey>() {
         try {
             notifier.join()
         } catch (e: InterruptedException) {
-            e.printStackTrace()
+            log.d(e) { "Не дождались остановки слежения за ${key.watchable().toLogString()}" }
         }
     }
 
@@ -150,7 +155,7 @@ internal class SmbWatchService : AbstractWatchService<SmbWatchKey>() {
                     future = Client.requestDirectoryChangeNotification(directory, COMPLETION_FILTER)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.d(e) { "Слежение за ${key.watchable().toLogString()} остановлено" }
                 key.setInvalid()
                 if (!(e is InterruptedException || e is InterruptedIOException)) {
                     key.signal()

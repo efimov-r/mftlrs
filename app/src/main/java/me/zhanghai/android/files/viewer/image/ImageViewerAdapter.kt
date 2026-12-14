@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.viewer.image
@@ -29,6 +30,8 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -38,6 +41,8 @@ import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.shortAnimTime
 import kotlin.math.max
+
+private val log = Logger("ImageViewer")
 
 class ImageViewerAdapter(
     private val lifecycleOwner: LifecycleOwner,
@@ -76,7 +81,7 @@ class ImageViewerAdapter(
             val imageInfo = try {
                 withContext(Dispatchers.IO) { path.loadImageInfo() }
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.w(e) { "Картинка ${path.toLogString()} не загружена" }
                 showError(binding, e)
                 return@launch
             }
@@ -127,7 +132,7 @@ class ImageViewerAdapter(
                     }
 
                     override fun onImageLoadError(e: Exception) {
-                        e.printStackTrace()
+                        log.w(e) { "Большая картинка ${path.toLogString()} не загружена" }
                         showError(binding, e)
                     }
                 })

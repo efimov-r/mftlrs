@@ -7,7 +7,6 @@ package me.zhanghai.android.files.storage
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.util.Log
 import androidx.core.content.edit
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.ftp.client.CertificateRejectReason
 import me.zhanghai.android.files.provider.ftp.client.CertificateRejection
 import me.zhanghai.android.files.provider.ftp.client.CertificateStore
@@ -23,6 +23,8 @@ import me.zhanghai.android.files.provider.ftp.client.ServerCertificate
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
+private val log = Logger("Storage")
+
 // Сертификаты серверов FTPS, принятые человеком (владелец, 2026-12-06, вариант «А»): сертификат, который система Android
 // не подтвердила (самоподписанный, на другое имя, просрочен), принимается только кнопкой «Доверять этому сертификату» —
 // в форме или на странице сервера — и дальше сверяется. Подтверждённый системой не запоминается: плановая замена
@@ -30,7 +32,6 @@ import me.zhanghai.android.files.util.valueCompat
 // серверов (`forgetUnused`); отвергнутый ждёт решения в памяти. Файл SharedPreferences: «host:port» → сертификат
 // (DER, Base64)
 internal object FtpsCertificates : CertificateStore {
-    private const val LOG_TAG = "FtpsCertificates"
     private const val PREFERENCES_NAME = "ftps_certificates"
 
     private val preferences: SharedPreferences by lazy {
@@ -51,7 +52,7 @@ internal object FtpsCertificates : CertificateStore {
     override fun onCertificateRejected(rejection: CertificateRejection): String {
         val id = id(rejection.host, rejection.port)
         _state.update { it.copy(rejected = it.rejected + (id to rejection)) }
-        Log.w(LOG_TAG, "Сертификат $id не подтверждён (${rejection.reason}): ${rejection.certificate.fingerprint}")
+        log.w { "Сертификат $id не подтверждён (${rejection.reason}): ${rejection.certificate.fingerprint}" }
         val address = "${rejection.host}:${rejection.port}"
         val certificate = rejection.certificate.displayText
         return when (val accepted = rejection.acceptedCertificate) {
@@ -70,7 +71,7 @@ internal object FtpsCertificates : CertificateStore {
         val certificate = _state.value.rejected[id]?.certificate ?: return
         _state.update { it.copy(accepted = it.accepted + (id to certificate), rejected = it.rejected - id) }
         preferences.edit { putString(id, certificate.data) }
-        Log.i(LOG_TAG, "Сертификат $id принят: ${certificate.fingerprint}")
+        log.i { "Сертификат $id принят: ${certificate.fingerprint}" }
     }
 
     // После правки списка хранилищ (владелец, 2026-12-06): доверие живёт вместе с сервером, как ключ SFTP, — принятые
@@ -86,7 +87,7 @@ internal object FtpsCertificates : CertificateStore {
 
         _state.update { it.copy(accepted = it.accepted - unusedIds) }
         preferences.edit { unusedIds.forEach { remove(it) } }
-        Log.i(LOG_TAG, "Забыты сертификаты адресов без серверов: $unusedIds")
+        log.i { "Забыты сертификаты адресов без серверов: $unusedIds" }
     }
 
     private fun load(): Map<String, ServerCertificate> =

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.ftpserver
@@ -14,11 +15,14 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import me.zhanghai.android.files.compat.mainExecutorCompat
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.valueCompat
 import java.util.concurrent.Executors
+
+private val log = Logger("FtpServer")
 
 class FtpServerService : Service() {
     private var state = State.STOPPED
@@ -109,7 +113,7 @@ class FtpServerService : Service() {
         try {
             server.start()
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.w(e) { "FTP-сервер не запущен, порт $port" }
             this.server = null
             mainExecutorCompat.execute { onStartError(e) }
             return

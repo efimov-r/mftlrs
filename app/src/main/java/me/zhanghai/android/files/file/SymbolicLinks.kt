@@ -11,6 +11,8 @@ import java8.nio.file.InvalidPathException
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import me.zhanghai.android.files.filejob.getPathForDuplicate
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.createSymbolicLink
@@ -20,6 +22,8 @@ import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.sftp.isSftpPath
 import me.zhanghai.android.files.provider.smb.isSmbPath
+
+private val log = Logger("Files")
 
 // Умеет ли хранилище создавать ссылки — по типу, без догадок о папках: локальная ФС, SFTP, SMB. Архив, SAF, content,
 // FTP, WebDAV не умеют вовсе. Конкретная папка всё равно может отказать (папка пользователя, SD-карта — FUSE,
@@ -49,7 +53,9 @@ fun createSymbolicLinks(targets: List<Path>, directory: Path, name: String?, isR
             link.createSymbolicLink(targetString.toByteString())
             null
         } catch (e: Exception) { // не только IOException: провайдеры бросают и UnsupportedOperationException
-            e.printStackTrace()
+            log.w(e) {
+                "Ссылка $linkName в ${directory.toLogString()} на ${target.toLogString()} не создана"
+            }
             val reason = (e as? FileSystemException)?.reason ?: e.message ?: e.javaClass.simpleName
             SymbolicLinkFailure(target, linkName, reason)
         }

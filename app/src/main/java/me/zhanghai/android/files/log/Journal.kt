@@ -26,7 +26,7 @@ import java.io.File
 
 // Журнал приложения (docs/ai/logging.md). Куда идёт строка:
 // - debug: всё (V–E) — в logcat и в файл; там же замеры: кадры (FrameJournal), сторож главного потока
-//   (MainThreadWatchdog), StrictMode, снимки главного экрана;
+//   (MainThreadWatchdog), StrictMode, экраны (ScreenJournal), снимки главного экрана;
 // - release: только I, W, E — в logcat и в файл; V и D R8 вырезает вместе со строками, замеров нет: в обычной работе
 //   журнал не нагружает приложение.
 // Без initialize (root-процесс) — только logcat. Пароли в ссылках прячутся (hideJournalSecrets). Ошибка любой части
@@ -64,6 +64,7 @@ object Journal {
             if (BuildConfig.DEBUG) {
                 StrictModeJournal.enable()
                 FrameJournal.register(application)
+                ScreenJournal.register(application)
             }
             // После onCreate всех провайдеров: ProcessLifecycleOwner ставит свой
             Handler(Looper.getMainLooper()).post { lifecyclePart.guard { observeProcessLifecycle() } }

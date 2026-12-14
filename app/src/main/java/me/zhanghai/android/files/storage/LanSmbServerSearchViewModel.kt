@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.storage
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -17,6 +16,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.log.Logger
+
+private val log = Logger("SmbSearch")
 
 // Поиск SMB-серверов для страницы «Добавить SMB сервер»: сначала — сеть телефона (PhoneNetwork), потом поиск NetBIOS по
 // её подсети и mDNS; начинается сразу, «Обновить» — заново с проверкой сети. Сама при смене сети не обновляется
@@ -57,15 +59,11 @@ internal class LanSmbServerSearchViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Поиск SMB-серверов прерван", e)
+                log.w(e) { "Поиск SMB-серверов прерван" }
             }
             val servers = lanSmbServerRows(previous, mergeLanSmbServers(findings, network.subnet), isFinished)
             _state.value = LanSmbServerSearchState(network, servers, isSearching = false)
         }
-    }
-
-    companion object {
-        private const val LOG_TAG = "LanSmbServerSearch"
     }
 }
 

@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.storage
 
 import android.net.InetAddresses
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import at.bitfire.dav4jvm.exception.DavException
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.ServerCheckResult
 import me.zhanghai.android.files.provider.common.ServerResponses
 import me.zhanghai.android.files.provider.common.StorageSpace
@@ -41,6 +41,8 @@ import me.zhanghai.android.files.provider.sftp.client.ClientException as SftpCli
 import me.zhanghai.android.files.provider.smb.client.Client as SmbClient
 import me.zhanghai.android.files.provider.smb.client.ClientException as SmbClientException
 import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
+
+private val log = Logger("Storage")
 
 // Проверка соединения с сервером — ViewModel страницы: формы («Соединиться и добавить», «Сохранить») и страницы сервера
 // (↻ у строки места). Новое соединение мимо открытых (checkServerConnection); удача — в ServerResponses (время короткого
@@ -67,7 +69,7 @@ internal class ServerConnectionViewModel : ViewModel() {
                 // Отменили, а блокирующий вызов доработал с ошибкой (runInterruptible отдаёт её, а не отмену) — ошибка
                 // уже не нужна
                 ensureActive()
-                Log.w(LOG_TAG, "Не удалось соединиться с ${server.description}", e)
+                log.w(e) { "Не удалось соединиться с ${server.description}" }
                 ServerConnectionState(error = withContext(Dispatchers.IO) { createError(server, e) })
             }
         }
@@ -96,7 +98,7 @@ internal class ServerConnectionViewModel : ViewModel() {
         val hints = try {
             networkHints(problem, target.host)
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "Не удалось проверить сеть", e)
+            log.w(e) { "Не удалось проверить сеть" }
             emptyList()
         }
         return ServerConnectionError(
@@ -141,10 +143,6 @@ internal class ServerConnectionViewModel : ViewModel() {
             hints += ServerNetworkHint.Vpn
         }
         return hints
-    }
-
-    companion object {
-        private const val LOG_TAG = "ServerConnection"
     }
 }
 

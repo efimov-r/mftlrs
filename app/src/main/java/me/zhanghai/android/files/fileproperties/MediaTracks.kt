@@ -8,7 +8,11 @@ package me.zhanghai.android.files.fileproperties
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import java8.nio.file.Path
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.util.setDataSource
+
+private val log = Logger("Properties")
 
 // Дорожка звука, видео или субтитров: MIME, каналы, частота кадров, язык (код ISO 639, «und» — нет)
 class MediaTrack(
@@ -42,7 +46,7 @@ fun readMediaTracks(path: Path): List<MediaTrack> {
             )
         }
     } catch (e: Exception) {
-        e.printStackTrace()
+        log.d(e) { "Не прочитаны дорожки ${path.toLogString()}" }
         emptyList()
     } finally {
         extractor.release()

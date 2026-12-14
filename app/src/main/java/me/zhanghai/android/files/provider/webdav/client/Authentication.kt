@@ -1,20 +1,23 @@
 /*
  * Copyright (c) 2024 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.webdav.client
 
 import android.os.Parcelable
-import android.util.Log
 import at.bitfire.dav4jvm.BasicDigestAuthHandler
 import at.bitfire.dav4jvm.UrlUtils
 import kotlinx.parcelize.Parcelize
+import me.zhanghai.android.files.log.Logger
 import okhttp3.Authenticator
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
+
+private val log = Logger("WebDav")
 
 sealed class Authentication : Parcelable {
     abstract fun createAuthenticatorInterceptor(authority: Authority): AuthenticatorInterceptor
@@ -64,11 +67,7 @@ data class AccessTokenAuthentication(
                 val requestHost = request.url.host
                 val domain = UrlUtils.hostToDomain(authority.host)
                 if (!UrlUtils.hostToDomain(requestHost).equals(domain, true)) {
-                    Log.w(
-                        LOG_TAG,
-                        "Not authenticating against $requestHost because it doesn't belong to " +
-                            domain
-                    )
+                    log.w { "Токен не отправлен на $requestHost: хост не из домена $domain" }
                     return chain.proceed(request)
                 }
                 val newRequest = request.newBuilder()
@@ -77,8 +76,4 @@ data class AccessTokenAuthentication(
                 return chain.proceed(newRequest)
             }
         }
-
-    companion object {
-        private val LOG_TAG = AccessTokenAuthentication::class.java.simpleName
-    }
 }

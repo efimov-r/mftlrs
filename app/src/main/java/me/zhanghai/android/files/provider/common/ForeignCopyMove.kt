@@ -17,7 +17,11 @@ import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import java.io.IOException
+
+private val log = Logger("Provider")
 
 internal object ForeignCopyMove {
     @Throws(IOException::class)
@@ -68,16 +72,16 @@ internal object ForeignCopyMove {
                             try {
                                 outputStream.close()
                             } catch (e: IOException) {
-                                e.printStackTrace()
+                                log.d(e) { "Поток в ${target.toLogString()} не закрыт после сбоя копирования" }
                             }
                             // A cancelled copy must delete the incomplete target too.
                             withInterruptCleared {
                                 try {
                                     target.deleteIfExists()
                                 } catch (e: IOException) {
-                                    e.printStackTrace()
+                                    log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
                                 } catch (e: UnsupportedOperationException) {
-                                    e.printStackTrace()
+                                    log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
                                 }
                             }
                         }
@@ -125,9 +129,9 @@ internal object ForeignCopyMove {
         try {
             targetAttributeView.setTimes(lastModifiedTime, lastAccessTime, creationTime)
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Время не перенесено на ${target.toLogString()}" }
         } catch (e: UnsupportedOperationException) {
-            e.printStackTrace()
+            log.d(e) { "Время не перенесено на ${target.toLogString()}" }
         }
     }
 

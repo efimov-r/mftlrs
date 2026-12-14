@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.smb
@@ -13,6 +14,8 @@ import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
@@ -21,6 +24,8 @@ import me.zhanghai.android.files.util.enumSetOf
 import me.zhanghai.android.files.util.hasBits
 import java.io.IOException
 import java.io.InterruptedIOException
+
+private val log = Logger("Smb")
 
 internal object SmbCopyMove {
     @Throws(IOException::class)
@@ -155,7 +160,7 @@ internal object SmbCopyMove {
             )
             Client.setFileInformation(target, true, fileInformation)
         } catch (e: ClientException) {
-            e.printStackTrace()
+            log.d(e) { "Время и атрибуты не перенесены на ${target.toLogString()}" }
         }
         // TODO: Copy FileFullEaInformation.
     }

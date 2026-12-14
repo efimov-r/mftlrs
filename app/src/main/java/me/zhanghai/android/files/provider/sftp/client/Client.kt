@@ -10,6 +10,7 @@ import android.os.SystemClock
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
 import me.zhanghai.android.files.provider.common.ServerCheckResult
@@ -34,6 +35,8 @@ import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 import java8.nio.file.Path as Java8Path
+
+private val log = Logger("Sftp")
 
 private const val STATVFS_EXTENSION = "statvfs@openssh.com"
 private const val STATVFS_TIMEOUT_MILLIS = 5000L
@@ -318,7 +321,7 @@ object Client {
                 val space = try {
                     statvfs(sftpClient, path.remotePath)
                 } catch (e: IOException) {
-                    e.printStackTrace()
+                    log.d(e) { "Свободное место на ${path.authority.host} не получено при проверке соединения" }
                     null
                 }
                 return ServerCheckResult(isFile, space, responseMillis)
@@ -366,6 +369,7 @@ object Client {
             sshClient.closeSafe()
             throw ClientException(e)
         }
+        log.d { "SFTP: соединение с ${authority.host}:${authority.port} открыто" }
         return sshClient
     }
 

@@ -35,6 +35,8 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyAction
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.languageName
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
@@ -44,6 +46,8 @@ import me.zhanghai.android.files.util.startActivitySafe
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+
+private val log = Logger("Properties")
 
 // Раздел формата: чтение — при раскрытии, в фоне; свернули до конца чтения — оно отменяется (у архива и текста читается
 // весь файл), прочитанное хранится до закрытия «Свойств»
@@ -134,7 +138,7 @@ internal class FileInfoViewModel(private val file: FileItem, private val reader:
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.d(e) { "${reader.javaClass.simpleName}: не прочитан ${file.path.toLogString()}" }
                 Failure(null, e)
             }
         }

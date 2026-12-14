@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runInterruptible
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.findCauseByClass
 import java.io.Closeable
@@ -25,6 +26,8 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+
+private val log = Logger("Provider")
 
 abstract class AbstractFileByteChannel(
     private val isAppend: Boolean,
@@ -407,7 +410,7 @@ abstract class AbstractFileByteChannel(
             try {
                 onReadTimeout()
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.d(e) { "Ошибка при обработке тайм-аута чтения" }
             }
             return noResponseError(readTimeoutMillis, cause)
         }

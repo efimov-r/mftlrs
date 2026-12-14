@@ -11,12 +11,16 @@ import android.content.pm.PackageManager
 import android.content.pm.Signature
 import java8.nio.file.Path
 import me.zhanghai.android.files.app.packageManager
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.util.getPackageArchiveInfoCompat
 import me.zhanghai.android.files.util.getPermissionInfoOrNull
 import me.zhanghai.android.files.util.sha1Digest
 import me.zhanghai.android.files.util.toHexString
 import java.io.IOException
 import java.util.zip.ZipFile
+
+private val log = Logger("Properties")
 
 // Blocking, call on a background thread.
 @Throws(Exception::class)
@@ -40,7 +44,7 @@ fun readApkInfo(path: Path): ApkInfo {
                 apkAbis(zipFile.entries().asSequence().map { it.name })
             }
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Не прочитаны ABI ${path.toLogString()}" }
             emptyList()
         }
         ApkInfo(

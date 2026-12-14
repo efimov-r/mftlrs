@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.viewer.image
@@ -26,6 +27,8 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.ui.view.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -44,6 +47,8 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.systemuihelper.SystemUiHelper
 import java.io.IOException
+
+private val log = Logger("ImageViewer")
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val args by args<Args>()
@@ -164,7 +169,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         try {
             path.delete()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Картинка ${path.toLogString()} не удалена" }
             showToast(e.toString())
             return
         }

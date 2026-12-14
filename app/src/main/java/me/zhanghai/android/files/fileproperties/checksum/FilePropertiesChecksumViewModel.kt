@@ -20,11 +20,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.isRegularFile
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.toHexString
+
+private val log = Logger("Properties")
 
 // Суммы раздела «Контрольные суммы»: считаются по запросу, набор алгоритмов — за один проход по файлу. Посчитанные
 // хранятся, пока открыты «Свойства» (ViewModel записи); отмена теряет только тот счёт, что шёл. Файл изменился
@@ -77,7 +81,7 @@ class FilePropertiesChecksumViewModel(private val path: Path) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.w(e) { "Контрольные суммы ${path.toLogString()} не посчитаны" }
                 _state.update { it.copy(running = emptySet(), failure = ChecksumFailure(algorithmsToCalculate, e)) }
             }
         }

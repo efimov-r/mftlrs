@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.storage
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.attribute.BasicFileAttributes
@@ -24,6 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.JavaFile
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.sftp.SftpPath
@@ -38,6 +38,8 @@ import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
 // Место хранилища (владелец, 2026-12-06): строка на странице хранилища. Сервер сообщает: SMB — общая папка (место
 // для пользователя), SFTP — раздел пути (statvfs@openssh.com), WebDAV — квота (RFC 4331); FTP — нет. Локальные — том
 // по пути
+
+private val log = Logger("Storage")
 
 private const val SPACE_TIMEOUT_MILLIS = 10_000L
 
@@ -124,7 +126,7 @@ internal class StorageSpaceViewModel(private val storageId: Long) : ViewModel() 
                 request.cancel()
                 throw e
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Не удалось узнать место ${storage.description}", e)
+                log.w(e) { "Не удалось узнать место ${storage.description}" }
                 null
             }
             if (space == null) request.cancel()
@@ -136,10 +138,6 @@ internal class StorageSpaceViewModel(private val storageId: Long) : ViewModel() 
     fun setSpace(space: StorageSpace) {
         job?.cancel()
         _state.value = StorageSpaceState(space, isLoading = false)
-    }
-
-    companion object {
-        private const val LOG_TAG = "StorageSpace"
     }
 }
 

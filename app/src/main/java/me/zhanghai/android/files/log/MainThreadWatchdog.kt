@@ -102,7 +102,7 @@ internal object MainThreadWatchdog {
         val millis = tick.answeredMillis - tick.postedMillis
         if (millis < THRESHOLD_MILLIS) return
         val message = { "Главный поток не отвечал $millis мс${after(context)}${format(stacks)}" }
-        if (millis >= WARNING_MILLIS) log.w(null, message) else log.d(message)
+        if (millis >= WARNING_MILLIS) log.w(message = message) else log.d(message = message)
     }
 
     private fun after(context: String?): String = context?.let { ", после «$it»" }.orEmpty()

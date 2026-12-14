@@ -26,6 +26,7 @@ import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
 import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CopyPathPage
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
 import me.zhanghai.android.files.provider.sftp.client.hostKeyChangedMessage
@@ -39,6 +40,8 @@ import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.asFileNameOrNull
 import me.zhanghai.android.files.util.asPathNameOrNull
 import java.net.URI
+
+private val log = Logger("FileList")
 
 // Логика главного экрана без LiveData и настроек: её вызывает FileListViewModel, проверяют
 // unit-тесты (src/test).
@@ -448,7 +451,7 @@ internal fun String.toPathOrNull(): Path? {
         try {
             return Paths.get(uri)
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Строка не разобрана как URI пути" }
         }
     }
     if (startsWith('/')) {

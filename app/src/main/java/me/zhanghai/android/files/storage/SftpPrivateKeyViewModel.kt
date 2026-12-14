@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.storage
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
@@ -17,9 +16,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.readAllBytes
 import me.zhanghai.android.files.provider.common.size
 import java.io.IOException
+
+private val log = Logger("Storage")
 
 // Закрытый ключ SFTP из файла (значок у поля ключа) — ViewModel страницы: текст уходит в поле, ошибка — под полем
 class SftpPrivateKeyViewModel : ViewModel() {
@@ -40,7 +43,7 @@ class SftpPrivateKeyViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Не удалось прочитать ключ из $file", e)
+                log.w(e) { "Не удалось прочитать ключ из ${file.toLogString()}" }
                 SftpPrivateKeyState(isError = true)
             }
         }
@@ -51,7 +54,6 @@ class SftpPrivateKeyViewModel : ViewModel() {
     }
 
     companion object {
-        private const val LOG_TAG = "SftpPrivateKey"
         private const val MAX_FILE_SIZE = 1024 * 1024L
     }
 }

@@ -1,8 +1,11 @@
 package me.zhanghai.android.files.storage
 
+import me.zhanghai.android.files.log.Logger
 import java.net.URI
 import java.net.URISyntaxException
 import kotlin.reflect.KClass
+
+private val log = Logger("Storage")
 
 // @see URI.appendAuthority
 fun KClass<URI>.canonicalizeHost(host: String): String =
@@ -12,7 +15,7 @@ fun KClass<URI>.createOrLog(uri: String): URI? =
     try {
         URI(uri)
     } catch (e: URISyntaxException) {
-        e.printStackTrace()
+        log.d(e) { "URI не разобран" }
         null
     }
 
@@ -28,7 +31,7 @@ fun KClass<URI>.createOrLog(
     try {
         URI(scheme, userInfo, host, port, path, query, fragment)
     } catch (e: URISyntaxException) {
-        e.printStackTrace()
+        log.d(e) { "URI не собран из частей" }
         null
     }
 

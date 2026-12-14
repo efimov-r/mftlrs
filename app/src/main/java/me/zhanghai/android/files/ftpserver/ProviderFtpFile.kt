@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.ftpserver
@@ -9,6 +10,8 @@ import java8.nio.file.Path
 import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.FileTime
 import java8.nio.file.attribute.PosixFileAttributeView
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.createDirectory
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.exists
@@ -33,6 +36,8 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
+
+private val log = Logger("FtpServer")
 
 class ProviderFtpFile(
     private val path: Path,
@@ -82,7 +87,7 @@ class ProviderFtpFile(
         } catch (ignored: UnsupportedOperationException) {
             null
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Владелец не получен: ${path.toLogString()}" }
             null
         } ?: "user"
 
@@ -92,7 +97,7 @@ class ProviderFtpFile(
             try {
                 attributeView.readAttributes().group().name
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Группа не получена: ${path.toLogString()}" }
                 null
             }
         } else {
@@ -106,7 +111,7 @@ class ProviderFtpFile(
         try {
             path.getLastModifiedTime().toMillis()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Время изменения не получено: ${path.toLogString()}" }
             0
         }
 
@@ -118,7 +123,7 @@ class ProviderFtpFile(
                 path.setLastModifiedTime(FileTime.fromMillis(time))
                 true
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Время изменения не задано: ${path.toLogString()}" }
                 false
             }
         }
@@ -127,7 +132,7 @@ class ProviderFtpFile(
         try {
             path.size()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Размер не получен: ${path.toLogString()}" }
             0
         }
 
@@ -141,7 +146,7 @@ class ProviderFtpFile(
                 path.createDirectory()
                 true
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Папка не создана: ${path.toLogString()}" }
                 false
             }
         }
@@ -154,7 +159,7 @@ class ProviderFtpFile(
                 path.delete()
                 true
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Не удалено: ${path.toLogString()}" }
                 false
             }
         }
@@ -168,7 +173,7 @@ class ProviderFtpFile(
             path.moveTo(targetPath)
             true
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Не перемещено: ${path.toLogString()} -> ${targetPath.toLogString()}" }
             false
         }
     }
@@ -177,7 +182,7 @@ class ProviderFtpFile(
         val directoryStream = try {
             path.newDirectoryStream()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Папка не прочитана: ${path.toLogString()}" }
             return null
         }
         return directoryStream.map {

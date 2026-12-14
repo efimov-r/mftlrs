@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.ui.compose.MftlrsCopyButton
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableContent
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
@@ -43,6 +44,8 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.showToast
+
+private val log = Logger("Properties")
 
 // Кнопка-значок 48 dp у правого края: значок — на линии отступа окна
 private val ICON_BUTTON_INSET = 12.dp
@@ -73,7 +76,7 @@ internal fun <T> FilePropertiesStatefulItems(
 
     LaunchedEffect(stateful) {
         if (stateful !is Failure) return@LaunchedEffect
-        stateful.throwable.printStackTrace()
+        log.w(stateful.throwable) { "Раздел свойств не загружен" }
         if (value != null) context.showToast(stateful.throwable.toString())
     }
 

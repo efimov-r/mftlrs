@@ -11,7 +11,10 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+
+private val log = Logger("Properties")
 
 // Раздел «База данных»: заголовок SQLite (100 байт) — размер страницы, кодировка, версия схемы; таблицы и число строк —
 // системный SQLite только для чтения и только в памяти устройства. Обработчик ошибок пустой: системный по умолчанию
@@ -58,7 +61,7 @@ internal object DatabaseInfoReader : FileInfoReader {
                 DatabaseErrorHandler {},
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Не открыта база $path" }
             return null
         }
         return try {
@@ -75,7 +78,7 @@ internal object DatabaseInfoReader : FileInfoReader {
                 name to rows
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Не прочитаны таблицы базы $path" }
             null
         } finally {
             database.close()

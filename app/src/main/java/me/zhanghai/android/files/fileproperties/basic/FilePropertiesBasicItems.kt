@@ -46,6 +46,8 @@ import me.zhanghai.android.files.file.symbolicLinkTargetDisplayPath
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.fileproperties.FilePropertyAction
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.ArchiveFileAttributes
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -53,6 +55,8 @@ import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import java.io.IOException
+
+private val log = Logger("Properties")
 
 // Общие поля «Свойств» над разделами (была вкладка «Основное», FilePropertiesBasicTabFragment). У папки — число
 // папок и файлов и размер, обновляются по ходу обхода. У рабочей ссылки тип, размер, содержимое и дата — цели, с подписью об
@@ -130,7 +134,7 @@ private fun TypeItem(file: FileItem) {
             try {
                 file.contentPath.newInputStream().use { detectContentType(it.readUpTo(CONTENT_TYPE_HEADER_SIZE)) }
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.d(e) { "Не прочитано начало ${file.path.toLogString()}" }
                 null
             }
         }?.takeIf { isContentTypeMismatch(it, file.mimeType.value) }
@@ -289,7 +293,7 @@ private fun directoryContents(directory: Path): Flow<DirectoryContents> =
                     if (isDirectory) ++directoryCount else ++fileCount
                 }
                 attributes?.let { size += it.size() }
-                exception?.printStackTrace()
+                exception?.let { log.d(it) { "Размер папки: не прочитан ${path.toLogString()}" } }
                 val currentTimeMillis = System.currentTimeMillis()
                 if (currentTimeMillis >= lastTimeMillis + INTERVAL_MILLIS) {
                     trySend(DirectoryContents(directoryCount, fileCount, size))
@@ -301,7 +305,7 @@ private fun directoryContents(directory: Path): Flow<DirectoryContents> =
         send(DirectoryContents(directoryCount, fileCount, size))
     }
         .buffer(Channel.CONFLATED)
-        .catch { it.printStackTrace() }
+        .catch { log.d(it) { "Размер папки ${directory.toLogString()}: обход прерван" } }
         .flowOn(Dispatchers.IO)
 
 private const val INTERVAL_MILLIS = 200L

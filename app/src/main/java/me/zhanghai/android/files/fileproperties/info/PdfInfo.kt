@@ -11,6 +11,8 @@ import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -24,6 +26,8 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+private val log = Logger("Properties")
+
 // Раздел «PDF»: страницы и размер листа — PdfRenderer (только память устройства и SAF: ему нужен дескриптор файла);
 // защита паролем — он же. Версия — из заголовка, название, автор, программа и даты — из словаря Info: таблица ссылок
 // (обычная или сжатая), объект Info по смещению. Info внутри сжатого потока объектов не читается — тогда полей нет
@@ -34,7 +38,7 @@ internal object PdfInfoReader : FileInfoReader {
         val metadata = try {
             path.useChannel { readPdfMetadata(it) }
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Не прочитаны сведения PDF ${path.toLogString()}" }
             null
         }
 
@@ -82,7 +86,7 @@ internal object PdfInfoReader : FileInfoReader {
                 else -> return null
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Не открыт PDF ${path.toLogString()}" }
             return null
         }
         return try {
@@ -106,7 +110,7 @@ internal object PdfInfoReader : FileInfoReader {
         } catch (e: SecurityException) {
             PdfPages.Password
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Не прочитаны страницы PDF ${path.toLogString()}" }
             null
         } finally {
             descriptor.close()

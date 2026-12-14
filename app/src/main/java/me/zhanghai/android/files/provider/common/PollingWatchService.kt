@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -12,10 +13,14 @@ import java8.nio.file.StandardWatchEventKinds
 import java8.nio.file.WatchEvent
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.FileSystemProviders
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.atomic.AtomicInteger
+
+private val log = Logger("Provider")
 
 class PollingWatchService : AbstractWatchService<PollingWatchKey>() {
     private val pollers = mutableMapOf<Path, Poller>()
@@ -64,7 +69,7 @@ class PollingWatchService : AbstractWatchService<PollingWatchKey>() {
         try {
             poller.join()
         } catch (e: InterruptedException) {
-            e.printStackTrace()
+            log.d(e) { "Не дождались остановки опроса ${key.watchable().toLogString()}" }
         }
     }
 
@@ -143,7 +148,7 @@ class PollingWatchService : AbstractWatchService<PollingWatchKey>() {
                     oldFiles = newFiles
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.d(e) { "Слежение за ${path.toLogString()} остановлено" }
                 key.setInvalid()
                 if (!(e is InterruptedException || e is InterruptedIOException)) {
                     key.signal()
@@ -164,7 +169,7 @@ class PollingWatchService : AbstractWatchService<PollingWatchKey>() {
                                         BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
                                     )
                                 } catch (e: IOException) {
-                                    e.printStackTrace()
+                                    log.d(e) { "Атрибуты ${it.toLogString()} не прочитаны при опросе" }
                                     return@forEach
                                 }
                                 this[it] = attributes

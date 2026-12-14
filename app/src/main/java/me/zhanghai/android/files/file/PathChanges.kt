@@ -14,9 +14,13 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runInterruptible
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.observe
 import me.zhanghai.android.files.util.closeSafe
 import java.io.IOException
+
+private val log = Logger("Files")
 
 /**
  * Emits when the file or directory changes, at most once per [THROTTLE_INTERVAL_MILLIS]. Never
@@ -30,7 +34,7 @@ fun Path.observeChanges(): Flow<Unit> =
         } catch (e: UnsupportedOperationException) {
             null
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Слежение за изменениями не запущено: ${this@observeChanges.toLogString()}" }
             null
         }
         pathObservable?.addObserver { trySend(Unit) }

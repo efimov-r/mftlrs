@@ -19,12 +19,16 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.search
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import java.io.IOException
+
+private val log = Logger("FileList")
 
 /**
  * The results of searching the directory for [query], in parts while searching; searched again
@@ -59,7 +63,7 @@ private fun searchFilesOnce(directory: Path, query: String): Flow<Stateful<List<
                         val fileItem = try {
                             path.loadFileItem()
                         } catch (e: IOException) {
-                            e.printStackTrace()
+                            log.d(e) { "Поиск: пропущен ${path.toLogString()}, не прочитан" }
                             // TODO: Support file without information.
                             continue
                         }

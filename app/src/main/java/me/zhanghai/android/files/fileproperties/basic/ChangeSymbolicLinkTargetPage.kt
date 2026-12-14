@@ -31,6 +31,8 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
 import me.zhanghai.android.files.file.toUserFriendlyString
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
 import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.provider.common.createSymbolicLink
@@ -44,6 +46,8 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.util.showToast
 import java.io.IOException
+
+private val log = Logger("Properties")
 
 // «Изменить цель» ссылки поверх «Свойств» (был диалог): поле с прежней целью, выделена целиком; новая цель — строка как
 // есть. Под полем — куда ссылка будет вести полным путём, а у относительной ещё папка, от которой она отсчитывается
@@ -134,7 +138,7 @@ class ChangeSymbolicLinkTargetViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // не только IOException: провайдер бросает и UnsupportedOperationException
-                e.printStackTrace()
+                log.w(e) { "Цель ссылки ${path.toLogString()} не изменена" }
                 val reason = (e as? FileSystemException)?.reason ?: e.message ?: e.javaClass.simpleName
                 application.showToast(
                     application.getString(R.string.file_properties_basic_change_symbolic_link_target_error_format, reason)

@@ -14,12 +14,16 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.fileproperties.focalLength35mm
 import me.zhanghai.android.files.fileproperties.info.readHead
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
 import me.zhanghai.android.files.provider.common.newInputStream
 import okio.buffer
 import okio.source
 import java.time.Instant
 import kotlin.math.roundToInt
+
+private val log = Logger("Properties")
 
 // Blocking, call on a background thread.
 @Throws(Exception::class)
@@ -90,7 +94,7 @@ private fun readBitmapInfo(path: Path, mimeType: MimeType): ImageInfo {
             readExifInfo(ExifInterface(it), lastModifiedTime, decodedDimensions)
         }
     } catch (e: Exception) {
-        e.printStackTrace()
+        log.d(e) { "Не прочитан EXIF ${path.toLogString()}" }
         null
     }
     // RAW photos: BitmapFactory can't decode them, EXIF has the size.
@@ -107,7 +111,7 @@ private fun readBitmapInfo(path: Path, mimeType: MimeType): ImageInfo {
         try {
             path.newInputStream().buffered().use { isAnimatedImage(it) }
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Не проверена анимация ${path.toLogString()}" }
             false
         }
     } else {

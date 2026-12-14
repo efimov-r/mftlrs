@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -13,8 +14,12 @@ import java8.nio.file.Files
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import java.io.IOException
 import java.io.InterruptedIOException
+
+private val log = Logger("Provider")
 
 object WalkFileTreeSearchable {
     @Throws(IOException::class)
@@ -51,7 +56,7 @@ object WalkFileTreeSearchable {
                 if (exception is InterruptedIOException) {
                     throw exception
                 }
-                exception.printStackTrace()
+                log.d(exception) { "Поиск: ${file.toLogString()} не прочитан" }
                 visit(file)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -65,7 +70,7 @@ object WalkFileTreeSearchable {
                 if (exception is InterruptedIOException) {
                     throw exception
                 }
-                exception?.printStackTrace()
+                exception?.let { log.d(it) { "Поиск: папка ${directory.toLogString()} прочитана не полностью" } }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -177,8 +182,8 @@ object WalkFileTreeSearchable {
                         exception: IOException
                     ): FileVisitResult {
                         if (file == path) {
-                            // We are searching and ignoring errors, so just print it.
-                            exception.printStackTrace()
+                            // We are searching and ignoring errors, so just log it.
+                            log.d(exception) { "Поиск: ${file.toLogString()} не прочитан" }
                             return FileVisitResult.CONTINUE
                         }
                         return visitor.visitFileFailed(file, exception)
@@ -190,8 +195,10 @@ object WalkFileTreeSearchable {
                         exception: IOException?
                     ): FileVisitResult {
                         if (directory == path) {
-                            // We are searching and ignoring errors, so just print it.
-                            exception?.printStackTrace()
+                            // We are searching and ignoring errors, so just log it.
+                            exception?.let {
+                                log.d(it) { "Поиск: папка ${directory.toLogString()} прочитана не полностью" }
+                            }
                             return FileVisitResult.CONTINUE
                         }
                         return visitor.postVisitDirectory(path, exception)

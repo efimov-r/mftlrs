@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.linux
@@ -9,6 +10,7 @@ import android.system.OsConstants
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.toByteString
@@ -18,6 +20,8 @@ import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import java.io.IOException
 import java.io.InterruptedIOException
+
+private val log = Logger("Linux")
 
 internal object LinuxCopyMove {
     private const val SEND_FILE_COUNT = 8 * 1024
@@ -117,7 +121,7 @@ internal object LinuxCopyMove {
                             try {
                                 Syscall.remove(target)
                             } catch (e: SyscallException) {
-                                e.printStackTrace()
+                                log.d(e) { "Недокопированный $target не удалён" }
                             }
                         }
                     }
@@ -187,14 +191,14 @@ internal object LinuxCopyMove {
                 Syscall.lchown(target, sourceStat.st_uid, sourceStat.st_gid)
             }
         } catch (e: SyscallException) {
-            e.printStackTrace()
+            log.d(e) { "Владелец не перенесён на $target" }
         }
         try {
             if (!OsConstants.S_ISLNK(sourceStat.st_mode)) {
                 Syscall.chmod(target, sourceStat.st_mode)
             }
         } catch (e: SyscallException) {
-            e.printStackTrace()
+            log.d(e) { "Права не перенесены на $target" }
         }
         // TODO: Change modified time last?
         try {
@@ -207,7 +211,7 @@ internal object LinuxCopyMove {
             )
             Syscall.lutimens(target, times)
         } catch (e: SyscallException) {
-            e.printStackTrace()
+            log.d(e) { "Время не перенесено на $target" }
         }
         try {
             // TODO: Allow u+rw temporarily if we are to copy xattrs.
@@ -220,7 +224,7 @@ internal object LinuxCopyMove {
                 Syscall.lsetxattr(target, xattrName, xattrValue, 0)
             }
         } catch (e: SyscallException) {
-            e.printStackTrace()
+            log.d(e) { "Расширенные атрибуты не перенесены на $target" }
         }
     }
 

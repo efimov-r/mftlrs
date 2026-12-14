@@ -43,6 +43,8 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.fileaction.OpenFileAsDialogActivity
 import me.zhanghai.android.files.fileaction.OpenFileAsDialogFragment
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
@@ -100,6 +102,8 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
+
+private val log = Logger("FileJob")
 
 fun FileJob.getString(@StringRes stringRes: Int): String {
     return service.getString(stringRes)
@@ -569,7 +573,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
                 BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
             ).size()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Не прочитан размер ${path.toLogString()}" }
         }
     }
 
@@ -580,7 +584,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
                 BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
             ).size()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Не прочитан размер ${path.toLogString()}" }
         }
     }
 
@@ -662,7 +666,7 @@ private fun FileJob.getReadOnlyFileStore(path: Path, exception: IOException): Po
     val fileStore = try {
         path.getFileStore() as PosixFileStore
     } catch (e: IOException) {
-        e.printStackTrace()
+        log.d(e) { "Не узнать хранилище ${path.toLogString()}" }
         return null
     }
     return if (fileStore.isReadOnly) fileStore else null
@@ -770,9 +774,9 @@ class ArchiveFileJob(
                 try {
                     archiveFile.deleteIfExists()
                 } catch (e: IOException) {
-                    e.printStackTrace()
+                    log.d(e) { "Не удалён неполный архив ${archiveFile.toLogString()}" }
                 } catch (e: UnsupportedOperationException) {
-                    e.printStackTrace()
+                    log.d(e) { "Не удалён неполный архив ${archiveFile.toLogString()}" }
                 }
             }
         }
@@ -838,7 +842,7 @@ private fun FileJob.archive(
     } catch (e: InterruptedIOException) {
         throw e
     } catch (e: IOException) {
-        e.printStackTrace()
+        log.w(e) { "Архивация ${file.toLogString()} → ${archiveFile.toLogString()}: ошибка" }
         val result = transferInfo.awaitingAnswer({ postArchiveNotification(transferInfo, file) }) {
             showErrorDialog(
                 getString(R.string.file_job_archive_error_title_format, getFileName(file)),
@@ -1052,7 +1056,7 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Создание ${path.toLogString()}: ошибка" }
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
                 if (result) {
@@ -1147,7 +1151,7 @@ private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInf
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Удаление ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipDeleteError) {
                 if (transferInfo != null) {
                     transferInfo.skipFileIgnoringSize()
@@ -1255,7 +1259,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 } catch (e: InterruptedIOException) {
                     throw e
                 } catch (e: IOException) {
-                    e.printStackTrace()
+                    log.d(e) { "Перенос копированием: ${directory.toLogString()} → ${directoryInTarget.toLogString()}" }
                 }
                 val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
                 throwIfInterrupted()
@@ -1272,7 +1276,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 } catch (e: InterruptedIOException) {
                     throw e
                 } catch (e: IOException) {
-                    e.printStackTrace()
+                    log.d(e) { "Перенос копированием: ${file.toLogString()} → ${fileInTarget.toLogString()}" }
                 }
                 moveByCopy(file, fileInTarget, transferInfo, actionAllInfo)
                 throwIfInterrupted()
@@ -1542,7 +1546,7 @@ private fun FileJob.copyOrMove(
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "${type.name} ${source.toLogString()} → ${target.toLogString()}: ошибка" }
             if (actionAllInfo.skipCopyMoveError) {
                 transferInfo.skipFile(source)
                 postCopyMoveNotification(transferInfo, source, type)
@@ -1561,7 +1565,7 @@ private fun FileJob.copyOrMove(
             val isSymbolicLink = try {
                 source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).isSymbolicLink
             } catch (e2: IOException) {
-                e2.printStackTrace()
+                log.d(e2) { "Не прочитан тип ${source.toLogString()}" }
                 false
             }
             val title = if (isSymbolicLink) {
@@ -1741,7 +1745,7 @@ private fun FileJob.rename(path: Path, newPath: Path) {
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Переименование ${path.toLogString()} → ${newPath.toLogString()}: ошибка" }
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
                 if (result) {
@@ -1836,7 +1840,7 @@ private fun FileJob.restoreSeLinuxContext(
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Восстановление контекста SELinux ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipRestoreSeLinuxContextError) {
                 transferInfo.skipFileIgnoringSize()
                 postRestoreSeLinuxContextNotification(transferInfo, path)
@@ -1981,7 +1985,7 @@ private fun FileJob.setGroup(
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Смена группы ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipSetGroupError) {
                 transferInfo.skipFileIgnoringSize()
                 postSetGroupNotification(transferInfo, path)
@@ -2127,7 +2131,7 @@ private fun FileJob.setMode(
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Смена прав ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipSetModeError) {
                 transferInfo.skipFileIgnoringSize()
                 postSetModeNotification(transferInfo, path)
@@ -2247,7 +2251,7 @@ private fun FileJob.setOwner(
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Смена владельца ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipSetOwnerError) {
                 transferInfo.skipFileIgnoringSize()
                 postSetOwnerNotification(transferInfo, path)
@@ -2375,7 +2379,7 @@ private fun FileJob.setSeLinuxContext(
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Смена контекста SELinux ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipSetSeLinuxContextError) {
                 transferInfo.skipFileIgnoringSize()
                 postSetSeLinuxContextNotification(transferInfo, path)
@@ -2471,7 +2475,7 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.w(e) { "Запись ${file.toLogString()}: ошибка" }
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
                 if (result) {

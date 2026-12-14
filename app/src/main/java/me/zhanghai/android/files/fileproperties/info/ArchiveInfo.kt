@@ -10,9 +10,13 @@ import kotlinx.coroutines.ensureActive
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.extension
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveReader
 import me.zhanghai.android.libarchive.Archive
 import kotlin.math.max
+
+private val log = Logger("Properties")
 
 // Раздел «Архив»: libarchive читает все заголовки (данные пропускает) — формат и сжатие, папки и файлы, размер после
 // распаковки, шифрование; у комиксов — страницы-картинки; у ZIP — комментарий из конца файла. tar.gz и tar.xz
@@ -80,7 +84,7 @@ internal object ArchiveInfoReader : FileInfoReader {
                         zipComment(channel.readAt(size - tailSize, tailSize))
                     }
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    log.d(e) { "Не прочитан комментарий ZIP ${path.toLogString()}" }
                     null
                 }
                 addText(R.string.file_properties_info_comment, comment)

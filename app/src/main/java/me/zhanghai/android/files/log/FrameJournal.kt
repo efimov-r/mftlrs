@@ -146,6 +146,6 @@ private class FrameListener(val screen: String, refreshRate: Float) : Window.OnF
             ) + firstFrameMillis?.let { ", первый кадр $it мс" }.orEmpty() +
                 (if (lostReports > 0) ", замеров потеряно $lostReports" else "")
         }
-        if (slowFrames > 0) log.i(message) else log.d(message)
+        if (slowFrames > 0) log.i(message) else log.d(message = message)
     }
 }

@@ -8,7 +8,6 @@ package me.zhanghai.android.files.storage
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import java.net.InetAddress
 import java.net.UnknownHostException
@@ -23,6 +22,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.app.nsdManager
+import me.zhanghai.android.files.log.Logger
+
+private val log = Logger("SmbSearch")
 
 // Поиск SMB-серверов через mDNS (DNS-SD, _smb._tcp) системным NsdManager — свой сокет не нужен. Только Android 14+:
 // раньше в системе другая реализация NsdManager (службы разрешаются по одной), проверить её не на чем — там поиск
@@ -30,7 +32,6 @@ import me.zhanghai.android.files.app.nsdManager
 // поток не бросает, поиск NetBIOS не задевает
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 internal object LanSmbMdnsSearch {
-    private const val LOG_TAG = "LanSmbMdnsSearch"
     private const val SERVICE_TYPE = "_smb._tcp"
     private const val LOCAL_SUFFIX = ".local"
 
@@ -41,7 +42,7 @@ internal object LanSmbMdnsSearch {
             val services = Channel<NsdServiceInfo>(Channel.UNLIMITED)
             val listener = DiscoveryListener(services)
             nsdManager.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
-            Log.d(LOG_TAG, "Поиск запущен")
+            log.d { "Поиск запущен" }
             try {
                 for (service in services) { // службы разрешаются параллельно
                     launch { serviceUpdates(service).collect { info -> info.toServer()?.let { send(it) } } }
@@ -52,10 +53,10 @@ internal object LanSmbMdnsSearch {
                 } catch (e: IllegalArgumentException) {
                     // поиск не запустился — останавливать нечего
                 }
-                Log.d(LOG_TAG, "Поиск остановлен")
+                log.d { "Поиск остановлен" }
             }
         }
-            .catch { Log.w(LOG_TAG, "Поиск через mDNS не удался", it) }
+            .catch { log.w(it) { "Поиск через mDNS не удался" } }
             .flowOn(Dispatchers.IO)
 
     // Адреса службы и их изменения: приходят по частям ([gotchas.md], «mDNS: адреса службы…»)
@@ -63,7 +64,7 @@ internal object LanSmbMdnsSearch {
         callbackFlow {
             val callback = object : NsdManager.ServiceInfoCallback {
                 override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
-                    Log.w(LOG_TAG, "Адрес ${service.serviceName} не узнать, код $errorCode")
+                    log.w { "Адрес ${service.serviceName} не узнать, код $errorCode" }
                     close()
                 }
 
@@ -92,7 +93,7 @@ internal object LanSmbMdnsSearch {
 
         val hostName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) hostname else null
         val server = MdnsSmbServer(serviceName, resolvableHostName(hostName, addresses), addresses, port)
-        Log.d(LOG_TAG, "Найден ${server.name}: ${server.addresses}, имя ${server.hostName}, порт ${server.port}")
+        log.d { "Найден ${server.name}: ${server.addresses}, имя ${server.hostName}, порт ${server.port}" }
         return server
     }
 
@@ -113,7 +114,7 @@ internal object LanSmbMdnsSearch {
         override fun onDiscoveryStarted(serviceType: String) {}
 
         override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
-            Log.w(LOG_TAG, "Поиск не запустился, код $errorCode")
+            log.w { "Поиск не запустился, код $errorCode" }
             services.close()
         }
 

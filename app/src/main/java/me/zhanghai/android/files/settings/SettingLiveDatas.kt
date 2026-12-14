@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.settings
@@ -17,6 +18,7 @@ import androidx.core.content.edit
 import androidx.core.content.res.ResourcesCompat
 import me.zhanghai.android.files.app.appClassLoader
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.util.Base64
 import me.zhanghai.android.files.util.asBase64
 import me.zhanghai.android.files.util.getBoolean
@@ -26,6 +28,8 @@ import me.zhanghai.android.files.util.getStringArray
 import me.zhanghai.android.files.util.toBase64
 import me.zhanghai.android.files.util.toByteArray
 import me.zhanghai.android.files.util.use
+
+private val log = Logger("Settings")
 
 class StringSettingLiveData(
     nameSuffix: String?,
@@ -295,7 +299,7 @@ class ParcelValueSettingLiveData<T>(
         try {
             sharedPreferences.getString(key, null)?.asBase64()?.toParcelValue()
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.w(e) { "Настройка $key не прочитана, будет значение по умолчанию" }
             null
         } ?: defaultValue
 

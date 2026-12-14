@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.file
@@ -12,7 +13,10 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.util.StableUriParceler
+
+private val log = Logger("Files")
 
 @Parcelize
 @JvmInline
@@ -54,7 +58,7 @@ val DocumentUri.displayName: String?
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Имя документа не получено: $value" }
         }
         return null
     }

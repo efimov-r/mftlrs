@@ -24,6 +24,7 @@ import java.util.WeakHashMap
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
@@ -39,6 +40,8 @@ import org.apache.commons.net.ftp.FTPCmd
 import org.apache.commons.net.ftp.FTPFile
 import org.apache.commons.net.ftp.FTPReply
 import org.apache.commons.net.ftp.FTPSClient
+
+private val log = Logger("Ftp")
 
 object Client {
     private val TIMESTAMP_FORMATTER =
@@ -79,12 +82,12 @@ object Client {
             } catch (e: SocketTimeoutException) {
                 // The network is gone rather than this connection, and the other pooled ones would make us wait as
                 // long each.
-                e.printStackTrace()
+                log.w(e) { "FTP-сервер ${authority.host} не ответил: соединения пула закрыты" }
                 client.cutOff()
                 cutOffPooledClients(authority)
                 false
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Соединение из пула с ${authority.host} не отвечает, закрыто" }
                 false
             }
             if (!isAlive) {
@@ -154,6 +157,7 @@ object Client {
         }
         return try {
             client.cutOffOnTimeout { connectClient(client, authority, password) }
+                .also { log.d { "FTP: соединение с ${authority.host}:${authority.port} открыто" } }
         } catch (e: IOException) {
             // Certificate rejected: a message for people, shown by the file list and file jobs.
             trustManager?.rejectedException?.let { throw IOException(it.userMessage, it) }
@@ -226,7 +230,7 @@ object Client {
             try {
                 client.logout()
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Выход с FTP-сервера не выполнен" }
             }
         }
         client.disconnectQuietly()
@@ -236,7 +240,7 @@ object Client {
         try {
             disconnect()
         } catch (e: IOException) {
-            e.printStackTrace()
+            log.d(e) { "Отключение от FTP-сервера не выполнено" }
         }
     }
 
@@ -467,7 +471,10 @@ object Client {
                     // We may close the input stream before the file is fully read (may happen when
                     // decoding images) and it will result in an error reported here, but that's
                     // totally fine.
-                    client.createNegativeReplyCodeException().printStackTrace()
+                    log.d {
+                        "Чтение файла с FTP-сервера завершилось ошибкой (поток мог быть закрыт раньше конца): " +
+                            "${client.replyCode} ${client.replyString?.trim()}"
+                    }
                 }
             } finally {
                 releaseClient(authority, client)

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.linux
@@ -14,6 +15,8 @@ import java8.nio.file.StandardWatchEventKinds
 import java8.nio.file.WatchEvent
 import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.runBlocking
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.FileSystemProviders
 import me.zhanghai.android.files.provider.common.AbstractWatchService
 import me.zhanghai.android.files.provider.common.readAttributes
@@ -32,6 +35,8 @@ import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
+
+private val log = Logger("Linux")
 
 internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>() {
     private val poller = Poller(this)
@@ -163,8 +168,9 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                                     try {
                                         Syscall.inotify_rm_watch(inotifyFd, wd)
                                     } catch (e: SyscallException) {
-                                        e.toFileSystemException(key.watchable().toString())
-                                            .printStackTrace()
+                                        log.d(e) {
+                                            "Слежение за ${key.watchable().toLogString()} не снято"
+                                        }
                                     }
                                     key.setInvalid()
                                     keys.remove(wd)
@@ -177,7 +183,7 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                     }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                log.d(e) { "Отмена слежения за ${key.watchable().toLogString()} не выполнена" }
             }
         }
 
@@ -206,7 +212,7 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                                     Syscall.close(socketFds[1])
                                     Syscall.close(socketFds[0])
                                 } catch (e: SyscallException) {
-                                    e.printStackTrace()
+                                    log.d(e) { "Дескрипторы слежения inotify не закрыты" }
                                 }
                                 isClosed = true
                                 continuation.resume(Unit)
@@ -310,9 +316,9 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                     }
                 }
             } catch (e: InterruptedIOException) {
-                e.printStackTrace()
+                log.d(e) { "Слежение inotify прервано" }
             } catch (e: SyscallException) {
-                e.printStackTrace()
+                log.d(e) { "Слежение inotify остановлено ошибкой" }
             }
         }
 

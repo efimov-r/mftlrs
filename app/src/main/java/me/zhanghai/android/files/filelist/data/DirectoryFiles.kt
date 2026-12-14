@@ -21,6 +21,8 @@ import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.observeChanges
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isRegularFile
 import me.zhanghai.android.files.provider.common.newDirectoryStream
@@ -31,6 +33,8 @@ import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import java.io.IOException
+
+private val log = Logger("FileList")
 
 /**
  * The files of the directory, read at once, on [reloads] and when the directory changes. Changes
@@ -116,9 +120,9 @@ private fun readDirectory(directory: Path): List<FileItem> =
             } catch (e: DirectoryIteratorException) {
                 // TODO: Ignoring such a file can be misleading and we need to support files without
                 //  information.
-                e.printStackTrace()
+                log.d(e) { "Пропущен ${path.toLogString()}: не прочитан" }
             } catch (e: IOException) {
-                e.printStackTrace()
+                log.d(e) { "Пропущен ${path.toLogString()}: не прочитан" }
             }
         }
         fileList

@@ -36,6 +36,7 @@ import com.rapid7.client.dcerpc.mssrvs.ServerService
 import com.rapid7.client.dcerpc.transport.SMBTransportFactories
 import java8.nio.channels.SeekableByteChannel
 import jcifs.context.SingletonContext
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.CloseableIterator
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
@@ -53,6 +54,8 @@ import java.net.UnknownHostException
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.Future
+
+private val log = Logger("Smb")
 
 object Client {
     @Volatile
@@ -129,7 +132,7 @@ object Client {
             val shareInfo = try {
                 share.shareInformation
             } catch (e: SMBRuntimeException) {
-                e.printStackTrace()
+                log.d(e) { "Свободное место на ${authority.host} не получено при проверке соединения" }
                 return ServerCheckResult(isFile)
             }
             val responseMillis = SystemClock.elapsedRealtime() - startMillis
@@ -266,7 +269,7 @@ object Client {
                         try {
                             it.deleteOnClose()
                         } catch (e: SMBRuntimeException) {
-                            e.printStackTrace()
+                            log.d(e) { "Недосозданная ссылка $path не удалена" }
                         }
                     }
                 }
@@ -460,7 +463,7 @@ object Client {
                             try {
                                 targetFile.deleteOnClose()
                             } catch (e: SMBRuntimeException) {
-                                e.printStackTrace()
+                                log.d(e) { "Недокопированный $target не удалён" }
                             }
                         }
                     }
@@ -516,7 +519,7 @@ object Client {
                     val shareInfo = try {
                         ServerResponses.recordShort(path.authority) { share.shareInformation }
                     } catch (e: SMBRuntimeException) {
-                        e.printStackTrace()
+                        log.d(e) { "Сведения о разделе ${sharePath.name} не получены" }
                         null
                     }
                     ShareInformation(ShareType.DISK, shareInfo)
@@ -658,6 +661,7 @@ object Client {
                 if (connection.isConnected) {
                     return session
                 } else {
+                    log.d { "SMB: соединение с ${authority.host}:${authority.port} оборвалось, открываем заново" }
                     session.closeSafe()
                     connection.closeSafe()
                     sessions -= authority
@@ -684,6 +688,7 @@ object Client {
             //  expected
             //}
             }!!
+            log.d { "SMB: соединение с ${authority.host}:${authority.port} открыто" }
             sessions[authority] = session
             return session
         }

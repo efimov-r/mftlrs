@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
@@ -9,6 +10,9 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import android.os.RemoteException
+import me.zhanghai.android.files.log.Logger
+
+private val log = Logger("Util")
 
 class RemoteCallback : Parcelable {
     private val localCallback: ((Bundle) -> Unit)?
@@ -24,7 +28,7 @@ class RemoteCallback : Parcelable {
             try {
                 remoteCallback.sendResult(result)
             } catch (e: RemoteException) {
-                e.printStackTrace()
+                log.d(e) { "Результат не передан в другой процесс" }
             }
         } else {
             localCallback!!(result)

@@ -33,6 +33,7 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.sftp.client.Authentication
 import me.zhanghai.android.files.provider.sftp.client.Authority
 import me.zhanghai.android.files.provider.sftp.client.PasswordAuthentication
@@ -48,6 +49,8 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.launchSafe
 import me.zhanghai.android.files.util.takeIfNotEmpty
+
+private val log = Logger("Storage")
 
 private const val KEY_PRIVATE_KEY = "privateKey"
 private const val KEY_PRIVATE_KEY_PASSWORD = "privateKeyPassword"
@@ -166,7 +169,7 @@ private class SftpServerForm(
         val keyPassword = privateKeyPassword.text.toString().takeIfNotEmpty()
         val exception = PublicKeyAuthentication.validate(key, keyPassword)
             ?: return PublicKeyAuthentication(key, keyPassword)
-        exception.printStackTrace()
+        log.d(exception) { "Закрытый ключ SFTP не принят" }
         if (exception is KeyDecryptionFailedException) {
             errors[KEY_PRIVATE_KEY_PASSWORD] = R.string.storage_edit_sftp_server_private_key_password_error_invalid
         } else {

@@ -9,11 +9,15 @@ package me.zhanghai.android.files.provider.ftp
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.withInterruptCleared
 import me.zhanghai.android.files.provider.ftp.client.Client
 import java.io.IOException
+
+private val log = Logger("Ftp")
 
 internal object FtpCopyMove {
     @Throws(IOException::class)
@@ -88,7 +92,7 @@ internal object FtpCopyMove {
                                     try {
                                         Client.delete(target, sourceFile.isDirectory)
                                     } catch (e: IOException) {
-                                        e.printStackTrace()
+                                        log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
                                     }
                                 }
                             }
@@ -111,7 +115,7 @@ internal object FtpCopyMove {
                 try {
                     Client.setLastModifiedTime(target, timestamp.toInstant())
                 } catch (e: IOException) {
-                    e.printStackTrace()
+                    log.d(e) { "Время не перенесено на ${target.toLogString()}" }
                 }
             }
         }

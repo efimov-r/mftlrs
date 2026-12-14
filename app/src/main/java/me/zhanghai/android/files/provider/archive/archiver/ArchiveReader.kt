@@ -11,6 +11,8 @@ import java8.nio.channels.SeekableByteChannel
 import java8.nio.charset.StandardCharsets
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.DelegateForceableSeekableByteChannel
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateNonForceableSeekableByteChannel
@@ -27,6 +29,8 @@ import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import java.nio.charset.Charset
+
+private val log = Logger("Archive")
 
 object ArchiveReader {
     // Every header once, data skipped: for the archive section of the properties. Returns the format code and the
@@ -154,7 +158,7 @@ object ArchiveReader {
         val channel = try {
             CacheSizeSeekableByteChannel(file.newByteChannel())
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.d(e) { "Канал для ${file.toLogString()} не открыт, архив читается потоком" }
             null
         }
         if (channel != null) {
@@ -218,7 +222,7 @@ object ArchiveReader {
                     )
                     Charset.forName(sharedPreferences.getString(key, defaultValue)!!)
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    log.w(e) { "Кодировка имён файлов архива не прочитана из настроек, взята UTF-8" }
                     StandardCharsets.UTF_8
                 }
             } else {

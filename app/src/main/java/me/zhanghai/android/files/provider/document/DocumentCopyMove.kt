@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.document
@@ -8,11 +9,14 @@ package me.zhanghai.android.files.provider.document
 import android.net.Uri
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import java.io.IOException
 import java.io.InterruptedIOException
+
+private val log = Logger("Document")
 
 internal object DocumentCopyMove {
     @Throws(IOException::class)
@@ -87,7 +91,7 @@ internal object DocumentCopyMove {
         val size = try {
             DocumentResolver.getSize(uri)
         } catch (e: ResolverException) {
-            e.printStackTrace()
+            log.d(e) { "Размер $uri не получен" }
             return
         } ?: return
         this(size)

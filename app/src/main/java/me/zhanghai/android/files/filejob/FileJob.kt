@@ -7,6 +7,8 @@
 package me.zhanghai.android.files.filejob
 
 import android.app.Notification
+import android.os.SystemClock
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.util.showToast
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -14,6 +16,8 @@ import java.util.Random
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+
+private val log = Logger("FileJob")
 
 abstract class FileJob {
     val id = Random().nextInt()
@@ -28,16 +32,21 @@ abstract class FileJob {
     private var progressTick: (() -> Unit)? = null
     private var progressTicker: ScheduledFuture<*>? = null
 
+    // Начало и конец с длительностью — только debug; ошибка операции целиком — и в release
     fun runOn(service: FileJobService) {
         this.service = service
+        val name = javaClass.simpleName
+        val startMillis = SystemClock.uptimeMillis()
+        log.d { "Операция $name: начата" }
         try {
             run()
+            log.d { "Операция $name: закончена за ${SystemClock.uptimeMillis() - startMillis} мс" }
             // TODO: Toast
         } catch (e: InterruptedIOException) {
             // TODO
-            e.printStackTrace()
+            log.d(e) { "Операция $name прервана через ${SystemClock.uptimeMillis() - startMillis} мс" }
         } catch (e: Exception) {
-            e.printStackTrace()
+            log.w(e) { "Операция ${javaClass.simpleName}: ошибка" }
             service.showToast(e.toString())
         } finally {
             synchronized(notificationLock) {
@@ -72,7 +81,7 @@ abstract class FileJob {
                         try {
                             progressTick?.invoke()
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            log.w(e) { "Обновление прогресса: ошибка" }
                         }
                     }, PROGRESS_TICK_MILLIS, PROGRESS_TICK_MILLIS, TimeUnit.MILLISECONDS
                 )

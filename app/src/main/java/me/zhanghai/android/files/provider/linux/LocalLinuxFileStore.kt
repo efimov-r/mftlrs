@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.linux
@@ -10,6 +11,7 @@ import android.os.Parcelable
 import android.system.OsConstants
 import android.system.StructStatVfs
 import java8.nio.file.attribute.FileAttributeView
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.FileStoreNotFoundException
@@ -24,6 +26,8 @@ import me.zhanghai.android.files.util.andInv
 import me.zhanghai.android.files.util.hasBits
 import me.zhanghai.android.files.util.readParcelable
 import java.io.IOException
+
+private val log = Logger("Linux")
 
 internal class LocalLinuxFileStore : PosixFileStore, Parcelable {
     private val path: LinuxPath
@@ -264,7 +268,7 @@ internal class LocalLinuxFileStore : PosixFileStore, Parcelable {
             val entries = try {
                 getMountEntries()
             } catch (e: SyscallException) {
-                e.printStackTrace()
+                log.d(e) { "Точки монтирования не прочитаны" }
                 return emptyList()
             }
             return entries.map { LocalLinuxFileStore(fileSystem, it) }

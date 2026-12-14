@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
+import me.zhanghai.android.files.log.Logger
+
+private val log = Logger("SmbSearch")
 
 // Поиск SMB-серверов в локальной сети: браузер сети и опрос имён NetBIOS по адресам подсети телефона (PhoneNetwork),
 // рядом на Android 14+ — mDNS (LanSmbMdnsSearch). Находки приходят по одной, по мере ответа, могут повторяться. Вызовы
@@ -64,7 +67,7 @@ internal object LanSmbServerSearch {
                 val domains = try {
                     lan.listFiles()
                 } catch (e: SmbException) {
-                    e.printStackTrace()
+                    log.d(e) { "Рабочие группы не получены от браузера сети" }
                     return@launch
                 }
                 val nameServiceClient = SingletonContext.getInstance().nameServiceClient
@@ -73,7 +76,7 @@ internal object LanSmbServerSearch {
                         val servers = try {
                             domain.listFiles()
                         } catch (e: SmbException) {
-                            e.printStackTrace()
+                            log.d(e) { "Серверы группы ${domain.name} не получены" }
                             return@launch
                         }
                         for (server in servers) {
@@ -83,7 +86,7 @@ internal object LanSmbServerSearch {
                                 val address = try {
                                     nameServiceClient.getByName(host).toInetAddress()
                                 } catch (e: UnknownHostException) {
-                                    e.printStackTrace()
+                                    log.d(e) { "Адрес сервера $host не найден" }
                                     return@launch
                                 }
                                 send(NetbiosSmbServer(host, address))

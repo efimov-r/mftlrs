@@ -445,7 +445,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
             "Список: ${fileList.directory.toLogString()}, $kind, $status$count"
         }
-        if (fileList.isSearch && stateful is Loading && !stateful.value.isNullOrEmpty()) log.v(message) else log.d(message)
+        if (fileList.isSearch && stateful is Loading && !stateful.value.isNullOrEmpty()) {
+            log.v(message = message)
+        } else {
+            log.d(message = message)
+        }
     }
 
     // Список вместе с путём своей папки и тем, поиск это или папка: ответ прежней папки или поиска, оставшийся в буфере
@@ -1020,7 +1024,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             return
         }
         if (throwable != null) {
-            log.w(throwable) { "${if (isSearching) "Поиск" else "Папка"} не прочитан(а): ${directory.toLogString()}" }
+            log.w(throwable) { "${if (isSearching) "Поиск" else "Чтение папки"}: ошибка, ${directory.toLogString()}" }
             if (!files.isNullOrEmpty()) {
                 _events.trySend(FileListEvent.ShowError(throwable.errorText()))
             }

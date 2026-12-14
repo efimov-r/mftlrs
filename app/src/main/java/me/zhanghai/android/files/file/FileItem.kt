@@ -15,6 +15,8 @@ import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.ArchiveSymbolicLinkOutsideException
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.isHidden
@@ -24,6 +26,8 @@ import me.zhanghai.android.files.util.ParcelableParceler
 import java.io.IOException
 import java.text.CollationKey
 import java.text.Collator
+
+private val log = Logger("Files")
 
 // Почему цель ссылки не прочитана
 enum class SymbolicLinkTargetProblem {
@@ -79,7 +83,7 @@ fun Path.loadFileItem(): FileItem {
     val symbolicLinkTargetAttributes = try {
         readAttributes(BasicFileAttributes::class.java)
     } catch (e: IOException) {
-        e.printStackTrace()
+        log.d(e) { "Цель ссылки не прочитана: ${toLogString()}" }
         symbolicLinkTargetError = e.toSymbolicLinkTargetProblem()
         null
     }

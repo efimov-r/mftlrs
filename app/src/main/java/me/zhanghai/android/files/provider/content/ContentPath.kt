@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.content
@@ -15,6 +16,7 @@ import java8.nio.file.Path
 import java8.nio.file.WatchEvent
 import java8.nio.file.WatchKey
 import java8.nio.file.WatchService
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringListPath
 import me.zhanghai.android.files.provider.common.UriAuthority
@@ -25,6 +27,8 @@ import me.zhanghai.android.files.util.StableUriParceler
 import me.zhanghai.android.files.util.readParcelable
 import java.io.File
 import java.net.URI
+
+private val log = Logger("Content")
 
 internal class ContentPath : ByteStringListPath<ContentPath> {
     private val fileSystem: ContentFileSystem
@@ -158,7 +162,7 @@ internal class ContentPath : ByteStringListPath<ContentPath> {
                 (try {
                     Resolver.getDisplayName(this)
                 } catch (e: ResolverException) {
-                    e.printStackTrace()
+                    log.d(e) { "Имя для $this не получено" }
                     null
                 } ?: lastPathSegment ?: "file").toByteString()
 

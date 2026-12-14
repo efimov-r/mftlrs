@@ -12,6 +12,8 @@ import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
@@ -22,6 +24,8 @@ import me.zhanghai.android.files.util.enumSetOf
 import net.schmizz.sshj.sftp.FileAttributes
 import net.schmizz.sshj.sftp.FileMode
 import net.schmizz.sshj.sftp.OpenMode
+
+private val log = Logger("Sftp")
 
 internal object SftpCopyMove {
     @Throws(IOException::class)
@@ -117,12 +121,12 @@ internal object SftpCopyMove {
                             try {
                                 targetOutputStream.close()
                             } catch (e: IOException) {
-                                e.printStackTrace()
+                                log.d(e) { "Поток в ${target.toLogString()} не закрыт после сбоя копирования" }
                             }
                             try {
                                 Client.remove(target)
                             } catch (e: ClientException) {
-                                e.printStackTrace()
+                                log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
                             }
                         }
                     }
@@ -214,7 +218,7 @@ internal object SftpCopyMove {
             try {
                 Client.setstat(target, attributes)
             } catch (e: ClientException) {
-                e.printStackTrace()
+                log.d(e) { "Атрибуты не перенесены на ${target.toLogString()}" }
             }
         }
     }

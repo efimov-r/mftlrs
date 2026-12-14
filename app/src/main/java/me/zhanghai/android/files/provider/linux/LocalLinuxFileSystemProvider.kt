@@ -24,6 +24,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.ByteStringPath
 import me.zhanghai.android.files.provider.common.PathObservable
 import me.zhanghai.android.files.provider.common.PathObservableProvider
@@ -45,6 +46,8 @@ import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.util.hasBits
 import java.io.IOException
 import java.net.URI
+
+private val log = Logger("Linux")
 
 class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSystemProvider(),
     PathObservableProvider, Searchable {
@@ -99,7 +102,7 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
             try {
                 Syscall.remove(fileBytes)
             } catch (e: SyscallException) {
-                e.printStackTrace()
+                log.d(e) { "Файл $fileBytes не удалён при открытии (DELETE_ON_CLOSE)" }
             }
         }
         val javaFile = file.toFile()

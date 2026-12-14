@@ -7,14 +7,16 @@ package me.zhanghai.android.files.storage
 
 import android.net.LinkAddress
 import android.net.NetworkCapabilities
-import android.util.Log
 import me.zhanghai.android.files.app.connectivityManager
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.util.getLocalAddress
 import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
+
+private val log = Logger("Network")
 
 internal enum class PhoneNetworkType {
     WIFI,
@@ -44,7 +46,6 @@ internal data class PhoneNetwork(
     }
 
     companion object {
-        private const val LOG_TAG = "PhoneNetwork"
         private const val PROBE_PORT = 9 // discard; соединение UDP пакетов не шлёт, только выбирает маршрут
 
         // Интерфейсы точки доступа у разных прошивок: ap0 (AOSP, MediaTek), swlan0 (Qualcomm, Samsung), softap0, wlan1
@@ -55,7 +56,7 @@ internal data class PhoneNetwork(
             try {
                 readUnchecked()
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Не удалось определить сеть телефона", e)
+                log.w(e) { "Не удалось определить сеть телефона" }
                 val address = InetAddress::class.getLocalAddress() as? Inet4Address
                 PhoneNetwork(
                     if (address != null) PhoneNetworkType.UNKNOWN else PhoneNetworkType.NONE, address, null,
@@ -139,7 +140,7 @@ internal data class PhoneNetwork(
                     socket.localAddress?.takeUnless { it.isAnyLocalAddress }
                 }
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Нет маршрута к $address", e)
+                log.w(e) { "Нет маршрута к $address" }
                 null
             }
 
@@ -147,7 +148,7 @@ internal data class PhoneNetwork(
             val interfaces = try {
                 NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Не удалось получить интерфейсы", e)
+                log.w(e) { "Не удалось получить интерфейсы" }
                 return null
             }
             return interfaces

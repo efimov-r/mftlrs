@@ -12,12 +12,12 @@ import me.zhanghai.android.files.BuildConfig
 // каждый кадр, каждая часть поиска). i, w, e — и в release: в файл (Journal). Ошибка при сборке строки не уходит
 // вызывающему — только в logcat
 class Logger(val tag: String) {
-    inline fun v(message: () -> String) {
-        if (BuildConfig.DEBUG) write(LogLevel.VERBOSE, null, message)
+    inline fun v(throwable: Throwable? = null, message: () -> String) {
+        if (BuildConfig.DEBUG) write(LogLevel.VERBOSE, throwable, message)
     }
 
-    inline fun d(message: () -> String) {
-        if (BuildConfig.DEBUG) write(LogLevel.DEBUG, null, message)
+    inline fun d(throwable: Throwable? = null, message: () -> String) {
+        if (BuildConfig.DEBUG) write(LogLevel.DEBUG, throwable, message)
     }
 
     inline fun i(message: () -> String) {

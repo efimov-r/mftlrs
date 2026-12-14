@@ -10,6 +10,8 @@ import at.bitfire.dav4jvm.exception.DavException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.withInterruptCleared
@@ -19,6 +21,8 @@ import me.zhanghai.android.files.provider.webdav.client.isSymbolicLink
 import me.zhanghai.android.files.provider.webdav.client.lastModifiedTime
 import me.zhanghai.android.files.provider.webdav.client.size
 import java.io.IOException
+
+private val log = Logger("WebDav")
 
 internal object WebDavCopyMove {
     @Throws(IOException::class)
@@ -93,7 +97,7 @@ internal object WebDavCopyMove {
                                     try {
                                         Client.delete(target)
                                     } catch (e: DavException) {
-                                        e.printStackTrace()
+                                        log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
                                     }
                                 }
                             }
@@ -116,7 +120,7 @@ internal object WebDavCopyMove {
                 try {
                     Client.setLastModifiedTime(target, lastModifiedTime)
                 } catch (e: DavException) {
-                    e.printStackTrace()
+                    log.d(e) { "Время не перенесено на ${target.toLogString()}" }
                 }
             }
         }
