@@ -101,7 +101,12 @@ private fun FileListRootContent(
     onOpenInNewTask: (Path) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle() // только пока экран виден: иначе папка перечитывается в фоне
-    val breadcrumbData = viewModel.breadcrumbLiveData.observeAsState().value
+    // На экране крошки и поле поиска — вместе со списком (state); «Назад» — по настоящему пути и полю: переход уже сделан,
+    // хотя список ещё прежний. Пока списка на экране не было (запуск) — крошки настоящего пути: прежнего списка нет, а
+    // заголовок без них — «Файлы»
+    val backBreadcrumbData = viewModel.breadcrumbLiveData.observeAsState().value
+    val breadcrumbData = state.breadcrumbs ?: backBreadcrumbData
+    val isSearchOpen by viewModel.searchViewExpandedLiveData.observeAsState(false)
 
     val title = fileListTitle(state.topBar.pickOptions)
     LaunchedEffect(title) { onTitleChange(title) }
@@ -119,7 +124,7 @@ private fun FileListRootContent(
     val isFolderSwipe by Settings.FILE_LIST_FOLDER_SWIPE.observeAsState(Settings.FILE_LIST_FOLDER_SWIPE.valueCompat)
     val folderTransition = rememberFolderTransitionState()
     if (BuildConfig.DEBUG) FileListScreenTrace(state, breadcrumbData, folderTransition) // журнал: что в кадре, рассинхрон
-    BackHandler(enabled = breadcrumbData?.canNavigateBack == true) {
+    BackHandler(enabled = backBreadcrumbData?.canNavigateBack == true) {
         if (isFolderSwipe) folderTransition.expectShift(direction = -1)
         viewModel.navigateBack()
     }
@@ -136,7 +141,7 @@ private fun FileListRootContent(
             }
         }
     }
-    BackHandler(enabled = state.topBar.isSearchExpanded) { viewModel.collapseSearch() }
+    BackHandler(enabled = isSearchOpen) { viewModel.collapseSearch() }
     // Постоянный режим выбора (несколько файлов для другого приложения) «Назад» не закрывает: обычный «Назад», отметки
     // остаются
     BackHandler(enabled = state.selectionBar.isVisible && !state.selectionBar.isPersistent) {

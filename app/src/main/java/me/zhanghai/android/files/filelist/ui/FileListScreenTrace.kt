@@ -32,7 +32,7 @@ private val STATE_CLASS_NAME = FileListUiState::class.java.name
 @Composable
 internal fun FileListScreenTrace(
     state: FileListUiState,
-    breadcrumbData: BreadcrumbData?,
+    breadcrumbData: BreadcrumbData?, // крошки на экране
     transition: FolderTransitionState,
 ) {
     val tracker = remember { ScreenTracker() }

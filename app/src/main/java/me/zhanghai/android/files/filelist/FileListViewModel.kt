@@ -86,6 +86,7 @@ import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.data.SearchState
 import me.zhanghai.android.files.filelist.data.TrailData
 import me.zhanghai.android.files.filelist.data.TrailLiveData
+import me.zhanghai.android.files.filelist.data.breadcrumbData
 import me.zhanghai.android.files.filelist.data.directoryFiles
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.data.searchFiles
@@ -123,6 +124,7 @@ import me.zhanghai.android.files.storage.parseServerLink
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.NavigationRoot
+import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.provider.archive.archiveRefresh
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
@@ -352,7 +354,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // The files of the current directory or the search results. The directory is read again when
     // it changes, but only while the screen collects the list (see directoryFiles()).
-    private val _fileList = MutableStateFlow(DirectoryFileList(null, false, Loading(null)))
+    private val _fileList = MutableStateFlow(DirectoryFileList(null, null, false, Loading(null)))
     val fileListStateful: Stateful<List<FileItem>>
         get() = _fileList.value.stateful
     private val isFileListShown = _fileList.subscriptionCount
@@ -370,6 +372,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     private val listSource = MutableStateFlow<ListSource?>(null)
     private var isListSourceHeld = false
+    private var listSourceMillis = 0L // журнал: сколько панель и крошки ждали список (updateTopFrame)
 
     init {
         viewModelScope.launch { trailLiveData.asFlow().collect { publishListSource() } }
@@ -385,17 +388,21 @@ class FileListViewModel : ViewModel(), FileItemListener {
             val what = if (searchState.isSearching) "поиск «${searchState.query}»" else "папка"
             "Источник списка: ${trail.currentPath.toLogString()}, $what"
         }
+        listSourceMillis = SystemClock.uptimeMillis()
         listSource.value = source
     }
 
-    // Изменения внутри — одна публикация в конце
+    // Изменения внутри — одна публикация в конце; вложенный — внутри внешнего. Панель и крошки внутри не меняются:
+    // наблюдатели LiveData на Main.immediate срабатывают сразу, до публикации — решает конец перехода (updateTopFrame)
     private inline fun <T> changeListSource(change: () -> T): T {
+        if (isListSourceHeld) return change()
         isListSourceHeld = true
         try {
             return change()
         } finally {
             isListSourceHeld = false
             publishListSource()
+            updateTopFrame()
         }
     }
 
@@ -423,7 +430,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         path.directoryFiles(isFileListShown, fileListReloads, cachedFiles)
                             .onEach { if (it is Success) cacheFileList(path, it.value) }
                     }
-                    files.map { DirectoryFileList(path, searchState.isSearching, it) }
+                    files.map { DirectoryFileList(source, path, searchState.isSearching, it) }
                 }
                 .collect {
                     if (BuildConfig.DEBUG) logFileList(it)
@@ -454,8 +461,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // Список вместе с путём своей папки и тем, поиск это или папка: ответ прежней папки или поиска, оставшийся в буфере
     // flatMapLatest после смены пути или закрытия поиска, не подпишется новыми; одинаковые списки разных папок (пустые) —
-    // разные значения StateFlow
+    // разные значения StateFlow. source — переход, к которому относится ответ: панель и крошки ждут ответ последнего
+    // (updateTopFrame)
     private data class DirectoryFileList(
+        val source: ListSource?,
         val directory: Path?,
         val isSearch: Boolean,
         val stateful: Stateful<List<FileItem>>,
@@ -584,6 +593,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
     }
 
+    // Крошки настоящего пути — для «Назад» (FileListRoot): переход уже сделан, даже если на экране ещё прежний список. На
+    // экране — крошки списка на экране (FileListUiState.breadcrumbs)
     val breadcrumbLiveData: LiveData<BreadcrumbData> = BreadcrumbLiveData(trailLiveData, linkPathsLiveData)
 
     // Место хранилища под заголовком (владелец, 2026-12-11): при переходах по хранилищу — не чаще раза в минуту, после
@@ -808,9 +819,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // observed only while the screen collects the state, otherwise the directory would reload in background.
     private val _uiState = MutableStateFlow(FileListUiState())
     internal val uiState: StateFlow<FileListUiState> = flow {
+        breadcrumbInputs = null // крошки заново: место хранилища читается и при возврате на экран
         coroutineScope {
             launch { currentPathLiveData.asFlow().collect { onCurrentPathChanged() } }
-            launch { searchViewExpandedLiveData.asFlow().collect { onSearchViewExpandedChanged(it) } }
+            launch { searchViewExpandedLiveData.asFlow().collect { updateTopFrame() } }
+            launch { NavigationRootMapLiveData.asFlow().collect { updateTopFrame() } }
+            launch { linkPathsLiveData.asFlow().collect { updateTopFrame() } }
             launch { _searchViewQueryLiveData.asFlow().collect { onSearchViewQueryChanged(it) } }
             launch { viewTypeLiveData.asFlow().collect { onViewTypeChanged(it) } }
             launch {
@@ -830,7 +844,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
             launch { pasteStateLiveData.asFlow().collect { updateBottomBar() } }
             launch { Settings.FILE_NAME_ELLIPSIZE.asFlow().collect { onFileNameEllipsizeChanged(it) } }
             launch { _fileList.collect { onFileListChanged(it) } }
-            launch { breadcrumbLiveData.asFlow().collect { onBreadcrumbChanged(it) } }
             launch { FileJobService.jobFinishes.collect { readStorageSpace(force = true) } }
             launch {
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.asFlow().collect { onShowHiddenFilesChanged(it) }
@@ -887,10 +900,41 @@ class FileListViewModel : ViewModel(), FileItemListener {
         updateBottomBar()
     }
 
-    private fun onSearchViewExpandedChanged(expanded: Boolean) {
-        log.d { "Панель: ${if (expanded) "поле поиска" else "обычная"}" }
-        _uiState.update { it.copy(topBar = it.topBar.copy(isSearchExpanded = expanded)) }
-        updateViewType()
+    // Поле поиска на верхней панели и крошки — по списку на экране, а не по пути и поиску: при переходе меняются вместе с
+    // первым ответом нового списка (onFileListChanged), без кадра новой панели или крошки над прежним списком. Поле
+    // открыли или закрыли без смены списка, сменились места или значки ссылок — сразу
+    private var shownListSource: ListSource? = null // чей список на экране
+    private var frameSource: ListSource? = null // чьи панель и крошки на экране — для журнала
+    private var breadcrumbInputs: BreadcrumbInputs? = null
+
+    private data class BreadcrumbInputs(
+        val trail: TrailData,
+        val navigationRootMap: Map<Path, NavigationRoot>,
+        val linkPaths: Set<Path>,
+    )
+
+    private fun updateTopFrame() {
+        val source = shownListSource
+        if (isListSourceHeld || source !== listSource.value) return // переход: ждём первый ответ нового списка
+        if (source != null && source !== frameSource) {
+            frameSource = source
+            log.d { "Панель и крошки — со списком, через ${SystemClock.uptimeMillis() - listSourceMillis} мс" }
+        }
+
+        val expanded = isSearchViewExpanded
+        if (_uiState.value.topBar.isSearchExpanded != expanded) {
+            log.d { "Панель: ${if (expanded) "поле поиска" else "обычная"}" }
+            _uiState.update { it.copy(topBar = it.topBar.copy(isSearchExpanded = expanded)) }
+            updateViewType()
+        }
+
+        val trail = source?.trail ?: return // до start()
+        val inputs = BreadcrumbInputs(trail, NavigationRootMapLiveData.valueCompat, linkPathsLiveData.valueCompat)
+        if (inputs == breadcrumbInputs) return
+        breadcrumbInputs = inputs
+        val breadcrumbs = breadcrumbData(inputs.trail, inputs.navigationRootMap, inputs.linkPaths)
+        _uiState.update { it.copy(breadcrumbs = breadcrumbs) }
+        onBreadcrumbChanged(breadcrumbs)
     }
 
     private fun onSearchViewQueryChanged(query: String) {
@@ -923,11 +967,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // Вид и сортировка списка на экране — по его папке (Content.directory), а не по currentPath: путь меняется раньше,
     // чем приходит список новой папки, — иначе прежний список на кадр показался бы в виде новой. Прямо из настроек, не из
-    // LiveData: их значение может прийти и позже списка. Вид поиска — у результатов и у списка открытой папки под
-    // открытым полем поиска (ещё без запроса); не у списка другой папки («Назад» из прыжка к результатам)
+    // LiveData: их значение может прийти и позже списка. Вид поиска — у результатов и у списка под полем поиска на экране
+    // (ещё без запроса): поле на экране меняется вместе со списком (updateTopFrame)
     private fun contentViewType(directory: Path?): FileViewType = when {
-        isSearchListShown -> searchViewType
-        _uiState.value.topBar.isSearchExpanded && directory == currentPath -> searchViewType
+        isSearchListShown || _uiState.value.topBar.isSearchExpanded -> searchViewType
         directory == null -> directoryViewType
         else -> PathSettings.getFileListViewType(directory).value ?: Settings.FILE_LIST_VIEW_TYPE.valueCompat
     }
@@ -1030,6 +1073,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
         }
         val isStorageAccessMissing = isStorageAccessMissing(directory)
+        shownListSource = fileList.source
+        updateTopFrame() // в том же обновлении экрана, что и список; до contentViewType
         isSearchListShown = isSearching // до contentViewType
         _uiState.update {
             it.copy(
@@ -1271,8 +1316,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
         log.d { "Поле поиска закрыто" }
         endSelectionForNewList()
-        isSearchViewExpanded = false
-        stopSearching()
+        changeListSource { // были результаты — поле закроется вместе со списком папки
+            isSearchViewExpanded = false
+            stopSearching()
+        }
     }
 
     fun onSearchQueryChange(query: String) {
@@ -1879,6 +1926,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 internal data class FileListUiState(
     val content: Content = Content(),
     val topBar: TopBar = TopBar(),
+    val breadcrumbs: BreadcrumbData? = null, // крошки списка на экране: меняются вместе со списком (updateTopFrame)
     val selectionBar: SelectionBar = SelectionBar(),
     val bottomBar: BottomBar = BottomBar(),
     val isNavigationOpen: Boolean = false, // the modal navigation drawer
@@ -1908,7 +1956,7 @@ internal data class FileListUiState(
         // заголовок не прыгает
         val hasStorageSpace: Boolean = false,
         val storageSpace: StorageSpace? = null,
-        val isSearchExpanded: Boolean = false,
+        val isSearchExpanded: Boolean = false, // поле на экране — вместе со списком; на деле — isSearchViewExpanded
         val searchQuery: String = "", // the initial text of the search field
         // Фокус и клавиатура в поле при раскрытии; при возврате из прыжка к результатам — нет
         val isSearchFocusRequested: Boolean = true,
