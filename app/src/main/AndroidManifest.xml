@@ -56,6 +56,11 @@
         android:usesCleartextTraffic="true"
         tools:ignore="GoogleAppIndexingWarning,UnusedAttribute">
 
+        <!-- Замер release через adb: simpleperf и трассировка (docs/ai/testing.md, «Рывки анимации») -->
+        <profileable
+            android:shell="true"
+            tools:targetApi="29" />
+
         <activity
             android:name="me.zhanghai.android.files.filelist.FileListActivity"
             android:exported="true"

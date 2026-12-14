@@ -1,17 +1,35 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ *
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.file
 
 import android.content.Context
+import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.text.format.Time
+import android.util.LruCache
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
+
+// The text depends only on the day (the minute for today) and on the settings below, so equal ones come from a cache:
+// DateUtils is slow, and a file list formats a date for every row.
+private val shortFormatCache = LruCache<ShortFormatKey, String>(512)
+
+private data class ShortFormatKey(
+    val locale: Locale, // DateUtils takes the default one
+    val contextLocale: Locale,
+    val is24Hour: Boolean,
+    val timeZone: String,
+    val flags: Int,
+    val time: Int, // year and day of the year, or minute of the day with FORMAT_SHOW_TIME
+)
 
 /* @see com.android.documentsui.base.Shared#formatTime(Context, long) */
 @Suppress("DEPRECATION")
@@ -25,7 +43,19 @@ fun Instant.formatShort(context: Context): String {
             then.yearDay != now.yearDay -> DateUtils.FORMAT_SHOW_DATE
             else -> DateUtils.FORMAT_SHOW_TIME
         }
-    return DateUtils.formatDateTime(context, time, flags)
+    val key = ShortFormatKey(
+        locale = Locale.getDefault(),
+        contextLocale = context.resources.configuration.locales[0],
+        is24Hour = DateFormat.is24HourFormat(context),
+        timeZone = then.timezone,
+        flags = flags,
+        time = if (flags and DateUtils.FORMAT_SHOW_TIME != 0) {
+            then.hour * 60 + then.minute
+        } else {
+            then.year * 1000 + then.yearDay
+        },
+    )
+    return shortFormatCache[key] ?: DateUtils.formatDateTime(context, time, flags).also { shortFormatCache.put(key, it) }
 }
 
 fun Instant.formatLong(): String =

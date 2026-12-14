@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
@@ -65,9 +66,12 @@ internal fun FileListRoot(
     onNavigationOpenChange: (Boolean) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
 ) {
+    // Значки строк — общие на экран; другая плотность или конфигурация — заново: Painter помнит размер и тему
+    val iconPainters = remember(LocalDensity.current, LocalConfiguration.current) { FileIconPainters() }
     CompositionLocalProvider(
         LocalFileListViewModel provides viewModel,
         LocalNavigationItemListener provides navigationListener,
+        LocalFileIconPainters provides iconPainters,
     ) {
         // Фон экрана и цвет текста на нём (onBackground): без Surface Text без цвета — чёрный и в тёмной теме
         Surface(color = MaterialTheme.colorScheme.background) {

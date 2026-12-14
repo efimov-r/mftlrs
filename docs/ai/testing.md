@@ -95,6 +95,20 @@ Unit-тесты чистой логики в JVM. UI-тестов на устр�
 
 Мерить повторное открытие: первое в процессе медленнее. GPU после простоя на низкой частоте (15–17 мс на кадр вместо 5–6) — на рывки не влияет, если кадры успевают. Сводка — `dumpsys gfxinfo` без `framestats` («Janky frames»). Плавность — только на сборке R8 ([gotchas.md](gotchas.md)).
 
+**Release: мерить в двух состояниях компиляции** ([gotchas.md](gotchas.md), «Release после `installRelease` работает без AOT»). Состояние — `adb shell pm art dump <applicationId>`: `status=verify` — сразу после установки (интерпретатор и JIT), `speed-profile` — после фоновой оптимизации. Скомпилировать сразу — `adb shell cmd package compile -m speed-profile -f <applicationId>` (профиль — из JIT этого телефона), вернуть — `cmd package compile --reset <applicationId>`; после смены — перезапустить процесс (`am force-stop`). Длительность кадра — `FrameCompleted − IntendedVsync`; второй подряд долгий кадр с большой «задержкой» (`IntendedVsync → HandleInputStart`) — хвост первого, а не новый рывок. Тапы для замера — `adb shell input`, не mobile-mcp. Samsung (2026-12-15) — 120 Гц и 1440 × 3120: срок кадра 8,3 мс, координаты `input` — в этих пикселях. Infinix — 60 Гц, 720 × 1600; в его `framestats` под заголовком `FrameInterval` — время, а интервал кадра — в столбце `FrameStartTime`.
+
+**Прокрутка:** папка `Download/mftlrs-fling` на Infinix (500 файлов, размеры от байтов до ~200 кБ, даты за три года, у каждого десятого — сегодня). Взмах — `adb shell input swipe 360 1350 360 350 60` (~107 строк за ~2,6 с). `framestats` хранит только последние 120 кадров — начало длинного взмаха теряется: долгие кадры считать по сводке `gfxinfo` в том же выводе (`Total frames rendered`, `Janky frames`, перцентили).
+
+**Что дорого в кадре — профиль CPU simpleperf** (release `profileable` с 2026-12-15, `AndroidManifest.xml`; на телефоне `simpleperf` есть в системе, ставить ничего не надо):
+
+1. `cmd package compile -m speed -f <applicationId>` и перезапуск — иначе часть кода в интерпретаторе, без имён; после — `--reset`.
+2. Запись во время сценария (тапы — `adb shell input`, 5–10 повторов): `adb shell simpleperf record --app <applicationId> -e cpu-clock -f 4000 -g --duration 20 -o /data/local/tmp/x.data`.
+3. Отчёт на телефоне, главный поток (tid = pid, `pidof`): `simpleperf report -i /data/local/tmp/x.data --tids <pid> --children --sort symbol --percent-limit 0.3`; что внутри функции — `--symbols "<класс.метод>" -g caller`; потоки — `--sort comm,tid`. Файл записи с телефона потом удалить.
+
+- R8 склеивает классы и одинаковые лямбды: у лямбд и части методов чужие имена (`okio.FileMetadata.measureAndLayout`, `coil.disk.DiskLruCache$$…Lambda`, `[DEDUPED]`). Верить именам composable-функций приложения, Compose и системы.
+- Git Bash превращает `/data/…` в аргументах в путь Windows — команды с путями на телефоне давать из PowerShell.
+- Composition tracing (`runtime-tracing`) не понадобился: функции Compose видны в профиле как обычные методы; для него нужны Perfetto SDK в приложении и trace_processor на ПК.
+
 ## Стенд поиска SMB (Linux-VM: NetBIOS и mDNS)
 
 Сервер, у которого способы обнаружения выключаются по одному. Доступ к VM и пароли — у владельца, не здесь: репозиторий публичный.

@@ -46,12 +46,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
@@ -116,6 +118,27 @@ private const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f
 private const val MENU_ROW_SLOT_COUNT = 4
 private val MENU_ROW_PADDING = 4.dp
 
+// Значки элементов — один Painter на значок и место на весь экран (ставит FileListRoot): векторный значок рисуется в
+// картинку один раз, а не в каждой новой строке — у VectorPainter картинка своя. Место — свой размер: один Painter
+// разного размера перерисовывал бы картинку на каждом кадре
+internal class FileIconPainters {
+    private val painters = mutableMapOf<Pair<Int, FileIconPlace>, Painter>()
+
+    @Composable
+    fun get(@DrawableRes id: Int, place: FileIconPlace): Painter {
+        val key = id to place
+        return painters[key] ?: painterResource(id).also { painters[key] = it }
+    }
+}
+
+internal enum class FileIconPlace { ICON, LARGE_ICON, THUMBNAIL, BADGE }
+
+internal val LocalFileIconPainters = staticCompositionLocalOf<FileIconPainters?> { null } // нет — как обычно (превью)
+
+@Composable
+private fun fileIconPainter(@DrawableRes id: Int, place: FileIconPlace): Painter =
+    LocalFileIconPainters.current?.get(id, place) ?: painterResource(id)
+
 @Composable
 internal fun FileListItem(
     file: FileItem,
@@ -151,7 +174,7 @@ internal fun FileGridItem(
     listener: FileItemListener,
     modifier: Modifier = Modifier,
 ) {
-    val ui = rememberFileItemUi(file)
+    val ui = rememberFileItemUi(file, isDescriptionShown = false) // в плитке только имя
     val actions = rememberFileItemActions(file, isChecked, isSelectionMode, pickOptions, listener)
 
     FileGridItemContent(
@@ -272,17 +295,23 @@ private class FileItemActions(
 )
 
 @Composable
-private fun rememberFileItemUi(file: FileItem): FileItemUi {
+private fun rememberFileItemUi(file: FileItem, isDescriptionShown: Boolean = true): FileItemUi {
     val context = LocalContext.current
-    val separator = stringResource(R.string.file_item_description_separator) // не через context: lint, смена конфигурации
+    // Не через context: lint, смена конфигурации. Без описания — не нужны: дата и размер — заметная часть построения строки
+    val separator = if (isDescriptionShown) stringResource(R.string.file_item_description_separator) else ""
     // У ссылки — «→ цель» или причина; без доступа к цели — серым, как у рабочей: ссылка не битая
-    val linkFormat = stringResource(symbolicLinkDescriptionFormatRes(file.symbolicLinkTargetProblem))
-    return remember(file, separator, linkFormat) {
+    val linkFormat = if (isDescriptionShown) {
+        stringResource(symbolicLinkDescriptionFormatRes(file.symbolicLinkTargetProblem))
+    } else {
+        ""
+    }
+    return remember(file, isDescriptionShown, separator, linkFormat) {
         val attributes = file.attributes
         val isDirectory = attributes.isDirectory
         val linkTarget = file.symbolicLinkTarget
         val isBrokenLink = file.isBrokenSymbolicLink
         val description = when {
+            !isDescriptionShown -> null
             linkTarget != null -> linkFormat.format(linkTarget)
             isDirectory -> null
             else -> {
@@ -772,7 +801,7 @@ private fun FileGridThumbnail(
 
     if (ui.isDirectory) {
         Image(
-            painter = painterResource(R.drawable.file_directory_thumbnail),
+            painter = fileIconPainter(R.drawable.file_directory_thumbnail, FileIconPlace.THUMBNAIL),
             contentDescription = null,
             modifier = modifier,
             contentScale = ContentScale.Fit,
@@ -786,7 +815,7 @@ private fun FileGridThumbnail(
             .align(Alignment.Center)
             .size(largeIconSize)
         if (ui.isApk && ui.thumbnail != null) {
-            val iconPainter = painterResource(ui.iconRes)
+            val iconPainter = fileIconPainter(ui.iconRes, FileIconPlace.LARGE_ICON)
             AsyncImage(
                 model = ui.thumbnail,
                 contentDescription = null,
@@ -799,7 +828,7 @@ private fun FileGridThumbnail(
         } else {
             if (!isThumbnailLoaded) {
                 Image(
-                    painter = painterResource(ui.iconRes),
+                    painter = fileIconPainter(ui.iconRes, FileIconPlace.LARGE_ICON),
                     contentDescription = null,
                     modifier = iconModifier,
                     contentScale = ContentScale.Crop,
@@ -846,7 +875,7 @@ private fun FileItemIcon(
     ) {
         if (isIconVisible) {
             Image(
-                painter = painterResource(ui.iconRes),
+                painter = fileIconPainter(ui.iconRes, FileIconPlace.ICON),
                 contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -869,7 +898,7 @@ private fun FileItemIcon(
         }
         if (ui.badgeRes != null) {
             Image(
-                painter = painterResource(ui.badgeRes),
+                painter = fileIconPainter(ui.badgeRes, FileIconPlace.BADGE),
                 contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
