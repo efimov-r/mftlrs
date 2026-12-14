@@ -100,6 +100,11 @@
 - **Причина:** на Infinix глобальное `log.tag = E` — проходит только `E` от любых процессов ([testing.md](testing.md), «Лог на слабом телефоне»)
 - **Как правильно:** читать файл журнала — он от logcat не зависит (`adb pull`, [logging.md](logging.md)); для logcat — `adb shell setprop log.tag D`. `printStackTrace` в файл не попадает — писать через `Logger`
 
+## mobile-mcp работает внутри debug-процесса
+- **Что случится:** в журнале debug — нарушения StrictMode и работа в главном потоке из `com.mobilenext.mobilecli.InjectedAgent` (`startRpcServer`, чтение файла); замеры зависаний и кадров под mobile-mcp завышены
+- **Причина:** mobile-mcp внедряет свой агент в отлаживаемое приложение и ходит в главный поток (обнаружено по журналу, 2026-12-14). К тому же он включает службу специальных возможностей — Compose считает семантику, а запрос списка служб (`getEnabledAccessibilityServiceList`, binder) попал в стеки зависания главного потока при запуске на Infinix (1,4 с)
+- **Как правильно:** зависания и кадры судить по release и без запросов mobile-mcp во время замера (`adb shell input`); строки «вне кода приложения» StrictMode журнал уже отделяет
+
 ## `Logger` в unit-тестах падает
 - **Что случится:** unit-тест в JVM падает с `RuntimeException: Method … not mocked`, если проверяемый код пишет в журнал
 - **Причина:** `Journal.write` вызывает `android.util.Log` и `SystemClock` — в JVM это заглушки AGP, которые бросают исключение (`unitTests.returnDefaultValues` не включён)

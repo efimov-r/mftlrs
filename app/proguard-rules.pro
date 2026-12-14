@@ -20,6 +20,11 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
+# Журнал (docs/ai/logging.md): стеки и имена экранов в release читаются без mapping.txt — имена не сжимаются, номера
+# строк остаются. Код по-прежнему сокращается и оптимизируется
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
+
 # Native methods
 # https://www.guardsquare.com/en/products/proguard/manual/examples#native
 -keepclasseswithmembernames,includedescriptorclasses class * {

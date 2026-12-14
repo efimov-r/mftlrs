@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.log
 
+import android.app.Application
 import android.content.Context
 import android.os.Build
 import android.os.Handler
@@ -26,7 +27,8 @@ import java.io.File
 // Журнал приложения (docs/ai/logging.md). Куда идёт строка:
 // - debug: всё — в logcat и в файл;
 // - release: I, W, E — в logcat и в файл; D — только в память (последние RECENT_SIZE), на диск — блоком перед ошибкой (E)
-//   и по dumpRecent (падение, рассинхрон экрана); V вырезан R8.
+//   и по dumpRecent (падение, рассинхрон экрана, зависание, замёрзший кадр); V вырезан R8.
+// Замеры при запуске: кадры (FrameJournal), сторож главного потока (MainThreadWatchdog), в debug — StrictMode.
 // Без initialize (root-процесс) — только logcat. Пароли в ссылках прячутся (hideJournalSecrets)
 object Journal {
     private const val RECENT_SIZE = 1000
@@ -42,22 +44,33 @@ object Journal {
     private var recentCount = 0L // всего попало в память
     private var dumpedCount = 0L // из них уже на диске
 
+    // Теги замеров: их строки — не «действие» для lastEvent
+    private val MEASURE_TAGS = setOf(FRAMES_TAG, MAIN_THREAD_TAG, STRICT_MODE_TAG, "Journal", "ProcessExit")
+
+    // Последнее действие приложения (D или I не замеров) — «после чего» у долгого кадра и зависания
+    @Volatile
+    var lastEvent: String? = null
+        private set
+
     // Первым при запуске процесса приложения (AppProvider): падения в остальной инициализации тоже попадут в файл
     @OptIn(DelicateCoroutinesApi::class)
-    fun initialize(context: Context) {
+    fun initialize(application: Application) {
         if (writer != null) return
-        writer = JournalWriter(context).apply { start() }
+        writer = JournalWriter(application).apply { start() }
         installCrashHandler()
-        log.i { sessionHeader(context) }
+        log.i { sessionHeader(application) }
+        if (BuildConfig.DEBUG) StrictModeJournal.enable()
+        FrameJournal.register(application)
         // После onCreate всех провайдеров: ProcessLifecycleOwner ставит свой
         Handler(Looper.getMainLooper()).post { observeProcessLifecycle() }
-        GlobalScope.launch(Dispatchers.IO) { logPreviousProcessExits(context) }
+        GlobalScope.launch(Dispatchers.IO) { logPreviousProcessExits(application) }
     }
 
     fun write(level: LogLevel, tag: String, message: String, throwable: Throwable?) {
         val text = hideJournalSecrets(message)
         val isDebug = BuildConfig.DEBUG
         if (isDebug || level >= LogLevel.INFO) toLogcat(level, tag, text, throwable)
+        if ((level == LogLevel.DEBUG || level == LogLevel.INFO) && tag !in MEASURE_TAGS) lastEvent = "$tag: $text"
         val entry = JournalEntry(
             wallMillis = System.currentTimeMillis(),
             uptimeMillis = SystemClock.uptimeMillis(),
@@ -125,13 +138,20 @@ object Journal {
             "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), процесс ${Process.myPid()} ====="
     }
 
-    // Приложение на экране и в фоне — границы сеансов в файле
+    // Приложение на экране и в фоне — границы сеансов в файле; сторож главного потока — только пока на экране
     private fun observeProcessLifecycle() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_START -> log.i { "Приложение на экране" }
-                    Lifecycle.Event.ON_STOP -> log.i { "Приложение в фоне" }
+                    Lifecycle.Event.ON_START -> {
+                        log.i { "Приложение на экране" }
+                        MainThreadWatchdog.setForeground(true)
+                    }
+                    Lifecycle.Event.ON_STOP -> {
+                        log.i { "Приложение в фоне" }
+                        MainThreadWatchdog.setForeground(false)
+                        if (BuildConfig.DEBUG) StrictModeJournal.logRepeats()
+                    }
                     else -> {}
                 }
             }

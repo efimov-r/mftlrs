@@ -25,7 +25,7 @@
 ```
 
 - Сборка проверена агентом 2026-11-15: `assembleDebug lintVitalRelease` — успешно, первая сборка ~5,5 мин; `gradlew` требует `JAVA_HOME` (JDK 17+), daemon по `gradle/gradle-daemon-jvm.properties` — JDK 25. Предупреждения компилятора — из кода upstream.
-- Release: R8 (`minifyEnabled`, `shrinkResources`), правила — `app/proguard-rules.pro`.
+- Release: R8 (`minifyEnabled`, `shrinkResources`), правила — `app/proguard-rules.pro`; имена не сжимаются (`-dontobfuscate`) — стеки журнала читаются без `mapping.txt`.
 - Подводные камни сборки — [docs/ai/gotchas.md](docs/ai/gotchas.md).
 - **Логи** — только через свой журнал (`log/Logger.kt`), не `android.util.Log` и не `printStackTrace()`: debug пишет всё, release — важное и подробности вокруг сбоя; файлы — `Android/data/<applicationId>/files/logs`, забирать `adb pull` (и с release). Как писать, уровни, разбор — [docs/ai/logging.md](docs/ai/logging.md). Под прошивку телефона не подстраиваемся: файл от logcat не зависит; logcat на Infinix (`log.tag = E`) — `adb shell setprop log.tag D`, до перезагрузки ([docs/ai/testing.md](docs/ai/testing.md), «Лог на слабом телефоне»).
 
@@ -51,7 +51,7 @@ app/src/main/
 │   ├── settings/        — все ключи настроек (Settings.kt), их значения (FileSortOptions, FileViewType…), экраны настроек
 │   ├── file/            — FileItem, MIME-типы, расширения Path и FileItem, слежение за путём (observeChanges), FileProvider
 │   ├── ui/              — общий UI: compose/ — элементы Mftlrs*; page/ — окна и страницы (стек, панель или диалог по ширине); theme/ — MftlrsTheme и night/ (ночной режим); view/ — старые свои View и адаптеры
-│   ├── log/             — журнал: Logger, файлы по дням, падения, причины завершения процесса, ANR
+│   ├── log/             — журнал: Logger, файлы по дням, падения, причины завершения процесса, ANR, кадры, сторож главного потока, StrictMode
 │   ├── coil/            — миниатюры: картинки, видео, PDF, иконки APK
 │   ├── util/, compat/   — расширения, обёртки над API разных версий Android
 │   └── about/, terminal/, hiddenapi/

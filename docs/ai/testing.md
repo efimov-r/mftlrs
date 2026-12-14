@@ -80,6 +80,8 @@ Unit-тесты чистой логики в JVM. UI-тестов на устр�
 
 ## Рывки анимации (замер на телефоне)
 
+Сначала — журнал: долгие и замёрзшие кадры с фазами и «после чего», итог по окну, зависания главного потока со стеками ([logging.md](logging.md), «Кадры», «Главный поток»). `vsync u…` в строке кадра — тот же отсчёт, что `framestats` ниже (нс / 10⁶). Под mobile-mcp в debug замеры завышены — [gotchas.md](gotchas.md), «mobile-mcp работает внутри debug-процесса».
+
 1. `adb shell dumpsys gfxinfo <applicationId> reset`.
 2. Сделать действие (тап через mobile-mcp).
 3. `adb shell dumpsys gfxinfo <applicationId> framestats` — в конце `---PROFILEDATA---`, время в нс. Строка тапа — с ненулевым `InputEventId`. `AnimationStart` → `PerformTraversalsStart` — composition; `DrawStart` → `SyncQueued` — measure, layout и запись отрисовки (Compose мерит внутри отрисовки, строки `LazyColumn` — здесь же); `SwapBuffers` → `GpuCompleted` — GPU. `DisplayPresentTime` при ровной анимации растёт на 16,7 мс.
