@@ -191,7 +191,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // возврата); системная ссылка в том (sdcard в Root) — прыжок по реальному пути, «Назад» вернёт; иначе — переход
     private fun openDirectory(path: Path) {
         val searchState = searchState
-        val files = (_fileList.value as? Success)?.value
+        val files = (fileListStateful as? Success)?.value
         withStorageVolumePath(path) { directory, isReal ->
             when {
                 searchState.isSearching -> jumpTo(directory, search = JumpSearch(searchState.query, files))
@@ -328,9 +328,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // The files of the current directory or the search results. The directory is read again when
     // it changes, but only while the screen collects the list (see directoryFiles()).
-    private val _fileList = MutableStateFlow<Stateful<List<FileItem>>>(Loading(null))
+    private val _fileList = MutableStateFlow(DirectoryFileList(null, false, Loading(null)))
     val fileListStateful: Stateful<List<FileItem>>
-        get() = _fileList.value
+        get() = _fileList.value.stateful
     private val isFileListShown = _fileList.subscriptionCount
         .map { it > 0 }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -349,7 +349,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 path to searchState
             }
                 .flatMapLatest { (path, searchState) ->
-                    if (searchState.isSearching) {
+                    val files = if (searchState.isSearching) {
                         val cachedFiles = restoredSearch
                             ?.takeIf { (directory, search) -> directory == path && search.query == searchState.query }
                             ?.second
@@ -362,10 +362,24 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         path.directoryFiles(isFileListShown, fileListReloads, cachedFiles)
                             .onEach { if (it is Success) cacheFileList(path, it.value) }
                     }
+                    files.map { DirectoryFileList(path, searchState.isSearching, it) }
                 }
                 .collect { _fileList.value = it }
         }
     }
+
+    // Список вместе с путём своей папки и тем, поиск это или папка: ответ прежней папки или поиска, оставшийся в буфере
+    // flatMapLatest после смены пути или закрытия поиска, не подпишется новыми; одинаковые списки разных папок (пустые) —
+    // разные значения StateFlow
+    private data class DirectoryFileList(
+        val directory: Path?,
+        val isSearch: Boolean,
+        val stateful: Stateful<List<FileItem>>,
+    )
+
+    // На экране результаты поиска, а не список папки — по списку, который разложил onFileListChanged, а не по
+    // searchState: поиск закрывают раньше, чем приходит список папки
+    private var isSearchListShown = false
 
     // Кэш списков папок крошек — при настройке «Листание папок свайпом»: папка крошки открывается сразу со списком
     // (сдвиг экрана, FileListFolderTransition) и перечитывается в фоне. Только папки ряда крошек, без поиска; настройка
@@ -444,9 +458,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     private fun setRefreshHeld(held: Boolean) {
         isRefreshHeld = held
-        val stateful = fileListStateful
-        val isSearching = searchState.isSearching
-        _uiState.update { it.copy(content = it.content.withStatus(stateful, isSearching, held)) }
+        val fileList = _fileList.value
+        _uiState.update { it.copy(content = it.content.withStatus(fileList.stateful, fileList.isSearch, held)) }
     }
 
     val searchViewExpandedLiveData = MutableLiveData(false)
@@ -816,10 +829,26 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val viewType = if (_uiState.value.topBar.isSearchExpanded) searchViewType else directoryViewType
         _uiState.update {
             it.copy(
-                content = it.content.copy(viewType = viewType),
+                content = it.content.copy(viewType = contentViewType(it.content.directory)),
                 topBar = it.topBar.copy(viewType = viewType),
             )
         }
+    }
+
+    // Вид и сортировка списка на экране — по его папке (Content.directory), а не по currentPath: путь меняется раньше,
+    // чем приходит список новой папки, — иначе прежний список на кадр показался бы в виде новой. Прямо из настроек, не из
+    // LiveData: их значение может прийти и позже списка. Вид поиска — у результатов и у списка открытой папки под
+    // открытым полем поиска (ещё без запроса); не у списка другой папки («Назад» из прыжка к результатам)
+    private fun contentViewType(directory: Path?): FileViewType = when {
+        isSearchListShown -> searchViewType
+        _uiState.value.topBar.isSearchExpanded && directory == currentPath -> searchViewType
+        directory == null -> directoryViewType
+        else -> PathSettings.getFileListViewType(directory).value ?: Settings.FILE_LIST_VIEW_TYPE.valueCompat
+    }
+
+    private fun contentSortOptions(directory: Path?): FileSortOptions {
+        if (directory == null) return _uiState.value.topBar.sortOptions
+        return PathSettings.getFileListSortOptions(directory).value ?: Settings.FILE_LIST_SORT_OPTIONS.valueCompat
     }
 
     // In the search the view and "Directories first" are for the results only.
@@ -886,17 +915,19 @@ class FileListViewModel : ViewModel(), FileItemListener {
         updateFiles()
     }
 
-    // The search directory while there are search results, otherwise null.
+    // The search directory while there are search results on the screen, otherwise null.
     private val searchDirectory: Path?
-        get() = if (searchState.isSearching) currentPath else null
+        get() = if (isSearchListShown) _uiState.value.content.directory else null
 
     private fun onFileNameEllipsizeChanged(fileNameEllipsize: TextUtils.TruncateAt) {
         _uiState.update { it.copy(content = it.content.copy(nameEllipsize = fileNameEllipsize)) }
     }
 
-    private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {
+    private fun onFileListChanged(fileList: DirectoryFileList) {
+        val directory = fileList.directory ?: currentPath // null — начальное значение, до первого чтения
+        val stateful = fileList.stateful
         val files = stateful.value
-        val isSearching = searchState.isSearching
+        val isSearching = fileList.isSearch
         val throwable = (stateful as? Failure)?.throwable
         // По пути — файл (путь хранилища, ссылка на сервер, «Перейти к…»): вместо ошибки — его папка, файл подсвечен
         // (владелец, 2026-12-06, вариант «Б»)
@@ -911,11 +942,16 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 _events.trySend(FileListEvent.ShowError(throwable.errorText()))
             }
         }
-        val isStorageAccessMissing = isStorageAccessMissing(currentPath)
+        val isStorageAccessMissing = isStorageAccessMissing(directory)
+        isSearchListShown = isSearching // до contentViewType
         _uiState.update {
             it.copy(
                 content = it.content.withStatus(stateful, isSearching, isRefreshHeld)
-                    .copy(isStorageAccessMissing = isStorageAccessMissing, directory = currentPath),
+                    .copy(
+                        isStorageAccessMissing = isStorageAccessMissing,
+                        directory = directory,
+                        viewType = contentViewType(directory),
+                    ),
             )
         }
         if (files != null) {
@@ -937,11 +973,16 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Was FileListFragment.updateAdapterFileList(), and sorting in the removed FileListAdapter.
     private fun updateFiles() {
         // May be called by sort options before the file list has a value.
-        val allFiles = _fileList.value.value ?: return
+        val fileList = _fileList.value
+        val allFiles = fileList.stateful.value ?: return
+        val directory = _uiState.value.content.directory
+        // Список другой папки или поиска вместо папки (и наоборот) ещё не на экране: его разложит onFileListChanged, с
+        // видом и сортировкой его папки
+        if ((fileList.directory ?: currentPath) != directory || fileList.isSearch != isSearchListShown) return
         val topBar = _uiState.value.topBar
-        val isSearching = searchState.isSearching
+        val isSearching = isSearchListShown
         val files = filterAndSortFiles(
-            allFiles, topBar.showHiddenFiles, topBar.sortOptions, searchDirectory,
+            allFiles, topBar.showHiddenFiles, contentSortOptions(directory), searchDirectory,
             topBar.isSearchDirectoriesFirst
         )
         if (isSearching != lastIsSearching) {
