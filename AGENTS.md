@@ -27,7 +27,7 @@
 - Сборка проверена агентом 2026-11-15: `assembleDebug lintVitalRelease` — успешно, первая сборка ~5,5 мин; `gradlew` требует `JAVA_HOME` (JDK 17+), daemon по `gradle/gradle-daemon-jvm.properties` — JDK 25. Предупреждения компилятора — из кода upstream.
 - Release: R8 (`minifyEnabled`, `shrinkResources`), правила — `app/proguard-rules.pro`.
 - Подводные камни сборки — [docs/ai/gotchas.md](docs/ai/gotchas.md).
-- **Логи** пишем обычные (`Log.d`, `Log.i` — по стилю), не подстраиваясь под прошивку телефона. Пропали в logcat (на Infinix — глобальное `log.tag = E`) — включить через adb: `adb shell setprop log.tag D` (все теги) или `setprop log.tag.<тег> D`; действует сразу, без перезапуска приложения, до перезагрузки телефона; вернуть — `setprop log.tag E`. Подробности — [docs/ai/testing.md](docs/ai/testing.md), «Лог на слабом телефоне».
+- **Логи** — только через свой журнал (`log/Logger.kt`), не `android.util.Log` и не `printStackTrace()`: debug пишет всё, release — важное и подробности вокруг сбоя; файлы — `Android/data/<applicationId>/files/logs`, забирать `adb pull` (и с release). Как писать, уровни, разбор — [docs/ai/logging.md](docs/ai/logging.md). Под прошивку телефона не подстраиваемся: файл от logcat не зависит; logcat на Infinix (`log.tag = E`) — `adb shell setprop log.tag D`, до перезагрузки ([docs/ai/testing.md](docs/ai/testing.md), «Лог на слабом телефоне»).
 
 ## Структура кода
 
@@ -51,6 +51,7 @@ app/src/main/
 │   ├── settings/        — все ключи настроек (Settings.kt), их значения (FileSortOptions, FileViewType…), экраны настроек
 │   ├── file/            — FileItem, MIME-типы, расширения Path и FileItem, слежение за путём (observeChanges), FileProvider
 │   ├── ui/              — общий UI: compose/ — элементы Mftlrs*; page/ — окна и страницы (стек, панель или диалог по ширине); theme/ — MftlrsTheme и night/ (ночной режим); view/ — старые свои View и адаптеры
+│   ├── log/             — журнал: Logger, файлы по дням, падения, причины завершения процесса, ANR
 │   ├── coil/            — миниатюры: картинки, видео, PDF, иконки APK
 │   ├── util/, compat/   — расширения, обёртки над API разных версий Android
 │   └── about/, terminal/, hiddenapi/
@@ -89,6 +90,7 @@ app/src/main/
 | [docs/ai/ui-inventory.md](docs/ai/ui-inventory.md) | перечень Activity, Fragment, диалогов, Preference, адаптеров, своих View и разметки | перед изменениями интерфейса и при оценке переделки UI |
 | [docs/ai/file-list-checklist.md](docs/ai/file-list-checklist.md) | ручной чек-лист поведения главного экрана | после изменений в `filelist/` и `navigation/` |
 | [docs/ai/testing.md](docs/ai/testing.md) | unit-тесты: как устроены, как запускать, что покрыто; ручная проверка выгрузки процесса | перед запуском и написанием тестов |
+| [docs/ai/logging.md](docs/ai/logging.md) | журнал: как писать логи, уровни debug и release, где файлы, как забрать и разобрать | перед добавлением логов; при проверке на телефоне; при разборе журнала |
 | [docs/ai/features.md](docs/ai/features.md) | функции: строки кода, библиотеки, убирать ли | перед удалением или добавлением функций и библиотек |
 | [docs/ai/upstream.md](docs/ai/upstream.md) | upstream, форки, жалобы пользователей, сравнение с другими менеджерами | при выборе доработок и переносе исправлений из upstream |
 | [docs/ai/bugs.md](docs/ai/bugs.md) | известные баги и их статус | при ошибке — до того, как чинить |

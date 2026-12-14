@@ -213,9 +213,14 @@ Apache FtpServer (`FtpServer.kt`) с файловой системой `Provider
 
 Coil 2 со своими загрузчиками: `PathAttributesFetcher` (через NIO2, сетевые файлы — по настройке `READ_REMOTE_FILES_FOR_THUMBNAIL`), `VideoFrameFetcher`, `PdfPageFetcher` (`PdfRenderer`), `AppIconFetcher` (иконки APK, appiconloader). Модель — пара `Path` и `BasicFileAttributes` (`path to attributes`), не один `Path`: загрузчики ключатся по ней.
 
+## Журнал — `log/`
+
+- `Logger` (тег области, уровни `v`–`e`, строка лямбдой) → `Journal`: logcat, память последних `D` (release), очередь в `JournalWriter` — свой поток, файл на день в `Android/data/<пакет>/files/logs`, удаление старых (`journalFilesToDelete`). Формат, пароли, имена файлов — `JournalFormat.kt` (тесты). Запуск — первым в `appInitializers` (`Journal.initialize`): заголовок, `installCrashHandler` (`CrashHandler.kt`), экран и фон (`ProcessLifecycleOwner`), `logPreviousProcessExits` (`ProcessExits.kt`, `ApplicationExitInfo`, стеки ANR). Путь для журнала — `Path.toLogString()` (`PathLogging.kt`). Что куда пишется и как забрать — [logging.md](logging.md).
+- Главный экран: `FileListScreenTrace` в `FileListRoot` — снимок кадра (`FileListScreenSnapshot`: панель, крошка, `Content.directory` и `Content.isSearch`, сдвиг) и рассинхрон (`mismatch`, тесты).
+
 ## Отчёты о падениях
 
-- Отчётов пока нет; план — ACRA ([decisions.md](decisions.md), «Отчёты о падениях…»). Места под неё помечены `TODO(mftlrs)`:
+- Падения пишет журнал (`log/CrashHandler.kt`, выше) — только на телефоне, никуда не отправляются. Отправки отчётов пока нет; план — ACRA ([decisions.md](decisions.md), «Отчёты о падениях…»). Места под неё помечены `TODO(mftlrs)`:
   - `app/build.gradle` — зависимости;
   - `app/AppInitializers.kt` — инициализация: ACRA запускают как можно раньше, обычно в `Application.attachBaseContext()`, а класса `Application` нет — решить при подключении;
   - `filelist/ui/page/about/AboutPage.kt` — пункт «Политика конфиденциальности» со ссылкой на `PRIVACY.md`.

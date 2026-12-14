@@ -117,6 +117,7 @@ private fun FileListRootContent(
     // Листание папок свайпом (настройка): сдвиг экрана при смене папки — FileListFolderTransition
     val isFolderSwipe by Settings.FILE_LIST_FOLDER_SWIPE.observeAsState(Settings.FILE_LIST_FOLDER_SWIPE.valueCompat)
     val folderTransition = rememberFolderTransitionState()
+    FileListScreenTrace(state, breadcrumbData, folderTransition) // журнал: что в кадре, рассинхрон частей
     BackHandler(enabled = breadcrumbData?.canNavigateBack == true) {
         if (isFolderSwipe) folderTransition.expectShift(direction = -1)
         viewModel.navigateBack()

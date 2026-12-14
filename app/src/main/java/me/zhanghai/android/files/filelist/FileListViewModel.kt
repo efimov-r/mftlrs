@@ -12,7 +12,6 @@ import android.os.Environment
 import android.os.Parcelable
 import android.os.SystemClock
 import android.text.TextUtils
-import android.util.Log
 import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.lifecycle.LiveData
@@ -112,6 +111,8 @@ import me.zhanghai.android.files.filelist.ui.page.ReplacePage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.filelist.ui.page.PermissionRationalePage
 import me.zhanghai.android.files.fileproperties.FilePropertiesPage
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
@@ -150,6 +151,10 @@ import me.zhanghai.android.files.util.getParcelableExtraSafe
 import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.valueCompat
 
+// Переходы, источник списка и его ответы, режим панели — D: по ним виден порядок смены частей экрана; что из этого
+// попало в кадр — FileListScreenTrace
+private val log = Logger("FileList")
+
 // TODO: Use SavedStateHandle to save state.
 // The state and the actions of the main screen;
 // FileListActivity executes the one-time events.
@@ -175,6 +180,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     private fun navigateToPath(path: Path, isEntry: Boolean) {
+        log.d { "Переход: ${path.toLogString()}${if (isEntry) ", место" else ""}" }
         revealPath = null
         changeListSource {
             collapseSearch()
@@ -186,6 +192,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Путь через системную ссылку (/sdcard/…) — по реальному пути
     private fun jumpTo(path: Path, revealPath: Path? = null, search: JumpSearch? = null) {
         withStorageVolumePath(path) { directory, isReal ->
+            log.d { "Прыжок: ${directory.toLogString()}${search?.let { ", из поиска «${it.query}»" }.orEmpty()}" }
             this.revealPath = if (isReal && revealPath != null) directory.resolve(revealPath.fileName) else revealPath
             changeListSource {
                 collapseSearch()
@@ -267,6 +274,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     fun navigateToRoot(path: Path) {
+        log.d { "Место: ${path.toLogString()}" }
         revealPath = null
         changeListSource {
             collapseSearch()
@@ -288,9 +296,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Вверх или, в папке прыжка, обратно туда, откуда прыгнули; прыгнули из результатов поиска — к ним
     fun navigateBack(): Boolean {
         revealPath = null
+        val from = trailLiveData.value?.currentPath
         val jumpSearch = trailLiveData.value?.backSearch
         return changeListSource {
             if (!trailLiveData.navigateBack()) return@changeListSource false
+            log.d {
+                "Назад: ${from.toLogString()} → ${currentPath.toLogString()}" +
+                    jumpSearch?.let { ", к результатам «${it.query}»" }.orEmpty()
+            }
             jumpSearch?.let { restoreSearch(it) }
             true
         }
@@ -321,6 +334,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (searchState.isSearching && searchState.query == query) {
             return
         }
+        log.d { "Поиск: «$query»" }
         endSelectionForNewList()
         searchState = SearchState(true, query)
         publishListSource()
@@ -330,6 +344,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (!searchState.isSearching) {
             return
         }
+        log.d { "Поиск остановлен" }
         searchState = SearchState(false, "")
         publishListSource()
     }
@@ -363,7 +378,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private fun publishListSource() {
         if (isListSourceHeld) return
         val trail = trailLiveData.value ?: return // до start()
-        listSource.value = ListSource(trail, searchState)
+        val source = ListSource(trail, searchState)
+        if (source == listSource.value) return
+        log.d {
+            val what = if (searchState.isSearching) "поиск «${searchState.query}»" else "папка"
+            "Источник списка: ${trail.currentPath.toLogString()}, $what"
+        }
+        listSource.value = source
     }
 
     // Изменения внутри — одна публикация в конце
@@ -392,17 +413,38 @@ class FileListViewModel : ViewModel(), FileItemListener {
                             ?.second
                             ?.files
                         restoredSearch = null
+                        cachedFiles?.let { log.d { "Результаты поиска из прыжка: ${it.size}" } }
                         path.searchFiles(searchState.query, fileListReloads, cachedFiles)
                     } else {
                         val cachedFiles = cachedFileList(path)
                         isCachedFileListPending = cachedFiles != null
+                        cachedFiles?.let { log.d { "Список из кэша: ${it.size}" } }
                         path.directoryFiles(isFileListShown, fileListReloads, cachedFiles)
                             .onEach { if (it is Success) cacheFileList(path, it.value) }
                     }
                     files.map { DirectoryFileList(path, searchState.isSearching, it) }
                 }
-                .collect { _fileList.value = it }
+                .collect {
+                    logFileList(it)
+                    _fileList.value = it
+                }
         }
+    }
+
+    // Каждая часть идущего поиска — только в debug: их много
+    private fun logFileList(fileList: DirectoryFileList) {
+        val stateful = fileList.stateful
+        val message = {
+            val kind = if (fileList.isSearch) "поиск" else "папка"
+            val count = stateful.value?.let { " (${it.size})" }.orEmpty()
+            val status = when (stateful) {
+                is Loading -> "загрузка"
+                is Success -> "готово"
+                is Failure -> "ошибка ${stateful.throwable.javaClass.simpleName}"
+            }
+            "Список: ${fileList.directory.toLogString()}, $kind, $status$count"
+        }
+        if (fileList.isSearch && stateful is Loading && !stateful.value.isNullOrEmpty()) log.v(message) else log.d(message)
     }
 
     // Список вместе с путём своей папки и тем, поиск это или папка: ответ прежней папки или поиска, оставшийся в буфере
@@ -450,6 +492,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             highlightedPath = null,
             isStorageAccessMissing = isStorageAccessMissing(path),
             directory = path,
+            isSearch = false,
         )
         val scrollPosition = trailLiveData.valueCompat.stateOf(path) as? ScrollPosition ?: ScrollPosition(0, 0)
         return FolderTransitionOutgoing(content, scrollPosition)
@@ -572,7 +615,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 request.cancel()
                 throw e
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Не удалось узнать место ${root.path}", e)
+                log.w(e) { "Не удалось узнать место ${root.path.toLogString()}" }
                 return@launch
             }
             if (space == null) {
@@ -840,6 +883,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
+        log.d { "Панель: ${if (expanded) "поле поиска" else "обычная"}" }
         _uiState.update { it.copy(topBar = it.topBar.copy(isSearchExpanded = expanded)) }
         updateViewType()
     }
@@ -970,11 +1014,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
         // (владелец, 2026-12-06, вариант «Б»)
         if (throwable is PathIsFileException && !isSearching && throwable.path == currentPath &&
             trailLiveData.replaceFileWithParent()) {
+            log.d { "По пути файл — открыта его папка" }
             revealPath = throwable.path
             return
         }
         if (throwable != null) {
-            throwable.printStackTrace()
+            log.w(throwable) { "${if (isSearching) "Поиск" else "Папка"} не прочитан(а): ${directory.toLogString()}" }
             if (!files.isNullOrEmpty()) {
                 _events.trySend(FileListEvent.ShowError(throwable.errorText()))
             }
@@ -987,6 +1032,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     .copy(
                         isStorageAccessMissing = isStorageAccessMissing,
                         directory = directory,
+                        isSearch = isSearching,
                         viewType = contentViewType(directory),
                     ),
             )
@@ -1207,6 +1253,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // The selection lives in one list: opening and closing the search end it, as going to
     // another directory does (see endSelectionForNewList()).
     fun expandSearch() {
+        log.d { "Поле поиска открыто" }
         endSelectionForNewList()
         _uiState.update { it.copy(topBar = it.topBar.copy(isSearchFocusRequested = true)) }
         isSearchViewExpanded = true
@@ -1217,6 +1264,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (!isSearchViewExpanded) {
             return
         }
+        log.d { "Поле поиска закрыто" }
         endSelectionForNewList()
         isSearchViewExpanded = false
         stopSearching()
@@ -1558,7 +1606,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             withContext(Dispatchers.IO) { runCatching { path.loadFileItem() } }.fold(
                 onSuccess = { showPropertiesDialog(it) },
                 onFailure = {
-                    it.printStackTrace()
+                    log.w(it) { "Свойства не открыть: ${path.toLogString()}" }
                     sendEvent(FileListEvent.ShowError(it.toString()))
                 },
             )
@@ -1819,8 +1867,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
         private const val SPACE_READ_INTERVAL_MILLIS = 60_000L
         private const val SPACE_TIMEOUT_MILLIS = 10_000L // как на странице хранилища
-
-        private const val LOG_TAG = "FileListViewModel"
     }
 }
 
@@ -1848,6 +1894,7 @@ internal data class FileListUiState(
         // Папка в общей памяти, SD или USB, а «Доступа ко всем файлам» нет: вместо списка — «Нет доступа к файлам»
         val isStorageAccessMissing: Boolean = false,
         val directory: Path? = null, // чей список: смена — сдвиг экрана (FileListFolderTransition)
+        val isSearch: Boolean = false, // список — результаты поиска в directory (журнал: рассинхрон с панелью)
     )
 
     data class TopBar(

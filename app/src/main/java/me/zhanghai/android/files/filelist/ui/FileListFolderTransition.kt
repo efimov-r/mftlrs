@@ -55,8 +55,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.filelist.FileListUiState
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import kotlin.math.abs
 import kotlin.math.max
+
+private val log = Logger("FolderTransition")
 
 // Сдвиг экрана при смене папки — при настройке «Листание папок свайпом» (decisions.md, «Листание папок свайпом по
 // крошкам»). Тап по крошке со списком в кэше — полный сдвиг: прежняя папка уезжает, новая въезжает с другой стороны
@@ -126,11 +130,13 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
 
     // Открытие папки (1) и «Назад» (-1)
     fun expectShift(direction: Int) {
+        log.d { "Ждём короткий сдвиг: ${if (direction > 0) "вглубь" else "вверх"}" }
         expected = Expected(FolderTransitionKind.SHIFT, direction, shownDirectory, SystemClock.uptimeMillis())
     }
 
     // Прежняя папка встаёт поверх на месте сразу, до перехода: кадр тапа строит её список, кадр новой папки — свой
     fun slide(direction: Int, outgoing: FolderTransitionOutgoing, navigate: () -> Unit) {
+        log.d { "Полный сдвиг ${if (direction > 0) "вправо" else "влево"}: прежняя ${outgoing.content.directory.toLogString()}" }
         val current = ++run
         job?.cancel()
         clear()
@@ -145,6 +151,7 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
     }
 
     internal fun startSwipe(direction: Int, target: FolderSwipeTarget?) {
+        log.d { "Свайп: к ${target?.path?.toLogString() ?: "— (соседа нет)"}" }
         ++run
         job?.cancel()
         clear()
@@ -172,6 +179,7 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
         val target = swipeTarget
         val isCommit = preview != null && target != null &&
             (revealVelocity > flingVelocity || progress > SWIPE_THRESHOLD && revealVelocity > -flingVelocity)
+        log.d { "Свайп отпущен на ${(progress * 100).toInt()} %: ${if (isCommit) "переход" else "обратно"}" }
         val current = ++run
         job?.cancel()
         job = scope.launch {
@@ -201,6 +209,7 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
         job = scope.launch {
             delay(EXPECT_TIMEOUT_MILLIS)
             if (run == current && expected === expectation) {
+                log.d { "Папка не сменилась за $EXPECT_TIMEOUT_MILLIS мс — сдвиг отменён" }
                 expected = null
                 swipeArrival = null
                 clear()
@@ -215,15 +224,23 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
         shownDirectory = directory
         val expectation = expected
         expected = null
-        if (expectation == null || previous == null || expectation.from != previous ||
-            SystemClock.uptimeMillis() - expectation.millis > EXPECT_TIMEOUT_MILLIS ||
-            expectation.kind == FolderTransitionKind.DRAG) {
+        val skipReason = when {
+            expectation == null -> "сдвига не ждали"
+            previous == null -> "первая папка"
+            expectation.from != previous -> "ждали от другой папки"
+            SystemClock.uptimeMillis() - expectation.millis > EXPECT_TIMEOUT_MILLIS -> "ожидание устарело"
+            expectation.kind == FolderTransitionKind.DRAG -> "свайп довёл соседнюю"
+            else -> null
+        }
+        if (expectation == null || skipReason != null) {
+            log.d { "Новая папка в кадре: ${directory.toLogString()}, без сдвига — $skipReason" }
             // Свайп уже довёл соседнюю на место: новая папка встаёт под неё в этом же кадре
             ++run
             job?.cancel()
             clear()
             return
         }
+        log.d { "Новая папка в кадре: ${directory.toLogString()}, сдвиг ${expectation.kind.name.lowercase()}" }
         start(expectation)
     }
 
@@ -240,7 +257,10 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
             try {
                 animate(0f, 1f, animationSpec = tween(millis)) { value, _ -> progress = value }
             } finally {
-                if (run == current) clear()
+                if (run == current) {
+                    log.d { "Сдвиг закончен" }
+                    clear()
+                }
             }
         }
     }

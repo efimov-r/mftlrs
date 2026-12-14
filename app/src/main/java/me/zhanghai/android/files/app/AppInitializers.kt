@@ -17,6 +17,7 @@ import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
+import me.zhanghai.android.files.log.Journal
 import me.zhanghai.android.files.provider.FileSystemProviders
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.FtpServerAuthenticator
@@ -36,6 +37,7 @@ import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
 // TODO(mftlrs): initialize ACRA. It should run as early as possible, ideally in
 //  Application.attachBaseContext(), but this app has no Application subclass.
 val appInitializers = listOf(
+    ::initializeJournal, // первым: падения остальной инициализации — тоже в журнал
     ::disableHiddenApiChecks,
     ::initializeWebViewDebugging,
     ::initializeCoil,
@@ -45,6 +47,10 @@ val appInitializers = listOf(
     ::initializeNightMode,
     ::createNotificationChannels
 )
+
+private fun initializeJournal() {
+    Journal.initialize(application)
+}
 
 private fun disableHiddenApiChecks() {
     HiddenApi.disableHiddenApiChecks()
