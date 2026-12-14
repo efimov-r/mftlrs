@@ -100,6 +100,11 @@
 - **Причина:** на Infinix глобальное `log.tag = E` — проходит только `E` от любых процессов ([testing.md](testing.md), «Лог на слабом телефоне»)
 - **Как правильно:** читать файл журнала — он от logcat не зависит (`adb pull`, [logging.md](logging.md)); для logcat — `adb shell setprop log.tag D`. `printStackTrace` в файл не попадает — писать через `Logger`
 
+## slf4j 2 не видит привязок от slf4j 1.7 — логи библиотек молча уходят в никуда
+- **Что случится:** smbj, sshj, jCIFS, FtpServer, MINA ничего не пишут — ни в logcat, ни в журнал; при запуске в logcat (`System.err`, уровень `W`) — «SLF4J(W): No SLF4J providers were found. Defaulting to no-operation (NOP) logger»
+- **Причина:** sshj 0.40 тянет `slf4j-api` 2.0.x, а привязки 1.7 (`slf4j-android` 1.7.36 — была до 2026-12-14) ищут `StaticLoggerBinder`, которого slf4j 2 больше не читает; ему нужен поставщик через `ServiceLoader`
+- **Как правильно:** поставщик журнала `Slf4jJournalProvider` (`log/Slf4jJournal.kt`, [logging.md](logging.md)); новую привязку slf4j от библиотеки не добавлять. После обновления библиотек проверить, что «No SLF4J providers» нет и строки `Lib.*` в журнале debug есть (`LibraryLogTest.slf4jUsesJournalProvider`)
+
 ## mobile-mcp работает внутри debug-процесса
 - **Что случится:** в журнале debug — нарушения StrictMode и работа в главном потоке из `com.mobilenext.mobilecli.InjectedAgent` (`startRpcServer`, чтение файла); замеры зависаний и кадров под mobile-mcp завышены
 - **Причина:** mobile-mcp внедряет свой агент в отлаживаемое приложение и ходит в главный поток (обнаружено по журналу, 2026-12-14). К тому же он включает службу специальных возможностей — Compose считает семантику, а запрос списка служб (`getEnabledAccessibilityServiceList`, binder) попал в стеки зависания главного потока при запуске на Infinix (1,4 с)

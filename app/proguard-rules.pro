@@ -24,6 +24,8 @@
 # строк остаются. Код по-прежнему сокращается и оптимизируется
 -dontobfuscate
 -keepattributes SourceFile,LineNumberTable
+# Поставщик slf4j: его создаёт ServiceLoader по META-INF/services
+-keep class me.zhanghai.android.files.log.Slf4jJournalProvider { public <init>(); }
 
 # Native methods
 # https://www.guardsquare.com/en/products/proguard/manual/examples#native

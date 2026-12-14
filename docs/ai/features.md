@@ -44,20 +44,20 @@
 
 ## Библиотеки по функциям
 
-`bcprov`, `slf4j-android` и `material` нужны двум функциям и посчитаны в обеих. Compose (BOM, Material 3, `activity-compose`, `lifecycle-*-compose`, `coil-compose`) в подсчёт 2026-11-15 не входит.
+`bcprov`, `slf4j-api` и `material` нужны двум функциям и посчитаны в обеих (`slf4j-api` с 2026-12-14 вместо `slf4j-android`: логи библиотек — в журнал, [logging.md](logging.md)). Compose (BOM, Material 3, `activity-compose`, `lifecycle-*-compose`, `coil-compose`) в подсчёт 2026-11-15 не входит.
 
 - **Инфраструктура (15):** `kotlin-stdlib-jdk8`, `kotlinx-coroutines-android`, `kotlinx-coroutines-core`, `activity-ktx`, `appcompat`, `core-ktx`, `fragment-ktx`, `lifecycle-common-java8`, `lifecycle-livedata-ktx`, `lifecycle-process`, `lifecycle-runtime-ktx`, `lifecycle-viewmodel-ktx`, `recyclerview`, `material`, `foregroundcompat`.
 - **Ядро ФС (2):** `retrofile` (бэкпорт `java.nio.file`), `desugar_jdk_libs`.
 - **Другие экраны на Views (1):** `fastscroll` (текстовый редактор).
 - **Локальные файлы (1):** `libselinux`.
-- **SMB (7):** `smbj` 0.11.5, `dcerpc`, `guava-android`, `listenablefuture` (заглушка от конфликта Guava с AndroidX), `jcifs-ng` (имена NetBIOS, поиск в сети; инициализируется при старте приложения), `slf4j-android`, BouncyCastle `bcprov`.
+- **SMB (7):** `smbj` 0.11.5, `dcerpc`, `guava-android`, `listenablefuture` (заглушка от конфликта Guava с AndroidX), `jcifs-ng` (имена NetBIOS, поиск в сети; инициализируется при старте приложения), `slf4j-api`, BouncyCastle `bcprov`.
 - **Root и Shizuku (3):** `libsu:service`, Shizuku `api`, Shizuku `provider`.
 - **FTP-клиент (1):** `commons-net`.
 - **WebDAV (1):** `dav4jvm` (коммит через JitPack); транзитивно — OkHttp, общий клиент в `app/SystemServices.kt`.
 - **Архивы (1):** `libarchive` (нативная).
 - **Настройки (3):** `preference-ktx`, `preferencex` (takisoft), `simplemenu-preference` (rikka).
 - **SFTP (3):** `sshj`, BouncyCastle `bcprov`, `bcpkix`.
-- **FTP-сервер (3):** `ftpserver-core`, `mina-core` 2.1.3, `slf4j-android`.
+- **FTP-сервер (3):** `ftpserver-core`, `mina-core` 2.1.3, `slf4j-api`.
 - **EXIF, аудио, видео (2):** `exifinterface`, `androidsvg`.
 - **Хранилища (2):** `advrecyclerview`, `materialshadowninepatch`.
 - **Миниатюры (5):** `coil`, `coil-gif`, `coil-svg`, `coil-video`, `appiconloader`.

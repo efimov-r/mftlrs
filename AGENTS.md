@@ -51,7 +51,7 @@ app/src/main/
 │   ├── settings/        — все ключи настроек (Settings.kt), их значения (FileSortOptions, FileViewType…), экраны настроек
 │   ├── file/            — FileItem, MIME-типы, расширения Path и FileItem, слежение за путём (observeChanges), FileProvider
 │   ├── ui/              — общий UI: compose/ — элементы Mftlrs*; page/ — окна и страницы (стек, панель или диалог по ширине); theme/ — MftlrsTheme и night/ (ночной режим); view/ — старые свои View и адаптеры
-│   ├── log/             — журнал: Logger, файлы по дням, падения, причины завершения процесса, ANR, кадры, сторож главного потока, StrictMode
+│   ├── log/             — журнал: Logger, файлы по дням, падения, причины завершения процесса, ANR, кадры, сторож главного потока, StrictMode, мосты логов библиотек (slf4j, java.util.logging)
 │   ├── coil/            — миниатюры: картинки, видео, PDF, иконки APK
 │   ├── util/, compat/   — расширения, обёртки над API разных версий Android
 │   └── about/, terminal/, hiddenapi/

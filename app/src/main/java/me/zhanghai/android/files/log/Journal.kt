@@ -61,6 +61,7 @@ object Journal {
             writer = JournalWriter(application).apply { start() }
             installCrashHandler()
             log.i { sessionHeader(application) }
+            JulJournal.install() // slf4j находит своего поставщика сам (Slf4jJournalProvider)
             if (BuildConfig.DEBUG) {
                 StrictModeJournal.enable()
                 FrameJournal.register(application)
@@ -77,7 +78,10 @@ object Journal {
         writePart.guard {
             val text = hideJournalSecrets(message)
             toLogcat(level, tag, text, throwable)
-            if ((level == LogLevel.DEBUG || level == LogLevel.INFO) && tag !in MEASURE_TAGS) lastEvent = "$tag: $text"
+            if ((level == LogLevel.DEBUG || level == LogLevel.INFO) && tag !in MEASURE_TAGS &&
+                !tag.startsWith(LIBRARY_TAG_PREFIX)) {
+                lastEvent = "$tag: $text"
+            }
             writer?.add(
                 JournalEntry(
                     wallMillis = System.currentTimeMillis(),

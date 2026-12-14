@@ -1,11 +1,13 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.root
 
 import android.content.ComponentName
+import me.zhanghai.android.files.BuildConfig
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
@@ -32,7 +34,8 @@ object LibSuFileServiceLauncher {
     private val lock = Any()
 
     init {
-        Shell.enableVerboseLogging = true
+        // Подробный лог libsu — в logcat (свой, в журнал не перенаправить); в release не нужен
+        Shell.enableVerboseLogging = BuildConfig.DEBUG
         Shell.setDefaultBuilder(
             Shell.Builder.create()
                 .setInitializers(LibSuShellInitializer::class.java)
