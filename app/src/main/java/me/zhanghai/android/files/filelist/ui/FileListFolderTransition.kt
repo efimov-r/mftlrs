@@ -76,6 +76,9 @@ private const val SHIFT_MILLIS = 200
 private val SHIFT_DISTANCE = 30.dp
 private const val EXPECT_TIMEOUT_MILLIS = 1000L // папка так и не сменилась (открылся файл, ошибка) — без сдвига
 private const val SWIPE_THRESHOLD = 0.4f // доля ширины: дальше — переход
+// Гистерезис порога: за порогом назад — только на столько ниже него. Дрожь пальца у порога не включает вибрацию раз за
+// разом и не меняет исход (владелец, 2026-12-15: попробовать 24 dp)
+private val SWIPE_HYSTERESIS = 24.dp
 private val SWIPE_FLING_VELOCITY = 600.dp // в секунду: бросок — переход или отмена, где бы ни был палец
 private const val SWIPE_MAX_SLOPE = 0.58f // tg 30°: круче — прокрутка списка, а не свайп
 private val SWIPE_EDGE = 24.dp // у краёв экрана — системный «Назад», если он уже
@@ -124,6 +127,9 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
     private var shownDirectory: Path? = null
     private var run = 0 // отменённая анимация не убирает следующую
     private var job: Job? = null
+    // Свайп за порогом: переход при отпускании без броска. Вперёд — на пороге, назад — на гистерезис ниже. Каждую смену
+    // отмечает вибрация, исход решает этот же признак — вибрация и исход не расходятся
+    private var isPastThreshold = false
 
     internal val isIdle: Boolean
         get() = kind == null
@@ -161,24 +167,32 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
         progress = 0f
         preview = target?.preview
         swipeTarget = target?.path
+        isPastThreshold = false
     }
 
-    // reveal — px в сторону соседа, dx — px по экрану. true — переход сейчас случился бы (для вибрации на пороге)
-    internal fun swipeBy(reveal: Float, dx: Float, width: Float): Boolean {
-        if (preview != null) {
-            progress = (progress + reveal / width).coerceIn(0f, 1f)
-        } else {
+    // reveal — px в сторону соседа, dx — px по экрану, hysteresis — px. true — палец перешёл порог: при отпускании без
+    // броска теперь будет другое (вибрация)
+    internal fun swipeBy(reveal: Float, dx: Float, width: Float, hysteresis: Float): Boolean {
+        if (preview == null) {
             val max = width * RUBBER_MAX
             rubber = (rubber + dx * RUBBER_RESISTANCE).coerceIn(-max, max)
+            return false
         }
-        return preview != null && progress > SWIPE_THRESHOLD
+        progress = (progress + reveal / width).coerceIn(0f, 1f)
+        val wasPast = isPastThreshold
+        val threshold = if (wasPast) SWIPE_THRESHOLD - hysteresis / width else SWIPE_THRESHOLD
+        isPastThreshold = progress > threshold
+        if (isPastThreshold == wasPast) return false
+        log.d { "Свайп на ${(progress * 100).toInt()} %: ${if (isPastThreshold) "за порогом" else "назад за порог"}" }
+        return true
     }
 
-    // revealVelocity — px/с в сторону соседа
-    internal fun endSwipe(revealVelocity: Float, flingVelocity: Float, navigate: (Path) -> Unit) {
+    // revealVelocity — px/с в сторону соседа. true — бросок решил не так, как сказала последняя вибрация (переход с
+    // коротким ходом, отмена за порогом): вибрация и при отпускании
+    internal fun endSwipe(revealVelocity: Float, flingVelocity: Float, navigate: (Path) -> Unit): Boolean {
         val target = swipeTarget
         val isCommit = preview != null && target != null &&
-            (revealVelocity > flingVelocity || progress > SWIPE_THRESHOLD && revealVelocity > -flingVelocity)
+            (revealVelocity > flingVelocity || isPastThreshold && revealVelocity > -flingVelocity)
         log.d { "Свайп отпущен на ${(progress * 100).toInt()} %: ${if (isCommit) "переход" else "обратно"}" }
         val current = ++run
         job?.cancel()
@@ -200,6 +214,7 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
                 if (run == current) clear()
             }
         }
+        return isCommit != isPastThreshold
     }
 
     // Папка так и не сменилась за секунду — всё на место
@@ -395,6 +410,7 @@ private fun Modifier.folderSwipe(
     val edgeStart = max(gestureInsets.getLeft(density, layoutDirection).toFloat(), minEdge)
     val edgeEnd = max(gestureInsets.getRight(density, layoutDirection).toFloat(), minEdge)
     val flingVelocity = with(density) { SWIPE_FLING_VELOCITY.toPx() }
+    val hysteresis = with(density) { SWIPE_HYSTERESIS.toPx() }
     // Левый край области и ширина окна, px: для полос системного «Назад»
     val bounds = remember { floatArrayOf(0f, 0f) }
 
@@ -402,7 +418,7 @@ private fun Modifier.folderSwipe(
         bounds[0] = it.positionInWindow().x
         bounds[1] = it.findRootCoordinates().size.width.toFloat()
     }
-        .pointerInput(sign, edgeStart, edgeEnd, flingVelocity, touchSlop) {
+        .pointerInput(sign, edgeStart, edgeEnd, flingVelocity, hysteresis, touchSlop) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val windowX = bounds[0] + down.position.x
@@ -439,8 +455,9 @@ private fun Modifier.folderSwipe(
                 state.startSwipe(direction, target(direction))
                 val width = size.width.toFloat()
                 val velocityTracker = VelocityTracker()
-                var isPastThreshold = false
                 var isEnded = false
+                // Вибрация — каждый раз, когда меняется исход отпускания: палец перешёл порог (туда или обратно) или
+                // бросок решил иначе, чем палец (владелец, 2026-12-15)
                 try {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -450,17 +467,17 @@ private fun Modifier.folderSwipe(
                         val dx = change.positionChangeIgnoreConsumed().x
                         event.changes.forEach { it.consume() }
                         if (!change.pressed) break
-                        val isPast = state.swipeBy(reveal = -dx * sign * direction, dx = dx, width = width)
-                        if (isPast != isPastThreshold) {
-                            isPastThreshold = isPast
+                        val reveal = -dx * sign * direction
+                        if (state.swipeBy(reveal = reveal, dx = dx, width = width, hysteresis = hysteresis)) {
                             haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                         }
                     }
                     val velocityX = velocityTracker.calculateVelocity().x
-                    state.endSwipe(-velocityX * sign * direction, flingVelocity) { navigate(it) }
+                    val isFlingChanged = state.endSwipe(-velocityX * sign * direction, flingVelocity) { navigate(it) }
                     isEnded = true
+                    if (isFlingChanged) haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                 } finally {
-                    // Касание забрала система (жест «Назад», уведомление) — обратно на место
+                    // Касание забрала система (жест «Назад», уведомление) — обратно на место, без вибрации
                     if (!isEnded) state.endSwipe(-flingVelocity * 2, flingVelocity) {}
                 }
             }
