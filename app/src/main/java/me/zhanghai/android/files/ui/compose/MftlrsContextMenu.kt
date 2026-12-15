@@ -14,12 +14,11 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,13 +50,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -66,12 +65,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import androidx.core.graphics.Insets
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
@@ -82,14 +81,13 @@ import kotlin.math.roundToInt
 
 // Контекстное меню как в iOS: долгое нажатие пальцем — элемент сжимается под пальцем, на пороге поднимается над
 // затемнённым экраном, из него раскрывается меню; в широком окне элемент поднимается на месте, меню — у места нажатия,
-// как в Windows. Мышью — ни сжатия, ни подъёма: элемент показывает своё меню у курсора. Слой — в окне экрана
+// как в Windows. Мышью — ни сжатия, ни подъёма: меню у курсора, одно на экран (showMenuAtPress). Слой — в окне экрана
 // (MftlrsContextMenuHost вокруг экрана), не своё окно; на экране во время подъёма элемента нет: он рисует себя в снимок
 // слоя (GraphicsLayer — команды рисования, не картинка)
 
 private const val PRESS_SCALE = 0.95f
 private const val MIN_TILE_SCALE = 0.6f // плитка уменьшается до этой доли, чтобы меню влезло под неё
-private const val PRESS_DELAY_MILLIS = 50L // короткий тап элемент почти не сжимает
-private const val PRESS_START_MILLIS = 150 // нажатие в прокручиваемом списке приходит через ~100 мс, плюс PRESS_DELAY
+private const val PRESS_START_MILLIS = 150 // сжатие — через столько после касания: тап и прокрутка его не начинают
 private const val LIFT_DAMPING_RATIO = 0.6f // подъём с небольшим перелётом
 private const val MENU_DAMPING_RATIO = 0.8f
 private const val MENU_HIDDEN_SCALE = 0.5f
@@ -112,7 +110,7 @@ enum class MftlrsContextMenuSourceKind(
     CHIP((-4).dp, isMenuAtStart = false, minScale = 1f), // крошка — чуть больше
 }
 
-// Слой меню для элементов внутри MftlrsContextMenuHost; null — слоя нет (превью), меню показывает элемент сам
+// Слой меню для элементов внутри MftlrsContextMenuHost; null — слоя нет (превью): ни подъёма, ни общего меню у курсора
 val LocalMftlrsContextMenu = staticCompositionLocalOf<MftlrsContextMenuState?> { null }
 
 // Слой контекстного меню вокруг экрана: затемнение, поднятый элемент и меню — поверх content. Окна-страницы
@@ -133,6 +131,18 @@ fun MftlrsContextMenuHost(
             .onPlaced { state.coordinates = it },
     ) {
         CompositionLocalProvider(LocalMftlrsContextMenu provides state, content = content)
+        // Меню у места нажатия без подъёма (мышь) — одно на экран, а не у каждого элемента. Пункты остаются, пока меню
+        // уходит: закрывающееся не пустеет
+        state.dropdown?.let { dropdown ->
+            Box(modifier = Modifier.offset { dropdown.anchor.round() }) {
+                MftlrsDropdownMenu(
+                    expanded = state.isDropdownExpanded,
+                    onDismissRequest = { state.dismissDropdown() },
+                ) {
+                    dropdown.content(this) { state.dismissDropdown() }
+                }
+            }
+        }
         state.request?.let { request ->
             ContextMenuOverlay(
                 state = state,
@@ -156,6 +166,26 @@ class MftlrsContextMenuState internal constructor(internal val layer: GraphicsLa
 
     internal var request by mutableStateOf<ContextMenuRequest?>(null)
         private set
+
+    internal var dropdown by mutableStateOf<DropdownRequest?>(null)
+        private set
+    internal var isDropdownExpanded by mutableStateOf(false)
+        private set
+
+    internal fun showDropdown(
+        source: MftlrsContextMenuSource,
+        pressPosition: Offset,
+        content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+    ): Boolean {
+        val bounds = source.boundsIn(coordinates) ?: return false
+        dropdown = DropdownRequest(bounds.topLeft + pressPosition, content)
+        isDropdownExpanded = true
+        return true
+    }
+
+    internal fun dismissDropdown() {
+        isDropdownExpanded = false
+    }
 
     internal fun open(
         source: MftlrsContextMenuSource,
@@ -204,11 +234,16 @@ internal class ContextMenuRequest(
     var isVisible by mutableStateOf(true) // false — уходит
 }
 
+internal class DropdownRequest(
+    val anchor: Offset, // место нажатия в координатах слоя
+    val content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+)
+
 // Элемент, который поднимается долгим нажатием: rememberMftlrsContextMenuSource + Modifier.mftlrsContextMenuSource на
 // нём, open — из onLongClick
 @Stable
 class MftlrsContextMenuSource internal constructor(
-    private val host: MftlrsContextMenuState?,
+    internal val host: MftlrsContextMenuState?,
     private val haptic: HapticFeedback,
 ) {
     internal val pressScale = Animatable(1f)
@@ -242,6 +277,10 @@ class MftlrsContextMenuSource internal constructor(
         return true
     }
 
+    // Меню у места последнего нажатия, без подъёма и вибрации: мышь, правая кнопка. false — слоя нет (превью)
+    fun showMenuAtPress(content: @Composable ColumnScope.(close: () -> Unit) -> Unit): Boolean =
+        host?.showDropdown(this, pressPosition, content) ?: false
+
     internal fun boundsIn(container: LayoutCoordinates?): Rect? {
         val coordinates = coordinates?.takeIf { it.isAttached } ?: return null
         val containerCoordinates = container?.takeIf { it.isAttached } ?: return null
@@ -249,51 +288,66 @@ class MftlrsContextMenuSource internal constructor(
     }
 }
 
-// interactionSource — тот же, что у combinedClickable элемента: по нажатию элемент сжимается к порогу долгого нажатия
 @Composable
-fun rememberMftlrsContextMenuSource(
-    interactionSource: InteractionSource,
-    isEnabled: Boolean,
-): MftlrsContextMenuSource {
+fun rememberMftlrsContextMenuSource(): MftlrsContextMenuSource {
     val host = LocalMftlrsContextMenu.current
     val haptic = LocalHapticFeedback.current
-    val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
-    val source = remember(host, haptic) { MftlrsContextMenuSource(host, haptic) }
-
-    // Палец держит элемент — плавно сжимается до порога; отпустил или повёл (прокрутка) — обратно. Мышь — не сжимается
-    LaunchedEffect(source, interactionSource, isEnabled, longPressTimeout) {
-        if (host == null || !isEnabled) {
-            source.pressScale.snapTo(1f)
-            return@LaunchedEffect
-        }
-        val duration = (longPressTimeout - PRESS_START_MILLIS).toInt().coerceAtLeast(PRESS_START_MILLIS)
-        interactionSource.interactions.filterIsInstance<PressInteraction>().collectLatest { interaction ->
-            if (interaction is PressInteraction.Press && !source.isMousePress) {
-                delay(PRESS_DELAY_MILLIS)
-                source.pressScale.animateTo(PRESS_SCALE, tween(duration, easing = LinearOutSlowInEasing))
-            } else {
-                source.pressScale.animateTo(1f, spring(stiffness = Spring.StiffnessMedium))
-            }
-        }
-    }
-    return source
+    return remember(host, haptic) { MftlrsContextMenuSource(host, haptic) }
 }
 
-// Сжатие при нажатии, место элемента для слоя, чем и где нажали (мышь или палец); поднятый рисует себя в снимок слоя, а
-// не на экран, и, пока палец на нём, забирает движения — список не прокручивается. Ставить до фона и combinedClickable
+// Всё о нажатии элемента одним обработчиком (раньше раздельно: сжатие, место меню, правая кнопка): чем и где нажали (мышь
+// или палец); палец держит — элемент плавно сжимается к порогу долгого нажатия, отпустил или повёл (прокрутка, свайп) —
+// обратно; мышь не сжимает. Сжатие запускает сам обработчик, без корутины у каждого элемента. Правая кнопка —
+// onSecondaryClick, до элемента нажатие не доходит. Поднятый рисует себя в снимок слоя, а не на экран, и, пока палец на
+// нём, забирает движения — список не прокручивается. isEnabled false — без сжатия. Ставить до фона и combinedClickable
 // элемента: в снимок попадают они и содержимое, нажатие видно раньше них
-fun Modifier.mftlrsContextMenuSource(source: MftlrsContextMenuSource): Modifier =
+fun Modifier.mftlrsContextMenuSource(
+    source: MftlrsContextMenuSource,
+    isEnabled: Boolean = true,
+    onSecondaryClick: (() -> Unit)? = null,
+): Modifier =
     this
         .onPlaced { source.coordinates = it }
-        .pointerInput(source) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                source.isMousePress = down.type == PointerType.Mouse
-                source.pressPosition = down.position
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (source.isLifted) event.changes.forEach { it.consume() }
-                } while (event.changes.any { it.pressed })
+        .pointerInput(source, isEnabled, onSecondaryClick) {
+            val duration = (viewConfiguration.longPressTimeoutMillis - PRESS_START_MILLIS).toInt()
+                .coerceAtLeast(PRESS_START_MILLIS)
+            val touchSlop = viewConfiguration.touchSlop
+            coroutineScope {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    source.isMousePress = down.type == PointerType.Mouse
+                    source.pressPosition = down.position
+                    val isSecondary = onSecondaryClick != null && currentEvent.buttons.isSecondaryPressed
+                    if (isSecondary) down.consume()
+                    val canShrink = isEnabled && source.host != null && !source.isMousePress && !isSecondary
+                    // Сжатие — после паузы: короткий тап и начало прокрутки элемент не сжимают
+                    var shrink = if (canShrink) {
+                        launch {
+                            delay(PRESS_START_MILLIS.toLong())
+                            source.pressScale.animateTo(PRESS_SCALE, tween(duration, easing = LinearOutSlowInEasing))
+                        }
+                    } else {
+                        null
+                    }
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id }
+                        // Список или свайп забрали касание, палец ушёл дальше порога — обратно
+                        if (shrink != null && !source.isLifted && (change == null || change.isConsumed ||
+                                (change.position - down.position).getDistance() > touchSlop)
+                        ) {
+                            shrink.cancel()
+                            shrink = null
+                            launch { source.pressScale.animateTo(1f, spring(stiffness = Spring.StiffnessMedium)) }
+                        }
+                        if (isSecondary || source.isLifted) event.changes.forEach { it.consume() }
+                    } while (event.changes.any { it.pressed })
+                    if (shrink != null) {
+                        shrink.cancel()
+                        launch { source.pressScale.animateTo(1f, spring(stiffness = Spring.StiffnessMedium)) }
+                    }
+                    if (isSecondary) onSecondaryClick()
+                }
             }
         }
         .graphicsLayer {

@@ -17,7 +17,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -51,13 +50,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.isSecondaryPressed
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -71,9 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import coil.compose.AsyncImage
 import coil.imageLoader
 import me.zhanghai.android.files.R
@@ -96,8 +88,6 @@ import me.zhanghai.android.files.filelist.fileItemMenuLayout
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_SHAPE
 import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_WIDTH
-import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSource
-import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenuItem
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
@@ -160,7 +150,8 @@ internal fun FileListItem(
         isEnabled = actions.isEnabled,
         nameEllipsize = nameEllipsize,
         onClick = actions.onClick,
-        menu = actions.menu,
+        hasMenu = actions.hasMenu,
+        buildMenu = actions.buildMenu,
         modifier = modifier,
     )
 }
@@ -184,7 +175,8 @@ internal fun FileGridItem(
         isSelectable = actions.isSelectable,
         isEnabled = actions.isEnabled,
         onClick = actions.onClick,
-        menu = actions.menu,
+        hasMenu = actions.hasMenu,
+        buildMenu = actions.buildMenu,
         modifier = modifier,
     )
 }
@@ -283,15 +275,14 @@ private class FileItemMenu(
     val header: FileItemMenuHeader?,
     val row: List<FileItemMenuItem>,
     val groups: List<List<FileItemMenuItem>>,
-) {
-    val isEmpty: Boolean get() = row.isEmpty() && groups.isEmpty() // режим выбора: меню не открывается
-}
+)
 
 private class FileItemActions(
     val isSelectable: Boolean, // в режиме выбора — с флажком; иначе (папка при выборе файлов) тап — переход
     val isEnabled: Boolean,
     val onClick: () -> Unit,
-    val menu: FileItemMenu,
+    val hasMenu: Boolean,
+    val buildMenu: () -> FileItemMenu, // пункты — при открытии меню: у каждой строки заранее — лишняя работа
 )
 
 @Composable
@@ -358,22 +349,25 @@ private fun rememberFileItemActions(
     val select = { selectFile(file, isChecked, pickOptions, listener) }
     val open = { listener.openFile(file) }
     val isSelectable = isFileSelectable(file, pickOptions)
-    val menuLayout = fileItemMenuLayout(file, isSelectionMode, pickOptions)
-    val menuItem = { action: FileItemMenuAction ->
-        FileItemMenuItem(action) { onFileItemMenuAction(action, file, listener, select) }
-    }
 
     FileItemActions(
         isSelectable = isSelectable,
         isEnabled = isSelectable || file.attributes.isDirectory,
         // Папка при выборе файлов для другого приложения не выбирается — тап по ней и в режиме выбора ведёт в неё
         onClick = if (isSelectionMode && isSelectable) select else open,
-        // Меню — этого элемента; в режиме выбора его нет: действия над всеми отмеченными — в островке
-        menu = FileItemMenu(
-            header = symbolicLinkMenuHeader(file, listener),
-            row = menuLayout.row.map(menuItem),
-            groups = menuLayout.groups.map { group -> group.map(menuItem) },
-        ),
+        // Меню — этого элемента; в режиме выбора его нет (fileItemMenuActions): действия над всеми отмеченными — в островке
+        hasMenu = !isSelectionMode,
+        buildMenu = {
+            val menuLayout = fileItemMenuLayout(file, isSelectionMode, pickOptions)
+            val menuItem = { action: FileItemMenuAction ->
+                FileItemMenuItem(action) { onFileItemMenuAction(action, file, listener, select) }
+            }
+            FileItemMenu(
+                header = symbolicLinkMenuHeader(file, listener),
+                row = menuLayout.row.map(menuItem),
+                groups = menuLayout.groups.map { group -> group.map(menuItem) },
+            )
+        },
     )
 }
 
@@ -420,7 +414,8 @@ private fun FileListItemContent(
     isEnabled: Boolean,
     nameEllipsize: TextUtils.TruncateAt,
     onClick: () -> Unit,
-    menu: FileItemMenu,
+    hasMenu: Boolean,
+    buildMenu: () -> FileItemMenu,
     modifier: Modifier = Modifier,
     isSelectable: Boolean = true,
 ) {
@@ -431,7 +426,8 @@ private fun FileListItemContent(
         isSelectionMode = isSelectionMode && isSelectable,
         isEnabled = isEnabled,
         onClick = onClick,
-        menu = menu,
+        hasMenu = hasMenu,
+        buildMenu = buildMenu,
         kind = MftlrsContextMenuSourceKind.ROW,
         modifier = modifier,
     ) {
@@ -508,7 +504,8 @@ private fun FileGridItemContent(
     isSelectionMode: Boolean,
     isEnabled: Boolean,
     onClick: () -> Unit,
-    menu: FileItemMenu,
+    hasMenu: Boolean,
+    buildMenu: () -> FileItemMenu,
     modifier: Modifier = Modifier,
     isSelectable: Boolean = true,
 ) {
@@ -517,7 +514,8 @@ private fun FileGridItemContent(
         isSelectionMode = isSelectionMode && isSelectable,
         isEnabled = isEnabled,
         onClick = onClick,
-        menu = menu,
+        hasMenu = hasMenu,
+        buildMenu = buildMenu,
         kind = MftlrsContextMenuSourceKind.TILE,
         modifier = modifier,
     ) {
@@ -597,46 +595,43 @@ private fun FileGridCheckbox(
 }
 
 // Элемент целиком: тап; долгое нажатие пальцем — элемент поднимается над затемнённым экраном, меню у него, в широком
-// окне — у места нажатия (MftlrsContextMenuHost); правая кнопка и долгое нажатие мышью (и долгое нажатие без слоя —
-// превью) — меню в месте нажатия, без подъёма и вибрации; фон выделения; недоступный приглушён целиком. В режиме выбора
-// для TalkBack — отмечен или нет. testTag — id элемента в дереве accessibility (mobile-mcp)
+// окне — у места нажатия (MftlrsContextMenuHost); правая кнопка и долгое нажатие мышью — меню у места нажатия, без
+// подъёма и вибрации, одно на экран (showMenuAtPress); фон выделения; недоступный приглушён целиком. Пункты меню
+// собираются при открытии (buildMenu) и не меняются, пока меню уходит. В режиме выбора для TalkBack — отмечен или нет.
+// testTag — id элемента в дереве accessibility (mobile-mcp)
 @Composable
 private fun FileItemContainer(
     isChecked: Boolean,
     isSelectionMode: Boolean,
     isEnabled: Boolean,
     onClick: () -> Unit,
-    menu: FileItemMenu,
+    hasMenu: Boolean,
+    buildMenu: () -> FileItemMenu,
     kind: MftlrsContextMenuSourceKind,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    var pressPosition by remember { mutableStateOf(Offset.Zero) }
-    var menuOffset by remember { mutableStateOf(IntOffset.Zero) }
-    var isMenuExpanded by remember { mutableStateOf(false) }
-    // Пункты на момент открытия: после «Выбрать» меню пропадает (режим выбора), и закрывающееся меню прыгало бы
-    var shownMenu by remember { mutableStateOf<FileItemMenu?>(null) }
-    val currentMenu by rememberUpdatedState(menu)
+    val currentHasMenu by rememberUpdatedState(hasMenu)
+    val currentBuildMenu by rememberUpdatedState(buildMenu)
     val interactionSource = remember { MutableInteractionSource() }
-    val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled && !menu.isEmpty)
-    val openMenu = remember {
+    val contextMenu = rememberMftlrsContextMenuSource()
+    val openMenu = remember(contextMenu) {
         {
-            if (!currentMenu.isEmpty) {
-                shownMenu = currentMenu
-                menuOffset = pressPosition.round()
-                isMenuExpanded = true
+            if (currentHasMenu) {
+                val menu = currentBuildMenu()
+                contextMenu.showMenuAtPress { close -> FileItemMenuContent(menu, close) }
             }
         }
     }
     // Меню нет (режим выбора) — долгое нажатие ничего не делает: onLongClick остаётся, чтобы не сработал тап
     val liftMenu = remember(contextMenu, kind) {
         {
-            val openedMenu = currentMenu
-            if (!openedMenu.isEmpty) {
-                val isLifted = contextMenu.open(pressPosition, kind) { close ->
-                    FileItemMenuContent(openedMenu, close)
+            if (currentHasMenu) {
+                val menu = currentBuildMenu()
+                val isLifted = contextMenu.open(contextMenu.pressPosition, kind) { close ->
+                    FileItemMenuContent(menu, close)
                 }
-                if (!isLifted) openMenu()
+                if (!isLifted) contextMenu.showMenuAtPress { close -> FileItemMenuContent(menu, close) }
             }
         }
     }
@@ -646,19 +641,17 @@ private fun FileItemContainer(
         modifier = modifier
             .testTag("fileItem")
             .alpha(if (isEnabled) 1f else MFTLRS_DISABLED_ALPHA)
-            .mftlrsContextMenuSource(contextMenu)
+            .mftlrsContextMenuSource(
+                source = contextMenu,
+                isEnabled = isEnabled && hasMenu,
+                onSecondaryClick = if (isEnabled) openMenu else null,
+            )
             .background(if (isChecked) checkedColor else Color.Transparent)
             .semantics {
                 if (isSelectionMode) {
                     toggleableState = ToggleableState(isChecked)
                 }
             }
-            .contextMenuPointer(
-                isEnabled = isEnabled,
-                contextMenu = contextMenu,
-                onPress = { pressPosition = it },
-                onSecondaryClick = openMenu,
-            )
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = if (contextMenu.isLifted) null else LocalIndication.current, // поднят — без подсветки
@@ -669,15 +662,6 @@ private fun FileItemContainer(
             ),
     ) {
         content()
-
-        Box(modifier = Modifier.offset { menuOffset }) { // точка нажатия — якорь меню
-            MftlrsDropdownMenu(
-                expanded = isMenuExpanded,
-                onDismissRequest = { isMenuExpanded = false },
-            ) {
-                shownMenu?.let { FileItemMenuContent(it) { isMenuExpanded = false } }
-            }
-        }
     }
 }
 
@@ -763,32 +747,6 @@ private fun FileItemMenuRow(
         }
     }
 }
-
-// Запоминает место нажатия: там откроется меню. Правая кнопка мыши открывает меню, а до клика нажатие не доходит.
-// Элемент поднят долгим нажатием, а палец ещё на нём — движения пальца забирает элемент: список не прокручивается
-private fun Modifier.contextMenuPointer(
-    isEnabled: Boolean,
-    contextMenu: MftlrsContextMenuSource,
-    onPress: (Offset) -> Unit,
-    onSecondaryClick: () -> Unit,
-): Modifier =
-    pointerInput(isEnabled, contextMenu) {
-        if (!isEnabled) return@pointerInput
-
-        awaitEachGesture {
-            val down = awaitPointerEvent(PointerEventPass.Initial)
-            if (down.type != PointerEventType.Press) return@awaitEachGesture
-            onPress(down.changes.first().position)
-            val isSecondary = down.buttons.isSecondaryPressed
-            if (isSecondary) down.changes.forEach { it.consume() }
-
-            do {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (isSecondary || contextMenu.isLifted) event.changes.forEach { it.consume() }
-            } while (event.changes.any { it.pressed })
-            if (isSecondary) onSecondaryClick()
-        }
-    }
 
 // Превью 1,78 : 1 — значок папки, миниатюра с контуром или значок типа по центру
 @Composable
@@ -1004,7 +962,8 @@ private fun PreviewListItems() {
                 isEnabled = true,
                 nameEllipsize = TextUtils.TruncateAt.END,
                 onClick = {},
-                menu = previewMenu,
+                hasMenu = true,
+                buildMenu = { previewMenu },
             )
             FileListItemContent(
                 ui = previewFile,
@@ -1013,7 +972,8 @@ private fun PreviewListItems() {
                 isEnabled = false,
                 nameEllipsize = TextUtils.TruncateAt.END,
                 onClick = {},
-                menu = previewMenu,
+                hasMenu = true,
+                buildMenu = { previewMenu },
             )
             FileListItemContent(
                 ui = previewDirectory,
@@ -1022,7 +982,8 @@ private fun PreviewListItems() {
                 isEnabled = true,
                 nameEllipsize = TextUtils.TruncateAt.END,
                 onClick = {},
-                menu = previewMenu,
+                hasMenu = true,
+                buildMenu = { previewMenu },
             )
             FileListItemContent(
                 ui = previewFile,
@@ -1031,7 +992,8 @@ private fun PreviewListItems() {
                 isEnabled = true,
                 nameEllipsize = TextUtils.TruncateAt.MIDDLE,
                 onClick = {},
-                menu = previewMenu,
+                hasMenu = true,
+                buildMenu = { previewMenu },
             )
         }
     }
@@ -1048,7 +1010,8 @@ private fun PreviewGridItems() {
                     isSelectionMode = false,
                     isEnabled = true,
                     onClick = {},
-                    menu = previewMenu,
+                    hasMenu = true,
+                    buildMenu = { previewMenu },
                     modifier = Modifier.width(180.dp),
                 )
                 FileGridItemContent(
@@ -1057,7 +1020,8 @@ private fun PreviewGridItems() {
                     isSelectionMode = false,
                     isEnabled = true,
                     onClick = {},
-                    menu = previewMenu,
+                    hasMenu = true,
+                    buildMenu = { previewMenu },
                     modifier = Modifier.width(180.dp),
                 )
             }
@@ -1068,7 +1032,8 @@ private fun PreviewGridItems() {
                     isSelectionMode = true,
                     isEnabled = true,
                     onClick = {},
-                    menu = previewMenu,
+                    hasMenu = true,
+                    buildMenu = { previewMenu },
                     modifier = Modifier.width(180.dp),
                 )
                 FileGridItemContent(
@@ -1077,7 +1042,8 @@ private fun PreviewGridItems() {
                     isSelectionMode = true,
                     isEnabled = true,
                     onClick = {},
-                    menu = previewMenu,
+                    hasMenu = true,
+                    buildMenu = { previewMenu },
                     modifier = Modifier.width(180.dp),
                 )
             }

@@ -313,7 +313,7 @@ private fun BreadcrumbItem(
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
-    val contextMenu = rememberMftlrsContextMenuSource(interactionSource, isEnabled = true)
+    val contextMenu = rememberMftlrsContextMenuSource()
     // Текст без фона — бледнеет; подложка наведения и рамка фокуса — прямоугольник со скруглением, не таблетка
     val pressFade = mftlrsPressFade(MaterialTheme.shapes.small)
     val density = LocalDensity.current
