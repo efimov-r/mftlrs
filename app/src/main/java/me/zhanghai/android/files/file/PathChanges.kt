@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
+import me.zhanghai.android.files.provider.common.PathObservable
 import me.zhanghai.android.files.provider.common.observe
 import me.zhanghai.android.files.util.closeSafe
 import java.io.IOException
@@ -29,18 +30,35 @@ private val log = Logger("Files")
  */
 fun Path.observeChanges(): Flow<Unit> =
     callbackFlow {
-        val pathObservable = try {
-            runInterruptible { observe(THROTTLE_INTERVAL_MILLIS) }
-        } catch (e: UnsupportedOperationException) {
-            null
-        } catch (e: IOException) {
-            log.d(e) { "Слежение за изменениями не запущено: ${this@observeChanges.toLogString()}" }
-            null
-        }
+        val pathObservable = observeOrNull()
         pathObservable?.addObserver { trySend(Unit) }
         awaitClose { pathObservable?.closeSafe() }
     }
         .conflate()
         .flowOn(Dispatchers.IO)
+
+// Слежение со знаком начала: первым — STARTED или UNSUPPORTED (источник следить не умеет или слежение не запустилось),
+// дальше — CHANGED на каждое изменение, не чаще раза в THROTTLE_INTERVAL_MILLIS. Для соседей свайпа (FolderCache):
+// надёжна ли их копия
+enum class PathChangeEvent { STARTED, UNSUPPORTED, CHANGED }
+
+fun Path.changeEvents(): Flow<PathChangeEvent> =
+    callbackFlow {
+        val pathObservable = observeOrNull()
+        send(if (pathObservable != null) PathChangeEvent.STARTED else PathChangeEvent.UNSUPPORTED)
+        pathObservable?.addObserver { trySend(PathChangeEvent.CHANGED) }
+        awaitClose { pathObservable?.closeSafe() }
+    }
+        .flowOn(Dispatchers.IO)
+
+private suspend fun Path.observeOrNull(): PathObservable? =
+    try {
+        runInterruptible { observe(THROTTLE_INTERVAL_MILLIS) }
+    } catch (e: UnsupportedOperationException) {
+        null
+    } catch (e: IOException) {
+        log.d(e) { "Слежение за изменениями не запущено: ${toLogString()}" }
+        null
+    }
 
 private const val THROTTLE_INTERVAL_MILLIS = 1000L

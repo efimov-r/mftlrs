@@ -76,6 +76,7 @@ import me.zhanghai.android.files.filelist.data.FileItemSet
 import me.zhanghai.android.files.filelist.data.FileSortOptionsLiveData
 import me.zhanghai.android.files.filelist.data.FileViewSortPathSpecificLiveData
 import me.zhanghai.android.files.filelist.data.FileViewTypeLiveData
+import me.zhanghai.android.files.filelist.data.FolderCache
 import me.zhanghai.android.files.filelist.data.JumpSearch
 import me.zhanghai.android.files.filelist.data.LastPickDirectories
 import me.zhanghai.android.files.filelist.data.toPickStartOrNull
@@ -90,6 +91,7 @@ import me.zhanghai.android.files.filelist.data.breadcrumbData
 import me.zhanghai.android.files.filelist.data.directoryFiles
 import me.zhanghai.android.files.filelist.data.fileItemSetOf
 import me.zhanghai.android.files.filelist.data.searchFiles
+import me.zhanghai.android.files.filelist.data.swipeNeighbors
 import me.zhanghai.android.files.filelist.ui.FileItemListener
 import me.zhanghai.android.files.filelist.ui.FileListBottomBarAction
 import me.zhanghai.android.files.filelist.ui.FileListSelectionAction
@@ -415,6 +417,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 .flatMapLatest { source ->
                     val path = source.trail.currentPath
                     val searchState = source.searchState
+                    val neighbors =
+                        breadcrumbData(source.trail, NavigationRootMapLiveData.valueCompat, emptySet()).swipeNeighbors()
+                    folderCache.setPosition(source.trail.trail, path, neighbors)
                     val files = if (searchState.isSearching) {
                         val cachedFiles = restoredSearch
                             ?.takeIf { (directory, search) -> directory == path && search.query == searchState.query }
@@ -424,11 +429,19 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         cachedFiles?.let { log.d { "Результаты поиска из прыжка: ${it.size}" } }
                         path.searchFiles(searchState.query, fileListReloads, cachedFiles)
                     } else {
-                        val cachedFiles = cachedFileList(path)
+                        val cachedFiles = folderCache.get(path)
                         isCachedFileListPending = cachedFiles != null
                         cachedFiles?.let { log.d { "Список из кэша: ${it.size}" } }
+                        // Первый ответ при копии из кэша — сама копия: не чтение
+                        var isCacheAnswer = cachedFiles != null
                         path.directoryFiles(isFileListShown, fileListReloads, cachedFiles)
-                            .onEach { if (it is Success) cacheFileList(path, it.value) }
+                            .onEach {
+                                if (isCacheAnswer) {
+                                    isCacheAnswer = false
+                                } else if (it is Success) {
+                                    folderCache.onCurrentRead(path, it.value)
+                                }
+                            }
                     }
                     files.map { DirectoryFileList(source, path, searchState.isSearching, it) }
                 }
@@ -475,20 +488,22 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private var isSearchListShown = false
 
     // Кэш списков папок крошек — при настройке «Листание папок свайпом»: папка крошки открывается сразу со списком
-    // (сдвиг экрана, FileListFolderTransition) и перечитывается в фоне. Только папки ряда крошек, без поиска; настройка
-    // выключена — кэша нет
-    private val fileListCache = mutableMapOf<Path, List<FileItem>>()
+    // (сдвиг экрана, FileListFolderTransition) и перечитывается в фоне; соседи свайпа держатся свежими (FolderCache).
+    // Только папки ряда крошек, без поиска; настройка выключена — кэша нет
+    private val folderCache =
+        FolderCache(viewModelScope, isFileListShown) { Settings.FILE_LIST_FOLDER_SWIPE.valueCompat }
     private var isCachedFileListPending = false // первый Success новой папки — из кэша: прокрутка — её, а не прежней
 
-    private val isFolderSwipe: Boolean
-        get() = Settings.FILE_LIST_FOLDER_SWIPE.valueCompat
+    init {
+        viewModelScope.launch { Settings.FILE_LIST_FOLDER_SWIPE.asFlow().collect { folderCache.onEnabledChanged() } }
+    }
 
-    fun hasCachedFileList(path: Path): Boolean = isFolderSwipe && path in fileListCache
+    fun hasCachedFileList(path: Path): Boolean = folderCache.get(path) != null
 
     // Соседняя папка при свайпе по крошкам: список из кэша с её видом, сортировкой и прокруткой; нет в кэше — загрузка.
     // Отметок и подсветки нет: при переходе их тоже не будет
     internal fun folderPreview(path: Path): FolderTransitionOutgoing {
-        val files = if (isFolderSwipe) fileListCache[path] else null
+        val files = folderCache.get(path)
         val topBar = _uiState.value.topBar
         val viewType = PathSettings.getFileListViewType(path).value ?: Settings.FILE_LIST_VIEW_TYPE.valueCompat
         val sortOptions =
@@ -510,19 +525,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
         )
         val scrollPosition = trailLiveData.valueCompat.stateOf(path) as? ScrollPosition ?: ScrollPosition(0, 0)
         return FolderTransitionOutgoing(content, scrollPosition)
-    }
-
-    private fun cachedFileList(path: Path): List<FileItem>? {
-        if (!isFolderSwipe) {
-            fileListCache.clear()
-            return null
-        }
-        fileListCache.keys.retainAll(trailLiveData.valueCompat.trail.toSet())
-        return fileListCache[path]
-    }
-
-    private fun cacheFileList(path: Path, files: List<FileItem>) {
-        if (isFolderSwipe && path in trailLiveData.valueCompat.trail) fileListCache[path] = files
     }
 
     fun reload() {

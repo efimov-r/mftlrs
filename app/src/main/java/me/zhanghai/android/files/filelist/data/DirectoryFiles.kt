@@ -109,6 +109,10 @@ private suspend fun Path.fileInsteadOfDirectory(exception: Exception): PathIsFil
     return if (isFile) PathIsFileException(this, exception) else null
 }
 
+// Папка целиком, один раз, без слежения и «Загрузки» — для соседей свайпа (FolderCache): тот же список, что у
+// directoryFiles
+suspend fun Path.readDirectoryFiles(): List<FileItem> = runInterruptible(Dispatchers.IO) { readDirectory(this) }
+
 // Blocking, call on a background thread.
 @Throws(IOException::class)
 private fun readDirectory(directory: Path): List<FileItem> =
