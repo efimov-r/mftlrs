@@ -1322,16 +1322,38 @@ class FileListViewModel : ViewModel(), FileItemListener {
             isSearchViewExpanded = false
             stopSearching()
         }
+        // Запрос не переживает закрытия: открыли снова — пустое поле и список папки, а не прежний запрос, который
+        // дописывается и сам ищет через секунду (владелец, 2026-12-15). «Назад» к результатам берёт запрос из прыжка
+        searchViewQuery = ""
     }
 
     fun onSearchQueryChange(query: String) {
         searchViewQuery = query
+        if (query.isEmpty()) {
+            // Стёрли запрос — сразу список папки, без секунды ожидания: что в поле, то и под ним (владелец, 2026-12-14)
+            searchJob?.cancel()
+            stopSearchingInField()
+            return
+        }
         debounceSearch()
     }
 
     fun onSearchSubmit(query: String) {
         searchJob?.cancel()
+        // Пустой запрос — не поиск: пустая строка есть в любом имени, искались бы все файлы папки
+        if (query.isEmpty()) {
+            stopSearchingInField()
+            return
+        }
         search(query)
+    }
+
+    // Поле открыто, запроса нет — под ним список папки, как при открытии поиска. Отметки результатов в список папки не
+    // переходят (endSelectionForNewList)
+    private fun stopSearchingInField() {
+        if (!searchState.isSearching) return
+        endSelectionForNewList()
+        stopSearching()
     }
 
     // Was DebouncedRunnable: searches a second after the last change of the query.
