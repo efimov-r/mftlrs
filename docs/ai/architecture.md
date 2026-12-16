@@ -106,7 +106,7 @@ FileJobService (копирование, удаление, архивы…) и Ft
 
 Три уровня:
 
-- `filelist/` — `FileListActivity` (и `SeparateFileListActivity`), `FileListViewModel` (с `FileListUiState`, `FileListEvent`), `FileListUiLogic.kt` (чистые расчёты), `FileListIntents.kt`, `FileListPermissions.kt`, `FileListLaunch.kt`;
+- `filelist/` — `FileListActivity` (и `SeparateFileListActivity`), `FileListViewModel` (с `FileListUiState`, `FileListEvent`), `FileListUiLogic.kt` (чистые расчёты), `RefreshIndicator.kt` (когда и сколько виден кружок обновления готового списка: по просьбе — сразу, сам — если перечитывание дольше 0,5 с, не меньше 1,5 с; признак перечитывания — `DirectoryFileList.isRereading`: копия из кэша на экране или `Loading` с прежним списком), `FileListIntents.kt`, `FileListPermissions.kt`, `FileListLaunch.kt`;
 - `filelist/ui/` — всё на Compose: `FileListRoot`, `FileListScreen`, `FileListContent`, `FileListItems`, `FileListTopBar`, `FileListBreadcrumbs`, `FileListFolderTransition`, `FileListBottomBar`, `FileListSelectionIsland`, `FileListFab`, `FileListNavigation`, `ExitConfirmation`, `FileItemListener`; окна экрана — страницы в `filelist/ui/page/` (`*Page.kt`, ниже «Окна и страницы»);
 - `filelist/data/` — данные экрана:
   - чтение папки и поиск — `DirectoryFiles.kt`, `SearchFiles.kt` (Flow);

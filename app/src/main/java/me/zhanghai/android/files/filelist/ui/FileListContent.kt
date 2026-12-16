@@ -27,10 +27,8 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -67,13 +65,13 @@ internal fun LazyGridState.scrollTo(position: ScrollPosition) {
     requestScrollToItem(position.index, position.offset) // применится при следующем измерении
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FileListContent(
     state: FileListUiState.Content,
     gridState: LazyGridState, // во фрагменте: позиция прокрутки уходит в TrailData и Bundle
     listener: FileItemListener,
     bottomInset: Dp, // под панелью навигации: список уходит под неё, последний элемент — над ней
+    isPullMovingList: Boolean, // «потянуть вниз» отодвигает список (не в поиске: там кружок поверх, как было)
     onRefresh: () -> Unit,
     onRequestStorageAccess: () -> Unit, // «Разрешить» на «Нет доступа к файлам»
     isScrollbarSuppressed: Boolean = false, // список уезжает (сдвиг папок) — полоса прокрутки гаснет сразу
@@ -92,10 +90,11 @@ internal fun FileListContent(
             }
             return@Box
         }
-        PullToRefreshBox(
+        // «Пусто» и ошибка уезжают вниз вместе со списком: тянут всю область
+        FileListPullRefresh(
             isRefreshing = state.isRefreshing,
+            isListMoved = isPullMovingList,
             onRefresh = onRefresh,
-            modifier = Modifier.fillMaxSize(),
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val columnCount = when (state.viewType) {
@@ -129,20 +128,20 @@ internal fun FileListContent(
                     )
                 }
             }
-        }
 
-        val statusModifier = Modifier
-            .align(Alignment.Center)
-            .padding(bottom = bottomInset)
-        val errorText = state.errorText
-        when {
-            state.isLoading -> CircularProgressIndicator(modifier = statusModifier)
-            errorText != null -> StatusMessage(R.drawable.error_icon_240dp, errorText, statusModifier)
-            state.isEmpty -> StatusMessage(
-                R.drawable.file_icon_240dp,
-                stringResource(R.string.file_list_empty),
-                statusModifier,
-            )
+            val statusModifier = Modifier
+                .align(Alignment.Center)
+                .padding(bottom = bottomInset)
+            val errorText = state.errorText
+            when {
+                state.isLoading -> CircularProgressIndicator(modifier = statusModifier)
+                errorText != null -> StatusMessage(R.drawable.error_icon_240dp, errorText, statusModifier)
+                state.isEmpty -> StatusMessage(
+                    R.drawable.file_icon_240dp,
+                    stringResource(R.string.file_list_empty),
+                    statusModifier,
+                )
+            }
         }
     }
 }

@@ -56,19 +56,33 @@ class FileListUiLogicTest {
     }
 
     @Test
-    fun status_loadingWithFilesOrSearching_showsRefresh() {
-        val reloading = FileListUiState.Content().withStatus(Loading(files), false)
-        val searching = FileListUiState.Content().withStatus(Loading(null), true)
+    fun status_searching_showsRefreshAtOnce() {
+        val searching = FileListUiState.Content().withStatus(Loading(emptyList()), true)
 
-        assertTrue(reloading.isRefreshing && !reloading.isLoading)
-        assertTrue(searching.isRefreshing && !searching.isLoading)
+        assertTrue(searching.isRefreshing && !searching.isLoading && !searching.isEmpty)
     }
 
     @Test
-    fun status_refreshHeld_showsRefreshAfterLoad() {
-        val loaded = FileListUiState.Content().withStatus(Success(files), false, isRefreshHeld = true)
-        val empty = FileListUiState.Content().withStatus(Success(emptyList()), false, isRefreshHeld = true)
-        val loadingFromScratch = FileListUiState.Content().withStatus(Loading(null), false, isRefreshHeld = true)
+    fun status_rereading_refreshOnlyWhenShown() {
+        val rereading = FileListUiState.Content().withStatus(Loading(files), false)
+        val rereadingShown = FileListUiState.Content().withStatus(Loading(files), false, isRefreshShown = true)
+
+        assertTrue(!rereading.isRefreshing && !rereading.isLoading)
+        assertTrue(rereadingShown.isRefreshing && !rereadingShown.isLoading)
+    }
+
+    @Test
+    fun status_emptyFolderRereading_staysEmptyWithoutLoading() {
+        val rereading = FileListUiState.Content().withStatus(Loading(emptyList()), false, isRefreshShown = true)
+
+        assertTrue(rereading.isEmpty && rereading.isRefreshing && !rereading.isLoading)
+    }
+
+    @Test
+    fun status_refreshShown_showsRefreshAfterLoad() {
+        val loaded = FileListUiState.Content().withStatus(Success(files), false, isRefreshShown = true)
+        val empty = FileListUiState.Content().withStatus(Success(emptyList()), false, isRefreshShown = true)
+        val loadingFromScratch = FileListUiState.Content().withStatus(Loading(null), false, isRefreshShown = true)
 
         assertTrue(loaded.isRefreshing)
         assertTrue(empty.isRefreshing && empty.isEmpty)

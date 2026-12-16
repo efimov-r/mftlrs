@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -365,6 +364,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private val fileListReloads =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    // Кружок обновления готового списка: по просьбе — сразу, сам — если перечитывание дольше 0,5 с; виден не меньше 1,5 с
+    private val refreshIndicator = RefreshIndicator(viewModelScope) { isShown ->
+        val fileList = _fileList.value
+        _uiState.update { it.copy(content = it.content.withStatus(fileList.stateful, fileList.isSearch, isShown)) }
+    }
+
     // Что показывает список: папка и поиск в ней — одним значением. Путь и поиск часто меняются вместе (прыжок из
     // результатов, место или крошка во время поиска, «Назад» к результатам) — это одна транзакция (changeListSource):
     // иначе список увидел бы промежуточную пару и на кадр показал бы прежнюю папку. TrailData и SearchState сравниваются по
@@ -417,10 +422,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 .flatMapLatest { source ->
                     val path = source.trail.currentPath
                     val searchState = source.searchState
+                    refreshIndicator.reset()
                     val neighbors =
                         breadcrumbData(source.trail, NavigationRootMapLiveData.valueCompat, emptySet()).swipeNeighbors()
                     folderCache.setPosition(source.trail.trail, path, neighbors)
-                    val files = if (searchState.isSearching) {
+                    if (searchState.isSearching) {
                         val cachedFiles = restoredSearch
                             ?.takeIf { (directory, search) -> directory == path && search.query == searchState.query }
                             ?.second
@@ -428,6 +434,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         restoredSearch = null
                         cachedFiles?.let { log.d { "Результаты поиска из прыжка: ${it.size}" } }
                         path.searchFiles(searchState.query, fileListReloads, cachedFiles)
+                            .map { DirectoryFileList(source, path, true, it) }
                     } else {
                         val cachedFiles = folderCache.get(path)
                         isCachedFileListPending = cachedFiles != null
@@ -435,19 +442,23 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         // Первый ответ при копии из кэша — сама копия: не чтение
                         var isCacheAnswer = cachedFiles != null
                         path.directoryFiles(isFileListShown, fileListReloads, cachedFiles)
-                            .onEach {
+                            .map {
+                                // Готовый список перечитывается: на экране копия из кэша (папку сразу читают заново)
+                                // или прежний список
+                                val isRereading = isCacheAnswer || (it is Loading && it.value != null)
                                 if (isCacheAnswer) {
                                     isCacheAnswer = false
                                 } else if (it is Success) {
                                     folderCache.onCurrentRead(path, it.value)
                                 }
+                                DirectoryFileList(source, path, false, it, isRereading)
                             }
                     }
-                    files.map { DirectoryFileList(source, path, searchState.isSearching, it) }
                 }
                 .collect {
                     if (BuildConfig.DEBUG) logFileList(it)
                     _fileList.value = it
+                    refreshIndicator.setRereading(it.isRereading)
                 }
         }
     }
@@ -475,12 +486,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Список вместе с путём своей папки и тем, поиск это или папка: ответ прежней папки или поиска, оставшийся в буфере
     // flatMapLatest после смены пути или закрытия поиска, не подпишется новыми; одинаковые списки разных папок (пустые) —
     // разные значения StateFlow. source — переход, к которому относится ответ: панель и крошки ждут ответ последнего
-    // (updateTopFrame)
+    // (updateTopFrame). isRereading — список папки на экране, а она читается заново (RefreshIndicator)
     private data class DirectoryFileList(
         val source: ListSource?,
         val directory: Path?,
         val isSearch: Boolean,
         val stateful: Stateful<List<FileItem>>,
+        val isRereading: Boolean = false,
     )
 
     // На экране результаты поиска, а не список папки — по списку, который разложил onFileListChanged, а не по
@@ -535,27 +547,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
         fileListReloads.tryEmit(Unit)
     }
 
-    // Whether the refresh indicator is kept after a fast reload asked by the user.
-    private var isRefreshHeld = false
-    private var refreshHoldJob: Job? = null
-
-    // A reload asked by the user (swipe, the refresh button, the menu, Ctrl+R): the indicator is
-    // shown for REFRESH_INDICATOR_MIN_MILLIS at least, otherwise a fast reload is not noticed.
+    // Обновление по просьбе пользователя (жест, кнопка «Обновить», меню, Ctrl+R): кружок сразу и не меньше 1,5 с — иначе
+    // быстрое обновление незаметно (RefreshIndicator)
     fun refresh() {
-        refreshHoldJob?.cancel()
-        setRefreshHeld(true)
-        refreshHoldJob = viewModelScope.launch {
-            delay(REFRESH_INDICATOR_MIN_MILLIS)
-            setRefreshHeld(false)
-        }
+        refreshIndicator.showNow()
         reload()
         readStorageSpace(force = true)
-    }
-
-    private fun setRefreshHeld(held: Boolean) {
-        isRefreshHeld = held
-        val fileList = _fileList.value
-        _uiState.update { it.copy(content = it.content.withStatus(fileList.stateful, fileList.isSearch, held)) }
     }
 
     val searchViewExpandedLiveData = MutableLiveData(false)
@@ -1080,7 +1077,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         isSearchListShown = isSearching // до contentViewType
         _uiState.update {
             it.copy(
-                content = it.content.withStatus(stateful, isSearching, isRefreshHeld)
+                content = it.content.withStatus(stateful, isSearching, refreshIndicator.isShown)
                     .copy(
                         isStorageAccessMissing = isStorageAccessMissing,
                         directory = directory,
@@ -1938,7 +1935,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
         private const val SEARCH_DELAY_MILLIS = 1000L
 
-        private const val REFRESH_INDICATOR_MIN_MILLIS = 500L
         private const val HIGHLIGHT_MILLIS = 1500L // подсветка файла после «Перейти к цели»
 
         private const val SPACE_READ_INTERVAL_MILLIS = 60_000L

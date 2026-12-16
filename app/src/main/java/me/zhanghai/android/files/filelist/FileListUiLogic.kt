@@ -46,21 +46,23 @@ private val log = Logger("FileList")
 // Логика главного экрана без LiveData и настроек: её вызывает FileListViewModel, проверяют
 // unit-тесты (src/test).
 
-// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. isRefreshHeld — индикатор обновления
-// держится после быстрой загрузки, кроме загрузки с нуля: у неё свой индикатор по центру
+// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. Крутилка по центру — только чтение с нуля.
+// Готовый список (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и сколько он виден —
+// isRefreshShown (RefreshIndicator); идущий поиск — кружок сразу
 internal fun FileListUiState.Content.withStatus(
     stateful: Stateful<List<FileItem>>,
     isSearching: Boolean,
-    isRefreshHeld: Boolean = false,
+    isRefreshShown: Boolean = false,
 ): FileListUiState.Content {
-    val hasFiles = !stateful.value.isNullOrEmpty()
+    val files = stateful.value
+    val hasFiles = !files.isNullOrEmpty()
     val throwable = (stateful as? Failure)?.throwable
-    val isLoading = stateful is Loading && !(hasFiles || isSearching)
+    val isLoading = stateful is Loading && files == null && !isSearching
     return copy(
-        isRefreshing = !isLoading && (stateful is Loading || isRefreshHeld),
+        isRefreshing = !isLoading && (isRefreshShown || isSearching && stateful is Loading),
         isLoading = isLoading,
         errorText = if (hasFiles) null else throwable?.errorText(),
-        isEmpty = stateful is Success && !hasFiles,
+        isEmpty = files?.isEmpty() == true && (stateful is Success || stateful is Loading && !isSearching),
     )
 }
 
