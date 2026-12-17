@@ -103,7 +103,7 @@ import me.zhanghai.android.files.ui.theme.MftlrsTheme
 // (MftlrsContextMenuHost); мышью — меню у курсора. В режиме выбора меню нет, долгое нажатие ничего не делает
 
 private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary с alpha 0,12
-private const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f
+internal const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f // и заготовки плиток (FileListSkeleton)
 
 private const val MENU_ROW_SLOT_COUNT = 4
 private val MENU_ROW_PADDING = 4.dp

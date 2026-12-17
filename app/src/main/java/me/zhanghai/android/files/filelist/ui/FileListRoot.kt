@@ -6,6 +6,9 @@
 package me.zhanghai.android.files.filelist.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -128,8 +134,13 @@ private fun FileListRootContent(
     val isFolderSwipe by Settings.FILE_LIST_FOLDER_SWIPE.observeAsState(Settings.FILE_LIST_FOLDER_SWIPE.valueCompat)
     val folderTransition = rememberFolderTransitionState()
     if (BuildConfig.DEBUG) FileListScreenTrace(state, breadcrumbData, folderTransition) // журнал: что в кадре, рассинхрон
+    // Переход со сдвигом — и экрану, и ViewModel: папка, которая читается с нуля, тогда на экране сразу (её загрузку
+    // прячет сдвиг), а не после удержания прежнего списка
     BackHandler(enabled = backBreadcrumbData?.canNavigateBack == true) {
-        if (isFolderSwipe) folderTransition.expectShift(direction = -1)
+        if (isFolderSwipe) {
+            folderTransition.expectShift(direction = -1)
+            viewModel.expectAnimatedTransition()
+        }
         viewModel.navigateBack()
     }
     // Открытие папки или архива из списка — короткий сдвиг вглубь; открылось не оно (файл, окно APK) — сдвига нет
@@ -139,7 +150,10 @@ private fun FileListRootContent(
         } else {
             object : FileItemListener by viewModel {
                 override fun openFile(file: FileItem) {
-                    if (file.isListable) folderTransition.expectShift(direction = 1)
+                    if (file.isListable) {
+                        folderTransition.expectShift(direction = 1)
+                        viewModel.expectAnimatedTransition()
+                    }
                     viewModel.openFile(file)
                 }
             }
@@ -217,7 +231,10 @@ private fun FileListRootContent(
                                 viewModel.hasCachedFileList(path)) {
                                 val direction = if (index > data.selectedIndex) 1 else -1
                                 val outgoing = FolderTransitionOutgoing(state.content, gridState.scrollPosition)
-                                folderTransition.slide(direction, outgoing) { viewModel.navigateTo(path) }
+                                folderTransition.slide(direction, outgoing) {
+                                    viewModel.expectAnimatedTransition()
+                                    viewModel.navigateTo(path)
+                                }
                             } else {
                                 viewModel.navigateTo(path)
                             }
@@ -229,35 +246,44 @@ private fun FileListRootContent(
                     )
                 },
                 content = { bottomInset ->
-                    FileListFolderTransition(
-                        state = folderTransition,
-                        content = state.content,
-                        gridState = gridState,
-                        isEnabled = isFolderSwipe,
-                        // Свайпа нет в режиме выбора и в поиске (decisions.md)
-                        isSwipeEnabled = !state.content.isSelectionMode && !state.topBar.isSearchExpanded,
-                        swipeTarget = { direction ->
-                            val data = breadcrumbData
-                            val index = if (data != null) data.selectedIndex + direction else -1
-                            if (data == null || index !in data.paths.indices) {
-                                null
-                            } else {
-                                val path = data.paths[index]
-                                FolderSwipeTarget(path, viewModel.folderPreview(path))
-                            }
-                        },
-                        onSwipeNavigate = { viewModel.navigateTo(it) },
-                    ) { content, listGridState ->
-                        FileListContent(
-                            state = content,
-                            gridState = listGridState,
-                            listener = fileItemListener,
-                            bottomInset = bottomInset,
-                            isRefreshInTopBar = state.topBar.isRefreshInTopBar,
-                            onRefresh = { viewModel.refresh() },
-                            onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
-                            isScrollbarSuppressed = !folderTransition.isIdle,
-                        )
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        FileListFolderTransition(
+                            state = folderTransition,
+                            content = state.content,
+                            gridState = gridState,
+                            isEnabled = isFolderSwipe,
+                            // Свайпа нет в режиме выбора и в поиске (decisions.md)
+                            isSwipeEnabled = !state.content.isSelectionMode && !state.topBar.isSearchExpanded,
+                            swipeTarget = { direction ->
+                                val data = breadcrumbData
+                                val index = if (data != null) data.selectedIndex + direction else -1
+                                if (data == null || index !in data.paths.indices) {
+                                    null
+                                } else {
+                                    val path = data.paths[index]
+                                    FolderSwipeTarget(path, viewModel.folderPreview(path))
+                                }
+                            },
+                            onSwipeNavigate = {
+                                viewModel.expectAnimatedTransition()
+                                viewModel.navigateTo(it)
+                            },
+                        ) { content, listGridState, isOnScreen ->
+                            FileListContent(
+                                state = content,
+                                gridState = listGridState,
+                                listener = fileItemListener,
+                                bottomInset = bottomInset,
+                                isRefreshInTopBar = state.topBar.isRefreshInTopBar,
+                                onRefresh = { viewModel.refresh() },
+                                onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
+                                isScrollbarSuppressed = !folderTransition.isIdle,
+                                isSkeletonFadeIn = !isOnScreen,
+                            )
+                        }
+                        // Прежний список держится, пока читается новая папка (переход без сдвига): касания не доходят
+                        // до него — второй тап открыл бы папку прежней
+                        if (state.isListHeld) FileListTouchBlocker()
                     }
                 },
                 bottomBar = {
@@ -305,4 +331,20 @@ private fun FileListRootContent(
     MftlrsPageContainer(viewModel.windowStack, windowInsets, imeInset) // «+», вопросы, «Копировать путь» и др.
     // Последним: объяснение перед запросом разрешения — поверх другого окна, «Назад» сначала ему
     MftlrsPageContainer(viewModel.permissionStack, windowInsets, imeInset)
+}
+
+// Слой поверх списка: забирает все касания, до списка они не доходят
+@Composable
+private fun BoxScope.FileListTouchBlocker() {
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                    }
+                }
+            },
+    )
 }

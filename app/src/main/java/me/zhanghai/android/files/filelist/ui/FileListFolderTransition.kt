@@ -120,6 +120,10 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
     }
     internal var isHolding by mutableStateOf(false) // ждём новую папку: текущая скрыта, на месте прежняя или соседняя
         private set
+    // Папка, к которой перешли свайпом: её заготовки строк уже на экране (сосед) — после перехода без проявления.
+    // Читается в кадре, где папка сменилась; снимается следующей сменой папки
+    internal var swipedDirectory: Path? = null
+        private set
 
     private class Expected(val kind: FolderTransitionKind, val direction: Int, val from: Path?, val millis: Long)
 
@@ -202,6 +206,7 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
                 animate(progress, 1f, animationSpec = tween(millis)) { value, _ -> progress = value }
                 isHolding = true
                 swipeArrival = target
+                swipedDirectory = target
                 awaitDirectory(FolderTransitionKind.DRAG, current)
                 navigate(target)
             } else {
@@ -235,6 +240,7 @@ internal class FolderTransitionState(private val scope: CoroutineScope) {
     // Из SideEffect: кадр с новой папкой ещё не нарисован — доля 0 (или конец свайпа) успевает к нему
     internal fun onDirectory(directory: Path?) {
         if (directory == shownDirectory) return
+        if (directory != swipedDirectory) swipedDirectory = null
         val previous = shownDirectory
         shownDirectory = directory
         val expectation = expected
@@ -297,9 +303,10 @@ internal fun rememberFolderTransitionState(): FolderTransitionState {
     return remember(scope) { FolderTransitionState(scope) }
 }
 
-// Содержимое экрана (список) со сдвигом; list — список по данным и своей прокрутке. Выключено — список как есть.
-// swipeTarget — соседняя крошка (1 — правее, -1 — левее), null — нет; isSwipeEnabled — свайп сейчас можно (не в
-// режиме выбора, не в поиске). Обрезано по своей области: в широком окне не заезжает на панель мест
+// Содержимое экрана (список) со сдвигом; list — список по данным и своей прокрутке, isOnScreen — его папка уже видна
+// (сосед свайпа, прежняя при полном сдвиге, папка после свайпа к ней): заготовки строк — без проявления. Выключено —
+// список как есть. swipeTarget — соседняя крошка (1 — правее, -1 — левее), null — нет; isSwipeEnabled — свайп сейчас
+// можно (не в режиме выбора, не в поиске). Обрезано по своей области: в широком окне не заезжает на панель мест
 @Composable
 internal fun FileListFolderTransition(
     state: FolderTransitionState,
@@ -309,7 +316,7 @@ internal fun FileListFolderTransition(
     isSwipeEnabled: Boolean,
     swipeTarget: (direction: Int) -> FolderSwipeTarget?,
     onSwipeNavigate: (Path) -> Unit,
-    list: @Composable (content: FileListUiState.Content, gridState: LazyGridState) -> Unit,
+    list: @Composable (content: FileListUiState.Content, gridState: LazyGridState, isOnScreen: Boolean) -> Unit,
 ) {
     SideEffect { state.onDirectory(content.directory) }
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
@@ -354,7 +361,8 @@ internal fun FileListFolderTransition(
         } else {
             Modifier
         }
-        Box(modifier = Modifier.fillMaxSize().then(currentModifier)) { list(content, gridState) }
+        val isSwiped = isEnabled && content.directory != null && content.directory == state.swipedDirectory
+        Box(modifier = Modifier.fillMaxSize().then(currentModifier)) { list(content, gridState, isSwiped) }
 
         val other = if (isEnabled) state.outgoing ?: state.preview else null
         if (other != null) {
@@ -371,6 +379,9 @@ internal fun FileListFolderTransition(
                         } else {
                             -sign * state.direction * size.width * state.progress
                         }
+                        // Переход кончился (clear) в этом кадре, а слой уберёт только следующая перекомпоновка: сосед
+                        // на месте текущей не рисуется дважды — полупрозрачные заготовки строк дали бы кадр темнее
+                        alpha = if (state.kind == null) 0f else 1f
                     }
                     // Только картинка: касания не доходят ни до неё, ни сквозь неё; TalkBack её не видит
                     .pointerInput(Unit) {
@@ -382,7 +393,7 @@ internal fun FileListFolderTransition(
                     }
                     .clearAndSetSemantics {},
             ) {
-                list(other.content, otherGridState)
+                list(other.content, otherGridState, true)
             }
         }
     }

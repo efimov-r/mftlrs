@@ -51,23 +51,30 @@ private val log = Logger("FileList")
 internal fun FileListUiState.Content.withRefreshOverlay(isShown: Boolean): FileListUiState.Content =
     copy(isRefreshing = isShown && !isLoading && !isSearch)
 
-// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. Крутилка по центру — только чтение папки с
-// нуля. Готовый список папки (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и сколько он
-// виден — isRefreshShown (RefreshIndicator, кружок поверх — если «Обновить» не на панели). Идущий поиск показывает
-// крутящееся «Обновить» на панели, не список
+// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. Заготовки строк (isLoading) — только
+// чтение папки с нуля. Готовый список папки (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и
+// сколько он виден — isRefreshShown (RefreshIndicator, кружок поверх — если «Обновить» не на панели). Повтор после
+// ошибки (isRereading без файлов: жест, «Обновить», папка изменилась) — так же: ошибка на экране до ответа, без
+// заготовок (владелец, 2026-12-17). Идущий поиск показывает крутящееся «Обновить» на панели, не список
 internal fun FileListUiState.Content.withStatus(
     stateful: Stateful<List<FileItem>>,
     isSearching: Boolean,
     isRefreshShown: Boolean = false,
+    isRereading: Boolean = false,
 ): FileListUiState.Content {
     val files = stateful.value
     val hasFiles = !files.isNullOrEmpty()
     val throwable = (stateful as? Failure)?.throwable
-    val isLoading = stateful is Loading && files == null && !isSearching
+    val isRetrying = isRereading && stateful is Loading && files == null && !isSearching && errorText != null
+    val isLoading = stateful is Loading && files == null && !isSearching && !isRetrying
     return copy(
         isRefreshing = !isLoading && !isSearching && isRefreshShown,
         isLoading = isLoading,
-        errorText = if (hasFiles) null else throwable?.errorText(),
+        errorText = when {
+            isRetrying -> errorText
+            hasFiles -> null
+            else -> throwable?.errorText()
+        },
         isEmpty = files?.isEmpty() == true && (stateful is Success || stateful is Loading && !isSearching),
     )
 }

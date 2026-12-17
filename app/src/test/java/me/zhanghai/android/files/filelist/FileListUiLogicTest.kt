@@ -119,6 +119,33 @@ class FileListUiLogicTest {
     }
 
     @Test
+    fun status_retryAfterError_keepsErrorUntilAnswer() {
+        val failed = FileListUiState.Content().withStatus(Failure(null, error), false)
+
+        val retrying = failed.withStatus(Loading(null), false, isRefreshShown = true, isRereading = true)
+        val loaded = retrying.withStatus(Success(files), false)
+        val failedAgain = retrying.withStatus(Failure(null, IOException("again")), false)
+
+        assertEquals(error.toString(), retrying.errorText)
+        assertTrue(!retrying.isLoading && retrying.isRefreshing)
+        assertTrue(loaded.errorText == null && !loaded.isLoading)
+        assertEquals(IOException("again").toString(), failedAgain.errorText)
+    }
+
+    @Test
+    fun status_loadingFromScratch_withoutErrorOrRereading_showsLoading() {
+        val failed = FileListUiState.Content().withStatus(Failure(null, error), false)
+
+        // Другая папка после ошибки — не повтор: заготовки строк, ошибки нет
+        val otherFolder = failed.withStatus(Loading(null), false)
+        // Перечитывание без ошибки на экране (такого не бывает, но) — загрузка, а не пустой экран
+        val rereadingWithoutError = FileListUiState.Content().withStatus(Loading(null), false, isRereading = true)
+
+        assertTrue(otherFolder.isLoading && otherFolder.errorText == null)
+        assertTrue(rereadingWithoutError.isLoading)
+    }
+
+    @Test
     fun status_keepsOtherFields() {
         val content = FileListUiState.Content(viewType = FileViewType.GRID, isLoading = true)
 

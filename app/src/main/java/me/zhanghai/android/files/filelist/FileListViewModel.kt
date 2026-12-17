@@ -460,9 +460,19 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private var isListSourceHeld = false
     private var listSourceMillis = 0L // журнал: сколько панель и крошки ждали список (updateTopFrame)
 
+    // Переход со сдвигом экрана (FileListFolderTransition) экран объявляет заранее (expectAnimatedTransition): новая
+    // папка на экране сразу, её загрузку прячет сдвиг. Остальные переходы держат прежний список (onFileListChanged)
+    private var animatedTransitionMillis = 0L
+    private var animatedListSource: ListSource? = null
+
     init {
         viewModelScope.launch { trailLiveData.asFlow().collect { publishListSource() } }
         loadFileList()
+    }
+
+    // Следующий переход (не позже ANIMATED_TRANSITION_TIMEOUT_MILLIS — открылся файл, а не папка) — со сдвигом экрана
+    fun expectAnimatedTransition() {
+        animatedTransitionMillis = SystemClock.uptimeMillis()
     }
 
     private fun publishListSource() {
@@ -470,11 +480,16 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val trail = trailLiveData.value ?: return // до start()
         val source = ListSource(trail, searchState)
         if (source == listSource.value) return
+        val now = SystemClock.uptimeMillis()
+        animatedListSource =
+            source.takeIf { now - animatedTransitionMillis <= ANIMATED_TRANSITION_TIMEOUT_MILLIS }
+        animatedTransitionMillis = 0L
         log.d {
             val what = if (searchState.isSearching) "поиск «${searchState.query}»" else "папка"
-            "Источник списка: ${trail.currentPath.toLogString()}, $what"
+            val how = if (animatedListSource != null) ", со сдвигом" else ""
+            "Источник списка: ${trail.currentPath.toLogString()}, $what$how"
         }
-        listSourceMillis = SystemClock.uptimeMillis()
+        listSourceMillis = now
         listSource.value = source
     }
 
@@ -521,11 +536,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         cachedFiles?.let { log.d { "Список из кэша: ${it.size}" } }
                         // Первый ответ при копии из кэша — сама копия: не чтение
                         var isCacheAnswer = cachedFiles != null
+                        var hasFailed = false
                         path.directoryFiles(isFileListShown, fileListReloads, directoryReadStops, cachedFiles)
                             .map {
-                                // Готовый список перечитывается: на экране копия из кэша (папку сразу читают заново)
-                                // или прежний список
-                                val isRereading = isCacheAnswer || (it is Loading && it.value != null)
+                                // Готовый список перечитывается: на экране копия из кэша (папку сразу читают заново),
+                                // прежний список или ошибка (повтор: ошибка остаётся до ответа — withStatus)
+                                val isRereading = isCacheAnswer || (it is Loading && (it.value != null || hasFailed))
+                                hasFailed = it is Failure
                                 if (isCacheAnswer) {
                                     isCacheAnswer = false
                                 } else if (it is Success) {
@@ -1153,7 +1170,48 @@ class FileListViewModel : ViewModel(), FileItemListener {
         _uiState.update { it.copy(content = it.content.copy(nameEllipsize = fileNameEllipsize)) }
     }
 
+    // Переход без сдвига экрана (настройка свайпа выключена; место из панели, «Перейти к…», крошка без кэша), новая папка
+    // читается с нуля: прежний список с панелью и крошками остаётся, пока не придёт новый, но не дольше
+    // FOLDER_LOADING_HOLD_MILLIS, потом — заготовки строк. Быстрая папка сменяет список списком, без пустого экрана между
+    // ними (владелец, 2026-12-17). Касания прежнего списка в это время не принимаются (isListHeld)
+    private var heldFileListJob: Job? = null
+    private var heldFileListMillis = 0L
+
     private fun onFileListChanged(fileList: DirectoryFileList) {
+        val wasHeld = heldFileListJob != null
+        val heldJob = heldFileListJob
+        heldFileListJob = null
+        heldJob?.cancel()
+        if (isFolderLoadingToHold(fileList)) {
+            if (!wasHeld) heldFileListMillis = SystemClock.uptimeMillis()
+            log.d { "Прежний список держим: ${fileList.directory.toLogString()} читается" }
+            _uiState.update { it.copy(isListHeld = true) }
+            heldFileListJob = viewModelScope.launch {
+                delay(FOLDER_LOADING_HOLD_MILLIS)
+                heldFileListJob = null
+                log.d { "Новый список не пришёл за $FOLDER_LOADING_HOLD_MILLIS мс — заготовки строк" }
+                _uiState.update { it.copy(isListHeld = false) }
+                showFileList(fileList)
+            }
+            return
+        }
+        if (wasHeld) {
+            log.d { "Новый список пришёл через ${SystemClock.uptimeMillis() - heldFileListMillis} мс удержания" }
+            _uiState.update { it.copy(isListHeld = false) }
+        }
+        showFileList(fileList)
+    }
+
+    // Папка с нуля (не поиск, файлов ещё нет) после перехода без сдвига, а на экране — готовый прежний список
+    private fun isFolderLoadingToHold(fileList: DirectoryFileList): Boolean {
+        val source = fileList.source ?: return false
+        val stateful = fileList.stateful
+        val shownSource = shownListSource ?: return false // первый список: держать нечего
+        return !fileList.isSearch && stateful is Loading && stateful.value == null && source !== shownSource &&
+            source !== animatedListSource && !_uiState.value.content.isLoading
+    }
+
+    private fun showFileList(fileList: DirectoryFileList) {
         val directory = fileList.directory ?: currentPath // null — начальное значение, до первого чтения
         val stateful = fileList.stateful
         val files = stateful.value
@@ -1179,7 +1237,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         isSearchListShown = isSearching // до contentViewType
         _uiState.update {
             it.copy(
-                content = it.content.withStatus(stateful, isSearching, isRefreshOverlayShown)
+                content = it.content.withStatus(stateful, isSearching, isRefreshOverlayShown, fileList.isRereading)
                     .copy(
                         isStorageAccessMissing = isStorageAccessMissing,
                         directory = directory,
@@ -2064,6 +2122,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
         private const val SPACE_READ_INTERVAL_MILLIS = 60_000L
         private const val SPACE_TIMEOUT_MILLIS = 10_000L // как на странице хранилища
+
+        // Сколько держать прежний список при переходе без сдвига. Замер Samsung (debug, 2026-12-17): папки до 50 файлов
+        // читаются 14–51 мс, 500 файлов — 150–220 (testing.md); владелец: начать со 150, подобрать на Infinix
+        private const val FOLDER_LOADING_HOLD_MILLIS = 150L
+
+        // Как FolderTransitionState: переход так и не случился (открылся файл) — объявление сдвига устарело
+        private const val ANIMATED_TRANSITION_TIMEOUT_MILLIS = 1000L
     }
 }
 
@@ -2076,6 +2141,9 @@ internal data class FileListUiState(
     val bottomBar: BottomBar = BottomBar(),
     val isNavigationOpen: Boolean = false, // the modal navigation drawer
     val asksOnExit: Boolean = true, // «Назад» при выходе — по настройке (FileListLaunch.asksOnExit), иначе — системе
+    // Прежний список держится, пока читается новая папка (переход без сдвига): касания списка не принимаются — второй
+    // тап открыл бы папку прежней
+    val isListHeld: Boolean = false,
 ) {
     data class Content(
         val files: List<FileItem> = emptyList(), // filtered and sorted

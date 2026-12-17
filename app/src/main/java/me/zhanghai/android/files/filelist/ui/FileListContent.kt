@@ -26,11 +26,11 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +75,8 @@ internal fun FileListContent(
     onRefresh: () -> Unit,
     onRequestStorageAccess: () -> Unit, // «Разрешить» на «Нет доступа к файлам»
     isScrollbarSuppressed: Boolean = false, // список уезжает (сдвиг папок) — полоса прокрутки гаснет сразу
+    // Заготовки строк проявляются медленно; уже были на экране (сосед свайпа, он же после перехода) — сразу
+    isSkeletonFadeIn: Boolean = true,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Без «Доступа ко всем файлам» Android показывает в общей памяти лишь часть файлов — вместо списка сообщение
@@ -127,6 +129,18 @@ internal fun FileListContent(
                         listener = listener,
                     )
                 }
+
+                // Папка читается с нуля — заготовки строк на месте списка; у каждой папки — свои (проявление заново)
+                if (state.isLoading) {
+                    key(state.directory) {
+                        FileListSkeleton(
+                            viewType = state.viewType,
+                            columnCount = columnCount,
+                            isFadeIn = isSkeletonFadeIn,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
             }
 
             val statusModifier = Modifier
@@ -134,7 +148,6 @@ internal fun FileListContent(
                 .padding(bottom = bottomInset)
             val errorText = state.errorText
             when {
-                state.isLoading -> CircularProgressIndicator(modifier = statusModifier)
                 errorText != null -> StatusMessage(R.drawable.error_icon_240dp, errorText, statusModifier)
                 state.isEmpty -> StatusMessage(
                     R.drawable.file_icon_240dp,
