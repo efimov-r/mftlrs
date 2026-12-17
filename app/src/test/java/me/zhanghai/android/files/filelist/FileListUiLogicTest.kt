@@ -56,10 +56,24 @@ class FileListUiLogicTest {
     }
 
     @Test
-    fun status_searching_showsRefreshAtOnce() {
+    fun status_searching_noIndicatorInList() {
         val searching = FileListUiState.Content().withStatus(Loading(emptyList()), true)
+        val restarted = FileListUiState.Content().withStatus(Loading(files), true, isRefreshShown = true)
 
-        assertTrue(searching.isRefreshing && !searching.isLoading && !searching.isEmpty)
+        assertTrue(!searching.isRefreshing && !searching.isLoading && !searching.isEmpty)
+        assertTrue(!restarted.isRefreshing && !restarted.isLoading)
+    }
+
+    @Test
+    fun refreshOverlay_onlyOverReadyFolderList() {
+        val folder = FileListUiState.Content().withStatus(Success(files), false)
+        val loading = FileListUiState.Content().withStatus(Loading(null), false)
+        val search = FileListUiState.Content(isSearch = true).withStatus(Success(files), true)
+
+        assertTrue(folder.withRefreshOverlay(true).isRefreshing)
+        assertFalse(folder.withRefreshOverlay(true).withRefreshOverlay(false).isRefreshing)
+        assertFalse(loading.withRefreshOverlay(true).isRefreshing)
+        assertFalse(search.withRefreshOverlay(true).isRefreshing)
     }
 
     @Test

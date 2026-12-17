@@ -14,7 +14,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.file.FileItem
@@ -32,29 +38,52 @@ private val log = Logger("FileList")
 
 /**
  * The results of searching the directory for [query], in parts while searching; searched again
- * on [reloads]. A new search interrupts the unfinished one. With [cachedFiles] (back from a jump
- * made from the results), they are the results until a reload. Was SearchFileListLiveData.
+ * on [reloads], the results so far stay until the first part of the new ones. [stops] ends the
+ * search: what is found stays as the results. A new search interrupts the unfinished one. With
+ * [cachedFiles] (back from a jump made from the results), they are the results until a reload.
+ * Was SearchFileListLiveData.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 fun Path.searchFiles(
     query: String,
     reloads: Flow<Unit>,
+    stops: Flow<Unit>,
     cachedFiles: List<FileItem>? = null
-): Flow<Stateful<List<FileItem>>> {
-    if (cachedFiles != null) {
-        return reloads
-            .flatMapLatest { searchFilesOnce(this, query) }
-            .onStart { emit(Success(cachedFiles)) }
-    }
-    return reloads
-        .onStart { emit(Unit) }
-        .flatMapLatest { searchFilesOnce(this, query) }
-}
+): Flow<Stateful<List<FileItem>>> =
+    searchRuns(reloads, stops, cachedFiles) { previousFiles -> searchFilesOnce(this, query, previousFiles) }
 
-// Only the latest part matters, so the channel is conflated and sending never blocks.
-private fun searchFilesOnce(directory: Path, query: String): Flow<Stateful<List<FileItem>>> =
+/**
+ * Runs of a search by commands: [reloads] — run again with the last results ([searchOnce] keeps them
+ * until its first part), [stops] — the last results become final. Without [cachedFiles] the first run
+ * starts at once.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun <T> searchRuns(
+    reloads: Flow<Unit>,
+    stops: Flow<Unit>,
+    cachedFiles: List<T>?,
+    searchOnce: (previousFiles: List<T>) -> Flow<Stateful<List<T>>>
+): Flow<Stateful<List<T>>> =
+    flow {
+        var files = cachedFiles.orEmpty()
+        emitAll(
+            merge(reloads.map { true }, stops.map { false })
+                .onStart { emit(cachedFiles == null) }
+                .flatMapLatest { isRun ->
+                    if (isRun) searchOnce(files) else flowOf<Stateful<List<T>>>(Success(files))
+                }
+                .onEach { stateful -> stateful.value?.let { files = it } }
+        )
+    }
+
+// Only the latest part matters, so the channel is conflated and sending never blocks. The
+// previous results of the same search stay until the first part.
+private fun searchFilesOnce(
+    directory: Path,
+    query: String,
+    previousFiles: List<FileItem>
+): Flow<Stateful<List<FileItem>>> =
     channelFlow {
-        send(Loading(emptyList()))
+        send(Loading(previousFiles))
         val fileList = mutableListOf<FileItem>()
         val stateful: Stateful<List<FileItem>> = try {
             runInterruptible(Dispatchers.IO) {
@@ -69,7 +98,9 @@ private fun searchFilesOnce(directory: Path, query: String): Flow<Stateful<List<
                         }
                         fileList.add(fileItem)
                     }
-                    trySend(Loading(fileList.toList()))
+                    if (fileList.isNotEmpty()) {
+                        trySend(Loading(fileList.toList()))
+                    }
                 }
             }
             Success(fileList.toList())

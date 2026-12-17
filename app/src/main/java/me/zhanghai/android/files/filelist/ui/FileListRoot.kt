@@ -253,7 +253,7 @@ private fun FileListRootContent(
                             gridState = listGridState,
                             listener = fileItemListener,
                             bottomInset = bottomInset,
-                            isPullMovingList = !state.topBar.isSearchExpanded,
+                            isRefreshInTopBar = state.topBar.isRefreshInTopBar,
                             onRefresh = { viewModel.refresh() },
                             onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
                             isScrollbarSuppressed = !folderTransition.isIdle,

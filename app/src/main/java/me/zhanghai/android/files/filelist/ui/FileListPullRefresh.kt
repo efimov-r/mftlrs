@@ -55,62 +55,68 @@ private const val ARROW_HEAD = 1.6f // половина ширины након�
 // Ушёл ниже — следующий переход порога снова с вибрацией: как гистерезис свайпа между папками (24 dp из 80)
 private const val VIBRATION_REARM_FRACTION = 0.7f
 
-// Кто показывает обновление: жест — значок в зазоре над списком; кнопка, клавиатура, перечитывание — кружок поверх
-private enum class PullMode { IDLE, GESTURE, OVERLAY }
+// Кто показывает обновление: жест — значок в зазоре над списком (HANDOFF — «Обновить» на панели: стрелка растворяется,
+// работу показывает крутящаяся кнопка); кнопка, клавиатура, перечитывание — кружок поверх
+private enum class PullMode { IDLE, GESTURE, HANDOFF, OVERLAY }
 
 /**
  * «Потянуть вниз» (decisions.md): список уезжает за пальцем, в зазоре над ним — стрелка; отпустил за порогом —
  * вибрация уже была на пороге, в зазоре крутилка; обновление кончилось — крутилка растворяется, потом список
  * поднимается. Обновление кнопкой, с клавиатуры и само (перечитывание) — кружок поверх списка, как у PullToRefreshBox.
- * isListMoved = false (поиск) — и жест как у PullToRefreshBox
+ * isRefreshInTopBar («Обновить» на панели: поиск, режим выбора, выбор для другого приложения): жест тот же, но после
+ * отпускания не ждёт — стрелка растворяется, список поднимается, работу показывает крутящееся «Обновить»
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FileListPullRefresh(
     isRefreshing: Boolean,
-    isListMoved: Boolean,
+    isRefreshInTopBar: Boolean,
     onRefresh: () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val state = rememberPullToRefreshState()
     var mode by remember { mutableStateOf(PullMode.IDLE) }
-    val spinnerAlpha = remember { Animatable(1f) }
-    var isFading by remember { mutableStateOf(false) } // крутилка растворяется — список ещё внизу
+    val fadeAlpha = remember { Animatable(1f) }
+    var isFading by remember { mutableStateOf(false) } // значок растворяется — список ещё внизу
     val currentIsRefreshing by rememberUpdatedState(isRefreshing)
 
     LaunchedEffect(isRefreshing) {
         if (isRefreshing) {
             if (mode == PullMode.IDLE) mode = PullMode.OVERLAY
-            spinnerAlpha.snapTo(1f)
+            fadeAlpha.snapTo(1f)
         } else if (mode == PullMode.GESTURE) {
             isFading = true
-            spinnerAlpha.animateTo(0f, tween(FADE_MILLIS))
+            fadeAlpha.animateTo(0f, tween(FADE_MILLIS))
             isFading = false // pullToRefresh прячет, как только isRefreshing = false: список поднимается
         }
+    }
+    LaunchedEffect(mode) {
+        if (mode != PullMode.HANDOFF) return@LaunchedEffect
+        fadeAlpha.snapTo(1f)
+        fadeAlpha.animateTo(0f, tween(FADE_MILLIS))
+        isFading = false
     }
     // Значок ушёл совсем — кто покажет следующее обновление, решит оно само
     LaunchedEffect(state) {
         snapshotFlow { state.distanceFraction == 0f && !currentIsRefreshing && !isFading }
             .collect { if (it) mode = PullMode.IDLE }
     }
-    if (isListMoved) {
-        val haptic = LocalHapticFeedback.current
-        LaunchedEffect(state) {
-            var isArmed = true
-            snapshotFlow { state.distanceFraction }.collect { fraction ->
-                if (mode != PullMode.IDLE || currentIsRefreshing) return@collect
-                if (isArmed && fraction >= 1f) {
-                    isArmed = false
-                    haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                } else if (fraction < VIBRATION_REARM_FRACTION) {
-                    isArmed = true
-                }
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(state) {
+        var isArmed = true
+        snapshotFlow { state.distanceFraction }.collect { fraction ->
+            if (mode != PullMode.IDLE || currentIsRefreshing) return@collect
+            if (isArmed && fraction >= 1f) {
+                isArmed = false
+                haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+            } else if (fraction < VIBRATION_REARM_FRACTION) {
+                isArmed = true
             }
         }
     }
 
     val gapPx = with(LocalDensity.current) { GAP_HEIGHT.toPx() }
-    val isGap = isListMoved && mode != PullMode.OVERLAY
+    val isGap = mode != PullMode.OVERLAY
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -119,7 +125,12 @@ internal fun FileListPullRefresh(
                 state = state,
                 threshold = GAP_HEIGHT,
                 onRefresh = {
-                    if (isListMoved) mode = PullMode.GESTURE
+                    if (isRefreshInTopBar) {
+                        mode = PullMode.HANDOFF
+                        isFading = true // сразу: список встаёт на порог, а не начинает подниматься
+                    } else {
+                        mode = PullMode.GESTURE
+                    }
                     onRefresh()
                 },
             ),
@@ -132,8 +143,8 @@ internal fun FileListPullRefresh(
             content = content,
         )
         if (isGap) {
-            val isShown by remember { derivedStateOf { state.distanceFraction > 0f || mode == PullMode.GESTURE } }
-            if (isShown) GapIndicator(state, mode == PullMode.GESTURE, { spinnerAlpha.value }, gapPx)
+            val isShown by remember { derivedStateOf { state.distanceFraction > 0f || mode != PullMode.IDLE } }
+            if (isShown) GapIndicator(state, mode, { fadeAlpha.value }, gapPx)
         } else {
             PullToRefreshDefaults.Indicator(
                 state = state,
@@ -145,28 +156,30 @@ internal fun FileListPullRefresh(
 }
 
 // Посередине зазора (пока он меньше значка — у верха): стрелка проявляется и дорисовывается с ходом пальца, после
-// отпускания — крутилка
+// отпускания — крутилка (в поиске — стрелка целиком), потом растворяется
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BoxScope.GapIndicator(
     state: PullToRefreshState,
-    isSpinning: Boolean,
-    spinnerAlpha: () -> Float,
+    mode: PullMode,
+    fadeAlpha: () -> Float,
     gapPx: Float,
 ) {
     val color = MaterialTheme.colorScheme.primary
+    val isReleased = mode == PullMode.GESTURE || mode == PullMode.HANDOFF
     val modifier = Modifier
         .align(Alignment.TopCenter)
         .size(INDICATOR_SIZE)
         .graphicsLayer {
             translationY = ((state.distanceFraction * gapPx - size.height) / 2).coerceAtLeast(0f)
-            alpha = if (isSpinning) spinnerAlpha() else state.distanceFraction.coerceIn(0f, 1f)
+            alpha = if (isReleased) fadeAlpha() else state.distanceFraction.coerceIn(0f, 1f)
         }
-    if (isSpinning) {
+    if (mode == PullMode.GESTURE) {
         CircularProgressIndicator(modifier = modifier, color = color, strokeWidth = INDICATOR_STROKE)
     } else {
         Canvas(modifier) {
-            drawPullArrow(state.distanceFraction.coerceIn(0f, 1f), color, INDICATOR_STROKE.toPx())
+            val progress = if (isReleased) 1f else state.distanceFraction.coerceIn(0f, 1f)
+            drawPullArrow(progress, color, INDICATOR_STROKE.toPx())
         }
     }
 }

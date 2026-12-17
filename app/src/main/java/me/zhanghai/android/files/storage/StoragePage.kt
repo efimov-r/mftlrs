@@ -28,10 +28,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -78,8 +75,8 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
-import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
+import me.zhanghai.android.files.ui.compose.MftlrsRefreshButton
 import me.zhanghai.android.files.ui.compose.MftlrsSwitchRow
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.MftlrsTextRow
@@ -107,11 +104,8 @@ private val CONFIRM_TOP_PADDING = 8.dp
 private val CONFIRM_BOTTOM_PADDING = 16.dp
 private val CONFIRM_CARD_PADDING = 16.dp
 private val CONFIRM_TEXT_BOTTOM_PADDING = 8.dp // с отступом MftlrsChoice до кнопок — 16 dp
-// Место и последний ответ: крутилка на месте ↻, отменить — не сразу после тапа; «2 мин. назад» обновляется само
-private val PROGRESS_SIZE = 24.dp
-private val PROGRESS_STROKE_WIDTH = 2.dp
+// Место и последний ответ: «2 мин. назад» обновляется само
 private const val MILLIS_PER_SECOND = 1000L
-private const val CANCEL_DELAY_MILLIS = 700L
 private const val STATUS_TICK_MILLIS = 30_000L
 // Подпись отпечатка в раскрытом ключе и сертификате — название алгоритма, не переводится
 private const val FINGERPRINT_LABEL = "SHA-256"
@@ -597,21 +591,12 @@ private fun CertificateItems(certificates: StorageCertificates, onTrust: () -> U
 
 // Место и последний ответ (владелец, 2026-12-06, вариант «А»): две строки без подписи и один ↻ справа — у сервера новая
 // проверка соединения (адрес, вход, ключ SFTP, сертификат FTPS — заново, мимо открытых) и место по ней же, у локального —
-// пересчитать место. При открытии страницы проверку не запускает (место — обычным путём). Пока идёт проверка — крутилка
-// на месте ↻, тап по ней отменяет, но не раньше CANCEL_DELAY_MILLIS: двойной тап по ↻ не должен отменить только что
-// начатую. Не вышло — та же ошибка, что в форме, под строками
+// пересчитать место. При открытии страницы проверку не запускает (место — обычным путём). Пока идёт проверка — ↻
+// крутится, тап по нему отменяет (MftlrsRefreshButton). Не вышло — та же ошибка, что в форме, под строками
 @Composable
 private fun StorageStatusItems(status: StorageStatus, onRefresh: () -> Unit, onCancel: () -> Unit) {
     val spaceText = status.spaceText
     val statusText = status.statusText
-    var isCancelEnabled by remember { mutableStateOf(false) }
-    LaunchedEffect(status.isChecking) {
-        isCancelEnabled = false
-        if (status.isChecking) {
-            delay(CANCEL_DELAY_MILLIS)
-            isCancelEnabled = true
-        }
-    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -641,24 +626,12 @@ private fun StorageStatusItems(status: StorageStatus, onRefresh: () -> Unit, onC
                 )
             }
         }
-        if (status.isChecking) {
-            MftlrsIconButton(
-                onClick = { if (isCancelEnabled) onCancel() },
-                label = stringResource(R.string.storage_edit_server_cancel),
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(PROGRESS_SIZE - 4.dp),
-                    strokeWidth = PROGRESS_STROKE_WIDTH,
-                )
-            }
-        } else {
-            MftlrsIconButton(onClick = onRefresh, label = stringResource(R.string.refresh)) {
-                Icon(
-                    painter = painterResource(R.drawable.refresh_icon_control_normal_24dp),
-                    contentDescription = null,
-                )
-            }
-        }
+        MftlrsRefreshButton(
+            isWorking = status.isChecking,
+            onRefresh = onRefresh,
+            onStop = onCancel,
+            stopLabel = stringResource(R.string.storage_edit_server_cancel),
+        )
     }
     status.error?.let { ServerConnectionErrorText(it, hasMessage = false) }
 }

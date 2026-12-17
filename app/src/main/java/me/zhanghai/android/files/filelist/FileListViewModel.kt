@@ -319,7 +319,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // Поле с тем же запросом, без клавиатуры: смотрят результаты, а не вводят запрос
     private fun restoreSearch(jumpSearch: JumpSearch) {
-        searchJob?.cancel()
+        cancelSearchDelay()
         restoredSearch = trailLiveData.valueCompat.currentPath to jumpSearch
         searchViewQuery = jumpSearch.query
         _uiState.update { it.copy(topBar = it.topBar.copy(isSearchFocusRequested = false)) }
@@ -332,16 +332,23 @@ class FileListViewModel : ViewModel(), FileItemListener {
         get() = trailLiveData.valueCompat.currentPath // не из map: он обновляется, только пока его наблюдают
 
     private var searchState = SearchState(false, "")
+    private var isSearchStopped = false // поиск остановили кнопкой: тот же запрос ищется заново, а не пропускается
+    private var isSearchRestartPending = false // тот же поиск заново, а его первого ответа ещё нет
 
     // A new query is a new list: the selection ends (see endSelectionForNewList()).
     private fun search(query: String) {
         if (searchState.isSearching && searchState.query == query) {
+            if (isSearchStopped) restartSearch()
+            updateRefreshViews()
             return
         }
         log.d { "Поиск: «$query»" }
         endSelectionForNewList()
         searchState = SearchState(true, query)
+        isSearchStopped = false
+        isSearchRestartPending = false
         publishListSource()
+        updateRefreshViews()
     }
 
     private fun stopSearching() {
@@ -350,7 +357,69 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
         log.d { "Поиск остановлен" }
         searchState = SearchState(false, "")
+        isSearchStopped = false
+        isSearchRestartPending = false
         publishListSource()
+        updateRefreshViews()
+    }
+
+    // Тот же запрос заново (обновление в поиске): найденное остаётся до первой порции новых результатов (searchFiles)
+    private fun restartSearch() {
+        log.d { "Поиск заново: «${searchState.query}»" }
+        isSearchStopped = false
+        isSearchRestartPending = true
+        reload()
+        updateRefreshViews()
+    }
+
+    // Тап по крутящемуся «Обновить» (владелец, 2026-12-17): поиск, который ждёт секунду или идёт, останавливается —
+    // найденное остаётся; перечитывание папки прерывается — остаётся прежний список
+    private fun stopRefresh() {
+        if (!_uiState.value.topBar.isRefreshRunning) return
+        if (isSearchWorking) {
+            log.d { "Поиск остановлен кнопкой" }
+            cancelSearchDelay()
+            if (isSearchInProgress) {
+                isSearchStopped = true
+                isSearchRestartPending = false
+                searchStops.tryEmit(Unit)
+            }
+        } else {
+            log.d { "Перечитывание папки остановлено кнопкой" }
+            isDirectoryReadStopped = true
+            directoryReadStops.tryEmit(Unit)
+        }
+        updateRefreshViews()
+    }
+
+    // Поиск идёт: на экране не готовый ответ текущего поиска
+    private val isSearchInProgress: Boolean
+        get() {
+            val fileList = _fileList.value
+            return searchState.isSearching && (isSearchRestartPending ||
+                fileList.source?.searchState !== searchState || fileList.stateful is Loading)
+        }
+
+    // Поиск ждёт секунду после ввода (debounceSearch) или идёт
+    private val isSearchWorking: Boolean
+        get() = isSearchViewExpanded && (searchJob?.isActive == true || isSearchInProgress)
+
+    // Кто показывает работу (владелец, 2026-12-17). «Обновить» на панели (TopBar.isRefreshInTopBar) крутится, пока ищет
+    // поиск — как бы он ни начался: вводом, Enter, «потянуть вниз», «Обновить», Ctrl+R — или перечитывается папка
+    // (RefreshIndicator). Кнопки на панели нет — перечитывание папки показывает кружок поверх списка
+    private fun updateRefreshViews() {
+        val topBar = _uiState.value.topBar
+        val isInTopBar = topBar.isRefreshInTopBar
+        val running = isSearchWorking || isInTopBar && refreshIndicator.isShown
+        if (running != topBar.isRefreshRunning) {
+            log.d { if (running) "Обновить: крутится" else "Обновить: остановлен" }
+        }
+        _uiState.update {
+            it.copy(
+                topBar = it.topBar.copy(isRefreshRunning = running),
+                content = it.content.withRefreshOverlay(refreshIndicator.isShown && !isInTopBar),
+            )
+        }
     }
 
     // The files of the current directory or the search results. The directory is read again when
@@ -363,12 +432,22 @@ class FileListViewModel : ViewModel(), FileItemListener {
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     private val fileListReloads =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val searchStops =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val directoryReadStops =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private var isDirectoryReadStopped = false // следующий готовый список — прежний, после стопа: не свежее чтение
 
-    // Кружок обновления готового списка: по просьбе — сразу, сам — если перечитывание дольше 0,5 с; виден не меньше 1,5 с
-    private val refreshIndicator = RefreshIndicator(viewModelScope) { isShown ->
-        val fileList = _fileList.value
-        _uiState.update { it.copy(content = it.content.withStatus(fileList.stateful, fileList.isSearch, isShown)) }
-    }
+    // Обновление готового списка папки: по просьбе — сразу, само — если перечитывание дольше 0,5 с. Показывает его
+    // крутящееся «Обновить» на панели (хоть один оборот), а без него — кружок поверх списка, не меньше 1,5 с
+    private val refreshIndicator = RefreshIndicator(
+        viewModelScope,
+        hasMinShown = { !_uiState.value.topBar.isRefreshInTopBar },
+    ) { updateRefreshViews() }
+
+    // Кружок поверх списка: обновление папки идёт, а «Обновить» на панели нет
+    private val isRefreshOverlayShown: Boolean
+        get() = refreshIndicator.isShown && !_uiState.value.topBar.isRefreshInTopBar
 
     // Что показывает список: папка и поиск в ней — одним значением. Путь и поиск часто меняются вместе (прыжок из
     // результатов, место или крошка во время поиска, «Назад» к результатам) — это одна транзакция (changeListSource):
@@ -423,6 +502,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     val path = source.trail.currentPath
                     val searchState = source.searchState
                     refreshIndicator.reset()
+                    isDirectoryReadStopped = false
                     val neighbors =
                         breadcrumbData(source.trail, NavigationRootMapLiveData.valueCompat, emptySet()).swipeNeighbors()
                     folderCache.setPosition(source.trail.trail, path, neighbors)
@@ -433,7 +513,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                             ?.files
                         restoredSearch = null
                         cachedFiles?.let { log.d { "Результаты поиска из прыжка: ${it.size}" } }
-                        path.searchFiles(searchState.query, fileListReloads, cachedFiles)
+                        path.searchFiles(searchState.query, fileListReloads, searchStops, cachedFiles)
                             .map { DirectoryFileList(source, path, true, it) }
                     } else {
                         val cachedFiles = folderCache.get(path)
@@ -441,7 +521,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         cachedFiles?.let { log.d { "Список из кэша: ${it.size}" } }
                         // Первый ответ при копии из кэша — сама копия: не чтение
                         var isCacheAnswer = cachedFiles != null
-                        path.directoryFiles(isFileListShown, fileListReloads, cachedFiles)
+                        path.directoryFiles(isFileListShown, fileListReloads, directoryReadStops, cachedFiles)
                             .map {
                                 // Готовый список перечитывается: на экране копия из кэша (папку сразу читают заново)
                                 // или прежний список
@@ -449,7 +529,11 @@ class FileListViewModel : ViewModel(), FileItemListener {
                                 if (isCacheAnswer) {
                                     isCacheAnswer = false
                                 } else if (it is Success) {
-                                    folderCache.onCurrentRead(path, it.value)
+                                    if (isDirectoryReadStopped) {
+                                        isDirectoryReadStopped = false
+                                    } else {
+                                        folderCache.onCurrentRead(path, it.value)
+                                    }
                                 }
                                 DirectoryFileList(source, path, false, it, isRereading)
                             }
@@ -459,6 +543,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     if (BuildConfig.DEBUG) logFileList(it)
                     _fileList.value = it
                     refreshIndicator.setRereading(it.isRereading)
+                    if (it.isSearch) isSearchRestartPending = false
+                    updateRefreshViews()
                 }
         }
     }
@@ -547,12 +633,27 @@ class FileListViewModel : ViewModel(), FileItemListener {
         fileListReloads.tryEmit(Unit)
     }
 
-    // Обновление по просьбе пользователя (жест, кнопка «Обновить», меню, Ctrl+R): кружок сразу и не меньше 1,5 с — иначе
-    // быстрое обновление незаметно (RefreshIndicator)
+    // Обновление по просьбе пользователя (жест, кнопка «Обновить», меню, Ctrl+R): папка — кружок сразу и не меньше 1,5 с
+    // — иначе быстрое обновление незаметно (RefreshIndicator); поиск — заново, крутилка на кнопке
     fun refresh() {
+        if (refreshSearch()) return
         refreshIndicator.showNow()
         reload()
         readStorageSpace(force = true)
+    }
+
+    // В поле запрос: поиск по нему сразу — тот же запрос заново, другой (ждёт секунду, или поиск остановлен до начала) —
+    // новый. Запроса нет — false: под полем список папки, обновляется она
+    private fun refreshSearch(): Boolean {
+        val query = searchViewQuery
+        if (!isSearchViewExpanded || query.isEmpty()) return false
+        cancelSearchDelay()
+        if (searchState.isSearching && searchState.query == query) {
+            restartSearch()
+        } else {
+            search(query)
+        }
+        return true
     }
 
     val searchViewExpandedLiveData = MutableLiveData(false)
@@ -925,6 +1026,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             log.d { "Панель: ${if (expanded) "поле поиска" else "обычная"}" }
             _uiState.update { it.copy(topBar = it.topBar.copy(isSearchExpanded = expanded)) }
             updateViewType()
+            updateRefreshViews()
         }
 
         val trail = source?.trail ?: return // до start()
@@ -1077,7 +1179,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         isSearchListShown = isSearching // до contentViewType
         _uiState.update {
             it.copy(
-                content = it.content.withStatus(stateful, isSearching, refreshIndicator.isShown)
+                content = it.content.withStatus(stateful, isSearching, isRefreshOverlayShown)
                     .copy(
                         isStorageAccessMissing = isStorageAccessMissing,
                         directory = directory,
@@ -1137,6 +1239,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
         updateSelectionBar()
         updateBottomBar()
+        updateRefreshViews()
     }
 
     private fun onSelectedFilesChanged(files: FileItemSet) {
@@ -1154,6 +1257,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 topBar = it.topBar.copy(isSelectionMode = selectionMode),
             )
         }
+        updateRefreshViews() // «Обновить» появилась на панели или ушла в ⋮
     }
 
     // The selection island; was FileListFragment.updateOverlayToolbar(). When hidden, the island
@@ -1315,6 +1419,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
         log.d { "Поле поиска закрыто" }
         endSelectionForNewList()
+        cancelSearchDelay()
         changeListSource { // были результаты — поле закроется вместе со списком папки
             isSearchViewExpanded = false
             stopSearching()
@@ -1322,24 +1427,27 @@ class FileListViewModel : ViewModel(), FileItemListener {
         // Запрос не переживает закрытия: открыли снова — пустое поле и список папки, а не прежний запрос, который
         // дописывается и сам ищет через секунду (владелец, 2026-12-15). «Назад» к результатам берёт запрос из прыжка
         searchViewQuery = ""
+        updateRefreshViews()
     }
 
     fun onSearchQueryChange(query: String) {
         searchViewQuery = query
         if (query.isEmpty()) {
             // Стёрли запрос — сразу список папки, без секунды ожидания: что в поле, то и под ним (владелец, 2026-12-14)
-            searchJob?.cancel()
+            cancelSearchDelay()
             stopSearchingInField()
+            updateRefreshViews()
             return
         }
         debounceSearch()
     }
 
     fun onSearchSubmit(query: String) {
-        searchJob?.cancel()
+        cancelSearchDelay()
         // Пустой запрос — не поиск: пустая строка есть в любом имени, искались бы все файлы папки
         if (query.isEmpty()) {
             stopSearchingInField()
+            updateRefreshViews()
             return
         }
         search(query)
@@ -1353,10 +1461,15 @@ class FileListViewModel : ViewModel(), FileItemListener {
         stopSearching()
     }
 
-    // Was DebouncedRunnable: searches a second after the last change of the query.
+    // Was DebouncedRunnable: searches a second after the last change of the query. Крутилка на кнопке — сразу, пока
+    // ждём (updateRefreshViews)
     private fun debounceSearch() {
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch {
+        cancelSearchDelay()
+        if (searchViewQuery.isEmpty()) {
+            updateRefreshViews()
+            return
+        }
+        val job = viewModelScope.launch {
             delay(SEARCH_DELAY_MILLIS)
             if (!isSearchViewExpanded) {
                 return@launch
@@ -1367,6 +1480,17 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
             search(query)
         }
+        searchJob = job
+        job.invokeOnCompletion { if (searchJob === job) updateRefreshViews() }
+        updateRefreshViews()
+    }
+
+    // Ожидание секунды после ввода отменено: крутилку решает тот, кто отменил, — без лишнего «снята» перед новым
+    // ожиданием или поиском (отмена на главном потоке завершает задачу сразу)
+    private fun cancelSearchDelay() {
+        val job = searchJob ?: return
+        searchJob = null
+        job.cancel()
     }
 
     internal fun onTopBarAction(action: FileListTopBarAction) {
@@ -1386,6 +1510,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             FileListTopBarAction.NEW_TASK -> sendEvent(FileListEvent.OpenInNewTask(currentPath))
             FileListTopBarAction.NAVIGATE_TO -> windowStack.reset(NavigateToPage(currentPath))
             FileListTopBarAction.REFRESH -> refresh()
+            FileListTopBarAction.STOP_REFRESH -> stopRefresh()
             FileListTopBarAction.SELECT ->
                 if (isSelectionMode) stopSelectionMode() else startSelectionMode()
             FileListTopBarAction.SHOW_HIDDEN_FILES ->
@@ -1954,7 +2079,7 @@ internal data class FileListUiState(
 ) {
     data class Content(
         val files: List<FileItem> = emptyList(), // filtered and sorted
-        val isRefreshing: Boolean = false, // loading when there are files already
+        val isRefreshing: Boolean = false, // кружок обновления готового списка папки (у поиска — крутилка на панели)
         val isLoading: Boolean = false, // loading without files
         val errorText: String? = null,
         val isEmpty: Boolean = false,
@@ -1978,6 +2103,8 @@ internal data class FileListUiState(
         val storageSpace: StorageSpace? = null,
         val isSearchExpanded: Boolean = false, // поле на экране — вместе со списком; на деле — isSearchViewExpanded
         val searchQuery: String = "", // the initial text of the search field
+        // Крутится «Обновить» на панели (isRefreshInTopBar): поиск ждёт секунду или идёт, перечитывается папка; тап — стоп
+        val isRefreshRunning: Boolean = false,
         // Фокус и клавиатура в поле при раскрытии; при возврате из прыжка к результатам — нет
         val isSearchFocusRequested: Boolean = true,
         val viewType: FileViewType = FileViewType.LIST, // of the search results in the search
@@ -1993,6 +2120,11 @@ internal data class FileListUiState(
         // the last pick directory is opened instead.
         val canNavigateTo: Boolean
             get() = pickOptions == null && !isSelectionMode && !isSearchExpanded
+
+        // «Обновить» на панели вместо ⋮ — работу показывает она (крутится), а не список: «потянуть вниз» не ждёт,
+        // кружка поверх списка нет (владелец, 2026-12-17)
+        val isRefreshInTopBar: Boolean
+            get() = isSelectionMode || isSearchExpanded || pickOptions != null
     }
 
     // The selection island; isVisible is the selection mode, the island shows with nothing

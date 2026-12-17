@@ -46,9 +46,15 @@ private val log = Logger("FileList")
 // Логика главного экрана без LiveData и настроек: её вызывает FileListViewModel, проверяют
 // unit-тесты (src/test).
 
-// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. Крутилка по центру — только чтение с нуля.
-// Готовый список (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и сколько он виден —
-// isRefreshShown (RefreshIndicator); идущий поиск — кружок сразу
+// Кружок поверх готового списка папки: обновление идёт, а «Обновить» на панели нет (иначе крутится она). Список уже
+// разложен — по его isLoading и isSearch
+internal fun FileListUiState.Content.withRefreshOverlay(isShown: Boolean): FileListUiState.Content =
+    copy(isRefreshing = isShown && !isLoading && !isSearch)
+
+// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. Крутилка по центру — только чтение папки с
+// нуля. Готовый список папки (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и сколько он
+// виден — isRefreshShown (RefreshIndicator, кружок поверх — если «Обновить» не на панели). Идущий поиск показывает
+// крутящееся «Обновить» на панели, не список
 internal fun FileListUiState.Content.withStatus(
     stateful: Stateful<List<FileItem>>,
     isSearching: Boolean,
@@ -59,7 +65,7 @@ internal fun FileListUiState.Content.withStatus(
     val throwable = (stateful as? Failure)?.throwable
     val isLoading = stateful is Loading && files == null && !isSearching
     return copy(
-        isRefreshing = !isLoading && (isRefreshShown || isSearching && stateful is Loading),
+        isRefreshing = !isLoading && !isSearching && isRefreshShown,
         isLoading = isLoading,
         errorText = if (hasFiles) null else throwable?.errorText(),
         isEmpty = files?.isEmpty() == true && (stateful is Success || stateful is Loading && !isSearching),

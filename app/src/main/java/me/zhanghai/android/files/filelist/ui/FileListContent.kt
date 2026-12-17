@@ -71,7 +71,7 @@ internal fun FileListContent(
     gridState: LazyGridState, // во фрагменте: позиция прокрутки уходит в TrailData и Bundle
     listener: FileItemListener,
     bottomInset: Dp, // под панелью навигации: список уходит под неё, последний элемент — над ней
-    isPullMovingList: Boolean, // «потянуть вниз» отодвигает список (не в поиске: там кружок поверх, как было)
+    isRefreshInTopBar: Boolean, // «Обновить» на панели (TopBar.isRefreshInTopBar): работу показывает она, жест не ждёт
     onRefresh: () -> Unit,
     onRequestStorageAccess: () -> Unit, // «Разрешить» на «Нет доступа к файлам»
     isScrollbarSuppressed: Boolean = false, // список уезжает (сдвиг папок) — полоса прокрутки гаснет сразу
@@ -93,7 +93,7 @@ internal fun FileListContent(
         // «Пусто» и ошибка уезжают вниз вместе со списком: тянут всю область
         FileListPullRefresh(
             isRefreshing = state.isRefreshing,
-            isListMoved = isPullMovingList,
+            isRefreshInTopBar = isRefreshInTopBar,
             onRefresh = onRefresh,
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

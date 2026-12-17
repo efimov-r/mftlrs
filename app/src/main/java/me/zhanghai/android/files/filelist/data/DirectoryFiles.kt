@@ -11,6 +11,8 @@ import java8.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
@@ -41,22 +43,24 @@ private val log = Logger("FileList")
  * while the screen isn't shown ([isShown] is false) are only noted, and the directory is read
  * again once it's shown. A new read interrupts the unfinished one. Was FileListLiveData.
  * cachedFiles — список папки из кэша крошек: сразу как прочитанный, первое чтение — без «Загрузки» (список уже на
- * экране, индикатор обновления не нужен)
+ * экране, индикатор обновления не нужен). stops — перечитывание прерывается, прежний список отдаётся как готовый
+ * (тап по крутящемуся «Обновить»); чтение с нуля не прерывается — отдать нечего
  */
 fun Path.directoryFiles(
     isShown: StateFlow<Boolean>,
     reloads: Flow<Unit>,
+    stops: Flow<Unit>,
     cachedFiles: List<FileItem>? = null,
 ): Flow<Stateful<List<FileItem>>> =
     channelFlow {
-        val loads = Channel<Unit>(Channel.CONFLATED)
-        loads.trySend(Unit)
+        val loads = Channel<Boolean>(Channel.CONFLATED) // true — прочитать, false — прервать перечитывание
+        loads.trySend(true)
         var isChangedWhileHidden = false
-        launch { reloads.collect { loads.send(Unit) } }
+        launch { reloads.collect { loads.send(true) } }
         launch {
             observeChanges().collect {
                 if (isShown.value) {
-                    loads.send(Unit)
+                    loads.send(true)
                 } else {
                     isChangedWhileHidden = true
                 }
@@ -66,24 +70,41 @@ fun Path.directoryFiles(
             isShown.collect { shown ->
                 if (shown && isChangedWhileHidden) {
                     isChangedWhileHidden = false
-                    loads.send(Unit)
+                    loads.send(true)
                 }
             }
         }
 
         var files: List<FileItem>? = cachedFiles
         var isSilentLoad = cachedFiles != null
+        var isReading = false
+        launch {
+            stops.collect {
+                val stoppedFiles = files
+                if (!isReading || stoppedFiles == null) return@collect
+                isReading = false
+                // Прежний список — сразу: своя память прерыванием не останавливается и дочитывает (gotchas.md),
+                // collectLatest ждал бы её; результат отменённого чтения отбросит runInterruptible
+                loads.send(false)
+                send(Success(stoppedFiles))
+            }
+        }
         if (cachedFiles != null) send(Success(cachedFiles))
-        loads.receiveAsFlow().collectLatest {
+        loads.receiveAsFlow().collectLatest { isLoad ->
+            if (!isLoad) return@collectLatest // стоп: чтение отменено, прежний список уже отдан
+            isReading = true
             if (isSilentLoad) isSilentLoad = false else send(Loading(files))
             val stateful: Stateful<List<FileItem>> = try {
                 Success(runInterruptible(Dispatchers.IO) { readDirectory(this@directoryFiles) })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // Прерванное чтение сервера приходит ошибкой (gotchas.md): после стопа или нового чтения — не сбой
+                currentCoroutineContext().ensureActive()
                 Failure(files, this@directoryFiles.fileInsteadOfDirectory(e) ?: e)
             }
             files = stateful.value
+            isReading = false
             send(stateful)
         }
     }

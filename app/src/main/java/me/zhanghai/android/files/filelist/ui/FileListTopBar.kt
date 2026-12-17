@@ -62,6 +62,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
+import me.zhanghai.android.files.ui.compose.MftlrsRefreshButton
 import me.zhanghai.android.files.ui.page.MftlrsPageAnchor
 import me.zhanghai.android.files.ui.page.mftlrsPageAnchor
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
@@ -74,6 +75,7 @@ private val TITLE_SIZE = 20.sp // titleLarge — 22 sp: влезает боль�
 private val SUBTITLE_SIZE = 12.sp // TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small, там 12dp
 private val SUBTITLE_ICON_SIZE = 14.dp // значок архива перед именем во второй строке: по высоте с текстом 12 sp
 private val SUBTITLE_ICON_PADDING_END = 4.dp
+
 // Действия островка выделения (FileListSelectionIsland): кнопки в ряд, что не влезло — в ⋮. OPEN и CREATE
 // (выбор файла для другого приложения) — заметная кнопка с текстом
 internal enum class FileListSelectionAction(
@@ -106,6 +108,7 @@ internal enum class FileListTopBarAction {
     NEW_TASK,
     NAVIGATE_TO,
     REFRESH,
+    STOP_REFRESH, // тап по крутящемуся «Обновить»: стоп поиска или перечитывания папки
     SELECT, // включить режим выбора
     SHOW_HIDDEN_FILES,
     COPY_PATH,
@@ -241,12 +244,15 @@ internal fun FileListTopBar(
             viewSortButton()
         }
         // ⋮ — только на обычном экране (и с буфером). В режиме выбора, поиске и при выборе для другого приложения в
-        // нём осталось бы одно «Обновить» — вместо меню сразу кнопка
-        if (state.isSelectionMode || state.isSearchExpanded || state.pickOptions != null) {
-            BarIcon(
-                iconRes = R.drawable.refresh_icon_control_normal_24dp,
-                descriptionRes = R.string.refresh,
-                onClick = { onAction(FileListTopBarAction.REFRESH) },
+        // нём осталось бы одно «Обновить» — вместо меню сразу кнопка (TopBar.isRefreshInTopBar)
+        if (state.isRefreshInTopBar) {
+            // Работу обновления и поиска показывает сам значок: крутится, тап — стоп (decisions.md)
+            MftlrsRefreshButton(
+                isWorking = state.isRefreshRunning,
+                onRefresh = { onAction(FileListTopBarAction.REFRESH) },
+                onStop = { onAction(FileListTopBarAction.STOP_REFRESH) },
+                stopLabel = stringResource(R.string.stop),
+                tint = MaterialTheme.colorScheme.onSurface, // как BarIcon
             )
         } else {
             OverflowMenu(state, onAction)
