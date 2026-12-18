@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.ui.compose.MftlrsCopyButton
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableContent
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
@@ -44,8 +44,6 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.showToast
-
-private val log = Logger("Properties")
 
 // Кнопка-значок 48 dp у правого края: значок — на линии отступа окна
 private val ICON_BUTTON_INSET = 12.dp
@@ -63,9 +61,9 @@ internal fun FilePropertiesSection(
     MftlrsExpandableContent(isExpanded, content)
 }
 
-// Содержимое раздела по Stateful: пока данных нет — загрузка или ошибка в блоке под заголовком; с данными — строки
-// content, ошибка повторной загрузки — тостом. Отступов по бокам нет: строки FilePropertyItem подсвечиваются во всю
-// ширину, остальное (кнопки, поле) ставит MFTLRS_SIDE_PADDING само
+// Содержимое раздела по Stateful (читать — rememberMftlrsLoad): пока данных нет — загрузка или ошибка в блоке под
+// заголовком; с данными — строки content, ошибка повторной загрузки — тостом. Отступов по бокам нет: строки
+// FilePropertyItem подсвечиваются во всю ширину, остальное (кнопки, поле) ставит MFTLRS_SIDE_PADDING само
 @Composable
 internal fun <T> FilePropertiesStatefulItems(
     stateful: Stateful<T>?,
@@ -75,9 +73,7 @@ internal fun <T> FilePropertiesStatefulItems(
     val context = LocalContext.current
 
     LaunchedEffect(stateful) {
-        if (stateful !is Failure) return@LaunchedEffect
-        log.w(stateful.throwable) { "Раздел свойств не загружен" }
-        if (value != null) context.showToast(stateful.throwable.toString())
+        if (stateful is Failure && value != null) context.showToast(stateful.throwable.toString())
     }
 
     MftlrsStatefulContent(stateful) { value ->
@@ -86,6 +82,10 @@ internal fun <T> FilePropertiesStatefulItems(
         }
     }
 }
+
+// Версия содержимого файла: сменилась — данные разделов и суммы устарели
+internal val FileItem.contentVersion: Any
+    get() = attributes.size() to attributes.lastModifiedTime()
 
 // Кнопка-значок строки рядом с копированием: «На карте», «Перейти». Значок — узнаваемый, подпись — для TalkBack
 internal class FilePropertyAction(

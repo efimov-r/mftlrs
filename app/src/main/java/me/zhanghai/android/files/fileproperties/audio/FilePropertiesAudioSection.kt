@@ -7,6 +7,7 @@ package me.zhanghai.android.files.fileproperties.audio
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.format
@@ -20,8 +21,8 @@ import me.zhanghai.android.files.fileproperties.contentVersion
 import me.zhanghai.android.files.fileproperties.filePropertyParts
 import me.zhanghai.android.files.fileproperties.isLosslessAudio
 import me.zhanghai.android.files.fileproperties.numberInSet
-import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.fileproperties.sampleRateText
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import me.zhanghai.android.files.util.isMediaMetadataRetrieverCompatible
 
 fun isAudioSectionAvailable(file: FileItem): Boolean = file.mimeType.isAudio && file.path.isMediaMetadataRetrieverCompatible
@@ -30,7 +31,7 @@ fun isAudioSectionAvailable(file: FileItem): Boolean = file.mimeType.isAudio && 
 // если не тот же, что у трека; трек и диск — одной строкой; кодек, каналы, битность, битрейт и частота — строкой «Формат»
 @Composable
 internal fun FilePropertiesAudioSection(file: FileItem) {
-    val stateful = rememberFilePropertiesLoad("audio", file.contentVersion) { readAudioInfo(file.path) }
+    val stateful = rememberMftlrsLoad("audio", file.contentVersion) { runInterruptible { readAudioInfo(file.path) } }
 
     FilePropertiesStatefulItems(stateful) { audioInfo ->
         audioInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }

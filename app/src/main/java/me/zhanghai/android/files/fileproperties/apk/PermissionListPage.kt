@@ -15,15 +15,16 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
+import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
-import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
@@ -52,14 +53,14 @@ internal data class PermissionListPage(
     override fun MftlrsPageScope.Content() {
         val isListShown = rememberIsMftlrsPageTransitionFinished()
         val stateful = if (isListShown) {
-            rememberFilePropertiesLoad("permissions", Unit) { readRequestedPermissions(apkPath) }
+            rememberMftlrsLoad("permissions", Unit) { runInterruptible { readRequestedPermissions(apkPath) } }
         } else {
             null
         }
         var expandedNames by rememberMftlrsPageState("expanded") { emptySet<String>() }
 
         MftlrsChildPageContent(isScrollable = false) {
-            MftlrsStatefulContent(stateful, isEmpty = { it.isEmpty() }) { permissions ->
+            MftlrsStatefulContent(stateful, isEmpty = { it.isEmpty() }, isDeferred = !isListShown) { permissions ->
                 LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
                     items(permissions) { permission ->
                         PermissionRow(

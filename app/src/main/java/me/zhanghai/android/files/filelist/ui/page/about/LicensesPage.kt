@@ -24,8 +24,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -39,10 +37,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import de.psdev.licensesdialog.LicensesDialog
 import de.psdev.licensesdialog.NoticesXmlParser
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
@@ -73,19 +71,17 @@ internal data object LicensesPage : MftlrsPage {
     @Composable
     override fun MftlrsPageScope.Content() {
         val context = LocalContext.current
-        val notices = rememberMftlrsPageObject("notices") { mutableStateOf<List<LicenseNotice>?>(null) }
+        val stateful = rememberMftlrsLoad("licenses", Unit) { loadLicenseNotices(context) }
         val listState = rememberMftlrsPageObject("list") { LazyListState() }
 
-        LaunchedEffect(Unit) {
-            if (notices.value == null) notices.value = withContext(Dispatchers.IO) { loadLicenseNotices(context) }
+        MftlrsStatefulContent(stateful) { notices ->
+            LicensesPageContent(
+                notices = notices,
+                listState = listState,
+                contentPadding = contentPadding,
+                onOpenUrl = { context.startActivitySafe(Uri.parse(it).createViewIntent()) },
+            )
         }
-
-        LicensesPageContent(
-            notices = notices.value.orEmpty(),
-            listState = listState,
-            contentPadding = contentPadding,
-            onOpenUrl = { context.startActivitySafe(Uri.parse(it).createViewIntent()) },
-        )
     }
 }
 

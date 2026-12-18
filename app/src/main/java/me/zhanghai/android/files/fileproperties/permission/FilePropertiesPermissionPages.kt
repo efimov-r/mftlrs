@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.imageLoader
+import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
@@ -70,6 +71,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsOutlinedButton
 import me.zhanghai.android.files.ui.compose.MftlrsSectionHeader
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageInput
@@ -94,8 +96,8 @@ internal enum class PrincipalType(@StringRes val titleRes: Int, @DrawableRes val
 // Владелец или группа: выбор одного из пользователей (групп) и приложений. Список — три свёрнутых раздела (установленные
 // приложения, системные приложения, системные пользователи или группы); при первом показе раскрыт раздел с текущим и
 // список прокручен к нему. Текущего нет в списке (uid удалённого приложения) — строка с ним над разделами. С текстом в
-// поиске — плоский список совпадений. Список строится каждый раз заново (все приложения с названиями — долго), а
-// показывается после сдвига страницы — до этого крутилка
+// поиске — плоский список совпадений. Список читается при каждом открытии (все приложения с названиями — долго),
+// показывается после сдвига страницы; читается дольше — крутилка
 @Parcelize
 internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType) : MftlrsPage {
     override fun height(isWide: Boolean): MftlrsPageHeight =
@@ -109,7 +111,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val viewModel = viewModel { SetPrincipalViewModel(type) }
+        val viewModel = viewModel { SetPrincipalViewModel() }
         val attributes = file.attributes as PosixFileAttributes
         val filePrincipal = when (type) {
             PrincipalType.OWNER -> attributes.owner()!!
@@ -123,7 +125,9 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
         }
         var isScrollPending by rememberMftlrsPageState("isScrollPending") { isFirstShow }
         val selectedId by viewModel.selectedId.collectAsState()
-        val stateful by viewModel.filteredPrincipals.collectAsState()
+        val loaded = rememberMftlrsLoad("principals", type) { runInterruptible { readPrincipals(type) } }
+        val filter by viewModel.filter.collectAsState()
+        val stateful = remember(loaded, filter) { loaded?.filtered(filter) }
         val filterState = rememberMftlrsPageTextFieldState("filter", viewModel.filter.value)
         var isRecursive by rememberMftlrsPageState("isRecursive") { false }
         // null — ещё не раскрывали: при первом показе раскроется раздел с текущим
@@ -160,7 +164,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
             val name = if (id == filePrincipalId) {
                 filePrincipal.name?.toByteString()
             } else {
-                val principals = (viewModel.principals.value as? Success)?.value ?: return@confirm
+                val principals = (loaded as? Success)?.value ?: return@confirm
                 (principals.find { it.id == id } ?: return@confirm).name?.toByteString()
             }
             when (type) {
@@ -185,9 +189,10 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
                     leadingIconRes = R.drawable.filter_icon_control_normal_24dp,
                 )
                 MftlrsStatefulContent(
-                    stateful = if (isListShown) stateful else null,
+                    stateful = stateful,
                     modifier = Modifier.weight(1f, fill = false),
                     isEmpty = { it.isEmpty() },
+                    isDeferred = !isListShown,
                 ) {
                     LazyColumn(state = listState) {
                         items(entries.orEmpty()) { entry ->

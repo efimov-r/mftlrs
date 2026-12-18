@@ -164,7 +164,7 @@ private fun FilePropertiesContent(
                         FilePropertiesSectionType.AUDIO -> FilePropertiesAudioSection(currentFile)
                         FilePropertiesSectionType.VIDEO -> FilePropertiesVideoSection(currentFile)
                         FilePropertiesSectionType.APK -> FilePropertiesApkSection(currentFile, openPage)
-                        FilePropertiesSectionType.FORMAT -> FileInfoSection(file, format!!)
+                        FilePropertiesSectionType.FORMAT -> FileInfoSection(currentFile, format!!)
                         FilePropertiesSectionType.PERMISSION -> FilePropertiesPermissionSection(currentFile, openPage)
                         FilePropertiesSectionType.CHECKSUM -> FilePropertiesChecksumSection(checksumViewModel, size)
                     }

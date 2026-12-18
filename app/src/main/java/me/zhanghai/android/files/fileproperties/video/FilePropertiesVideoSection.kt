@@ -8,6 +8,7 @@ package me.zhanghai.android.files.fileproperties.video
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.format
@@ -25,7 +26,7 @@ import me.zhanghai.android.files.fileproperties.contentVersion
 import me.zhanghai.android.files.fileproperties.filePropertyParts
 import me.zhanghai.android.files.fileproperties.frameRateText
 import me.zhanghai.android.files.fileproperties.languagesText
-import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import me.zhanghai.android.files.util.isMediaMetadataRetrieverCompatible
 
 fun isVideoSectionAvailable(file: FileItem): Boolean = file.mimeType.isVideo && file.path.isMediaMetadataRetrieverCompatible
@@ -34,7 +35,7 @@ fun isVideoSectionAvailable(file: FileItem): Boolean = file.mimeType.isVideo && 
 // кадров (у замедленной — и частота съёмки), HDR, битрейт; ниже — звуковые дорожки и субтитры, если есть
 @Composable
 internal fun FilePropertiesVideoSection(file: FileItem) {
-    val stateful = rememberFilePropertiesLoad("video", file.contentVersion) { readVideoInfo(file.path) }
+    val stateful = rememberMftlrsLoad("video", file.contentVersion) { runInterruptible { readVideoInfo(file.path) } }
 
     FilePropertiesStatefulItems(stateful) { videoInfo ->
         videoInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }

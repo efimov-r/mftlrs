@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isApk
@@ -18,7 +19,7 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.contentVersion
 import me.zhanghai.android.files.fileproperties.filePropertyParts
-import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.util.isGetPackageArchiveInfoCompatible
 
@@ -29,7 +30,7 @@ fun isApkSectionAvailable(file: FileItem): Boolean = file.mimeType.isApk && file
 // «Сборка» — только у отладочной или тестовой
 @Composable
 internal fun FilePropertiesApkSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
-    val stateful = rememberFilePropertiesLoad("apk", file.contentVersion) { readApkInfo(file.path) }
+    val stateful = rememberMftlrsLoad("apk", file.contentVersion) { runInterruptible { readApkInfo(file.path) } }
 
     FilePropertiesStatefulItems(stateful) { apkInfo ->
         val packageInfo = apkInfo.packageInfo

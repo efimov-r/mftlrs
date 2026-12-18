@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
@@ -27,8 +28,8 @@ import me.zhanghai.android.files.fileproperties.equipment
 import me.zhanghai.android.files.fileproperties.filePropertyParts
 import me.zhanghai.android.files.fileproperties.flashFired
 import me.zhanghai.android.files.fileproperties.megapixels
-import me.zhanghai.android.files.fileproperties.rememberFilePropertiesLoad
 import me.zhanghai.android.files.fileproperties.shutterSpeed
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import java.text.NumberFormat
 
 fun isImageSectionAvailable(file: FileItem): Boolean = file.mimeType.isImage
@@ -38,7 +39,9 @@ fun isImageSectionAvailable(file: FileItem): Boolean = file.mimeType.isImage
 // каналы; у SVG — название, описание и viewBox; затем EXIF
 @Composable
 internal fun FilePropertiesImageSection(file: FileItem) {
-    val stateful = rememberFilePropertiesLoad("image", file.contentVersion) { readImageInfo(file.path, file.mimeType) }
+    val stateful = rememberMftlrsLoad("image", file.contentVersion) {
+        runInterruptible { readImageInfo(file.path, file.mimeType) }
+    }
 
     FilePropertiesStatefulItems(stateful) { imageInfo ->
         FilePropertyItem(

@@ -7,24 +7,10 @@ package me.zhanghai.android.files.fileproperties.info
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.asFileSize
@@ -34,32 +20,21 @@ import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyAction
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
+import me.zhanghai.android.files.fileproperties.contentVersion
 import me.zhanghai.android.files.fileproperties.languageName
-import me.zhanghai.android.files.log.Logger
-import me.zhanghai.android.files.log.toLogString
-import me.zhanghai.android.files.util.Failure
-import me.zhanghai.android.files.util.Loading
-import me.zhanghai.android.files.util.Stateful
-import me.zhanghai.android.files.util.Success
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLoad
 import me.zhanghai.android.files.util.createViewLocation
 import me.zhanghai.android.files.util.startActivitySafe
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private val log = Logger("Properties")
-
 // Раздел формата: чтение — при раскрытии, в фоне; свернули до конца чтения — оно отменяется (у архива и текста читается
-// весь файл), прочитанное хранится до закрытия «Свойств»
+// весь файл), прочитанное хранится до закрытия «Свойств»; файл изменился — читается заново
 @Composable
 internal fun FileInfoSection(file: FileItem, format: FileInfoFormat) {
-    val viewModel = viewModel(key = "fileInfo:${format.name}") { FileInfoViewModel(file, format.reader) }
-    val stateful by viewModel.state.collectAsState()
+    val stateful = rememberMftlrsLoad("fileInfo:${format.name}", file.contentVersion) { format.reader.read(file) }
 
-    DisposableEffect(viewModel) {
-        viewModel.load()
-        onDispose { viewModel.cancel() }
-    }
     FilePropertiesStatefulItems(stateful) { fields ->
         fields.forEach { InfoFieldItem(it, file) }
     }
@@ -119,35 +94,5 @@ internal fun InfoText.resolve(): String {
             }
             parts.map { it.resolve() }.joinToString(separator)
         }
-    }
-}
-
-// Прочитанное — до закрытия «Свойств»; чтение отменяется, если раздел свернули раньше
-internal class FileInfoViewModel(private val file: FileItem, private val reader: FileInfoReader) : ViewModel() {
-    private val _state = MutableStateFlow<Stateful<List<InfoField>>?>(null)
-    val state: StateFlow<Stateful<List<InfoField>>?> = _state.asStateFlow()
-
-    private var job: Job? = null
-
-    fun load() {
-        if (_state.value is Success || job?.isActive == true) return
-        _state.value = Loading(null)
-        job = viewModelScope.launch {
-            _state.value = try {
-                Success(withContext(Dispatchers.IO) { reader.read(file) })
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log.d(e) { "${reader.javaClass.simpleName}: не прочитан ${file.path.toLogString()}" }
-                Failure(null, e)
-            }
-        }
-    }
-
-    fun cancel() {
-        if (job?.isActive != true) return
-        job?.cancel()
-        job = null
-        _state.value = null
     }
 }
