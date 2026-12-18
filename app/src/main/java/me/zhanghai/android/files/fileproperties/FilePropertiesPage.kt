@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties
 
+import android.os.SystemClock
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,12 +18,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java8.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
@@ -32,9 +35,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
@@ -59,6 +64,8 @@ import me.zhanghai.android.files.fileproperties.permission.FilePropertiesPermiss
 import me.zhanghai.android.files.fileproperties.permission.isPermissionSectionAvailable
 import me.zhanghai.android.files.fileproperties.video.FilePropertiesVideoSection
 import me.zhanghai.android.files.fileproperties.video.isVideoSectionAvailable
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
@@ -66,17 +73,27 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
+import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
+import me.zhanghai.android.files.util.showToast
+
+private val log = Logger("Properties")
 
 // Шире обычного диалога: пути и контрольные суммы длинные
 private val FILE_PROPERTIES_DIALOG_WIDTH = 720.dp
 
 // «Свойства» в меню файла и крошки: общие поля, под ними разделы по типу файла, права и контрольные суммы — свёрнуты,
 // пока их не раскрыли. Узкое окно — панель снизу на весь экран (FULL); широкое — диалог по содержимому, не выше места
-// (BOUNDED). «Перейти» у ссылки — окно закрывается, переход — на главном экране
+// (BOUNDED). «Перейти» у ссылки — окно закрывается, переход — на главном экране. Окно открывается сразу: file — строка
+// файла, если она уже есть (меню файла, крошка из списка родителя), иначе null — файл читается, пока окно открыто.
+// isFileFresh — строка из только что показанного списка, не перечитывать; иначе (крошка) — тихо перечитать
 @Parcelize
-internal data class FilePropertiesPage(val file: FileItem) : MftlrsPage {
+internal data class FilePropertiesPage(
+    val path: @WriteWith<ParcelableParceler> Path,
+    val file: FileItem?,
+    val isFileFresh: Boolean,
+) : MftlrsPage {
     override fun height(isWide: Boolean): MftlrsPageHeight =
         if (isWide) MftlrsPageHeight.BOUNDED else MftlrsPageHeight.FULL
 
@@ -84,13 +101,15 @@ internal data class FilePropertiesPage(val file: FileItem) : MftlrsPage {
         get() = FILE_PROPERTIES_DIALOG_WIDTH
 
     @Composable
-    override fun title(): String = stringResource(R.string.file_properties_title_format, file.name)
+    override fun title(): String = stringResource(R.string.file_properties_title_format, path.name)
 
     @Composable
     override fun MftlrsPageScope.Content() {
         val screen = LocalFileListViewModel.current
         FilePropertiesContent(
+            path = path,
             file = file,
+            isFileFresh = isFileFresh,
             bottomPadding = contentPadding.calculateBottomPadding(),
             openPage = { open(it) },
             onNavigateToSymbolicLinkTarget = { linkFile ->
@@ -101,32 +120,40 @@ internal data class FilePropertiesPage(val file: FileItem) : MftlrsPage {
     }
 }
 
-// Набор разделов — по файлу при открытии; раскрытые и прокрутка — в хранилище записи (переживают переезд панель ↔
+// Набор разделов — по прочитанному файлу; раскрытые и прокрутка — в хранилище записи (переживают переезд панель ↔
 // диалог). ViewModel разделов — тоже там: раз загруженное при сворачивании остаётся. Данные разделов и суммы
 // перечитываются, когда меняется версия файла (contentVersion); счёт сумм начинается при раскрытии их раздела и
-// отменяется при сворачивании. bottomPadding — место под панелью навигации, куда уходит прокрутка. openPage —
-// страница поверх (права, цель ссылки, разрешения APK); вернулись с неё — файл перечитывается: страница могла его
-// изменить
+// отменяется при сворачивании. Файла ещё нет — имя и место из пути, значения заготовками, разделов нет; не прочитался —
+// ошибка текстом на месте значений; ошибка перечитывания при файле на экране — тостом. bottomPadding — место под
+// панелью навигации, куда уходит прокрутка. openPage — страница поверх (права, цель ссылки, разрешения APK); вернулись
+// с неё — файл перечитывается: страница могла его изменить
 @Composable
 private fun FilePropertiesContent(
-    file: FileItem,
+    path: Path,
+    file: FileItem?,
+    isFileFresh: Boolean,
     bottomPadding: Dp,
     openPage: (MftlrsPage) -> Unit,
     onNavigateToSymbolicLinkTarget: (FileItem) -> Unit,
 ) {
-    val fileViewModel = viewModel { FilePropertiesFileViewModel(file) }
+    val fileViewModel = viewModel { FilePropertiesFileViewModel(path, file, isFileFresh) }
     val stateful by fileViewModel.state.collectAsState()
-    val format = remember(file) { fileInfoFormat(file) }
-    val sections = remember(file) { filePropertiesSections(file, format) }
-    val checksumViewModel = viewModel { FilePropertiesChecksumViewModel(file.path) }
+    val checksumViewModel = viewModel { FilePropertiesChecksumViewModel(path) }
     val scrollState = rememberMftlrsPageObject("scroll") { ScrollState(0) }
     var expandedSections by rememberMftlrsPageState("expandedSections") { emptySet<FilePropertiesSectionType>() }
     var isShown by rememberMftlrsPageState("isShown") { false }
+    val context = LocalContext.current
 
-    // Страница уходит из композиции, пока поверх другая; первое появление — файл уже свежий
+    // Страница уходит из композиции, пока поверх другая; первое появление — файл перечитывает сама ViewModel, если надо
     LaunchedEffect(Unit) {
         if (isShown) fileViewModel.reload()
         isShown = true
+    }
+    LaunchedEffect(stateful) {
+        val currentStateful = stateful
+        if (currentStateful is Failure && currentStateful.value != null) {
+            context.showToast(currentStateful.throwable.toString())
+        }
     }
 
     Column(
@@ -135,7 +162,19 @@ private fun FilePropertiesContent(
             .verticalScroll(scrollState)
             .padding(top = 8.dp, bottom = 8.dp + bottomPadding),
     ) {
-        FilePropertiesStatefulItems(stateful) { currentFile ->
+        val currentFile = stateful.value
+        if (currentFile != null) FilePropertiesThumbnail(currentFile)
+        // Один вызов и без файла, и с ним: заготовки общих полей не появляются заново, когда файл пришёл
+        FilePropertiesBasicItems(
+            path = path,
+            file = currentFile,
+            error = (stateful as? Failure)?.throwable,
+            openPage = openPage,
+            onNavigateToSymbolicLinkTarget = onNavigateToSymbolicLinkTarget,
+        )
+        if (currentFile != null) {
+            val format = remember(currentFile) { fileInfoFormat(currentFile) }
+            val sections = remember(currentFile, format) { filePropertiesSections(currentFile, format) }
             val isChecksumExpanded = FilePropertiesSectionType.CHECKSUM in expandedSections
             val size = currentFile.attributes.size()
             val fileVersion = currentFile.contentVersion
@@ -148,8 +187,6 @@ private fun FilePropertiesContent(
                 }
             }
 
-            FilePropertiesThumbnail(currentFile)
-            FilePropertiesBasicItems(currentFile, openPage, onNavigateToSymbolicLinkTarget)
             sections.forEach { section ->
                 val titleRes = if (section == FilePropertiesSectionType.FORMAT) format!!.titleRes else section.titleRes
                 FilePropertiesSection(
@@ -199,27 +236,37 @@ private fun filePropertiesSections(file: FileItem, format: FileInfoFormat?): Lis
     }
 
 // Файл «Свойств»: пока запись в стеке, следит за ним (одно слежение на страницу) и перечитывает при изменении;
-// reload() — вернулись со страницы поверх. Новое изменение прерывает недочитанное. Был FilePropertiesFileViewModel
-// с FileLiveData из upstream (Hai Zhang, 2019)
-private class FilePropertiesFileViewModel(file: FileItem) : ViewModel() {
-    private val _state = MutableStateFlow<Stateful<FileItem>>(Success(file))
+// reload() — вернулись со страницы поверх. Строки файла нет или она не свежая (isFileFresh) — читается сразу. Новое
+// изменение прерывает недочитанное. Ошибка чтения: файл на экране уже прочитан (или свежий) — остаётся, ошибка —
+// тостом; строка из кэша ещё не подтверждена (крошка удалённой папки) — уходит, ошибка — текстом в окне. Был
+// FilePropertiesFileViewModel с FileLiveData из upstream (Hai Zhang, 2019)
+private class FilePropertiesFileViewModel(path: Path, file: FileItem?, isFileFresh: Boolean) : ViewModel() {
+    private val _state = MutableStateFlow<Stateful<FileItem>>(if (file != null) Success(file) else Loading(null))
     val state: StateFlow<Stateful<FileItem>> = _state.asStateFlow()
 
     private val reloads = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private var isFileConfirmed = file != null && isFileFresh
 
     init {
         viewModelScope.launch {
-            merge(file.path.observeChanges(), reloads).collectLatest {
-                val oldFile = _state.value.value
-                _state.value = Loading(oldFile)
-                _state.value = try {
-                    Success(runInterruptible(Dispatchers.IO) { file.path.loadFileItem() })
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Failure(oldFile, e)
+            merge(path.observeChanges(), reloads)
+                .onStart { if (file == null || !isFileFresh) emit(Unit) }
+                .collectLatest {
+                    val oldFile = _state.value.value
+                    _state.value = Loading(oldFile)
+                    val startMillis = SystemClock.uptimeMillis()
+                    _state.value = try {
+                        val loadedFile = runInterruptible(Dispatchers.IO) { path.loadFileItem() }
+                        log.d { "Файл прочитан за ${SystemClock.uptimeMillis() - startMillis} мс" }
+                        isFileConfirmed = true
+                        Success(loadedFile)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log.w(e) { "Файл не прочитан: ${path.toLogString()}" }
+                        Failure(if (isFileConfirmed) oldFile else null, e)
+                    }
                 }
-            }
         }
     }
 

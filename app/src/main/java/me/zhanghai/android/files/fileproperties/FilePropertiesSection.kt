@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.ui.compose.MftlrsCopyButton
@@ -35,6 +36,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsExpandableContent
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationArrow
 import me.zhanghai.android.files.ui.compose.MftlrsSectionHeader
+import me.zhanghai.android.files.ui.compose.MftlrsSkeletonText
 import me.zhanghai.android.files.ui.compose.MftlrsStatefulContent
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
@@ -47,6 +49,9 @@ import me.zhanghai.android.files.util.showToast
 
 // Кнопка-значок 48 dp у правого края: значок — на линии отступа окна
 private val ICON_BUTTON_INSET = 12.dp
+
+// Заготовка значения — как короткое значение («19 дек. 2026 г., 14:05»)
+private val DEFAULT_SKELETON_WIDTH = 152.dp
 
 // Раздел «Свойств» под общими полями: заголовок MftlrsSectionHeader, под ним содержимое — есть в композиции, только
 // пока раздел раскрыт (данные грузятся при первом раскрытии)
@@ -102,17 +107,20 @@ internal fun filePropertyParts(vararg parts: String?): String? =
 // supportingText, ниже — errorText цветом ошибки (предупреждение: «поверх не установится», «не совпадает»). Справа до
 // двух кнопок-значков: action, затем копирование copyText (null — кнопки нет). onClick — переход на страницу:
 // нажимается вся строка, справа стрелка; только у строк без кнопок, скрытых действий у строки нет. isMonospace — для
-// хешей: так легче сверять. maxLines — для длинного текста из файла (лицензия шрифта): дальше «…», целиком — копированием
+// хешей: так легче сверять. maxLines — для длинного текста из файла (лицензия шрифта): дальше «…», целиком — копированием.
+// text null — значение ещё грузится: на его месте заготовка ширины skeletonWidth (MftlrsSkeletonText), строка той же
+// высоты, что с одной строкой значения
 @Composable
 internal fun FilePropertyItem(
     label: String,
-    text: String,
+    text: String?,
     copyText: String? = null,
     supportingText: String? = null,
     errorText: String? = null,
     isMonospace: Boolean = false,
     maxLines: Int = Int.MAX_VALUE,
     action: FilePropertyAction? = null,
+    skeletonWidth: Dp = DEFAULT_SKELETON_WIDTH,
     onClick: (() -> Unit)? = null,
 ) {
     val hasButtons = copyText != null || action != null
@@ -138,16 +146,20 @@ internal fun FilePropertyItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
-            Text(
-                text = text,
-                style = if (isMonospace) {
-                    MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace)
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                },
-                overflow = TextOverflow.Ellipsis,
-                maxLines = maxLines,
-            )
+            if (text == null) {
+                MftlrsSkeletonText(skeletonWidth)
+            } else {
+                Text(
+                    text = text,
+                    style = if (isMonospace) {
+                        MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace)
+                    } else {
+                        MaterialTheme.typography.bodyLarge
+                    },
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = maxLines,
+                )
+            }
             supportingText?.let {
                 Text(
                     text = it,

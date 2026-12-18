@@ -12,6 +12,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import java8.nio.file.AccessMode
 import java8.nio.file.Path
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +36,7 @@ fun isPermissionSectionAvailable(file: FileItem): Boolean {
 
 // Раздел «Права» (была вкладка, FilePropertiesPermissionTabFragment) — по файлу общих полей; нажатие на строку —
 // страница изменения сбоку (по файлу, который сейчас в «Свойствах»). Под режимом — он же словами; последней строкой —
-// что может с файлом сам mftlrs (проверка в фоне, внизу — чтобы строки выше не сдвигались)
+// что может с файлом сам mftlrs (проверка в фоне)
 @Composable
 internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
     val attributes = file.attributes as? PosixFileAttributes ?: return
@@ -78,7 +79,8 @@ internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPa
     }
 }
 
-// «Доступ для mftlrs: чтение и запись» — как ответит система на попытку, с учётом root, если он включён
+// «Доступ для mftlrs: чтение и запись» — как ответит система на попытку, с учётом root, если он включён. Строка — сразу,
+// пока идёт проверка (на сервере — секунды), на месте значения заготовка
 @Composable
 private fun AccessItem(path: Path) {
     val access by produceState<FileAccess?>(null, path) {
@@ -86,19 +88,24 @@ private fun AccessItem(path: Path) {
             FileAccess(canRead = path.canAccess(AccessMode.READ), canWrite = path.canAccess(AccessMode.WRITE))
         }
     }
-    val currentAccess = access ?: return
     FilePropertyItem(
-        stringResource(R.string.file_properties_permission_access_format, stringResource(R.string.app_name)),
-        stringResource(
-            when {
-                currentAccess.canRead && currentAccess.canWrite -> R.string.file_properties_permission_access_read_write
-                currentAccess.canRead -> R.string.file_properties_permission_access_read_only
-                currentAccess.canWrite -> R.string.file_properties_permission_access_write_only
-                else -> R.string.file_properties_permission_access_none
-            }
-        ),
+        label = stringResource(R.string.file_properties_permission_access_format, stringResource(R.string.app_name)),
+        text = access?.let {
+            stringResource(
+                when {
+                    it.canRead && it.canWrite -> R.string.file_properties_permission_access_read_write
+                    it.canRead -> R.string.file_properties_permission_access_read_only
+                    it.canWrite -> R.string.file_properties_permission_access_write_only
+                    else -> R.string.file_properties_permission_access_none
+                }
+            )
+        },
+        skeletonWidth = ACCESS_SKELETON_WIDTH,
     )
 }
+
+// Как «Чтение и запись»
+private val ACCESS_SKELETON_WIDTH = 120.dp
 
 private class FileAccess(val canRead: Boolean, val canWrite: Boolean)
 

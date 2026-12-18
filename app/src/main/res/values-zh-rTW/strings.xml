@@ -396,6 +396,7 @@
     <string name="file_properties_basic_size">大小</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s（%2$s）</string>
     <string name="file_properties_basic_contents">內容</string>
+    <string name="file_properties_basic_contents_counting_format">%1$s（正在計算…）</string>
     <string name="file_properties_basic_type_by_contents_extension_format">依內容判斷，副檔名 .%1$s</string>
     <string name="file_properties_basic_type_by_contents_no_extension">依內容判斷，無副檔名</string>
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d（%3$s 百萬像素）</string>

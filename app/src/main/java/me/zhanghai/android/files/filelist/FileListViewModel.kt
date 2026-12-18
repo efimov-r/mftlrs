@@ -64,7 +64,6 @@ import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.isSymbolicLinkTargetAccessDenied
 import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.listablePath
-import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filejob.FileJobService
@@ -1852,21 +1851,23 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     override fun showPropertiesDialog(file: FileItem) {
-        windowStack.reset(FilePropertiesPage(file))
+        windowStack.reset(FilePropertiesPage(file.path, file, isFileFresh = true))
     }
 
-    // Properties of a breadcrumb: its directory isn't in the list, so it is loaded first (on SFTP
-    // and SMB — a request to the server).
+    // «Свойства» крошки — окно сразу: строка папки есть в списке её родителя (открытая папка или кэш крошек) — с ней,
+    // окно перечитает её тихо; нет — окно по пути, папка читается в нём (на сервере — запрос, секунды)
     fun showPropertiesDialog(path: Path) {
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) { runCatching { path.loadFileItem() } }.fold(
-                onSuccess = { showPropertiesDialog(it) },
-                onFailure = {
-                    log.w(it) { "Свойства не открыть: ${path.toLogString()}" }
-                    sendEvent(FileListEvent.ShowError(it.toString()))
-                },
-            )
-        }
+        val file = cachedFileItem(path)
+        log.d { "Свойства крошки: ${if (file != null) "строка из кэша" else "по пути"}" }
+        windowStack.reset(FilePropertiesPage(path, file, isFileFresh = false))
+    }
+
+    private fun cachedFileItem(path: Path): FileItem? {
+        val parent = path.parent ?: return null
+        val fileList = _fileList.value
+        val files = fileList.stateful.value?.takeIf { fileList.directory == parent && !fileList.isSearch }
+            ?: folderCache.get(parent)
+        return files?.find { it.path == path }
     }
 
     // Results of the pages in windowStack. The question pages close the window themselves; the

@@ -396,6 +396,7 @@
     <string name="file_properties_basic_size">크기</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">내부</string>
+    <string name="file_properties_basic_contents_counting_format">%1$s (계산 중…)</string>
     <string name="file_properties_basic_type_by_contents_extension_format">내용으로 판별, 확장자 .%1$s</string>
     <string name="file_properties_basic_type_by_contents_no_extension">내용으로 판별, 확장자 없음</string>
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s MP)</string>

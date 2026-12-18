@@ -422,6 +422,7 @@
     <string name="file_properties_basic_size">Μέγεθος</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Περιεχόμενα</string>
+    <string name="file_properties_basic_contents_counting_format">%1$s (καταμέτρηση…)</string>
     <string name="file_properties_basic_type_by_contents_extension_format">Εντοπίστηκε από το περιεχόμενο, επέκταση .%1$s</string>
     <string name="file_properties_basic_type_by_contents_no_extension">Εντοπίστηκε από το περιεχόμενο, χωρίς επέκταση</string>
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s MP)</string>

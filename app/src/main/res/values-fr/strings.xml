@@ -449,6 +449,7 @@
     <string name="file_properties_basic_size">Taille</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Contenus</string>
+    <string name="file_properties_basic_contents_counting_format">%1$s (calcul…)</string>
     <string name="file_properties_basic_type_by_contents_extension_format">Détecté d’après le contenu, extension .%1$s</string>
     <string name="file_properties_basic_type_by_contents_no_extension">Détecté d’après le contenu, sans extension</string>
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s Mpx)</string>

@@ -5,24 +5,15 @@
 
 package me.zhanghai.android.files.filelist.ui
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,23 +23,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.FileViewType
+import me.zhanghai.android.files.ui.compose.SKELETON_BAR_CORNER
+import me.zhanghai.android.files.ui.compose.SKELETON_SHIMMER_BAND_FRACTION
+import me.zhanghai.android.files.ui.compose.rememberSkeletonFade
+import me.zhanghai.android.files.ui.compose.rememberSkeletonPaint
+import me.zhanghai.android.files.ui.compose.rememberSkeletonShimmerPhase
+import me.zhanghai.android.files.ui.compose.skeletonShimmerCenter
 
-// Проявление медленное в начале (квадрат времени: к 100 мс — 11 %, к 200 — 44 %): быстрая папка сменит заготовки
-// списком раньше, чем их станет видно (владелец, 2026-12-17)
-private const val FADE_IN_MILLIS = 300
-
-// Перелив: блик проходит от начала строк к концу за период; полуширина блика — доля ширины
-private const val SHIMMER_PERIOD_NANOS = 1_500_000_000L
-private const val SHIMMER_BAND_FRACTION = 0.35f
-
-// Плотность заготовок — цвет текста темы с прозрачностью, близко к «массе» того, что встанет на их место: пиксели
-// букв и значков, размазанные по полосе, темнят фон примерно так же (замер по снимкам Infinix, 2026-12-17: имя —
-// 0,28 в светлой и 0,32 в тёмной, подпись — 0,22 и 0,24, значок — 0,19–0,26 и 0,24–0,42), чуть легче — заготовка не
-// тяжелее строки. В тёмной теме текст на фоне весит больше. Блик светлее заготовок в обеих темах
-private class SkeletonAlphas(val name: Float, val description: Float, val icon: Float, val highlight: Float)
-
-private val LIGHT_ALPHAS = SkeletonAlphas(name = 0.24f, description = 0.19f, icon = 0.2f, highlight = 0.5f)
-private val DARK_ALPHAS = SkeletonAlphas(name = 0.27f, description = 0.2f, icon = 0.24f, highlight = 1.5f)
+// Вид (плотность, перелив, проявление) — общий у всех заготовок, ui/compose/MftlrsSkeleton.kt
 
 // Ширина полос — в dp, как у обычных имён и подписей (не доля строки: в широком окне имена не длиннее), постоянным
 // узором — похоже на список, а не на таблицу; не шире места под текст
@@ -80,7 +62,6 @@ private val GRID_ICON_CENTER_X = 28.dp
 private val GRID_NAME_SIDE = 52.dp // слева значок, справа место под него: имя по центру
 private val GRID_NAME_HEIGHT = 8.5.dp
 private val GRID_BOTTOM = 8.dp
-private val BAR_CORNER = 3.dp
 private val ICON_CORNER = 3.dp
 private val GLYPH_CORNER = 4.dp
 private val OUTLINE_WIDTH = 1.dp
@@ -92,8 +73,8 @@ private enum class SkeletonKind { ICON, NAME, DESCRIPTION, OUTLINE }
  * сколько помещается по высоте; в сетке — плитки той же сетки. Размеры, места и плотность — как у настоящих строк и
  * плиток: переход к списку почти незаметен (владелец, 2026-12-17). Перелив — один блик на все, по часам кадров: у
  * соседа свайпа и у той же папки после перехода он идёт одной волной; рамка плитки — без перелива, как настоящая. Всё —
- * одной отрисовкой, кадр перелива только перерисовывает. [isFadeIn] — проявиться медленно ([FADE_IN_MILLIS]); заготовки
- * уже были на экране (сосед свайпа) — сразу целиком
+ * одной отрисовкой, кадр перелива только перерисовывает. [isFadeIn] — проявиться медленно; заготовки уже были на
+ * экране (сосед свайпа) — сразу целиком
  */
 @Composable
 internal fun FileListSkeleton(
@@ -102,21 +83,10 @@ internal fun FileListSkeleton(
     isFadeIn: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val fade = remember { Animatable(if (isFadeIn) 0f else 1f) }
-    LaunchedEffect(Unit) { fade.animateTo(1f, tween(FADE_IN_MILLIS, easing = { it * it })) }
-    val phase = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            withFrameNanos { phase.floatValue = (it % SHIMMER_PERIOD_NANOS).toFloat() / SHIMMER_PERIOD_NANOS }
-        }
-    }
-    val colors = MaterialTheme.colorScheme
-    val alphas = if (colors.surface.luminance() < 0.5f) DARK_ALPHAS else LIGHT_ALPHAS
-    // Цвета блика — относительно самой плотной точки: прозрачность каждой заготовки умножает их при отрисовке
-    val peak = maxOf(1f, alphas.highlight)
-    val baseColor = colors.onSurface.copy(alpha = 1f / peak)
-    val highlightColor = colors.onSurface.copy(alpha = alphas.highlight / peak)
-    val outlineColor = colors.outlineVariant
+    val fade = rememberSkeletonFade(isFadeIn)
+    val phase = rememberSkeletonShimmerPhase()
+    val paint = rememberSkeletonPaint()
+    val alphas = paint.alphas
     val description = stringResource(R.string.loading)
     Spacer(
         modifier = modifier
@@ -128,28 +98,23 @@ internal fun FileListSkeleton(
                     FileViewType.LIST -> listShapes(size)
                     FileViewType.GRID -> gridShapes(size, columnCount)
                 }.map { if (isRtl) it.mirrored(size.width) else it }
-                val band = size.width * SHIMMER_BAND_FRACTION
+                val band = size.width * SKELETON_SHIMMER_BAND_FRACTION
                 val outline = Stroke(width = OUTLINE_WIDTH.toPx())
                 onDrawBehind {
-                    val travel = -band + (size.width + 2 * band) * phase.floatValue
-                    val center = if (isRtl) size.width - travel else travel
-                    val brush = Brush.horizontalGradient(
-                        colors = listOf(baseColor, highlightColor, baseColor),
-                        startX = center - band,
-                        endX = center + band,
-                    )
+                    val center = skeletonShimmerCenter(phase.floatValue, size.width, band, layoutDirection)
+                    val brush = paint.brush(center, band)
                     for (shape in shapes) {
                         val corner = CornerRadius(shape.corner)
                         if (shape.kind == SkeletonKind.OUTLINE) {
-                            drawRoundRect(outlineColor, shape.rect.topLeft, shape.rect.size, corner, outline)
+                            drawRoundRect(paint.outlineColor, shape.rect.topLeft, shape.rect.size, corner, outline)
                             continue
                         }
                         val alpha = when (shape.kind) {
                             SkeletonKind.NAME -> alphas.name
                             SkeletonKind.DESCRIPTION -> alphas.description
                             else -> alphas.icon
-                        } * peak
-                        drawRoundRect(brush, shape.rect.topLeft, shape.rect.size, corner, alpha = alpha)
+                        }
+                        drawRoundRect(brush, shape.rect.topLeft, shape.rect.size, corner, alpha = paint.alpha(alpha))
                     }
                 }
             },
@@ -178,7 +143,11 @@ private fun Density.centered(
 
 // Полоса текста от left
 private fun Density.bar(kind: SkeletonKind, left: Float, centerY: Float, width: Float, height: Float): SkeletonShape =
-    SkeletonShape(kind, Rect(left, centerY - height / 2, left + width, centerY + height / 2), BAR_CORNER.toPx())
+    SkeletonShape(
+        kind,
+        Rect(left, centerY - height / 2, left + width, centerY + height / 2),
+        SKELETON_BAR_CORNER.toPx(),
+    )
 
 // Строки списка: значок, имя, подпись
 private fun Density.listShapes(size: Size): List<SkeletonShape> {
@@ -238,7 +207,8 @@ private fun Density.gridShapes(size: Size, columnCount: Int): List<SkeletonShape
             )
             val nameWidth = GRID_NAME_WIDTHS[index % GRID_NAME_WIDTHS.size].dp.toPx().coerceAtMost(nameSpace)
             shapes += centered(
-                SkeletonKind.NAME, left + tileWidth / 2, rowCenterY, nameWidth, GRID_NAME_HEIGHT.toPx(), BAR_CORNER,
+                SkeletonKind.NAME, left + tileWidth / 2, rowCenterY, nameWidth, GRID_NAME_HEIGHT.toPx(),
+                SKELETON_BAR_CORNER,
             )
             index++
         }
