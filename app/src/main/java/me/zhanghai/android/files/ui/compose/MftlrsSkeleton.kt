@@ -134,13 +134,17 @@ internal fun rememberSkeletonFade(isFadeIn: Boolean): Animatable<Float, Animatio
 /**
  * Заготовка значения в строке текста, пока оно грузится: полоса ширины [width] от начала строки, высотой и на месте
  * букв стиля [style]; высота — строка этого стиля, как у одной строки текста: пришло значение — строка не меняет высоты.
- * Блик идёт по всей ширине места — у заготовок одной ширины (строки окна) одна волна. Для TalkBack — «Загрузка»
+ * Блик идёт по всей ширине места — у заготовок одной ширины (строки окна) одна волна. [isSecondary] — на месте подписи
+ * (цвет `onSurfaceVariant`): полоса бледнее, как подпись в заготовках списка. Для TalkBack — [description]: по умолчанию
+ * «Загрузка», null — заготовку не читать (вторая строка того же значения)
  */
 @Composable
 fun MftlrsSkeletonText(
     width: Dp,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
+    isSecondary: Boolean = false,
+    description: String? = stringResource(R.string.loading),
 ) {
     val fade = rememberSkeletonFade(isFadeIn = true)
     val phase = rememberSkeletonShimmerPhase()
@@ -148,12 +152,11 @@ fun MftlrsSkeletonText(
     val density = LocalDensity.current
     val lineHeight = with(density) { style.lineHeight.toDp() }
     val barHeight = with(density) { (style.fontSize * BAR_HEIGHT_PER_FONT_SIZE).toDp() }
-    val description = stringResource(R.string.loading)
     Spacer(
         modifier = modifier
             .fillMaxWidth()
             .height(lineHeight)
-            .semantics { contentDescription = description }
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .graphicsLayer { alpha = fade.value }
             .drawWithCache {
                 val band = size.width * SKELETON_SHIMMER_BAND_FRACTION
@@ -161,7 +164,7 @@ fun MftlrsSkeletonText(
                 val left = if (layoutDirection == LayoutDirection.Rtl) size.width - barSize.width else 0f
                 val topLeft = Offset(left, size.height * BAR_CENTER_PER_LINE_HEIGHT - barSize.height / 2)
                 val corner = CornerRadius(SKELETON_BAR_CORNER.toPx())
-                val alpha = paint.alpha(paint.alphas.name)
+                val alpha = paint.alpha(if (isSecondary) paint.alphas.description else paint.alphas.name)
                 onDrawBehind {
                     val center = skeletonShimmerCenter(phase.floatValue, size.width, band, layoutDirection)
                     drawRoundRect(paint.brush(center, band), topLeft, barSize, corner, alpha = alpha)

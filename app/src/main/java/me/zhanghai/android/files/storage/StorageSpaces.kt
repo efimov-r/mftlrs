@@ -99,7 +99,8 @@ internal fun StorageSpace.formatFree(context: Context): String =
 // Место на странице хранилища: при открытии — обычным путём (у сервера — через открытое соединение, новую проверку не
 // запускает), по ↻ у локального — заново; проверка соединения кладёт сюда своё место. Хранилище берётся по id при
 // каждом запросе — его могли поправить. Уход со страницы отменяет запрос: начатый вызов библиотеки дорабатывает в фоне,
-// ответ отбрасывается
+// ответ отбрасывается. Не вышло (ошибка или таймаут) — время начала запроса: у сервера, который с тех пор не отвечал,
+// вторая строка блока — «Не удалось соединиться» (владелец, 2026-12-19: блок не сжимается, когда место не пришло)
 internal class StorageSpaceViewModel(private val storageId: Long) : ViewModel() {
     private val _state = MutableStateFlow(StorageSpaceState())
     val state: StateFlow<StorageSpaceState> = _state.asStateFlow()
@@ -116,12 +117,16 @@ internal class StorageSpaceViewModel(private val storageId: Long) : ViewModel() 
         job?.cancel()
         _state.update { it.copy(isLoading = true) }
         job = viewModelScope.launch {
+            val startMillis = System.currentTimeMillis()
             // Сетевой вызов библиотеки (соединение с недоступным сервером) прерыванию не поддаётся, а withContext ждёт его
             // до конца — таймаут сработал бы, лишь когда соединение сдастся само (минута и больше). Поэтому вызов — вне
             // этой корутины, ждём только его ответа: таймаут и уход со страницы его бросают, он дорабатывает в фоне
             val request = CoroutineScope(Dispatchers.IO).async { readStorageSpace(storage) }
-            val space = try {
-                withTimeoutOrNull(SPACE_TIMEOUT_MILLIS) { request.await() }
+            // null — не вышло; ответ с пустым местом — хранилище его не сообщает
+            val answer = try {
+                withTimeoutOrNull(SPACE_TIMEOUT_MILLIS) { SpaceAnswer(request.await()) }.also {
+                    if (it == null) log.w { "Место ${storage.description} не пришло за $SPACE_TIMEOUT_MILLIS мс" }
+                }
             } catch (e: CancellationException) {
                 request.cancel()
                 throw e
@@ -129,8 +134,13 @@ internal class StorageSpaceViewModel(private val storageId: Long) : ViewModel() 
                 log.w(e) { "Не удалось узнать место ${storage.description}" }
                 null
             }
+            val space = answer?.space
             if (space == null) request.cancel()
-            _state.update { StorageSpaceState(space ?: it.space, isLoading = false) }
+            _state.update {
+                StorageSpaceState(
+                    space ?: it.space, isLoading = false, failedRequestMillis = startMillis.takeIf { answer == null },
+                )
+            }
         }
     }
 
@@ -141,4 +151,12 @@ internal class StorageSpaceViewModel(private val storageId: Long) : ViewModel() 
     }
 }
 
-internal data class StorageSpaceState(val space: StorageSpace? = null, val isLoading: Boolean = false)
+private class SpaceAnswer(val space: StorageSpace?)
+
+// failedRequestMillis — запрос места не вышел (ошибка или таймаут): время его начала, по часам системы; ответ сервера
+// позже этого — сервер с тех пор отвечал
+internal data class StorageSpaceState(
+    val space: StorageSpace? = null,
+    val isLoading: Boolean = false,
+    val failedRequestMillis: Long? = null,
+)

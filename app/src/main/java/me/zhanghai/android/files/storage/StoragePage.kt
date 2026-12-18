@@ -77,6 +77,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
 import me.zhanghai.android.files.ui.compose.MftlrsRefreshButton
+import me.zhanghai.android.files.ui.compose.MftlrsSkeletonText
 import me.zhanghai.android.files.ui.compose.MftlrsSwitchRow
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.MftlrsTextRow
@@ -107,6 +108,10 @@ private val CONFIRM_TEXT_BOTTOM_PADDING = 8.dp // с отступом MftlrsChoi
 // Место и последний ответ: «2 мин. назад» обновляется само
 private const val MILLIS_PER_SECOND = 1000L
 private const val STATUS_TICK_MILLIS = 30_000L
+// Заготовки места и последнего ответа — чуть короче обычных строк (снимки Infinix, 2026-12-19): «93,33 ГБ свободно из
+// 115 ГБ» — 229 dp, «1,20 ТБ свободно из 4,00 ТБ» — 223, «Последний ответ только что · 120 мс» — 247
+private val SPACE_SKELETON_WIDTH = 208.dp
+private val STATUS_SKELETON_WIDTH = 224.dp
 // Подпись отпечатка в раскрытом ключе и сертификате — название алгоритма, не переводится
 private const val FINGERPRINT_LABEL = "SHA-256"
 
@@ -245,14 +250,19 @@ private class StoragePageState(
     val certificates: StorageCertificates? = null, // сертификат сервера FTPS; не FTPS — null
 )
 
-// Блок места и последнего ответа: первая строка — место (null — хранилище его не сообщает), вторая — состояние сервера
-// (null — не сервер или ещё не обращались); обеих нет — «Проверить соединение». error — неудачная проверка, она же
-// последнее, что известно о сервере: состояние «Не удалось соединиться …» цветом ошибки, под строками — причина
-// (владелец, 2026-12-06: без второго заголовка)
+// Блок места и последнего ответа: первая строка — место (null — хранилище его не сообщает или оно ещё грузится), вторая —
+// состояние сервера (null — не сервер или ещё не обращались); обеих нет — «Проверить соединение». Пока место грузится —
+// заготовки (владелец, 2026-12-19): вместо места, и у сервера, о котором ещё ничего не известно, вместо состояния —
+// запрос места запишет ответ сервера, блок сразу в две строки и не растёт. isFailed — состояние — неудача, цветом
+// ошибки. error — неудачная проверка, она же последнее, что известно о сервере: под строками — причина (владелец,
+// 2026-12-06: без второго заголовка); у неудачного запроса места причины нет — её даст ↻
 private class StorageStatus(
     val spaceText: String? = null,
+    val isSpaceLoading: Boolean = false,
     val statusText: String? = null,
+    val isStatusLoading: Boolean = false,
     val isChecking: Boolean = false,
+    val isFailed: Boolean = false,
     val error: ServerConnectionError? = null,
 )
 
@@ -265,21 +275,29 @@ private fun storageStatus(
     nowMillis: Long,
     context: Context,
 ): StorageStatus {
-    val spaceText = if (isStorageSpaceSupported(storage)) {
-        spaceState.space?.format(context) ?: stringResource(
-            if (spaceState.isLoading) R.string.storage_space_loading else R.string.storage_space_unknown
-        )
-    } else {
-        null
+    val space = spaceState.space
+    val isSpaceSupported = isStorageSpaceSupported(storage)
+    val isSpaceLoading = isSpaceSupported && space == null && spaceState.isLoading
+    val spaceText = when {
+        !isSpaceSupported || isSpaceLoading -> null
+        space != null -> space.format(context)
+        else -> stringResource(R.string.storage_space_unknown)
     }
     val locale = LocalConfiguration.current.locales[0]
-    // Ошибка — последнее, что известно, пока после неё сервер не ответил (в том числе на главном экране)
+    val isServer = serverAuthority(storage) != null
+    // Ошибка — последнее, что известно, пока после неё сервер не ответил (в том числе на главном экране). Запрос места не
+    // вышел и с его начала сервер не отвечал — та же неудача, без причины
     val error = connectionState.error?.takeIf { response == null || it.timeMillis >= response.timeMillis }
+    val failureMillis = when {
+        !isServer || connectionState.isConnecting -> null
+        error != null -> error.timeMillis
+        else -> spaceState.failedRequestMillis?.takeIf { response == null || response.timeMillis < it }
+    }
     val statusText = when {
-        serverAuthority(storage) == null -> null
+        !isServer -> null
         connectionState.isConnecting -> stringResource(R.string.storage_edit_server_connecting)
-        error != null ->
-            stringResource(R.string.storage_no_response, relativeTime(error.timeMillis, nowMillis, context))
+        failureMillis != null ->
+            stringResource(R.string.storage_no_response, relativeTime(failureMillis, nowMillis, context))
         response != null -> {
             val time = relativeTime(response.timeMillis, nowMillis, context)
             response.responseMillis?.let {
@@ -288,7 +306,15 @@ private fun storageStatus(
         }
         else -> null
     }
-    return StorageStatus(spaceText, statusText, connectionState.isConnecting, error)
+    return StorageStatus(
+        spaceText = spaceText,
+        isSpaceLoading = isSpaceLoading,
+        statusText = statusText,
+        isStatusLoading = isServer && isSpaceLoading && statusText == null,
+        isChecking = connectionState.isConnecting,
+        isFailed = failureMillis != null,
+        error = error,
+    )
 }
 
 // «только что» — меньше минуты; дальше — как у системы: «2 мин. назад», «3 ч. назад»
@@ -431,7 +457,7 @@ private fun StoragePageContent(
         FilePropertyItem(label = state.pathLabel, text = state.path)
     }
     // Место и последний ответ — под адресом (владелец, 2026-12-06); у хранилища без места и не сервера блока нет
-    if (state.hasConnectionSettings || status.spaceText != null) {
+    if (state.hasConnectionSettings || status.spaceText != null || status.isSpaceLoading) {
         StorageStatusItems(status, onRefresh, onCancelCheck)
     }
     state.hostKeys?.let { HostKeyItems(it, onTrustNewHostKey) }
@@ -606,18 +632,34 @@ private fun StorageStatusItems(status: StorageStatus, onRefresh: () -> Unit, onC
     ) {
         Column(modifier = Modifier.weight(1f).padding(vertical = MFTLRS_ROW_VERTICAL_PADDING)) {
             val colorScheme = MaterialTheme.colorScheme
-            val statusColor = if (status.error != null) colorScheme.error else colorScheme.onSurfaceVariant
+            val statusColor = if (status.isFailed) colorScheme.error else colorScheme.onSurfaceVariant
             when {
-                spaceText != null -> {
-                    Text(text = spaceText, style = MaterialTheme.typography.bodyLarge)
-                    statusText?.let {
-                        Text(text = it, color = statusColor, style = MaterialTheme.typography.bodyMedium)
+                // Заготовки и пришедшие строки — в одной ветке: строка не пересоздаётся, когда пришло место
+                spaceText != null || status.isSpaceLoading -> {
+                    if (spaceText != null) {
+                        Text(text = spaceText, style = MaterialTheme.typography.bodyLarge)
+                    } else {
+                        MftlrsSkeletonText(
+                            width = SPACE_SKELETON_WIDTH,
+                            description = stringResource(R.string.storage_space_loading),
+                        )
+                    }
+                    if (statusText != null) {
+                        Text(text = statusText, color = statusColor, style = MaterialTheme.typography.bodyMedium)
+                    } else if (status.isStatusLoading) {
+                        // Для TalkBack хватит первой: «Узнаём место…»
+                        MftlrsSkeletonText(
+                            width = STATUS_SKELETON_WIDTH,
+                            style = MaterialTheme.typography.bodyMedium,
+                            isSecondary = true,
+                            description = null,
+                        )
                     }
                 }
                 // Места нет (FTP) — состояние главной строкой
                 statusText != null -> Text(
                     text = statusText,
-                    color = if (status.error != null) colorScheme.error else Color.Unspecified,
+                    color = if (status.isFailed) colorScheme.error else Color.Unspecified,
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 else -> Text(

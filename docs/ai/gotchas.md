@@ -119,7 +119,7 @@
 - **Как правильно:** таймаут — обычный `IOException` с `SocketTimeoutException` в причине: `provider/common/noResponseError()` (так делают `AbstractFileByteChannel`, `WriteTimeoutOutputStream`, FTP — `cutOffOnTimeout`, WebDAV — `NoResponseInterceptor`). «Сервер не ответил» (`ServerConnectionProblem`) ищет его по цепочке причин. Сокетный таймаут библиотеки, всплывающий как есть, даст то же молчание
 
 ## `withTimeout` вокруг `runInterruptible` не срабатывает, пока сетевой вызов не сдастся сам
-- **Что случится:** обещанный таймаут не наступает: «Узнаём место…» висит минуту и больше, если сервер недоступен
+- **Что случится:** обещанный таймаут не наступает: заготовки места на странице хранилища (раньше — «Узнаём место…») висят минуту и больше, если сервер недоступен
 - **Причина:** отмена корутины прерывает поток, но сокет (sshj, smbj, OkHttp) прерыванию не поддаётся, а `runInterruptible` ждёт свой блок до конца
 - **Как правильно:** блокирующий сетевой вызов — в корутине вне дерева (`CoroutineScope(Dispatchers.IO).async { … }`), ждать `await()` под `withTimeoutOrNull`; не дождались — `cancel()`, вызов дорабатывает в фоне (`StorageSpaceViewModel.load`). Где таймаут не нужен, а отмена сразу сбрасывает состояние (`ServerConnectionViewModel.cancel`), хватает `runInterruptible`
 
