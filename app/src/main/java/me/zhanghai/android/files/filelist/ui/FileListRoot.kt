@@ -71,6 +71,7 @@ internal fun FileListRoot(
     onTitleChange: (String) -> Unit,
     onNavigationOpenChange: (Boolean) -> Unit,
     onOpenInNewTask: (Path) -> Unit,
+    openWait: FileListOpenWait, // файл открывается в другом окне — затемнение поверх всего (FileListOpenWaitLayer)
 ) {
     // Значки строк — общие на экран; другая плотность или конфигурация — заново: Painter помнит размер и тему
     val iconPainters = remember(LocalDensity.current, LocalConfiguration.current) { FileIconPainters() }
@@ -93,6 +94,7 @@ internal fun FileListRoot(
                 onNavigationOpenChange = onNavigationOpenChange,
                 onOpenInNewTask = onOpenInNewTask,
             )
+            FileListOpenWaitLayer(openWait) // последним: поверх экрана и окон-панелей, «Назад» — ему первому
         }
     }
 }

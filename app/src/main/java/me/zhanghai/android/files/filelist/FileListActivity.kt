@@ -9,6 +9,7 @@ package me.zhanghai.android.files.filelist
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
@@ -38,6 +39,7 @@ import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.filelist.data.PickOptions
+import me.zhanghai.android.files.filelist.ui.FileListOpenWait
 import me.zhanghai.android.files.filelist.ui.FileListRoot
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.filelist.ui.scrollPosition
@@ -92,6 +94,9 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
     private var isImeAnimating = false
     private var imeInsetAfterAnimation = 0
 
+    // Файл открывается в другом окне, а наше ещё впереди — затемнение с крутилкой; сигналы — из жизненного цикла окна
+    private val openWait = FileListOpenWait()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -110,6 +115,7 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
                     onTitleChange = { title = it },
                     onNavigationOpenChange = { setNavigationOpen(it) },
                     onOpenInNewTask = { startActivitySafe(createOpenInNewTaskIntent(it)) },
+                    openWait = openWait,
                 )
             }
         }
@@ -159,6 +165,25 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
         super.onResume()
 
         permissions.onResume()
+        openWait.onResume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+
+        openWait.onPause()
+    }
+
+    override fun onStop() {
+        super.onStop()
+
+        openWait.onStop()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+
+        if (hasFocus) openWait.onFocusGained() else openWait.onFocusLost(SystemClock.uptimeMillis())
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -187,9 +212,8 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
             is FileListEvent.OpenInNewTask ->
                 startActivitySafe(createOpenInNewTaskIntent(event.path))
             is FileListEvent.ViewFile ->
-                startActivitySafe(createViewFileIntent(event.file, event.withChooser, event.files))
-            is FileListEvent.InstallApk ->
-                startActivitySafe(event.uri.createInstallPackageIntent())
+                openInOtherWindow(createViewFileIntent(event.file, event.withChooser, event.files))
+            is FileListEvent.InstallApk -> openInOtherWindow(event.uri.createInstallPackageIntent())
             is FileListEvent.Share ->
                 startActivitySafe(createShareIntent(event.paths, event.mimeTypes))
             is FileListEvent.CopyPath -> copyPath(event.path)
@@ -201,6 +225,13 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
             FileListEvent.RequestAllFilesAccess -> permissions.requestAllFilesAccess()
             FileListEvent.FileJobStarted -> permissions.onFileJobStarted()
         }
+    }
+
+    // Файл открывается другим приложением, окном выбора, установщиком или своим просмотрщиком: пока наше окно впереди —
+    // затемнение с крутилкой (FileListOpenWait)
+    private fun openInOtherWindow(intent: Intent) {
+        openWait.start(SystemClock.uptimeMillis())
+        if (!startActivitySafe(intent)) openWait.onLaunchFailed()
     }
 
     // The bottom sheet of places; the persistent panel in a wide window is always shown.
