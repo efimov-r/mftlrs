@@ -861,7 +861,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Неверный пароль ключа</string>
     <string name="storage_add_lan_smb_server_add">Добавить вручную</string>
     <string name="storage_add_lan_smb_server_add_summary">Ввести адрес сервера самому</string>
-    <string name="storage_add_lan_smb_server_loading">Ищем SMB-серверы… Это может занять до минуты.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Поиск…</string>
     <string name="storage_add_lan_smb_server_empty">SMB-серверы не найдены. Поиск находит не всех: часть компьютеров с Windows и некоторые NAS на него не отвечают, хотя подключиться к ним можно. Добавьте сервер вручную по имени или IP-адресу.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Проверить сеть и искать снова</string>
     <string name="storage_add_lan_smb_server_network_wifi">Телефон подключён к Wi-Fi. Ищем серверы в этой сети — %1$s, адрес телефона %2$s. Сервер должен быть подключён к той же сети.</string>

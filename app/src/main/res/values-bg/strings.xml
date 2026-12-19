@@ -801,7 +801,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Неприемлива парола за скрит ключ</string>
     <string name="storage_add_lan_smb_server_add">Ръчно добавяне</string>
     <string name="storage_add_lan_smb_server_add_summary">Въведете адреса на сървъра сами</string>
-    <string name="storage_add_lan_smb_server_loading">Търсене на SMB сървъри… Може да отнеме до минута.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Търсене…</string>
     <string name="storage_add_lan_smb_server_empty">Не са открити SMB сървъри. Търсенето не открива всички: някои компютри с Windows и някои NAS устройства не отговарят на него, макар че можете да се свържете с тях. Добавете сървъра ръчно по име или IP адрес.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Проверете мрежата и потърсете отново</string>
     <string name="storage_add_lan_smb_server_network_wifi">Телефонът е свързан към Wi-Fi. Сървърите се търсят в тази мрежа — %1$s, адрес на телефона %2$s. Сървърът трябва да е свързан към същата мрежа.</string>

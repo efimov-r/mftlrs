@@ -829,7 +829,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Contraseña de la clave privada inválida</string>
     <string name="storage_add_lan_smb_server_add">Añadir manualmente</string>
     <string name="storage_add_lan_smb_server_add_summary">Ingresa tú mismo la dirección del servidor</string>
-    <string name="storage_add_lan_smb_server_loading">Buscando servidores SMB… Puede tardar hasta un minuto.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Buscando…</string>
     <string name="storage_add_lan_smb_server_empty">No se encontraron servidores SMB. La búsqueda no encuentra todos: algunos equipos con Windows y algunos NAS no responden a ella, aunque se puede conectar a ellos. Añade el servidor manualmente por nombre o dirección IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Comprueba la red y busca de nuevo</string>
     <string name="storage_add_lan_smb_server_network_wifi">El teléfono está conectado a una red Wi-Fi. Se buscan servidores en esta red: %1$s, dirección del teléfono %2$s. El servidor debe estar conectado a la misma red.</string>

@@ -24,7 +24,8 @@ private val log = Logger("SmbSearch")
 // её подсети и mDNS; начинается сразу, «Обновить» — заново с проверкой сети. Сама при смене сети не обновляется
 // (владелец). Находки сводятся в строки по адресу (mergeLanSmbServers). Найденные прошлым поиском остаются, пока идёт
 // новый (список не прыгает), не найденные снова — убираются в конце; искать негде (только мобильная сеть, нет сети) —
-// список пуст, поиска нет. Страница ушла — поиск отменяется вместе с ViewModel
+// список пуст, поиска нет. Стоп (тап по крутящемуся «Обновить») — найденное остаётся, прошлые тоже: поиск не дошёл до
+// конца. Страница ушла — поиск отменяется вместе с ViewModel
 internal class LanSmbServerSearchViewModel : ViewModel() {
     private val _state = MutableStateFlow(LanSmbServerSearchState())
     val state: StateFlow<LanSmbServerSearchState> = _state.asStateFlow()
@@ -37,7 +38,7 @@ internal class LanSmbServerSearchViewModel : ViewModel() {
 
     fun search() {
         job?.cancel()
-        _state.update { it.copy(isSearching = true) }
+        _state.update { it.copy(isSearching = true, isStopped = false) }
         job = viewModelScope.launch {
             val network = withContext(Dispatchers.IO) { PhoneNetwork.read() }
             val addresses = withContext(Dispatchers.Default) { network.searchAddresses() }
@@ -65,10 +66,19 @@ internal class LanSmbServerSearchViewModel : ViewModel() {
             _state.value = LanSmbServerSearchState(network, servers, isSearching = false)
         }
     }
+
+    // В state уже строки со всеми находками и прошлыми серверами (lanSmbServerRows без конца поиска)
+    fun stop() {
+        if (!_state.value.isSearching) return
+        job?.cancel()
+        _state.update { it.copy(isSearching = false, isStopped = true) }
+        log.d { "Поиск SMB-серверов остановлен: ${_state.value.servers.size} шт." }
+    }
 }
 
 internal data class LanSmbServerSearchState(
     val network: PhoneNetwork? = null, // null — ещё проверяется
     val servers: List<LanSmbServer> = emptyList(),
     val isSearching: Boolean = false,
+    val isStopped: Boolean = false, // остановлен до конца — «не найдены» не говорим
 )

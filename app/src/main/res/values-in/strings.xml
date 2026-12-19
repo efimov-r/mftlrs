@@ -770,7 +770,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Sandi kunci privat tidak valid</string>
     <string name="storage_add_lan_smb_server_add">Tambah secara manual</string>
     <string name="storage_add_lan_smb_server_add_summary">Masukkan alamat server sendiri</string>
-    <string name="storage_add_lan_smb_server_loading">Mencari server SMB… Ini bisa memakan waktu hingga satu menit.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Mencari…</string>
     <string name="storage_add_lan_smb_server_empty">Tidak ada server SMB yang ditemukan. Pencarian tidak menemukan semuanya: sebagian komputer Windows dan sebagian perangkat NAS tidak merespons pencarian, meskipun Anda tetap dapat terhubung ke sana. Tambahkan server secara manual dengan nama atau alamat IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Periksa jaringan dan cari lagi</string>
     <string name="storage_add_lan_smb_server_network_wifi">Ponsel terhubung ke Wi-Fi. Mencari server di jaringan ini — %1$s, alamat ponsel %2$s. Server harus terhubung ke jaringan yang sama.</string>

@@ -772,7 +772,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">無効な秘密鍵のパスワードです</string>
     <string name="storage_add_lan_smb_server_add">手動で追加</string>
     <string name="storage_add_lan_smb_server_add_summary">サーバーのアドレスを自分で入力します</string>
-    <string name="storage_add_lan_smb_server_loading">SMB サーバーを検索中… 最大 1 分ほどかかることがあります。</string>
+    <string name="storage_add_lan_smb_server_searching_summary">検索中…</string>
     <string name="storage_add_lan_smb_server_empty">SMB サーバーが見つかりませんでした。検索ですべてが見つかるわけではありません。一部の Windows コンピューターや NAS は検索に応答しませんが、接続自体はできます。名前または IP アドレスでサーバーを手動で追加してください。</string>
     <string name="storage_add_lan_smb_server_refresh_summary">ネットワークを確認して再検索します</string>
     <string name="storage_add_lan_smb_server_network_wifi">スマートフォンは Wi-Fi に接続されています。このネットワーク（%1$s、スマートフォンのアドレス %2$s）でサーバーを検索しています。サーバーも同じネットワークに接続されている必要があります。</string>

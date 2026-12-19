@@ -917,7 +917,7 @@
     <string name="storage_add_lan_smb_server_title" translatable="false">@string/storage_edit_smb_server_title_add</string>
     <string name="storage_add_lan_smb_server_add">Add manually</string>
     <string name="storage_add_lan_smb_server_add_summary">Enter the server address yourself</string>
-    <string name="storage_add_lan_smb_server_loading">Searching for SMB servers… This can take up to a minute.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Searching…</string>
     <string name="storage_add_lan_smb_server_empty">No SMB servers found. The search doesn\'t find everyone: some Windows computers and NAS devices don\'t respond to it, although you can connect to them. Add the server manually by name or IP address.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Check the network and search again</string>
     <!-- %1$s: network of the phone, e.g. 192.168.1.0/24; %2$s: phone address -->

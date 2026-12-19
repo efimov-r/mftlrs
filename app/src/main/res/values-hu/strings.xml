@@ -801,7 +801,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Privát kulcs jelszava érvénytelen</string>
     <string name="storage_add_lan_smb_server_add">Hozzáadás kézzel</string>
     <string name="storage_add_lan_smb_server_add_summary">A kiszolgáló címének megadása kézzel</string>
-    <string name="storage_add_lan_smb_server_loading">SMB-kiszolgálók keresése… Ez akár egy percig is eltarthat.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Keresés…</string>
     <string name="storage_add_lan_smb_server_empty">Nem található SMB-kiszolgáló. A keresés nem talál meg mindenkit: egyes windowsos számítógépek és egyes NAS-ok nem válaszolnak rá, bár csatlakozni hozzájuk lehet. Adja hozzá a kiszolgálót kézzel, név vagy IP-cím alapján.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">A hálózat ellenőrzése és új keresés</string>
     <string name="storage_add_lan_smb_server_network_wifi">A telefon Wi-Fi-re csatlakozik. Kiszolgálók keresése ezen a hálózaton — %1$s, a telefon címe: %2$s. A kiszolgálónak ugyanarra a hálózatra kell csatlakoznia.</string>

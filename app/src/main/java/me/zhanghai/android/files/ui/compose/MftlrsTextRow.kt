@@ -8,6 +8,7 @@ package me.zhanghai.android.files.ui.compose
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
@@ -30,7 +33,8 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Строка во всю ширину: название bodyLarge, под ним пояснение bodyMedium onSurfaceVariant (как у MftlrsSwitchRow),
 // слева — leading (значок), справа — trailing; нажимается вся. Пункты настроек, строка-переход MftlrsNavigationRow,
-// строка выбора MftlrsSelectRow, хранилища
+// строка выбора MftlrsSelectRow, хранилища. otherSupportingTexts — прочие пояснения, которые строка показывает («Поиск…»
+// и «Проверить сеть…»): невидимые, держат высоту самого большого — строка не прыгает при смене пояснения
 @Composable
 fun MftlrsTextRow(
     text: String,
@@ -38,6 +42,7 @@ fun MftlrsTextRow(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     supportingMaxLines: Int = Int.MAX_VALUE,
+    otherSupportingTexts: List<String> = emptyList(),
     interactionSource: MutableInteractionSource? = null, // свой — чтобы держать подсветку нажатия (MftlrsSelectRow)
     leading: (@Composable () -> Unit)? = null, // до текста — MFTLRS_ICON_TEXT_GAP
     trailing: (@Composable () -> Unit)? = null,
@@ -65,15 +70,28 @@ fun MftlrsTextRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(text = text, style = MaterialTheme.typography.bodyLarge)
             if (supportingText != null) {
-                Text(
-                    text = supportingText,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = supportingMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Box {
+                    otherSupportingTexts.forEach {
+                        if (it != supportingText) {
+                            SupportingText(it, supportingMaxLines, Modifier.alpha(0f).clearAndSetSemantics {})
+                        }
+                    }
+                    SupportingText(supportingText, supportingMaxLines)
+                }
             }
         }
         trailing?.invoke()
     }
+}
+
+@Composable
+private fun SupportingText(text: String, maxLines: Int, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

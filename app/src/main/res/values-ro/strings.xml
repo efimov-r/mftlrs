@@ -770,7 +770,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Parola cheii private este invalidă</string>
     <string name="storage_add_lan_smb_server_add">Adaugă manual</string>
     <string name="storage_add_lan_smb_server_add_summary">Introdu singur adresa serverului</string>
-    <string name="storage_add_lan_smb_server_loading">Se caută servere SMB… Poate dura până la un minut.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Se caută…</string>
     <string name="storage_add_lan_smb_server_empty">Nu s-au găsit servere SMB. Căutarea nu le găsește pe toate: unele calculatoare cu Windows și unele dispozitive NAS nu răspund la ea, deși te poți conecta la ele. Adaugă serverul manual, după nume sau adresă IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Verifică rețeaua și caută din nou</string>
     <string name="storage_add_lan_smb_server_network_wifi">Telefonul este conectat la Wi-Fi. Se caută servere în această rețea — %1$s, adresa telefonului %2$s. Serverul trebuie să fie conectat la aceeași rețea.</string>

@@ -10,18 +10,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,7 +35,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationArrow
+import me.zhanghai.android.files.ui.compose.MftlrsRefreshIcon
 import me.zhanghai.android.files.ui.compose.MftlrsTextRow
+import me.zhanghai.android.files.ui.compose.rememberMftlrsRefreshWork
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
@@ -48,19 +45,15 @@ import me.zhanghai.android.files.ui.page.PAGE_PREVIEW_FULL_HEIGHT
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
-import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
-import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_SECTION_DIVIDER_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 private val BOTTOM_PADDING = 8.dp
-private val PROGRESS_SIZE = 24.dp // как значок строки
-private val PROGRESS_STROKE_WIDTH = 2.dp
 
 // «Добавить хранилище» → SMB: сверху — к какой сети подключён телефон и где ищем (PhoneNetwork), «Добавить вручную»
 // (не съезжает, пока находятся серверы), под ней серверы из локальной сети (NetBIOS и mDNS) — имя и адрес, тап — форма
-// с этим хостом и портом. Поиск — сразу при открытии; закончился — «Обновить»: заново проверить сеть и искать. При
-// смене сети сама не обновляется (владелец)
+// с этим хостом и портом, в конце — «Обновить»: заново проверить сеть и искать. Поиск — сразу при открытии; пока идёт —
+// значок «Обновить» крутится, тап — стоп. При смене сети сама не обновляется (владелец)
 @Parcelize
 internal data object LanSmbServerListPage : MftlrsPage {
     @Composable
@@ -78,13 +71,15 @@ internal data object LanSmbServerListPage : MftlrsPage {
             networkTexts = state.network?.let { phoneNetworkTexts(it) }.orEmpty(),
             servers = state.servers,
             isSearching = state.isSearching,
-            canSearch = state.network?.address != null, // есть адрес — есть где искать (PhoneNetwork.searchAddresses)
+            // Есть адрес — есть где искать (PhoneNetwork.searchAddresses); остановили — до конца не дошли
+            isNotFoundShown = state.network?.address != null && !state.isStopped,
             listState = listState,
             isWide = isWide,
             bottomInset = contentPadding.calculateBottomPadding(),
             onAddManually = { open(SmbServerPage()) },
             onServerClick = { open(SmbServerPage(host = it.host, port = it.port)) },
             onRefresh = viewModel::search,
+            onStop = viewModel::stop,
         )
     }
 }
@@ -124,13 +119,14 @@ private fun LanSmbServerListPageContent(
     networkTexts: List<String>, // пусто — сеть ещё проверяется
     servers: List<LanSmbServer>,
     isSearching: Boolean,
-    canSearch: Boolean, // искать негде (мобильная сеть, нет сети) — без текста «не найдены»
+    isNotFoundShown: Boolean, // пустой список после поиска — «не найдены»: только если искали и дошли до конца
     listState: LazyListState,
     isWide: Boolean,
     bottomInset: Dp, // под панель навигации: прокрутка уходит под неё
     onAddManually: () -> Unit,
     onServerClick: (LanSmbServer) -> Unit,
     onRefresh: () -> Unit,
+    onStop: () -> Unit,
 ) {
     Column(modifier = if (isWide) Modifier else Modifier.fillMaxSize()) {
         LazyColumn(
@@ -154,7 +150,6 @@ private fun LanSmbServerListPageContent(
                     supportingText = stringResource(R.string.storage_add_lan_smb_server_add_summary),
                     iconRes = R.drawable.add_icon_white_24dp,
                     onClick = onAddManually,
-                    hasArrow = true,
                 )
             }
             item(key = "divider") {
@@ -168,24 +163,15 @@ private fun LanSmbServerListPageContent(
                     supportingText = server.address,
                     iconRes = R.drawable.computer_icon_white_24dp,
                     onClick = { onServerClick(server) },
-                    hasArrow = true,
                 )
             }
             item(key = "status") {
-                when {
-                    isSearching -> SearchingRow()
-                    else -> Column {
-                        if (servers.isEmpty() && canSearch) {
-                            StatusText(stringResource(R.string.storage_add_lan_smb_server_empty))
-                        }
-                        ServerListRow(
-                            text = stringResource(R.string.refresh),
-                            supportingText = stringResource(R.string.storage_add_lan_smb_server_refresh_summary),
-                            iconRes = R.drawable.refresh_icon_control_normal_24dp,
-                            onClick = onRefresh,
-                            hasArrow = false,
-                        )
+                // Одна строка «Обновить» и во время поиска, и после: значок докручивает, строка не прыгает
+                Column {
+                    if (!isSearching && servers.isEmpty() && isNotFoundShown) {
+                        StatusText(stringResource(R.string.storage_add_lan_smb_server_empty))
                     }
+                    RefreshRow(isSearching, onRefresh, onStop)
                 }
             }
         }
@@ -193,13 +179,7 @@ private fun LanSmbServerListPageContent(
 }
 
 @Composable
-private fun ServerListRow(
-    text: String,
-    @DrawableRes iconRes: Int,
-    onClick: () -> Unit,
-    hasArrow: Boolean,
-    supportingText: String? = null,
-) {
+private fun ServerListRow(text: String, supportingText: String, @DrawableRes iconRes: Int, onClick: () -> Unit) {
     MftlrsTextRow(
         text = text,
         onClick = onClick,
@@ -211,30 +191,25 @@ private fun ServerListRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailing = if (hasArrow) {
-            { MftlrsNavigationArrow() }
-        } else {
-            null
-        },
+        trailing = { MftlrsNavigationArrow() },
     )
 }
 
-// «Ищем SMB-серверы…» с крутилкой на месте значка
+// «Обновить» сам показывает поиск (MftlrsRefreshWork): пока ищем — значок крутится, строка — «Остановить» с подписью
+// «Поиск…», тап — стоп (не раньше 0,7 с); кончился — значок докручивает, строка снова «Обновить»
 @Composable
-private fun SearchingRow() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = MFTLRS_ROW_MIN_HEIGHT)
-            .padding(horizontal = MFTLRS_SIDE_PADDING, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(MFTLRS_ICON_TEXT_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(PROGRESS_SIZE), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(modifier = Modifier.size(PROGRESS_SIZE - 4.dp), strokeWidth = PROGRESS_STROKE_WIDTH)
-        }
-        StatusText(stringResource(R.string.storage_add_lan_smb_server_loading), hasPadding = false)
-    }
+private fun RefreshRow(isSearching: Boolean, onRefresh: () -> Unit, onStop: () -> Unit) {
+    val work = rememberMftlrsRefreshWork(isSearching)
+    val searchingSummary = stringResource(R.string.storage_add_lan_smb_server_searching_summary)
+    val refreshSummary = stringResource(R.string.storage_add_lan_smb_server_refresh_summary)
+
+    MftlrsTextRow(
+        text = stringResource(if (isSearching) R.string.stop else R.string.refresh),
+        onClick = { work.click(onRefresh, onStop) },
+        supportingText = if (isSearching) searchingSummary else refreshSummary,
+        otherSupportingTexts = listOf(searchingSummary, refreshSummary),
+        leading = { MftlrsRefreshIcon(work, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+    )
 }
 
 @Composable
@@ -266,13 +241,14 @@ private fun LanSmbServerListPageSearchingPreview() {
                     LanSmbServer(name = "DESKTOP-PC", address = "192.168.1.23", host = "DESKTOP-PC", port = null),
                 ),
                 isSearching = true,
-                canSearch = true,
+                isNotFoundShown = true,
                 listState = rememberLazyListState(),
                 isWide = false,
                 bottomInset = 0.dp,
                 onAddManually = {},
                 onServerClick = {},
                 onRefresh = {},
+                onStop = {},
             )
         }
     }
@@ -288,13 +264,14 @@ private fun LanSmbServerListPageMobilePreview() {
                 networkTexts = listOf(stringResource(R.string.storage_add_lan_smb_server_network_mobile)),
                 servers = emptyList(),
                 isSearching = false,
-                canSearch = false,
+                isNotFoundShown = false,
                 listState = rememberLazyListState(),
                 isWide = true,
                 bottomInset = 0.dp,
                 onAddManually = {},
                 onServerClick = {},
                 onRefresh = {},
+                onStop = {},
             )
         }
     }

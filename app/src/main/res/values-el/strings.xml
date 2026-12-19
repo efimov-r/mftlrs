@@ -801,7 +801,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Μη έγκυρος κωδικός ιδιωτικού κλειδιού</string>
     <string name="storage_add_lan_smb_server_add">Χειροκίνητη προσθήκη</string>
     <string name="storage_add_lan_smb_server_add_summary">Εισάγετε μόνοι σας τη διεύθυνση του διακομιστή</string>
-    <string name="storage_add_lan_smb_server_loading">Αναζήτηση για διακομιστές SMB… Μπορεί να διαρκέσει έως και ένα λεπτό.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Αναζήτηση…</string>
     <string name="storage_add_lan_smb_server_empty">Δεν βρέθηκαν διακομιστές SMB. Η αναζήτηση δεν βρίσκει όλους: ορισμένοι υπολογιστές με Windows και ορισμένα NAS δεν ανταποκρίνονται σε αυτήν, παρόλο που μπορείτε να συνδεθείτε σε αυτούς. Προσθέστε τον διακομιστή χειροκίνητα με όνομα ή διεύθυνση IP.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Έλεγχος του δικτύου και νέα αναζήτηση</string>
     <string name="storage_add_lan_smb_server_network_wifi">Το τηλέφωνο είναι συνδεδεμένο σε Wi-Fi. Αναζήτηση διακομιστών σε αυτό το δίκτυο — %1$s, διεύθυνση τηλεφώνου %2$s. Ο διακομιστής πρέπει να είναι συνδεδεμένος στο ίδιο δίκτυο.</string>

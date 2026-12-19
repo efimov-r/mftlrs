@@ -801,7 +801,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Ongeldig wachtwoord voor de privésleutel</string>
     <string name="storage_add_lan_smb_server_add">Handmatig toevoegen</string>
     <string name="storage_add_lan_smb_server_add_summary">Voer het serveradres zelf in</string>
-    <string name="storage_add_lan_smb_server_loading">Bezig met zoeken naar SMB-servers… Dit kan tot een minuut duren.</string>
+    <string name="storage_add_lan_smb_server_searching_summary">Zoeken…</string>
     <string name="storage_add_lan_smb_server_empty">Geen SMB-servers gevonden. De zoekopdracht vindt niet iedereen: sommige Windows-computers en NAS-apparaten reageren er niet op, ook al kun je er wel mee verbinden. Voeg de server handmatig toe met de naam of het IP-adres.</string>
     <string name="storage_add_lan_smb_server_refresh_summary">Controleer het netwerk en zoek opnieuw</string>
     <string name="storage_add_lan_smb_server_network_wifi">De telefoon is verbonden met Wi-Fi. Er wordt gezocht naar servers in dit netwerk — %1$s, adres van de telefoon %2$s. De server moet met hetzelfde netwerk verbonden zijn.</string>

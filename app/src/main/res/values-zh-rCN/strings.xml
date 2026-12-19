@@ -773,7 +773,7 @@
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">无效私钥密码</string>
     <string name="storage_add_lan_smb_server_add">手动添加</string>
     <string name="storage_add_lan_smb_server_add_summary">自行输入服务器地址</string>
-    <string name="storage_add_lan_smb_server_loading">正在搜索 SMB 服务器…最长可能需要一分钟。</string>
+    <string name="storage_add_lan_smb_server_searching_summary">正在搜索…</string>
     <string name="storage_add_lan_smb_server_empty">未找到 SMB 服务器。搜索并不能找到所有服务器：部分 Windows 电脑和部分 NAS 设备不会响应搜索，但仍然可以连接。请通过名称或 IP 地址手动添加服务器。</string>
     <string name="storage_add_lan_smb_server_refresh_summary">检查网络并重新搜索</string>
     <string name="storage_add_lan_smb_server_network_wifi">手机已连接 Wi-Fi。正在此网络中搜索服务器——%1$s，手机地址 %2$s。服务器必须连接到同一网络。</string>
