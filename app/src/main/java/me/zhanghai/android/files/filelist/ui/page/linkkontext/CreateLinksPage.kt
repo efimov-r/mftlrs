@@ -94,8 +94,12 @@ internal data class CreateLinksPage(
         val nameInput = if (isSingle) screen.checkSymbolicLinkName(nameText) else null
         val canCreate = targets.isNotEmpty() && (!isSingle || nameInput is NameInput.Valid)
         val create = { viewModel.create(targets, directory, if (isSingle) nameText else null, isRelative) }
-        // Пустое — кнопка неактивна без текста; недопустимое или занятое — текст под полем
-        val nameErrorRes = (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() }
+        // Пустое — кнопка неактивна без текста; недопустимое или занятое — текст под полем. Пока окно ждёт и уходит —
+        // прежнее: созданная ссылка уже в списке, и имя «занято»
+        val nameErrorRes = rememberMftlrsHeld(
+            (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() },
+            work,
+        )
         val firstTarget = targets.firstOrNull()?.let {
             if (isRelative) directory.relativizeSymbolicLinkTarget(it) else it.toString()
         }

@@ -81,6 +81,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsSkeletonText
 import me.zhanghai.android.files.ui.compose.MftlrsSwitchRow
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.MftlrsTextRow
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLastNonNull
 import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
@@ -118,7 +119,7 @@ private const val FINGERPRINT_LABEL = "SHA-256"
 // Хранилище — страница поверх списка «Хранилища» или панели мест (карандаш): имя, путь (у серверов вместо адреса —
 // «Параметры подключения» с адресом под ним, тап — страница формы), место и последний ответ с ↻, «Показывать в панели
 // мест», у добавленных — «Удалить» с подтверждением на месте. Всё применяется сразу, как в остальных настройках.
-// Хранилища нет (удалено) — страница уходит сама
+// Хранилища нет (удалено) — страница уходит сама: пока уходит — с ним, каким оно было, и касаний не принимает
 @Parcelize
 internal data class StoragePage(private val storageId: Long) : MftlrsPage {
     @Composable
@@ -135,11 +136,10 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
     override fun MftlrsPageScope.Content() {
         val context = LocalContext.current
         val storages by Settings.STORAGES.observeAsState(Settings.STORAGES.valueCompat)
-        val storage = storages.find { it.id == storageId }
-        if (storage == null) {
-            LaunchedEffect(Unit) { back() }
-            return
-        }
+        val currentStorage = storages.find { it.id == storageId }
+        val isRemoved = currentStorage == null
+        if (isRemoved) LaunchedEffect(Unit) { back() }
+        val storage = rememberMftlrsLastNonNull(currentStorage) ?: return // не пустеет, пока уходит
         val nameField = rememberMftlrsPageTextFieldState("name", storage.getName(context))
         var isRemoveConfirming by rememberMftlrsPageState("removeConfirming") { false } // переживает смену ширины
         val volumes by StorageVolumeListLiveData.observeAsState(StorageVolumeListLiveData.valueCompat)
@@ -185,13 +185,13 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         // Подтверждение на месте (узкое окно): тап по пустому месту страницы и «Назад» сворачивают его, а не уходят со
         // страницы. Свой BackHandler — исключение из правила «Назад» только у контейнера: включается лишь на это время
         val isInlineConfirming = isRemoveConfirming && !isWide
-        BackHandler(enabled = isInlineConfirming) { isRemoveConfirming = false }
+        BackHandler(enabled = isInlineConfirming && !isRemoved) { isRemoveConfirming = false }
 
         MftlrsChildPageContent(
-            modifier = if (isInlineConfirming) {
-                Modifier.pointerInput(Unit) { detectTapGestures { isRemoveConfirming = false } }
-            } else {
-                Modifier
+            modifier = when {
+                isRemoved -> Modifier.consumeTouches() // Storages.replace удалённого упал бы
+                isInlineConfirming -> Modifier.pointerInput(Unit) { detectTapGestures { isRemoveConfirming = false } }
+                else -> Modifier
             },
         ) {
             StoragePageContent(

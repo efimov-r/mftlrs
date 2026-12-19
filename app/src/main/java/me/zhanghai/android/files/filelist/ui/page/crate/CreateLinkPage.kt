@@ -98,8 +98,12 @@ internal data class CreateLinkPage(val directory: @WriteWith<ParcelableParceler>
             null
         }
         val isTargetInvalid = targetText.isNotBlank() && target == null
-        // Пустое — без текста, кнопка неактивна; недопустимое или занятое — текст под полем
-        val nameErrorRes = (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() }
+        // Пустое — без текста, кнопка неактивна; недопустимое или занятое — текст под полем. Пока окно ждёт и уходит —
+        // прежнее: созданная ссылка уже в списке, и имя «занято»
+        val nameErrorRes = rememberMftlrsHeld(
+            (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() },
+            work,
+        )
         // Пустая строка держит высоту: окно не прыгает, когда цель появится
         val targetString = when {
             target == null -> ""

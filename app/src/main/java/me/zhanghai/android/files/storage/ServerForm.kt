@@ -58,6 +58,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
 import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.rememberMftlrsHeld
+import me.zhanghai.android.files.ui.compose.rememberMftlrsLastNonNull
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
@@ -85,13 +86,14 @@ private val PORT_FIELD_WIDTH = 112.dp
 private val SEGMENTS_LABEL_GAP = 4.dp
 private const val PASTE_MIN_LENGTH = 2 // столько символов разом — вставка, а не набор
 
-// Сервер формы правки; его удалили (в другом окне) — null, страница уходит сама
+// Сервер формы правки; его удалили (в другом окне) — страница уходит сама, пока уходит — с ним, каким он был (null —
+// только если его не было с самого начала)
 @Composable
 internal inline fun <reified T : Storage> MftlrsPageScope.observeServer(storageId: Long): T? {
     val storages by Settings.STORAGES.observeAsState(Settings.STORAGES.valueCompat)
     val server = storages.find { it.id == storageId } as? T
     if (server == null) LaunchedEffect(Unit) { back() }
-    return server
+    return rememberMftlrsLastNonNull(server)
 }
 
 // Форма сервера целиком: поля, ошибка соединения и кнопки. Главная кнопка проверяет соединение и сохраняет —
@@ -114,10 +116,14 @@ internal fun MftlrsPageScope.ServerFormContent(
         onSaved ?: { _, _ -> if (isAdding) backPast(AddStoragePage) else back() }
     )
 
+    // Правка сервера, которого уже нет (удалили в другом окне, форма уходит) — не добавлять его снова
+    val canSave = { server: Storage -> isAdding || Settings.STORAGES.valueCompat.any { it.id == server.id } }
+
     // Сохранён после проверки — кнопка работает, пока форма уходит: иначе на кадры ухода вернулся бы прежний вид
     var isSaved by remember { mutableStateOf(false) }
     LaunchedEffect(connectionState.connected) {
         val connected = connectionState.connected ?: return@LaunchedEffect
+        if (!canSave(connected.server)) return@LaunchedEffect
         Storages.addOrReplace(connected.server)
         connection.consumeConnected()
         isSaved = true
@@ -132,7 +138,7 @@ internal fun MftlrsPageScope.ServerFormContent(
         built
     }
     val onSave = {
-        buildServer()?.let {
+        buildServer()?.takeIf(canSave)?.let {
             Storages.addOrReplace(it)
             currentOnSaved(it, null)
         }
@@ -220,15 +226,18 @@ private fun MftlrsPageScope.ServerForm(
     }
 }
 
-// Касания не доходят до вложенного
-private fun Modifier.consumeTouches(): Modifier =
-    pointerInput(Unit) {
+// Касания не доходят до вложенного. Свой ключ: сменив на том же месте другой pointerInput (тап по странице хранилища),
+// обработчик перезапустится, а не останется прежним
+internal fun Modifier.consumeTouches(): Modifier =
+    pointerInput(ConsumeTouchesKey) {
         awaitPointerEventScope {
             while (true) {
                 awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
             }
         }
     }
+
+private object ConsumeTouchesKey
 
 // «Не удалось соединиться», пояснение по причине, подсказки о сети, ответ системы — в форме и на странице сервера.
 // hasMessage = false — без заголовка: на странице хранилища «Не удалось соединиться …» — в строке с ↻

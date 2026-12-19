@@ -14,7 +14,11 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -37,9 +41,10 @@ private val FREQUENT_ENCODINGS = listOf("UTF-8", "windows-1251", "GBK", "Shift_J
 
 // Содержимое страницы выбора кодировки (FULL): сверху «Частые», ниже «Все кодировки» Java по имени; выбранная из
 // частых — открыт сверху, иначе — у выбранной во всех. Кодировка имён в архивах (ArchiveEncodingPage) и кодировка
-// FTP-сервера (storage/FtpEncodingPage)
+// FTP-сервера (storage/FtpEncodingPage). Выбор — отметка сразу на нажатой: страница уходит назад уже с ней
 @Composable
 internal fun MftlrsPageScope.EncodingList(selected: String, onSelect: (String) -> Unit) {
+    var shownSelected by remember { mutableStateOf(selected) }
     // Список — после сдвига: ~16 строк в первом кадре давали рывок в начале анимации. Сами кодировки обычно уже
     // собраны: настройки начинают сборку при открытии
     val isListShown = rememberIsMftlrsPageTransitionFinished()
@@ -59,10 +64,13 @@ internal fun MftlrsPageScope.EncodingList(selected: String, onSelect: (String) -
     EncodingListContent(
         frequent = frequent,
         charsets = charsets,
-        selected = selected,
+        selected = shownSelected,
         listState = listState,
         bottomInset = contentPadding.calculateBottomPadding(),
-        onSelect = onSelect,
+        onSelect = {
+            shownSelected = it
+            onSelect(it)
+        },
     )
 }
 

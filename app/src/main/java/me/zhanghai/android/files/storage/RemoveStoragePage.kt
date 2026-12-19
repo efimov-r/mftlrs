@@ -28,8 +28,8 @@ import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.util.valueCompat
 
 // «Удалить» на странице хранилища в широком окне — вопрос в том же диалоге: что удаляем (имя, путь или адрес), что сами
-// файлы останутся, кнопки в ряд. В узком окне подтверждение — на самой странице хранилища. После удаления страница
-// хранилища уходит сама
+// файлы останутся, кнопки в ряд. В узком окне подтверждение — на самой странице хранилища. После удаления — назад
+// мимо страницы хранилища
 @Parcelize
 internal data class RemoveStoragePage(private val storageId: Long) : MftlrsPage {
     @Composable
@@ -59,7 +59,7 @@ internal data class RemoveStoragePage(private val storageId: Long) : MftlrsPage 
             buttonsInRow = isWide,
             onRemove = {
                 Storages.remove(storage)
-                back()
+                backPast(StoragePage(storageId)) // сразу к списку: страница удалённого хранилища не нужна
             },
             onCancel = { back() },
         )
