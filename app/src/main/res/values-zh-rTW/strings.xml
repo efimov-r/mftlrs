@@ -175,6 +175,43 @@
     <string name="file_job_transfer_remaining_format">剩餘 %1$s</string>
     <string name="file_job_transfer_idle_format">%1$s 無資料</string>
     <string name="file_job_transfer_waiting">等待你的回應</string>
+    <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
+    <string name="file_job_failed_copy_one_format">無法將「%1$s」複製到「%2$s」</string>
+    <string name="file_job_failed_copy_multiple_format">無法將檔案複製到「%1$s」</string>
+    <string name="file_job_failed_extract_one_format">無法將「%1$s」解開到「%2$s」</string>
+    <string name="file_job_failed_extract_multiple_format">無法將檔案解開到「%1$s」</string>
+    <string name="file_job_failed_move_one_format">無法將「%1$s」移動到「%2$s」</string>
+    <string name="file_job_failed_move_multiple_format">無法將檔案移動到「%1$s」</string>
+    <string name="file_job_failed_delete_one_format">無法刪除「%1$s」</string>
+    <string name="file_job_failed_delete_multiple">無法刪除檔案</string>
+    <string name="file_job_failed_archive_format">無法建立壓縮檔「%1$s」</string>
+    <string name="file_job_failed_open_format">無法開啟「%1$s」</string>
+    <string name="file_job_failed_create_format">無法建立「%1$s」</string>
+    <string name="file_job_failed_rename_format">無法重新命名「%1$s」</string>
+    <string name="file_job_failed_set_mode_format">無法變更「%1$s」的權限</string>
+    <string name="file_job_failed_set_owner_format">無法變更「%1$s」的擁有者</string>
+    <string name="file_job_failed_set_group_format">無法變更「%1$s」的群組</string>
+    <string name="file_job_failed_set_selinux_context_format">無法變更「%1$s」的 SELinux 情境</string>
+    <string name="file_job_failed_restore_selinux_context_format">無法還原「%1$s」的 SELinux 情境</string>
+    <string name="file_job_failed_save_format">無法儲存「%1$s」</string>
+    <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_no_root">沒有 root 權限</string>
+    <string name="file_error_no_space">空間不足</string>
+    <string name="file_error_read_only">儲存空間為唯讀</string>
+    <string name="file_error_too_large">對此儲存空間來說過大</string>
+    <string name="file_error_busy">正由其他應用程式使用</string>
+    <string name="file_error_authentication">伺服器不接受登入</string>
+    <string name="file_error_no_connection">無法連線到伺服器</string>
+    <string name="file_error_no_response">伺服器沒有回應</string>
+    <string name="file_error_connection_lost">與伺服器的連線已中斷</string>
+    <string name="file_error_access_denied">沒有存取權</string>
+    <string name="file_error_not_found">找不到</string>
+    <string name="file_error_already_exists">已存在</string>
+    <string name="file_error_invalid_name">此儲存空間不允許使用這個名稱</string>
+    <string name="file_error_archive">壓縮檔已損毀或不受支援</string>
+    <string name="file_error_unexpected">非預期的錯誤</string>
+    <string name="file_error_other_format">錯誤：%1$s</string>
+    <string name="file_error_with_name_format">%1$s：「%2$s」</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="other">正在準備刪除 %1$,d 個檔案</item>
     </plurals>

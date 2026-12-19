@@ -81,6 +81,6 @@ private fun launchRootService(): IRemoteFileService {
         service
     } catch (e: RemoteFileSystemException) {
         log.w { "Root-процесс не запущен через $way: ${e.message}" }
-        throw e
+        throw RootUnavailableException(e)
     }
 }

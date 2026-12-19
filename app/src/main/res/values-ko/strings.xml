@@ -175,6 +175,43 @@
     <string name="file_job_transfer_remaining_format">%1$s 남음</string>
     <string name="file_job_transfer_idle_format">%1$s 동안 데이터 없음</string>
     <string name="file_job_transfer_waiting">응답 대기 중</string>
+    <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
+    <string name="file_job_failed_copy_one_format">“%1$s” 항목을 “%2$s”(으)로 복사하지 못했습니다</string>
+    <string name="file_job_failed_copy_multiple_format">파일을 “%1$s”(으)로 복사하지 못했습니다</string>
+    <string name="file_job_failed_extract_one_format">“%1$s” 항목을 “%2$s”에 압축 해제하지 못했습니다</string>
+    <string name="file_job_failed_extract_multiple_format">파일을 “%1$s”에 압축 해제하지 못했습니다</string>
+    <string name="file_job_failed_move_one_format">“%1$s” 항목을 “%2$s”(으)로 이동하지 못했습니다</string>
+    <string name="file_job_failed_move_multiple_format">파일을 “%1$s”(으)로 이동하지 못했습니다</string>
+    <string name="file_job_failed_delete_one_format">“%1$s” 항목을 삭제하지 못했습니다</string>
+    <string name="file_job_failed_delete_multiple">파일을 삭제하지 못했습니다</string>
+    <string name="file_job_failed_archive_format">압축 파일 “%1$s”을(를) 만들지 못했습니다</string>
+    <string name="file_job_failed_open_format">“%1$s”을(를) 열지 못했습니다</string>
+    <string name="file_job_failed_create_format">“%1$s”을(를) 만들지 못했습니다</string>
+    <string name="file_job_failed_rename_format">“%1$s”의 이름을 바꾸지 못했습니다</string>
+    <string name="file_job_failed_set_mode_format">“%1$s”의 권한을 변경하지 못했습니다</string>
+    <string name="file_job_failed_set_owner_format">“%1$s”의 소유자를 변경하지 못했습니다</string>
+    <string name="file_job_failed_set_group_format">“%1$s”의 그룹을 변경하지 못했습니다</string>
+    <string name="file_job_failed_set_selinux_context_format">“%1$s”의 SELinux 컨텍스트를 변경하지 못했습니다</string>
+    <string name="file_job_failed_restore_selinux_context_format">“%1$s”의 SELinux 컨텍스트를 복원하지 못했습니다</string>
+    <string name="file_job_failed_save_format">“%1$s”을(를) 저장하지 못했습니다</string>
+    <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_no_root">루트 권한이 없습니다</string>
+    <string name="file_error_no_space">공간이 부족합니다</string>
+    <string name="file_error_read_only">저장소가 읽기 전용입니다</string>
+    <string name="file_error_too_large">이 저장소에 비해 너무 큽니다</string>
+    <string name="file_error_busy">다른 앱에서 사용 중입니다</string>
+    <string name="file_error_authentication">서버가 로그인을 받아들이지 않았습니다</string>
+    <string name="file_error_no_connection">서버에 연결하지 못했습니다</string>
+    <string name="file_error_no_response">서버가 응답하지 않습니다</string>
+    <string name="file_error_connection_lost">서버와의 연결이 끊어졌습니다</string>
+    <string name="file_error_access_denied">접근 권한이 없습니다</string>
+    <string name="file_error_not_found">찾을 수 없습니다</string>
+    <string name="file_error_already_exists">이미 있습니다</string>
+    <string name="file_error_invalid_name">이 저장소에서 허용되지 않는 이름입니다</string>
+    <string name="file_error_archive">압축 파일이 손상되었거나 지원되지 않습니다</string>
+    <string name="file_error_unexpected">예기치 않은 오류</string>
+    <string name="file_error_other_format">오류: %1$s</string>
+    <string name="file_error_with_name_format">%1$s: “%2$s”</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="other">%1$,d개 파일 삭제 준비 중</item>
     </plurals>

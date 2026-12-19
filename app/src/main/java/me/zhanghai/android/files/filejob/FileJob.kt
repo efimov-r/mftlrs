@@ -8,6 +8,10 @@ package me.zhanghai.android.files.filejob
 
 import android.app.Notification
 import android.os.SystemClock
+import android.widget.Toast
+import me.zhanghai.android.files.file.FileErrorReason
+import me.zhanghai.android.files.file.getText
+import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.util.showToast
 import java.io.IOException
@@ -32,7 +36,11 @@ abstract class FileJob {
     private var progressTick: (() -> Unit)? = null
     private var progressTicker: ScheduledFuture<*>? = null
 
-    // Начало и конец с длительностью — только debug; ошибка операции целиком — и в release
+    // Что не удалось, для итоговой ошибки: «Не удалось скопировать “a.txt” в “Download”»
+    protected abstract val failureTitle: String
+
+    // Начало и конец с длительностью — только debug; ошибка операции целиком — и в release. Итоговая ошибка — понятной
+    // причиной (FileError); причины нет в словаре — «без понятной причины»: такие строки журнала пополняют словарь
     fun runOn(service: FileJobService) {
         this.service = service
         val name = javaClass.simpleName
@@ -46,8 +54,14 @@ abstract class FileJob {
             // TODO
             log.d(e) { "Операция $name прервана через ${SystemClock.uptimeMillis() - startMillis} мс" }
         } catch (e: Exception) {
-            log.w(e) { "Операция ${javaClass.simpleName}: ошибка" }
-            service.showToast(e.toString())
+            val error = e.toFileError()
+            if (error.reason == FileErrorReason.OTHER) {
+                log.w(e) { "Операция $name: ошибка без понятной причины" }
+            } else {
+                log.w(e) { "Операция $name: ошибка, причина ${error.reason}" }
+            }
+            // TODO(mftlrs): островок операций вместо тоста (todo, пункт 17, шаг 9.2)
+            service.showToast("$failureTitle\n${error.getText(service)}", Toast.LENGTH_LONG)
         } finally {
             synchronized(notificationLock) {
                 isFinished = true

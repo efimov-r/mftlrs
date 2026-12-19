@@ -1,13 +1,14 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.remote
 
 import java.io.IOException
 
-class RemoteFileSystemException : IOException {
+open class RemoteFileSystemException : IOException {
     constructor()
 
     constructor(message: String?) : super(message)

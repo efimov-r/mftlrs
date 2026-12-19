@@ -185,6 +185,23 @@ private fun FileJob.getFileName(path: Path): String =
         path.fileName.toString()
     }
 
+// Имя для заголовка итоговой ошибки: у корня архива — имя архива без расширения, как у его копии
+private fun FileJob.getSourceName(source: Path): String =
+    if (source.isArchivePath) getTargetFileName(source).toString() else getFileName(source)
+
+// «Не удалось скопировать “a.txt” в “Download”» или «Не удалось скопировать файлы в “Download”»
+private fun FileJob.getTransferFailureTitle(
+    sources: List<Path>,
+    targetDirectory: Path,
+    @StringRes oneRes: Int,
+    @StringRes multipleRes: Int
+): String =
+    if (sources.size == 1) {
+        getString(oneRes, getSourceName(sources.single()), getFileName(targetDirectory))
+    } else {
+        getString(multipleRes, getFileName(targetDirectory))
+    }
+
 private fun FileJob.getTargetFileName(source: Path): Path {
     if (source.isArchivePath) {
         val archiveFile = source.archiveFile.asByteStringListPath()
@@ -750,6 +767,9 @@ class ArchiveFileJob(
     private val filter: Int,
     private val password: String?
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_archive_format, getFileName(archiveFile))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
@@ -873,6 +893,19 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
 }
 
 class CopyFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
+    override val failureTitle: String
+        get() = if (sources.all { it.isArchivePath }) {
+            getTransferFailureTitle(
+                sources, targetDirectory, R.string.file_job_failed_extract_one_format,
+                R.string.file_job_failed_extract_multiple_format
+            )
+        } else {
+            getTransferFailureTitle(
+                sources, targetDirectory, R.string.file_job_failed_copy_one_format,
+                R.string.file_job_failed_copy_multiple_format
+            )
+        }
+
     @Throws(IOException::class)
     override fun run() {
         val isExtract = sources.all { it.isArchivePath }
@@ -1036,6 +1069,9 @@ private fun FileJob.copy(
     )
 
 class CreateFileJob(private val path: Path, private val createDirectory: Boolean) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_create_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         create(path, createDirectory)
@@ -1089,6 +1125,13 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
 }
 
 class DeleteFileJob(private val paths: List<Path>) : FileJob() {
+    override val failureTitle: String
+        get() = if (paths.size == 1) {
+            getString(R.string.file_job_failed_delete_one_format, getFileName(paths.single()))
+        } else {
+            getString(R.string.file_job_failed_delete_multiple)
+        }
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(paths, R.plurals.file_job_delete_scan_notification_title_format)
@@ -1214,6 +1257,12 @@ private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPa
 }
 
 class MoveFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
+    override val failureTitle: String
+        get() = getTransferFailureTitle(
+            sources, targetDirectory, R.string.file_job_failed_move_one_format,
+            R.string.file_job_failed_move_multiple_format
+        )
+
     @Throws(IOException::class)
     override fun run() {
         val sourcesToMove = mutableListOf<Path>()
@@ -1653,6 +1702,9 @@ private fun FileJob.postCopyMoveNotification(
 }
 
 class InstallApkJob(private val file: Path) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_open_format, getSourceName(file))
+
     override fun run() {
         open(
             file, R.string.file_install_apk_from_background_title_format,
@@ -1668,6 +1720,9 @@ class OpenFileJob(
     private val mimeType: MimeType,
     private val withChooser: Boolean
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_open_format, getSourceName(file))
+
     override fun run() {
         open(
             file, R.string.file_open_from_background_title_format,
@@ -1728,6 +1783,9 @@ private fun FileJob.open(
 }
 
 class RenameFileJob(private val path: Path, private val newName: String) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_rename_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val newPath = path.resolveSibling(newName)
@@ -1782,6 +1840,9 @@ class RestoreFileSeLinuxContextJob(
     private val path: Path,
     private val recursive: Boolean
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_restore_selinux_context_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
@@ -1902,6 +1963,9 @@ private fun FileJob.postRestoreSeLinuxContextNotification(
 }
 
 class SaveFileJob(private val source: Path, private val target: Path) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_save_format, getFileName(target))
+
     override fun run() {
         save(source, target)
     }
@@ -1927,6 +1991,9 @@ class SetFileGroupJob(
     private val group: PosixGroup,
     private val recursive: Boolean
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_set_group_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
@@ -2048,6 +2115,9 @@ class SetFileModeJob(
     private val recursive: Boolean,
     private val uppercaseX: Boolean
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_set_mode_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
@@ -2193,6 +2263,9 @@ class SetFileOwnerJob(
     private val owner: PosixUser,
     private val recursive: Boolean
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_set_owner_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
@@ -2316,6 +2389,9 @@ class SetFileSeLinuxContextJob(
     private val seLinuxContext: String,
     private val recursive: Boolean
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_set_selinux_context_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
@@ -2447,6 +2523,9 @@ class WriteFileJob(
     private val content: ByteArray,
     private val listener: ((Boolean) -> Unit)?
 ) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_save_format, getFileName(file))
+
     @Throws(IOException::class)
     override fun run() {
         val successful = write(file, content)

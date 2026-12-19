@@ -175,6 +175,43 @@
     <string name="file_job_transfer_remaining_format">còn %1$s</string>
     <string name="file_job_transfer_idle_format">Không có dữ liệu trong %1$s</string>
     <string name="file_job_transfer_waiting">Đang chờ bạn trả lời</string>
+    <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
+    <string name="file_job_failed_copy_one_format">Không thể sao chép \"%1$s\" vào \"%2$s\"</string>
+    <string name="file_job_failed_copy_multiple_format">Không thể sao chép các tệp vào \"%1$s\"</string>
+    <string name="file_job_failed_extract_one_format">Không thể giải nén \"%1$s\" vào \"%2$s\"</string>
+    <string name="file_job_failed_extract_multiple_format">Không thể giải nén các tệp vào \"%1$s\"</string>
+    <string name="file_job_failed_move_one_format">Không thể di chuyển \"%1$s\" đến \"%2$s\"</string>
+    <string name="file_job_failed_move_multiple_format">Không thể di chuyển các tệp đến \"%1$s\"</string>
+    <string name="file_job_failed_delete_one_format">Không thể xoá \"%1$s\"</string>
+    <string name="file_job_failed_delete_multiple">Không thể xoá các tệp</string>
+    <string name="file_job_failed_archive_format">Không thể tạo tệp nén \"%1$s\"</string>
+    <string name="file_job_failed_open_format">Không thể mở \"%1$s\"</string>
+    <string name="file_job_failed_create_format">Không thể tạo \"%1$s\"</string>
+    <string name="file_job_failed_rename_format">Không thể đổi tên \"%1$s\"</string>
+    <string name="file_job_failed_set_mode_format">Không thể thay đổi quyền của \"%1$s\"</string>
+    <string name="file_job_failed_set_owner_format">Không thể thay đổi chủ sở hữu của \"%1$s\"</string>
+    <string name="file_job_failed_set_group_format">Không thể thay đổi nhóm của \"%1$s\"</string>
+    <string name="file_job_failed_set_selinux_context_format">Không thể thay đổi ngữ cảnh SELinux của \"%1$s\"</string>
+    <string name="file_job_failed_restore_selinux_context_format">Không thể khôi phục ngữ cảnh SELinux của \"%1$s\"</string>
+    <string name="file_job_failed_save_format">Không thể lưu \"%1$s\"</string>
+    <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_no_root">Không có quyền root</string>
+    <string name="file_error_no_space">Không đủ dung lượng</string>
+    <string name="file_error_read_only">Bộ nhớ chỉ đọc</string>
+    <string name="file_error_too_large">Quá lớn đối với bộ nhớ này</string>
+    <string name="file_error_busy">Đang được ứng dụng khác sử dụng</string>
+    <string name="file_error_authentication">Máy chủ không chấp nhận đăng nhập</string>
+    <string name="file_error_no_connection">Không thể kết nối với máy chủ</string>
+    <string name="file_error_no_response">Máy chủ không phản hồi</string>
+    <string name="file_error_connection_lost">Mất kết nối với máy chủ</string>
+    <string name="file_error_access_denied">Không có quyền truy cập</string>
+    <string name="file_error_not_found">Không tìm thấy</string>
+    <string name="file_error_already_exists">Đã tồn tại</string>
+    <string name="file_error_invalid_name">Tên này không được phép trên bộ nhớ này</string>
+    <string name="file_error_archive">Tệp nén bị hỏng hoặc không được hỗ trợ</string>
+    <string name="file_error_unexpected">Lỗi không mong muốn</string>
+    <string name="file_error_other_format">Lỗi: %1$s</string>
+    <string name="file_error_with_name_format">%1$s: \"%2$s\"</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="other">Đang chuẩn bị xoá %1$,d tệp</item>
     </plurals>

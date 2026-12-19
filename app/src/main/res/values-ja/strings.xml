@@ -175,6 +175,43 @@
     <string name="file_job_transfer_remaining_format">残り %1$s</string>
     <string name="file_job_transfer_idle_format">%1$s データなし</string>
     <string name="file_job_transfer_waiting">応答待ち</string>
+    <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
+    <string name="file_job_failed_copy_one_format">「%1$s」を「%2$s」にコピーできませんでした</string>
+    <string name="file_job_failed_copy_multiple_format">ファイルを「%1$s」にコピーできませんでした</string>
+    <string name="file_job_failed_extract_one_format">「%1$s」を「%2$s」に展開できませんでした</string>
+    <string name="file_job_failed_extract_multiple_format">ファイルを「%1$s」に展開できませんでした</string>
+    <string name="file_job_failed_move_one_format">「%1$s」を「%2$s」へ移動できませんでした</string>
+    <string name="file_job_failed_move_multiple_format">ファイルを「%1$s」へ移動できませんでした</string>
+    <string name="file_job_failed_delete_one_format">「%1$s」を削除できませんでした</string>
+    <string name="file_job_failed_delete_multiple">ファイルを削除できませんでした</string>
+    <string name="file_job_failed_archive_format">アーカイブ「%1$s」を作成できませんでした</string>
+    <string name="file_job_failed_open_format">「%1$s」を開けませんでした</string>
+    <string name="file_job_failed_create_format">「%1$s」を作成できませんでした</string>
+    <string name="file_job_failed_rename_format">「%1$s」の名前を変更できませんでした</string>
+    <string name="file_job_failed_set_mode_format">「%1$s」の権限を変更できませんでした</string>
+    <string name="file_job_failed_set_owner_format">「%1$s」の所有者を変更できませんでした</string>
+    <string name="file_job_failed_set_group_format">「%1$s」のグループを変更できませんでした</string>
+    <string name="file_job_failed_set_selinux_context_format">「%1$s」の SELinux コンテキストを変更できませんでした</string>
+    <string name="file_job_failed_restore_selinux_context_format">「%1$s」の SELinux コンテキストを復元できませんでした</string>
+    <string name="file_job_failed_save_format">「%1$s」を保存できませんでした</string>
+    <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_no_root">root アクセスがありません</string>
+    <string name="file_error_no_space">空き容量が足りません</string>
+    <string name="file_error_read_only">ストレージは読み取り専用です</string>
+    <string name="file_error_too_large">このストレージには大きすぎます</string>
+    <string name="file_error_busy">別のアプリが使用中です</string>
+    <string name="file_error_authentication">サーバーがログインを受け付けませんでした</string>
+    <string name="file_error_no_connection">サーバーに接続できませんでした</string>
+    <string name="file_error_no_response">サーバーが応答しません</string>
+    <string name="file_error_connection_lost">サーバーとの接続が切れました</string>
+    <string name="file_error_access_denied">アクセスできません</string>
+    <string name="file_error_not_found">見つかりません</string>
+    <string name="file_error_already_exists">すでに存在します</string>
+    <string name="file_error_invalid_name">この名前はこのストレージでは使えません</string>
+    <string name="file_error_archive">アーカイブが破損しているか、対応していません</string>
+    <string name="file_error_unexpected">予期しないエラー</string>
+    <string name="file_error_other_format">エラー: %1$s</string>
+    <string name="file_error_with_name_format">%1$s:「%2$s」</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="other">ファイル %1$,d 件の削除を準備中</item>
     </plurals>
