@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -138,6 +139,7 @@ internal fun FileListItem(
     nameEllipsize: TextUtils.TruncateAt,
     listener: FileItemListener,
     modifier: Modifier = Modifier,
+    canPress: ((down: PointerInputChange) -> Boolean)? = null, // false — строка только что сдвинулась (FileListMoveGuard)
 ) {
     val ui = rememberFileItemUi(file)
     val actions = rememberFileItemActions(file, isChecked, isSelectionMode, pickOptions, listener)
@@ -153,6 +155,7 @@ internal fun FileListItem(
         hasMenu = actions.hasMenu,
         buildMenu = actions.buildMenu,
         modifier = modifier,
+        canPress = canPress,
     )
 }
 
@@ -164,6 +167,7 @@ internal fun FileGridItem(
     pickOptions: PickOptions?,
     listener: FileItemListener,
     modifier: Modifier = Modifier,
+    canPress: ((down: PointerInputChange) -> Boolean)? = null, // false — плитка только что сдвинулась (FileListMoveGuard)
 ) {
     val ui = rememberFileItemUi(file, isDescriptionShown = false) // в плитке только имя
     val actions = rememberFileItemActions(file, isChecked, isSelectionMode, pickOptions, listener)
@@ -178,6 +182,7 @@ internal fun FileGridItem(
         hasMenu = actions.hasMenu,
         buildMenu = actions.buildMenu,
         modifier = modifier,
+        canPress = canPress,
     )
 }
 
@@ -418,6 +423,7 @@ private fun FileListItemContent(
     buildMenu: () -> FileItemMenu,
     modifier: Modifier = Modifier,
     isSelectable: Boolean = true,
+    canPress: ((down: PointerInputChange) -> Boolean)? = null,
 ) {
     var isThumbnailLoaded by remember(ui.thumbnail) { mutableStateOf(false) }
 
@@ -430,6 +436,7 @@ private fun FileListItemContent(
         buildMenu = buildMenu,
         kind = MftlrsContextMenuSourceKind.ROW,
         modifier = modifier,
+        canPress = canPress,
     ) {
         Row(
             modifier = Modifier
@@ -508,6 +515,7 @@ private fun FileGridItemContent(
     buildMenu: () -> FileItemMenu,
     modifier: Modifier = Modifier,
     isSelectable: Boolean = true,
+    canPress: ((down: PointerInputChange) -> Boolean)? = null,
 ) {
     FileItemContainer(
         isChecked = isChecked,
@@ -518,6 +526,7 @@ private fun FileGridItemContent(
         buildMenu = buildMenu,
         kind = MftlrsContextMenuSourceKind.TILE,
         modifier = modifier,
+        canPress = canPress,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             val screenEdgeMargin = dimensionResource(R.dimen.screen_edge_margin)
@@ -609,6 +618,7 @@ private fun FileItemContainer(
     buildMenu: () -> FileItemMenu,
     kind: MftlrsContextMenuSourceKind,
     modifier: Modifier = Modifier,
+    canPress: ((down: PointerInputChange) -> Boolean)? = null,
     content: @Composable () -> Unit,
 ) {
     val currentHasMenu by rememberUpdatedState(hasMenu)
@@ -645,6 +655,7 @@ private fun FileItemContainer(
                 source = contextMenu,
                 isEnabled = isEnabled && hasMenu,
                 onSecondaryClick = if (isEnabled) openMenu else null,
+                canPress = canPress,
             )
             .background(if (isChecked) checkedColor else Color.Transparent)
             .semantics {

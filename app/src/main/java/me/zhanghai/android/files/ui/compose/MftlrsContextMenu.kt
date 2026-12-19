@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -300,21 +301,27 @@ fun rememberMftlrsContextMenuSource(): MftlrsContextMenuSource {
 // обратно; мышь не сжимает. Сжатие запускает сам обработчик, без корутины у каждого элемента. Правая кнопка —
 // onSecondaryClick, до элемента нажатие не доходит. Поднятый рисует себя в снимок слоя, а не на экран, и, пока палец на
 // нём, забирает движения — список не прокручивается. isEnabled false — без сжатия. Ставить до фона и combinedClickable
-// элемента: в снимок попадают они и содержимое, нажатие видно раньше них
+// элемента: в снимок попадают они и содержимое, нажатие видно раньше них. canPress false — нажатие не принимается целиком
+// (защита от промаха): ни сжатия, ни меню, ни тапа элемента; прокрутка — как обычно
 fun Modifier.mftlrsContextMenuSource(
     source: MftlrsContextMenuSource,
     isEnabled: Boolean = true,
     onSecondaryClick: (() -> Unit)? = null,
+    canPress: ((down: PointerInputChange) -> Boolean)? = null,
 ): Modifier =
     this
         .onPlaced { source.coordinates = it }
-        .pointerInput(source, isEnabled, onSecondaryClick) {
+        .pointerInput(source, isEnabled, onSecondaryClick, canPress) {
             val duration = (viewConfiguration.longPressTimeoutMillis - PRESS_START_MILLIS).toInt()
                 .coerceAtLeast(PRESS_START_MILLIS)
             val touchSlop = viewConfiguration.touchSlop
             coroutineScope {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    if (canPress?.invoke(down) == false) {
+                        down.consume() // combinedClickable элемента ждёт непоглощённое нажатие
+                        return@awaitEachGesture
+                    }
                     source.isMousePress = down.type == PointerType.Mouse
                     source.pressPosition = down.position
                     val isSecondary = onSecondaryClick != null && currentEvent.buttons.isSecondaryPressed

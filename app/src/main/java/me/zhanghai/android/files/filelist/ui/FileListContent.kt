@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist.ui
 
 import android.os.Parcelable
+import android.os.SystemClock
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -29,12 +30,16 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -167,6 +172,16 @@ private fun FileGrid(
     bottomPadding: Dp,
     listener: FileItemListener,
 ) {
+    // Защита от промаха: строки, которые только что встали на место, нажатий не принимают (FileListMoveGuard)
+    val moveGuard = remember(gridState) { FileListMoveGuard() }
+    val files = state.files
+    SideEffect { moveGuard.onData(files) { gridState.layoutInfo.itemOffsets() } } // раскладка ещё прежняя
+    LaunchedEffect(gridState, moveGuard) {
+        snapshotFlow { gridState.layoutInfo }.collect { layout ->
+            moveGuard.onLayout(SystemClock.uptimeMillis()) { layout.itemOffsets() }
+        }
+    }
+
     LazyVerticalGrid(
         columns = GridCells.Fixed(columnCount),
         modifier = Modifier.fillMaxSize(),
@@ -174,6 +189,14 @@ private fun FileGrid(
         contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
         items(state.files, key = { it.path.toString() }) { file ->
+            val key = file.path.toString()
+            val canPress = remember(moveGuard, key) {
+                { down: PointerInputChange ->
+                    // Нажатие пришло раньше, чем snapshotFlow отдал новую раскладку, — сравнить сейчас
+                    moveGuard.onLayout(SystemClock.uptimeMillis()) { gridState.layoutInfo.itemOffsets() }
+                    moveGuard.canPress(key, down.uptimeMillis)
+                }
+            }
             val isChecked = file.path in state.selectedPaths
             // Подсветка после «Перейти к цели»: фон плавно загорается и гаснет
             val highlightColor by animateColorAsState(
@@ -194,6 +217,7 @@ private fun FileGrid(
                     nameEllipsize = state.nameEllipsize,
                     listener = listener,
                     modifier = modifier,
+                    canPress = canPress,
                 )
                 FileViewType.GRID -> FileGridItem(
                     file = file,
@@ -202,6 +226,7 @@ private fun FileGrid(
                     pickOptions = state.pickOptions,
                     listener = listener,
                     modifier = modifier,
+                    canPress = canPress,
                 )
             }
         }
