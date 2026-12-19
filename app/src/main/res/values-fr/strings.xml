@@ -442,7 +442,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Modifier la cible</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Lien relatif, à partir du dossier</string>
     <string name="file_properties_media_show_on_map">Afficher sur la carte</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Impossible de modifier la cible du lien : %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Impossible de modifier la cible du lien</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Le stockage ne répond pas. La cible du lien n\'a peut-être pas été modifiée.</string>
     <string name="file_properties_basic_target_size">Taille de la cible</string>
     <string name="file_properties_basic_target_contents">Contenu de la cible</string>
     <string name="file_properties_basic_target_last_modification_time">Dernière modification de la cible</string>

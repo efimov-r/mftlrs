@@ -427,7 +427,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Schimbă ținta</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Link relativ, față de dosar</string>
     <string name="file_properties_media_show_on_map">Arată pe hartă</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Ținta linkului nu a putut fi schimbată: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Ținta linkului nu a putut fi schimbată</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Spațiul de stocare nu răspunde. Este posibil ca ținta linkului să nu fi fost schimbată.</string>
     <string name="file_properties_basic_target_size">Dimensiunea țintei</string>
     <string name="file_properties_basic_target_contents">Conținutul țintei</string>
     <string name="file_properties_basic_target_last_modification_time">Ultima modificare a țintei</string>

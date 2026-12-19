@@ -369,7 +369,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Đổi đích</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Liên kết tương đối, tính từ thư mục</string>
     <string name="file_properties_media_show_on_map">Xem trên bản đồ</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Không thể đổi đích liên kết: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Không thể đổi đích liên kết</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Bộ nhớ không phản hồi. Đích liên kết có thể chưa được đổi.</string>
     <string name="file_properties_basic_target_size">Kích thước đích</string>
     <string name="file_properties_basic_target_contents">Nội dung đích</string>
     <string name="file_properties_basic_target_last_modification_time">Lần sửa đổi cuối của đích</string>

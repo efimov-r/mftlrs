@@ -1845,11 +1845,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
         windowStack.reset(CreateShortcutPage(file))
     }
 
-    // Пустое название — имя файла
-    fun onCreateShortcutOk(file: FileItem, label: String, withPreview: Boolean) {
-        sendEvent(FileListEvent.CreateShortcut(file, label.trim().ifEmpty { file.name }, withPreview))
-    }
-
     override fun showPropertiesDialog(file: FileItem) {
         windowStack.reset(FilePropertiesPage(file.path, file, isFileFresh = true))
     }
@@ -2252,9 +2247,6 @@ internal sealed interface FileListEvent {
     data class CopyPath(val path: Path) : FileListEvent
 
     data class OpenInTermux(val path: Path) : FileListEvent
-
-    // withPreview — иконка из превью файла, иначе общая
-    data class CreateShortcut(val file: FileItem, val label: String, val withPreview: Boolean) : FileListEvent
 
     // Finishes the activity with the picked paths.
     data class Pick(val paths: LinkedHashSet<Path>, val pickOptions: PickOptions) : FileListEvent

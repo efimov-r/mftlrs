@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import kotlinx.coroutines.flow.drop
+import me.zhanghai.android.files.ui.compose.MftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
@@ -31,7 +32,9 @@ private const val INPUT_FOCUS_KEY = "MftlrsPageInput"
 // Второе поле в content помечается Modifier.mftlrsPageFocus(focus, key) — focus из rememberMftlrsPageInputFocus(), тот
 // же передать сюда: после смены ширины фокус вернётся в него, а не в первое. finish — чем уйти после главной кнопки без
 // ошибки: по умолчанию закрыть окно; страница поверх другой («Свойства») — back(); действие асинхронное — {}, страница
-// уходит сама, когда оно закончится. onCancel — «Отмена», по умолчанию как finish
+// уходит сама, когда оно закончится, а пока ждёт — work (главная кнопка с крутилкой, Enter не действует).
+// otherConfirmTexts — прочие тексты главной кнопки («Повторить»): размер — по самому большому. onCancel — «Отмена», по
+// умолчанию как finish
 @Composable
 fun MftlrsPageScope.MftlrsPageInput(
     state: TextFieldState,
@@ -40,10 +43,13 @@ fun MftlrsPageScope.MftlrsPageInput(
     focus: MftlrsPageFocus = rememberMftlrsPageInputFocus(),
     finish: () -> Unit = { close() },
     onCancel: () -> Unit = finish,
+    otherConfirmTexts: List<String> = emptyList(),
+    work: MftlrsButtonWork? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     var errorRes by rememberMftlrsPageState<Int?>("MftlrsPageInput.error") { null }
-    val confirm: () -> Unit = {
+    val confirm: () -> Unit = confirm@{
+        if (work?.isBusy == true) return@confirm
         val error = onConfirm()
         if (error == null) {
             finish()
@@ -65,6 +71,8 @@ fun MftlrsPageScope.MftlrsPageInput(
         onConfirm = confirm,
         onCancel = onCancel,
         fieldModifier = Modifier.mftlrsPageFocus(focus, INPUT_FOCUS_KEY),
+        otherConfirmTexts = otherConfirmTexts,
+        work = work,
         content = content,
     )
 }
@@ -82,14 +90,17 @@ internal fun MftlrsPageInputContent(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     fieldModifier: Modifier = Modifier,
+    otherConfirmTexts: List<String> = emptyList(),
+    work: MftlrsButtonWork? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     MftlrsChoice(
         buttons = listOf(
-            MftlrsChoiceButton(confirmText, MftlrsChoiceRole.PRIMARY, onConfirm),
+            MftlrsChoiceButton(confirmText, MftlrsChoiceRole.PRIMARY, onConfirm, otherConfirmTexts),
             MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
         ),
         buttonsInRow = true,
+        work = work ?: MftlrsButtonWork.IDLE,
     ) {
         MftlrsTextField(
             state = state,

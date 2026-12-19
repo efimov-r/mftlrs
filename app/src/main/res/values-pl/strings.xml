@@ -467,7 +467,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Zmień cel</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Dowiązanie względne, liczone od folderu</string>
     <string name="file_properties_media_show_on_map">Pokaż na mapie</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Nie udało się zmienić celu linku: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Nie udało się zmienić celu linku</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Pamięć nie odpowiada. Cel linku mógł nie zostać zmieniony.</string>
     <string name="file_properties_basic_target_size">Rozmiar celu</string>
     <string name="file_properties_basic_target_contents">Zawartość celu</string>
     <string name="file_properties_basic_target_last_modification_time">Ostatnia modyfikacja celu</string>

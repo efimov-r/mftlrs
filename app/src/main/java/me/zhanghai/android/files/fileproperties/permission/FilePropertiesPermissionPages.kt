@@ -176,7 +176,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
             MftlrsChoice(
                 buttons = listOf(
                     MftlrsChoiceButton(stringResource(android.R.string.ok), MftlrsChoiceRole.PRIMARY, confirm),
-                    MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL) { back() },
+                    MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, { back() }),
                 ),
                 buttonsInRow = true,
             ) {
@@ -386,14 +386,14 @@ internal data class SetModePage(val file: FileItem) : MftlrsPage {
         MftlrsChildPageContent {
             MftlrsChoice(
                 buttons = listOf(
-                    MftlrsChoiceButton(stringResource(android.R.string.ok), MftlrsChoiceRole.PRIMARY) {
+                    MftlrsChoiceButton(stringResource(android.R.string.ok), MftlrsChoiceRole.PRIMARY, {
                         back()
                         val newMode = viewModel.mode.value
                         if (isRecursive || newMode != fileMode) {
                             FileJobService.setMode(file.path, newMode, isRecursive, isUppercaseX, context)
                         }
-                    },
-                    MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL) { back() },
+                    }),
+                    MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, { back() }),
                 ),
                 buttonsInRow = true,
             ) {

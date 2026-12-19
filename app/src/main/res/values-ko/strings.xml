@@ -389,7 +389,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">대상 변경</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">상대 링크, 기준 폴더</string>
     <string name="file_properties_media_show_on_map">지도에서 보기</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">링크 대상을 변경할 수 없음: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">링크 대상을 변경할 수 없음</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">저장소가 응답하지 않습니다. 링크 대상이 변경되지 않았을 수 있습니다.</string>
     <string name="file_properties_basic_target_size">대상 크기</string>
     <string name="file_properties_basic_target_contents">대상 내용</string>
     <string name="file_properties_basic_target_last_modification_time">대상 마지막 수정</string>

@@ -440,7 +440,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Cambiar destino</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Enlace relativo, desde la carpeta</string>
     <string name="file_properties_media_show_on_map">Ver en el mapa</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">No se pudo cambiar el destino del enlace: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">No se pudo cambiar el destino del enlace</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">El almacenamiento no responde. Es posible que el destino del enlace no se haya cambiado.</string>
     <string name="file_properties_basic_target_size">Tamaño del destino</string>
     <string name="file_properties_basic_target_contents">Contenido del destino</string>
     <string name="file_properties_basic_target_last_modification_time">Última modificación del destino</string>

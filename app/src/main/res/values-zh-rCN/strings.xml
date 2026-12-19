@@ -389,7 +389,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">更改目标</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">相对链接，基于文件夹</string>
     <string name="file_properties_media_show_on_map">在地图上显示</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">无法更改链接目标：%1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">无法更改链接目标</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">存储空间无响应。链接目标可能未更改。</string>
     <string name="file_properties_basic_target_size">目标大小</string>
     <string name="file_properties_basic_target_contents">目标内容</string>
     <string name="file_properties_basic_target_last_modification_time">目标最后修改时间</string>

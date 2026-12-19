@@ -389,7 +389,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">リンク先を変更</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">相対リンク（基準フォルダー）</string>
     <string name="file_properties_media_show_on_map">地図で表示</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">リンク先を変更できませんでした: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">リンク先を変更できませんでした</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">ストレージが応答しません。リンク先は変更されていない可能性があります。</string>
     <string name="file_properties_basic_target_size">リンク先のサイズ</string>
     <string name="file_properties_basic_target_contents">リンク先の内容</string>
     <string name="file_properties_basic_target_last_modification_time">リンク先の最終更新</string>

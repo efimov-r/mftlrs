@@ -469,7 +469,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Изменить цель</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Относительная ссылка, отсчёт от папки</string>
     <string name="file_properties_media_show_on_map">Показать на карте</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Не удалось изменить цель ссылки: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Не удалось изменить цель ссылки</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Хранилище не отвечает. Цель ссылки могла не измениться.</string>
     <string name="file_properties_basic_target_size">Размер цели</string>
     <string name="file_properties_basic_target_contents">Содержимое цели</string>
     <string name="file_properties_basic_target_last_modification_time">Последнее изменение цели</string>

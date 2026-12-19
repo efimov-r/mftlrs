@@ -22,6 +22,8 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,18 +41,31 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.imageLoader
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.contentPath
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.supportsThumbnail
-import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
+import me.zhanghai.android.files.filelist.createShortcutInfo
+import me.zhanghai.android.files.filelist.loadShortcutPreviewIcon
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.ui.compose.MftlrsCard
+import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageInput
 import me.zhanghai.android.files.ui.page.MftlrsPageInputContent
@@ -61,13 +76,18 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 
+private val log = Logger("FileList")
+
+private const val PREVIEW_ICON_TIMEOUT_MILLIS = 15_000L // как у окон, ждущих хранилище
 private val ICON_PREVIEW_SIZE = 56.dp // иконка на рабочем столе
 private const val ADAPTIVE_ICON_SCALE = 1.5f // адаптивная иконка 108 dp, лаунчер показывает середину 72 dp
 private val OPTION_PADDING = 16.dp
 private val OPTION_ICON_TEXT_GAP = 8.dp
 
 // «Создать ярлык» в меню файла: название ярлыка (по умолчанию имя файла) и, если у файла есть превью, выбор иконки —
-// из превью или общая. Дальше — системное окно лаунчера «Добавить на главный экран»
+// из превью или общая. Дальше — системное окно лаунчера «Добавить на главный экран». Иконку из превью окно ждёт само
+// (владелец, 2026-12-19): «Создать» работает (MftlrsButtonWork), окно закрывается, когда ярлык отдан лаунчеру; файл на
+// сервере — превью читается заново, секунды
 @Parcelize
 internal data class CreateShortcutPage(val file: FileItem) : MftlrsPage {
     override val hasCancel: Boolean
@@ -78,20 +98,29 @@ internal data class CreateShortcutPage(val file: FileItem) : MftlrsPage {
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val screen = LocalFileListViewModel.current
+        val viewModel = viewModel { ShortcutPinViewModel() }
+        val pin by viewModel.pin.collectAsState()
+        val work = rememberMftlrsButtonWork(pin != ShortcutPin.IDLE) // отдан лаунчеру — работает, пока окно уходит
         val name = rememberMftlrsPageTextFieldState("name", file.name)
         var withPreview by rememberMftlrsPageState("withPreview") { true }
         var isPreviewFailed by remember { mutableStateOf(false) }
         val thumbnail = remember(file) { if (file.supportsThumbnail) file.contentPath to file.attributes else null }
         val canUsePreview = thumbnail != null && !isPreviewFailed
 
+        LaunchedEffect(pin) {
+            if (pin == ShortcutPin.PINNED) close()
+        }
+
         MftlrsPageInput(
             state = name,
             confirmText = stringResource(R.string.file_list_action_create),
             onConfirm = {
-                screen.onCreateShortcutOk(file, name.text.toString(), canUsePreview && withPreview)
+                viewModel.pin(file, name.text.toString(), canUsePreview && withPreview)
                 null
             },
+            finish = {},
+            onCancel = { close() },
+            work = work,
         ) {
             if (thumbnail != null) {
                 ShortcutIconChoice(
@@ -107,6 +136,35 @@ internal data class CreateShortcutPage(val file: FileItem) : MftlrsPage {
         }
     }
 }
+
+// Ярлык — лаунчеру: иконка из превью (ждём не дольше PREVIEW_ICON_TIMEOUT_MILLIS, не пришла — общая, как при ошибке
+// превью), потом системное «Добавить на главный экран». Своя у записи стека страниц: «Отмена» закрывает окно, и чтение
+// превью прерывается
+internal class ShortcutPinViewModel : ViewModel() {
+    private val _pin = MutableStateFlow(ShortcutPin.IDLE)
+    val pin: StateFlow<ShortcutPin> = _pin.asStateFlow()
+
+    // Пустое название — имя файла
+    fun pin(file: FileItem, label: String, withPreview: Boolean) {
+        if (_pin.value != ShortcutPin.IDLE) return
+        _pin.value = ShortcutPin.PINNING
+        viewModelScope.launch {
+            val icon = if (withPreview) {
+                withTimeoutOrNull(PREVIEW_ICON_TIMEOUT_MILLIS) { loadShortcutPreviewIcon(application, file) }
+                    .also { if (it == null) log.w { "Иконка ярлыка из превью не получена — общая" } }
+            } else {
+                null
+            }
+            val shortcutInfo = createShortcutInfo(
+                application, file.path, file.mimeType, label.trim().ifEmpty { file.name }, icon,
+            )
+            ShortcutManagerCompat.requestPinShortcut(application, shortcutInfo, null)
+            _pin.value = ShortcutPin.PINNED
+        }
+    }
+}
+
+internal enum class ShortcutPin { IDLE, PINNING, PINNED }
 
 // Два варианта иконки рядом, выбранный — в рамке. Превью не загрузилось — вариант с превью недоступен
 @Composable

@@ -61,8 +61,8 @@ internal data class SmbServerPage(
             errors = errors,
             build = { form.build(server, it) },
             onSaved = serverLinkOnSaved(link),
-        ) { isEnabled ->
-            SmbServerFields(form = form, errors = errors, isAdding = isAdding, isEnabled = isEnabled)
+        ) {
+            SmbServerFields(form = form, errors = errors, isAdding = isAdding)
         }
     }
 }
@@ -158,7 +158,12 @@ private fun rememberSmbServerForm(server: SmbServer?, host: String?, port: Int?)
 }
 
 @Composable
-private fun SmbServerFields(form: SmbServerForm, errors: ServerFormErrors, isAdding: Boolean, isEnabled: Boolean) {
+private fun SmbServerFields(
+    form: SmbServerForm,
+    errors: ServerFormErrors,
+    isAdding: Boolean,
+    isEnabled: Boolean = true,
+) {
     if (isAdding) ServerNameField(form.name, errors, isEnabled, form::defaultName)
     ServerHostPortRow(
         hostField = form.host,

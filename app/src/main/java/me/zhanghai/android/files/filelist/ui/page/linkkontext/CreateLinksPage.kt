@@ -33,10 +33,13 @@ import me.zhanghai.android.files.filelist.ui.CreateLinksErrorText
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.filelist.ui.SymbolicLinkKindRow
 import me.zhanghai.android.files.filelist.ui.SymbolicLinkTargetLine
+import me.zhanghai.android.files.ui.compose.MftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
+import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
+import me.zhanghai.android.files.ui.compose.rememberMftlrsHeld
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
@@ -48,8 +51,8 @@ import me.zhanghai.android.files.util.ParcelableParceler
 // «Создать ссылки здесь» с панели «Ссылки: N»: ссылки в directory на цели из буфера (их targetCount, сами цели — из
 // FileListViewModel: список в Parcel не кладём). «Абсолютная | Относительная» и строка того, что запишется; при одной
 // цели — поле имени, при нескольких — пометка, что имена как у целей. Ссылки создаёт само окно: пока идёт создание —
-// «Создать» неактивна, ошибка — крупно внутри, окно остаётся, «Повторить» — только несозданные. Созданы — буфер
-// очищается, окно закрывается
+// «Создать» работает (MftlrsButtonWork: нажатой, дольше 200 мс — крутилка), ошибка — крупно внутри, окно остаётся,
+// «Повторить» — только несозданные. Созданы — буфер очищается, окно закрывается
 @Parcelize
 internal data class CreateLinksPage(
     val directory: @WriteWith<ParcelableParceler> Path,
@@ -71,8 +74,10 @@ internal data class CreateLinksPage(
         val screen = LocalFileListViewModel.current
         val viewModel = viewModel { SymbolicLinkCreationViewModel() }
         val creation by viewModel.creation.collectAsState()
+        val work = rememberMftlrsButtonWork(creation.isCreating || creation.isCreated) // созданы — работает, пока окно уходит
+        val shownCreation = rememberMftlrsHeld(creation, work) // ошибка и «и ещё N» — разом, когда ответ показан
         val initialTargets = rememberMftlrsPageObject("targets") { screen.pasteState.files.map { it.path } }
-        val targets = creation.retryTargets ?: initialTargets
+        val targets = shownCreation.retryTargets ?: initialTargets
         val isSingle = initialTargets.size == 1
         val nameField = rememberMftlrsPageTextFieldState(
             "name", initialTargets.firstOrNull()?.fileName?.toString().orEmpty(),
@@ -87,7 +92,7 @@ internal data class CreateLinksPage(
 
         val nameText = nameField.text.toString().trim()
         val nameInput = if (isSingle) screen.checkSymbolicLinkName(nameText) else null
-        val canCreate = targets.isNotEmpty() && (!isSingle || nameInput is NameInput.Valid) && !creation.isCreating
+        val canCreate = targets.isNotEmpty() && (!isSingle || nameInput is NameInput.Valid)
         val create = { viewModel.create(targets, directory, if (isSingle) nameText else null, isRelative) }
         // Пустое — кнопка неактивна без текста; недопустимое или занятое — текст под полем
         val nameErrorRes = (nameInput as? NameInput.Invalid)?.errorRes?.takeIf { nameText.isNotEmpty() }
@@ -102,10 +107,11 @@ internal data class CreateLinksPage(
             onIsRelativeChange = { isRelative = it },
             firstTarget = firstTarget,
             moreTargetCount = (targets.size - 1).coerceAtLeast(0),
-            error = creation.error,
+            error = shownCreation.error,
             buttonsInRow = isWide,
             onCreate = if (canCreate) create else null,
             onCancel = { close() },
+            work = work,
         )
     }
 }
@@ -122,17 +128,22 @@ private fun CreateLinksPageContent(
     buttonsInRow: Boolean,
     onCreate: (() -> Unit)?, // null — «Создать» неактивна
     onCancel: () -> Unit,
+    work: MftlrsButtonWork = MftlrsButtonWork.IDLE,
 ) {
+    val createText = stringResource(R.string.file_list_action_create)
+    val retryText = stringResource(R.string.retry)
     MftlrsChoice(
         buttons = listOf(
             MftlrsChoiceButton(
-                stringResource(if (error != null) R.string.retry else R.string.file_list_action_create),
+                if (error != null) retryText else createText,
                 MftlrsChoiceRole.PRIMARY,
                 onCreate,
+                otherTexts = listOf(createText, retryText),
             ),
             MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
         ),
         buttonsInRow = buttonsInRow,
+        work = work,
     ) {
         if (nameField != null) {
             // Строка под ошибку есть всегда: окно не меняет высоту, пока вводят имя

@@ -440,7 +440,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Cambia destinazione</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Collegamento relativo, a partire dalla cartella</string>
     <string name="file_properties_media_show_on_map">Mostra sulla mappa</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Impossibile cambiare la destinazione del collegamento: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Impossibile cambiare la destinazione del collegamento</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">L\'archivio non risponde. La destinazione del collegamento potrebbe non essere stata cambiata.</string>
     <string name="file_properties_basic_target_size">Dimensione destinazione</string>
     <string name="file_properties_basic_target_contents">Contenuto destinazione</string>
     <string name="file_properties_basic_target_last_modification_time">Ultima modifica destinazione</string>

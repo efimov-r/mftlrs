@@ -415,7 +415,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Ziel ändern</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Relativer Link, ausgehend vom Ordner</string>
     <string name="file_properties_media_show_on_map">Auf Karte zeigen</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Verknüpfungsziel konnte nicht geändert werden: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Verknüpfungsziel konnte nicht geändert werden</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Der Speicher antwortet nicht. Das Verknüpfungsziel wurde möglicherweise nicht geändert.</string>
     <string name="file_properties_basic_target_size">Zielgröße</string>
     <string name="file_properties_basic_target_contents">Zielinhalt</string>
     <string name="file_properties_basic_target_last_modification_time">Ziel zuletzt geändert</string>

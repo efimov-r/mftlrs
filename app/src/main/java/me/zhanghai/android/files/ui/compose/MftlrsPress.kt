@@ -49,6 +49,7 @@ import kotlin.time.TimeSource
 private const val PRESS_MIN_MILLIS = 100L
 private const val FADE_OUT_MILLIS = 150
 private const val PRESSED_HIGHLIGHT_ALPHA = 0.16f
+private const val WORKING_HIGHLIGHT_ALPHA = 0.24f // окно ждёт после нажатия — темнее нажатия
 private const val FOCUSED_HIGHLIGHT_ALPHA = 0.12f
 private const val HOVERED_HIGHLIGHT_ALPHA = 0.08f
 private const val PRESSED_CONTENT_ALPHA = 0.4f
@@ -74,15 +75,27 @@ fun mftlrsPressFade(shape: Shape = MaterialTheme.shapes.medium): Indication {
 }
 
 // Фон компонента M3 (кнопка, FAB, сегмент, карточка) с подсветкой нажатия. Не indication поверх: место для касания у
-// них выше видимой части (minimumInteractiveComponentSize), и подсветка вышла бы за кнопку
+// них выше видимой части (minimumInteractiveComponentSize), и подсветка вышла бы за кнопку. isHeld — выглядит нажатым,
+// пока true (окно ждёт, MftlrsButtonWork): нажатие не гаснет, а с heldDepth от 0 до 1 темнеет дальше, до
+// WORKING_HIGHLIGHT_ALPHA; отпустило — гаснет, как после тапа
 @Composable
-fun mftlrsPressedColor(color: Color, interactionSource: InteractionSource): Color {
+fun mftlrsPressedColor(
+    color: Color,
+    interactionSource: InteractionSource,
+    isHeld: Boolean = false,
+    heldDepth: Float = 0f,
+): Color {
     val highlightColor = MaterialTheme.colorScheme.onSurface
     val state = remember(interactionSource) { PressState() }
+    val held = remember { Animatable(if (isHeld) 1f else 0f) }
 
     LaunchedEffect(state) { state.collect(interactionSource) }
+    LaunchedEffect(isHeld) {
+        if (isHeld) held.snapTo(1f) else held.animateTo(0f, tween(FADE_OUT_MILLIS))
+    }
 
-    val alpha = state.highlightAlpha(isFade = false)
+    val heldAlpha = held.value * lerp(PRESSED_HIGHLIGHT_ALPHA, WORKING_HIGHLIGHT_ALPHA, heldDepth)
+    val alpha = maxOf(state.highlightAlpha(isFade = false), heldAlpha)
     return if (alpha > 0f) highlightColor.copy(alpha = alpha).compositeOver(color) else color
 }
 

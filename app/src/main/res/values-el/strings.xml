@@ -415,7 +415,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Αλλαγή προορισμού</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Σχετικός σύνδεσμος, ως προς τον φάκελο</string>
     <string name="file_properties_media_show_on_map">Εμφάνιση στον χάρτη</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Δεν ήταν δυνατή η αλλαγή του προορισμού: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Δεν ήταν δυνατή η αλλαγή του προορισμού</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Ο χώρος αποθήκευσης δεν αποκρίνεται. Ο προορισμός του συνδέσμου ίσως δεν άλλαξε.</string>
     <string name="file_properties_basic_target_size">Μέγεθος προορισμού</string>
     <string name="file_properties_basic_target_contents">Περιεχόμενα προορισμού</string>
     <string name="file_properties_basic_target_last_modification_time">Τελευταία τροποποίηση προορισμού</string>

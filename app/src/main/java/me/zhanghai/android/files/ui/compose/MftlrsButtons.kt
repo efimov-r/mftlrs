@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ui.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,17 +13,20 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.IconToggleButtonColors
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
@@ -39,16 +43,8 @@ fun MftlrsButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Button(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shape = shape,
-        colors = pressedColors(ButtonDefaults.buttonColors(), interactionSource),
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
+    MftlrsKindButton(
+        onClick, MftlrsButtonKind.FILLED, modifier, enabled, shape = shape, contentPadding = contentPadding,
         content = content,
     )
 }
@@ -62,16 +58,8 @@ fun MftlrsFilledTonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shape = shape,
-        colors = pressedColors(ButtonDefaults.filledTonalButtonColors(), interactionSource),
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
+    MftlrsKindButton(
+        onClick, MftlrsButtonKind.TONAL, modifier, enabled, shape = shape, contentPadding = contentPadding,
         content = content,
     )
 }
@@ -85,19 +73,91 @@ fun MftlrsOutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    MftlrsKindButton(
+        onClick, MftlrsButtonKind.OUTLINED, modifier, enabled, shape = shape, contentPadding = contentPadding,
+        content = content,
+    )
+}
 
-    OutlinedButton(
+// Вид кнопки с фоном или в рамке: MftlrsButton, MftlrsFilledTonalButton, MftlrsOutlinedButton (у M3 все три — Button
+// с разными цветами, тенью и рамкой)
+internal enum class MftlrsButtonKind { FILLED, TONAL, OUTLINED }
+
+// Одна кнопка для трёх видов. Пока окно ждёт (MftlrsButtonWork, для MftlrsChoice): workFraction от 0 до 1 — плавно
+// становится workKind (форма сервера: «Добавить без проверки» → «Отменить»: цвета и рамка); isHeld и heldDepth — держит
+// вид нажатой и темнеет глубже (mftlrsPressedColor)
+@Composable
+internal fun MftlrsKindButton(
+    onClick: () -> Unit,
+    kind: MftlrsButtonKind,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    workKind: MftlrsButtonKind = kind,
+    workFraction: Float = 0f,
+    isHeld: Boolean = false,
+    heldDepth: Float = 0f,
+    shape: Shape = ButtonDefaults.shape,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val fraction = if (workKind == kind) 0f else workFraction
+    val colors = kindColors(kind).let { if (fraction > 0f) it.mixedWith(kindColors(workKind), fraction) else it }
+    val borderAlpha = lerp(kind.borderAlpha, workKind.borderAlpha, fraction)
+    val border = if (borderAlpha > 0f) {
+        val outline = ButtonDefaults.outlinedButtonBorder(enabled)
+        val color = (outline.brush as? SolidColor)?.value ?: MaterialTheme.colorScheme.outline
+        BorderStroke(outline.width, color.copy(alpha = color.alpha * borderAlpha))
+    } else {
+        null
+    }
+
+    Button(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
         shape = shape,
-        colors = pressedColors(ButtonDefaults.outlinedButtonColors(), interactionSource),
+        colors = colors.copy(
+            containerColor = mftlrsPressedColor(colors.containerColor, interactionSource, isHeld, heldDepth),
+        ),
+        elevation = when (kind) {
+            MftlrsButtonKind.FILLED -> ButtonDefaults.buttonElevation()
+            MftlrsButtonKind.TONAL -> ButtonDefaults.filledTonalButtonElevation()
+            MftlrsButtonKind.OUTLINED -> null
+        },
+        border = border,
         contentPadding = contentPadding,
         interactionSource = interactionSource,
         content = content,
     )
 }
+
+private val MftlrsButtonKind.borderAlpha: Float
+    get() = if (this == MftlrsButtonKind.OUTLINED) 1f else 0f
+
+@Composable
+private fun kindColors(kind: MftlrsButtonKind): ButtonColors =
+    when (kind) {
+        MftlrsButtonKind.FILLED -> ButtonDefaults.buttonColors()
+        MftlrsButtonKind.TONAL -> ButtonDefaults.filledTonalButtonColors()
+        MftlrsButtonKind.OUTLINED -> ButtonDefaults.outlinedButtonColors()
+    }
+
+private fun ButtonColors.mixedWith(other: ButtonColors, fraction: Float): ButtonColors =
+    ButtonColors(
+        containerColor = mix(containerColor, other.containerColor, fraction),
+        contentColor = mix(contentColor, other.contentColor, fraction),
+        disabledContainerColor = mix(disabledContainerColor, other.disabledContainerColor, fraction),
+        disabledContentColor = mix(disabledContentColor, other.disabledContentColor, fraction),
+    )
+
+// Прозрачный (фон рамочной кнопки) — тот же цвет, что у другого конца: прозрачный чёрный на полпути дал бы серый
+private fun mix(from: Color, to: Color, fraction: Float): Color =
+    lerp(
+        if (from.alpha == 0f) to.copy(alpha = 0f) else from,
+        if (to.alpha == 0f) from.copy(alpha = 0f) else to,
+        fraction,
+    )
 
 // Кнопка-значок. label — название: его читает TalkBack (на самой кнопке: у неактивной описание значка не сливается
 // в её узел) и показывает подсказка (MftlrsTooltip); у значка внутри contentDescription = null. modifier — у самой
@@ -155,7 +215,3 @@ fun MftlrsIconToggleButton(
         )
     }
 }
-
-@Composable
-private fun pressedColors(colors: ButtonColors, interactionSource: MutableInteractionSource): ButtonColors =
-    colors.copy(containerColor = mftlrsPressedColor(colors.containerColor, interactionSource))

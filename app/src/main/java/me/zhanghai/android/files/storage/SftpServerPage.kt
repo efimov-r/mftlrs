@@ -103,12 +103,11 @@ internal data class SftpServerPage(
             errors = errors,
             build = { form.build(server, it) },
             onSaved = serverLinkOnSaved(link),
-        ) { isEnabled ->
+        ) {
             SftpServerFields(
                 form = form,
                 errors = errors,
                 isAdding = isAdding,
-                isEnabled = isEnabled,
                 isPrivateKeyReading = privateKeyState.isReading,
                 onOpenPrivateKeyFile = { openPrivateKeyFile.launchSafe(listOf(MimeType.ANY), context) },
             )
@@ -207,7 +206,7 @@ private fun SftpServerFields(
     form: SftpServerForm,
     errors: ServerFormErrors,
     isAdding: Boolean,
-    isEnabled: Boolean,
+    isEnabled: Boolean = true,
     isPrivateKeyReading: Boolean,
     onOpenPrivateKeyFile: () -> Unit,
 ) {

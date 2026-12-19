@@ -389,7 +389,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Ubah target</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Tautan relatif, dihitung dari folder</string>
     <string name="file_properties_media_show_on_map">Tampilkan di peta</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Tidak dapat mengubah target tautan: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Tidak dapat mengubah target tautan</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Penyimpanan tidak merespons. Target tautan mungkin belum diubah.</string>
     <string name="file_properties_basic_target_size">Ukuran target</string>
     <string name="file_properties_basic_target_contents">Isi target</string>
     <string name="file_properties_basic_target_last_modification_time">Terakhir diubah (target)</string>

@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
-import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -195,7 +194,6 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
                 startActivitySafe(createShareIntent(event.paths, event.mimeTypes))
             is FileListEvent.CopyPath -> copyPath(event.path)
             is FileListEvent.OpenInTermux -> Termux.open(event.path.toFile().path, this)
-            is FileListEvent.CreateShortcut -> lifecycleScope.launch { pinShortcut(event) }
             is FileListEvent.Pick -> finishWithPickResult(event.paths, event.pickOptions)
             FileListEvent.Finish -> finish()
             is FileListEvent.PermissionRationaleResult ->
@@ -212,14 +210,6 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
 
     private fun copyPath(path: Path) {
         clipboardManager.copyText(path.toUserFriendlyString(), this)
-    }
-
-    // The preview is loaded through Coil before the launcher's confirmation.
-    private suspend fun pinShortcut(event: FileListEvent.CreateShortcut) {
-        val file = event.file
-        val icon = if (event.withPreview) loadShortcutPreviewIcon(this, file) else null
-        val shortcutInfo = createShortcutInfo(this, file.path, file.mimeType, event.label, icon)
-        ShortcutManagerCompat.requestPinShortcut(this, shortcutInfo, null)
     }
 
     // The file name field is a Compose state kept here.

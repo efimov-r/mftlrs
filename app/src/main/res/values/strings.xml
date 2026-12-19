@@ -435,7 +435,8 @@
     <!-- Above the folder a relative symbolic link is counted from -->
     <string name="file_properties_basic_change_symbolic_link_target_relative">Relative link, counted from folder</string>
     <string name="file_properties_media_show_on_map">Show on map</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Couldn\'t change the link target: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Couldn\'t change the link target</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">The storage isn\'t responding. The link target may not have been changed.</string>
     <string name="file_properties_basic_target_size">Target Size</string>
     <string name="file_properties_basic_target_contents">Target Contents</string>
     <string name="file_properties_basic_target_last_modification_time">Target Last Modified</string>

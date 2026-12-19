@@ -415,7 +415,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Cél módosítása</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Relatív hivatkozás, a mappától számítva</string>
     <string name="file_properties_media_show_on_map">Megjelenítés a térképen</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Nem sikerült módosítani a link célját: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Nem sikerült módosítani a link célját</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">A tárhely nem válaszol. Lehet, hogy a link célja nem változott meg.</string>
     <string name="file_properties_basic_target_size">Cél mérete</string>
     <string name="file_properties_basic_target_contents">Cél tartalma</string>
     <string name="file_properties_basic_target_last_modification_time">Cél utolsó módosítása</string>

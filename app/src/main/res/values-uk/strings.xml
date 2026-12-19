@@ -469,7 +469,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Змінити ціль</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Відносне посилання, відлік від теки</string>
     <string name="file_properties_media_show_on_map">Показати на мапі</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Не вдалося змінити ціль посилання: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Не вдалося змінити ціль посилання</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Сховище не відповідає. Ціль посилання могла не змінитися.</string>
     <string name="file_properties_basic_target_size">Розмір цілі</string>
     <string name="file_properties_basic_target_contents">Вміст цілі</string>
     <string name="file_properties_basic_target_last_modification_time">Остання зміна цілі</string>

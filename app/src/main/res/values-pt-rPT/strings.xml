@@ -442,7 +442,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Alterar destino</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Ligação relativa, a partir da pasta</string>
     <string name="file_properties_media_show_on_map">Mostrar no mapa</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Não foi possível alterar o destino da ligação: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Não foi possível alterar o destino da ligação</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">O armazenamento não está a responder. O destino da ligação pode não ter sido alterado.</string>
     <string name="file_properties_basic_target_size">Tamanho do destino</string>
     <string name="file_properties_basic_target_contents">Conteúdo do destino</string>
     <string name="file_properties_basic_target_last_modification_time">Última modificação do destino</string>

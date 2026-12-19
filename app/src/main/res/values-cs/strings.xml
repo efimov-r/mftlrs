@@ -467,7 +467,8 @@
     <string name="file_properties_basic_change_symbolic_link_target">Změnit cíl</string>
     <string name="file_properties_basic_change_symbolic_link_target_relative">Relativní odkaz, vzhledem ke složce</string>
     <string name="file_properties_media_show_on_map">Zobrazit na mapě</string>
-    <string name="file_properties_basic_change_symbolic_link_target_error_format">Cíl odkazu se nepodařilo změnit: %1$s</string>
+    <string name="file_properties_basic_change_symbolic_link_target_error">Cíl odkazu se nepodařilo změnit</string>
+    <string name="file_properties_basic_change_symbolic_link_target_timeout">Úložiště neodpovídá. Cíl odkazu se možná nezměnil.</string>
     <string name="file_properties_basic_target_size">Velikost cíle</string>
     <string name="file_properties_basic_target_contents">Obsah cíle</string>
     <string name="file_properties_basic_target_last_modification_time">Poslední změna cíle</string>

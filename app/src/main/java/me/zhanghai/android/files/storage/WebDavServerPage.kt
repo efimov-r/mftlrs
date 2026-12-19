@@ -65,8 +65,8 @@ internal data class WebDavServerPage(
             errors = errors,
             build = { form.build(server, it) },
             onSaved = serverLinkOnSaved(link),
-        ) { isEnabled ->
-            WebDavServerFields(form = form, errors = errors, isAdding = isAdding, isEnabled = isEnabled)
+        ) {
+            WebDavServerFields(form = form, errors = errors, isAdding = isAdding)
         }
     }
 }
@@ -183,7 +183,7 @@ private fun WebDavServerFields(
     form: WebDavServerForm,
     errors: ServerFormErrors,
     isAdding: Boolean,
-    isEnabled: Boolean,
+    isEnabled: Boolean = true,
 ) {
     if (isAdding) ServerNameField(form.name, errors, isEnabled, form::defaultName)
     val protocol = form.protocol.value

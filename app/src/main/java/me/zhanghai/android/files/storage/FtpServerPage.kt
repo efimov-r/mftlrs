@@ -67,12 +67,11 @@ internal data class FtpServerPage(
             errors = errors,
             build = { form.build(server, it) },
             onSaved = serverLinkOnSaved(link),
-        ) { isEnabled ->
+        ) {
             FtpServerFields(
                 form = form,
                 errors = errors,
                 isAdding = isAdding,
-                isEnabled = isEnabled,
                 onEncodingClick = { open(FtpEncodingPage(form.encoding.value)) },
             )
         }
@@ -167,7 +166,7 @@ private fun FtpServerFields(
     form: FtpServerForm,
     errors: ServerFormErrors,
     isAdding: Boolean,
-    isEnabled: Boolean,
+    isEnabled: Boolean = true,
     onEncodingClick: () -> Unit,
 ) {
     if (isAdding) ServerNameField(form.name, errors, isEnabled, form::defaultName)

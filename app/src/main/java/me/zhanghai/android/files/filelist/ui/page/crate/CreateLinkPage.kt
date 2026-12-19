@@ -40,11 +40,14 @@ import me.zhanghai.android.files.filelist.ui.CreateLinksErrorText
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.filelist.ui.SymbolicLinkKindRow
 import me.zhanghai.android.files.filelist.ui.SymbolicLinkTargetLine
+import me.zhanghai.android.files.ui.compose.MftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
 import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
+import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
+import me.zhanghai.android.files.ui.compose.rememberMftlrsHeld
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
@@ -55,8 +58,8 @@ import me.zhanghai.android.files.util.ParcelableParceler
 // «+» → «Ссылка» в directory: поле «Цель» с кнопкой выбора (файл или папка в этом хранилище) и «Имя ссылки» — без
 // фокуса и клавиатуры: обычно цель выбирают кнопкой. Цель руками — абсолютный путь или от directory, может не
 // существовать (будет битая ссылка). «Абсолютная | Относительная» и строка того, что запишется, — как в «Создать ссылки
-// здесь»; ошибка — крупно внизу, окно остаётся. «Создать» неактивна без цели, с плохим именем и пока идёт создание.
-// Создана — окно закрывается
+// здесь»; ошибка — крупно внизу, окно остаётся. «Создать» неактивна без цели и с плохим именем; пока идёт создание —
+// работает (MftlrsButtonWork: нажатой, дольше 200 мс — крутилка). Создана — окно закрывается
 @Parcelize
 internal data class CreateLinkPage(val directory: @WriteWith<ParcelableParceler> Path) : MftlrsPage {
     override val hasCancel: Boolean
@@ -83,11 +86,13 @@ internal data class CreateLinkPage(val directory: @WriteWith<ParcelableParceler>
             if (creation.isCreated) close()
         }
 
+        val work = rememberMftlrsButtonWork(creation.isCreating || creation.isCreated) // создана — работает, пока окно уходит
+        val error = rememberMftlrsHeld(creation.error, work)
         val targetText = targetField.text.toString()
         val target = directory.parseSymbolicLinkTargetInput(targetText)
         val nameText = nameField.text.toString().trim()
         val nameInput = screen.checkSymbolicLinkName(nameText)
-        val create: (() -> Unit)? = if (target != null && nameInput is NameInput.Valid && !creation.isCreating) {
+        val create: (() -> Unit)? = if (target != null && nameInput is NameInput.Valid) {
             { viewModel.create(listOf(target), directory, nameInput.name, isRelative) }
         } else {
             null
@@ -110,13 +115,14 @@ internal data class CreateLinkPage(val directory: @WriteWith<ParcelableParceler>
             isRelative = isRelative,
             onIsRelativeChange = { isRelative = it },
             targetString = targetString,
-            error = creation.error,
+            error = error,
             onPickTarget = {
                 focusManager.clearFocus()
                 pickTarget.launch(directory)
             },
             onCreate = create,
             onCancel = { close() },
+            work = work,
         )
     }
 }
@@ -134,17 +140,22 @@ private fun CreateLinkPageContent(
     onPickTarget: () -> Unit,
     onCreate: (() -> Unit)?, // null — «Создать» неактивна
     onCancel: () -> Unit,
+    work: MftlrsButtonWork = MftlrsButtonWork.IDLE,
 ) {
+    val createText = stringResource(R.string.file_list_action_create)
+    val retryText = stringResource(R.string.retry)
     MftlrsChoice(
         buttons = listOf(
             MftlrsChoiceButton(
-                stringResource(if (error != null) R.string.retry else R.string.file_list_action_create),
+                if (error != null) retryText else createText,
                 MftlrsChoiceRole.PRIMARY,
                 onCreate,
+                otherTexts = listOf(createText, retryText),
             ),
             MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
         ),
         buttonsInRow = true,
+        work = work,
     ) {
         MftlrsTextField(
             state = targetField,
@@ -170,7 +181,7 @@ private fun CreateLinkPageContent(
             supportingText = nameErrorRes?.let { stringResource(it) },
             isError = nameErrorRes != null,
             imeAction = ImeAction.Done,
-            onImeAction = { onCreate?.invoke() },
+            onImeAction = { if (!work.isBusy) onCreate?.invoke() },
         )
         SymbolicLinkKindRow(isRelative = isRelative, onIsRelativeChange = onIsRelativeChange)
         SymbolicLinkTargetLine(targetString)

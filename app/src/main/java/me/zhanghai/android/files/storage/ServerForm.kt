@@ -29,16 +29,21 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.R
@@ -49,11 +54,15 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsErrorText
 import me.zhanghai.android.files.ui.compose.MftlrsPasswordField
 import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
+import me.zhanghai.android.files.ui.compose.MftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
+import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
+import me.zhanghai.android.files.ui.compose.rememberMftlrsHeld
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageObject
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
+import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.valueCompat
@@ -97,7 +106,7 @@ internal fun MftlrsPageScope.ServerFormContent(
     errors: ServerFormErrors,
     build: (MutableMap<String, Int>) -> Storage?,
     onSaved: ((server: Storage, fileName: String?) -> Unit)? = null,
-    fields: @Composable ColumnScope.(isEnabled: Boolean) -> Unit,
+    fields: @Composable ColumnScope.() -> Unit,
 ) {
     val connection = viewModel { ServerConnectionViewModel() }
     val connectionState by connection.state.collectAsState()
@@ -105,10 +114,13 @@ internal fun MftlrsPageScope.ServerFormContent(
         onSaved ?: { _, _ -> if (isAdding) backPast(AddStoragePage) else back() }
     )
 
+    // Сохранён после проверки — кнопка работает, пока форма уходит: иначе на кадры ухода вернулся бы прежний вид
+    var isSaved by remember { mutableStateOf(false) }
     LaunchedEffect(connectionState.connected) {
         val connected = connectionState.connected ?: return@LaunchedEffect
         Storages.addOrReplace(connected.server)
         connection.consumeConnected()
+        isSaved = true
         currentOnSaved(connected.server, connected.fileName)
     }
 
@@ -126,51 +138,51 @@ internal fun MftlrsPageScope.ServerFormContent(
         }
         Unit
     }
+    // Кнопка с крутилкой (владелец, 2026-12-19, MftlrsButtonWork): с нажатия главная плавно сменяет текст крутилкой,
+    // вторая — перетекает в «Отменить», поля бледнеют и не принимают касаний — медленно в начале, быстрый отказ почти не
+    // виден. Пока ждём, прежняя ошибка остаётся — новая сменит её разом
     val isConnecting = connectionState.isConnecting
+    val work = rememberMftlrsButtonWork(isConnecting || isSaved)
+    val connectionError = rememberMftlrsHeld(connectionState.error, work)
     val onConnect = { buildServer()?.let { connection.connect(it) } }
-    val saveUnchecked = MftlrsChoiceButton(
-        stringResource(if (isAdding) R.string.storage_edit_server_add else R.string.storage_edit_server_save_unchecked),
-        MftlrsChoiceRole.SECONDARY,
-        onSave,
-    )
+    val connectText = stringResource(if (isAdding) R.string.storage_edit_server_connect_and_add else R.string.save)
+    val trustText = stringResource(R.string.storage_ftps_certificate_trust)
+    val saveUncheckedText =
+        stringResource(if (isAdding) R.string.storage_edit_server_add else R.string.storage_edit_server_save_unchecked)
+    val cancelText = stringResource(R.string.storage_edit_server_cancel)
     // Сертификат FTPS не подтверждён — главная кнопка доверяет ему и соединяется снова (вариант «А»)
-    val certificateRejected = connectionState.error?.certificateRejected
-    val buttons = when {
-        isConnecting -> listOf(
-            MftlrsChoiceButton(stringResource(R.string.storage_edit_server_connecting), MftlrsChoiceRole.PRIMARY, null),
-            MftlrsChoiceButton(
-                stringResource(R.string.storage_edit_server_cancel), MftlrsChoiceRole.CANCEL, connection::cancel,
-            ),
+    val certificateRejected = connectionError?.certificateRejected
+    val primary = if (certificateRejected != null) {
+        MftlrsChoiceButton(
+            trustText, MftlrsChoiceRole.PRIMARY,
+            {
+                FtpsCertificates.accept(certificateRejected.host, certificateRejected.port)
+                onConnect()
+            },
+            otherTexts = listOf(connectText),
         )
-        certificateRejected != null -> listOf(
-            MftlrsChoiceButton(
-                stringResource(R.string.storage_ftps_certificate_trust), MftlrsChoiceRole.PRIMARY,
-                {
-                    FtpsCertificates.accept(certificateRejected.host, certificateRejected.port)
-                    onConnect()
-                },
-            ),
-            saveUnchecked,
-        )
-        else -> listOf(
-            MftlrsChoiceButton(
-                stringResource(if (isAdding) R.string.storage_edit_server_connect_and_add else R.string.save),
-                MftlrsChoiceRole.PRIMARY,
-                { onConnect() },
-            ),
-            saveUnchecked,
-        )
+    } else {
+        MftlrsChoiceButton(connectText, MftlrsChoiceRole.PRIMARY, { onConnect() }, otherTexts = listOf(trustText))
     }
-    ServerForm(connectionError = connectionState.error, buttons = buttons) { fields(!isConnecting) }
+    val secondary = MftlrsChoiceButton(
+        saveUncheckedText, MftlrsChoiceRole.SECONDARY, onSave,
+        // Крутилка держится и после ответа — отменять тогда нечего
+        whileWorking = MftlrsChoiceButton(
+            cancelText, MftlrsChoiceRole.CANCEL, { if (isConnecting) connection.cancel() },
+        ),
+    )
+    ServerForm(connectionError = connectionError, buttons = listOf(primary, secondary), work = work, fields = fields)
 }
 
 // Поля прокручиваются, ошибка соединения — в конце полей (длинная: пояснения и ответ системы), при появлении форма
 // прокручивается к ней; под полями — кнопки: видны всегда, и над клавиатурой. В узком окне страница на всю высоту
-// (FULL), в широком — диалог по содержимому, не выше места (BOUNDED)
+// (FULL), в широком — диалог по содержимому, не выше места (BOUNDED). Пока окно ждёт (work), поля бледнеют вместе с
+// крутилкой и касаний не принимают
 @Composable
 private fun MftlrsPageScope.ServerForm(
     connectionError: ServerConnectionError?,
     buttons: List<MftlrsChoiceButton>,
+    work: MftlrsButtonWork = MftlrsButtonWork.IDLE,
     fields: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberMftlrsPageObject("scroll") { ScrollState(0) } // переживает переезд панель ↔ диалог
@@ -195,12 +207,28 @@ private fun MftlrsPageScope.ServerForm(
                 .padding(top = FIELDS_TOP_PADDING, bottom = FIELD_GAP),
             verticalArrangement = Arrangement.spacedBy(FIELD_GAP),
         ) {
-            fields()
+            Column(
+                modifier = Modifier
+                    .graphicsLayer { alpha = lerp(1f, MFTLRS_DISABLED_ALPHA, work.progress) }
+                    .then(if (work.isBusy) Modifier.consumeTouches() else Modifier),
+                verticalArrangement = Arrangement.spacedBy(FIELD_GAP),
+                content = fields,
+            )
             connectionError?.let { ServerConnectionErrorText(it) }
         }
-        MftlrsChoice(buttons = buttons, buttonsInRow = isWide)
+        MftlrsChoice(buttons = buttons, buttonsInRow = isWide, work = work)
     }
 }
+
+// Касания не доходят до вложенного
+private fun Modifier.consumeTouches(): Modifier =
+    pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+            }
+        }
+    }
 
 // «Не удалось соединиться», пояснение по причине, подсказки о сети, ответ системы — в форме и на странице сервера.
 // hasMessage = false — без заголовка: на странице хранилища «Не удалось соединиться …» — в строке с ↻

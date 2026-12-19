@@ -71,8 +71,8 @@ internal class SymbolicLinkCreationViewModel : ViewModel() {
     }
 }
 
-// isCreating — ждём хранилище, «Создать» неактивна; error — что не вышло, окно остаётся; isCreated — все созданы, окно
-// закрывается; retryTargets — цели для «Повторить» (null — все)
+// isCreating — ждём хранилище, «Создать» работает (крутилка); error — что не вышло, окно остаётся; isCreated — все
+// созданы, окно закрывается; retryTargets — цели для «Повторить» (null — все)
 internal data class SymbolicLinkCreation(
     val isCreating: Boolean = false,
     val error: CreateSymbolicLinksError? = null,
