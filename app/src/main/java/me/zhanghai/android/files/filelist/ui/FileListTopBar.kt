@@ -76,7 +76,7 @@ private val SUBTITLE_SIZE = 12.sp // TextAppearance.AppCompat.Widget.ActionBar.S
 private val SUBTITLE_ICON_SIZE = 14.dp // значок архива перед именем во второй строке: по высоте с текстом 12 sp
 private val SUBTITLE_ICON_PADDING_END = 4.dp
 
-// Действия островка выделения (FileListSelectionIsland): кнопки в ряд, что не влезло — в ⋮. OPEN и CREATE
+// Действия островка выделения (FileListSelectionPart): кнопки в ряд, что не влезло — в ⋮. OPEN и CREATE
 // (выбор файла для другого приложения) — заметная кнопка с текстом
 internal enum class FileListSelectionAction(
     @StringRes val titleRes: Int,
@@ -131,7 +131,7 @@ internal fun fileListTitle(pickOptions: PickOptions?): String {
 }
 
 // Верхняя панель; в режиме выбора не меняется, кроме кнопки выделения — она включённая. Действия над
-// отмеченными — в FileListSelectionIsland внизу. Заголовок — хранилище открытой папки (storageName — как первая
+// отмеченными — в FileListSelectionPart внизу. Заголовок — хранилище открытой папки (storageName — как первая
 // крошка), под ним его место, внутри архива вместо места — значок архива и его имя; при выборе для другого приложения
 // — заголовок режима, хранилище под ним (владелец, 2026-12-11)
 @Composable

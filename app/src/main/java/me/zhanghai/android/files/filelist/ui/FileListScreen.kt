@@ -37,7 +37,7 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_BAR
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 
 // Главный экран целиком в одном ComposeView — вместо CoordinatorLayout, AppBarLayout, PersistentBarLayout и
-// BottomBarLayout: панель с крошками сверху, список, нижняя панель, островок выделения и FAB поверх всего.
+// BottomBarLayout: панель с крошками сверху, список, нижняя панель, островок (операции и выделение) и FAB поверх всего.
 // Части рисуют свои composable, здесь — только раскладка и отступы под системные панели
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -50,7 +50,7 @@ internal fun FileListScreen(
     breadcrumbs: @Composable () -> Unit,
     content: @Composable (bottomInset: Dp) -> Unit,
     bottomBar: @Composable () -> Unit,
-    selectionIsland: @Composable (bottomPadding: Dp, startPadding: Dp, endPadding: Dp) -> Unit,
+    island: @Composable (bottomPadding: Dp, startPadding: Dp, endPadding: Dp) -> Unit,
     fab: @Composable (bottomPadding: Dp, endPadding: Dp) -> Unit,
 ) {
     val context = LocalContext.current
@@ -118,7 +118,7 @@ internal fun FileListScreen(
             }
         }
         // Островок и FAB — над нижней панелью или над панелью навигации
-        selectionIsland(maxOf(bottom, bottomBarHeight), left, right)
+        island(maxOf(bottom, bottomBarHeight), left, right)
         fab(maxOf(bottom, bottomBarHeight), right)
     }
 }

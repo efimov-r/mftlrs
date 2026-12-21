@@ -202,6 +202,24 @@
     <string name="file_job_transfer_remaining_format">zbývá %1$s</string>
     <string name="file_job_transfer_idle_format">Žádná data %1$s</string>
     <string name="file_job_transfer_waiting">Čeká na vaši odpověď</string>
+    <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
+    <string name="file_job_island_done">Hotovo</string>
+    <string name="file_job_island_skipped_format">přeskočeno: %1$,d</string>
+    <string name="file_job_island_count_format">Operace: %1$,d</string>
+    <string name="file_job_island_more_format">Další operace: %1$,d</string>
+    <string name="file_job_island_repeated">Už probíhá</string>
+    <!-- mftlrs: the operations island while files are still counted: what and where, without the count yet; under it, how many so far (%1$s — file_list_subtitle_file_count_format), then the size -->
+    <string name="file_job_island_prepare_copy_format">Kopírování do \"%1$s\"</string>
+    <string name="file_job_island_prepare_extract_format">Rozbalování do \"%1$s\"</string>
+    <string name="file_job_island_prepare_move_format">Přesouvání do \"%1$s\"</string>
+    <string name="file_job_island_prepare_archive_format">Komprimace do \"%1$s\"</string>
+    <string name="file_job_island_prepare_delete">Mazání souborů</string>
+    <string name="file_job_island_prepare_set_owner_format">Změna vlastníka \"%1$s\"</string>
+    <string name="file_job_island_prepare_set_group_format">Změna skupiny \"%1$s\"</string>
+    <string name="file_job_island_prepare_set_mode_format">Změna oprávnění \"%1$s\"</string>
+    <string name="file_job_island_prepare_set_selinux_context_format">Změna kontextu SELinux \"%1$s\"</string>
+    <string name="file_job_island_prepare_restore_selinux_context_format">Obnovení kontextu SELinux \"%1$s\"</string>
+    <string name="file_job_island_preparing_format">Příprava: %1$s</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Nelze zkopírovat \"%1$s\" do \"%2$s\"</string>
     <string name="file_job_failed_copy_multiple_format">Nelze zkopírovat soubory do \"%1$s\"</string>

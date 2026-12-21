@@ -195,6 +195,24 @@
     <string name="file_job_transfer_remaining_format">encore %1$s</string>
     <string name="file_job_transfer_idle_format">Aucune donnée depuis %1$s</string>
     <string name="file_job_transfer_waiting">En attente de votre réponse</string>
+    <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
+    <string name="file_job_island_done">Terminé</string>
+    <string name="file_job_island_skipped_format">ignorés : %1$,d</string>
+    <string name="file_job_island_count_format">Opérations : %1$,d</string>
+    <string name="file_job_island_more_format">Autres opérations : %1$,d</string>
+    <string name="file_job_island_repeated">Déjà en cours</string>
+    <!-- mftlrs: the operations island while files are still counted: what and where, without the count yet; under it, how many so far (%1$s — file_list_subtitle_file_count_format), then the size -->
+    <string name="file_job_island_prepare_copy_format">Copie vers “%1$s”</string>
+    <string name="file_job_island_prepare_extract_format">Extraction vers “%1$s”</string>
+    <string name="file_job_island_prepare_move_format">Déplacement vers “%1$s”</string>
+    <string name="file_job_island_prepare_archive_format">Compression dans “%1$s”</string>
+    <string name="file_job_island_prepare_delete">Suppression des fichiers</string>
+    <string name="file_job_island_prepare_set_owner_format">Modification du propriétaire de “%1$s”</string>
+    <string name="file_job_island_prepare_set_group_format">Modification du groupe de “%1$s”</string>
+    <string name="file_job_island_prepare_set_mode_format">Modification des permissions de “%1$s”</string>
+    <string name="file_job_island_prepare_set_selinux_context_format">Modification du contexte SELinux de “%1$s”</string>
+    <string name="file_job_island_prepare_restore_selinux_context_format">Restauration du contexte SELinux de “%1$s”</string>
+    <string name="file_job_island_preparing_format">Préparation : %1$s</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Impossible de copier “%1$s” dans “%2$s”</string>
     <string name="file_job_failed_copy_multiple_format">Impossible de copier les fichiers dans “%1$s”</string>

@@ -1,0 +1,430 @@
+/*
+ * Copyright (c) 2026 mftlrs contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.filelist.ui
+
+import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.IntState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.FileJobProgress
+import me.zhanghai.android.files.filejob.FileJobResult
+import me.zhanghai.android.files.filejob.TransferText
+import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import kotlin.math.floor
+
+// Операции с файлами на островке (FileListIsland): строка на операцию — заголовок, полоса, ✕ напротив полосы, цифры.
+// Две видны целиком; с трёх — заголовок «Операции: N» со стрелкой сразу после текста, свёрнуто — две последние,
+// развёрнуто — все (выше maxRowsHeight — прокрутка). Плашка прижата к низу и растёт вверх: у свёрнутого стрелка вверх,
+// у развёрнутого — вниз. Под ней выделение (isCompact) — только последняя и «Ещё операций: N», без разворота. Строки
+// появляются и уходят по высоте; ушедшая операция держит место, пока не уедет. Ширина — вся, что даёт плашка: цифры
+// меняются каждую секунду, по тексту плашка дёргалась бы
+
+private val ROW_START_PADDING = 20.dp
+private val ROW_END_PADDING = 4.dp // ✕ — кнопка 48 dp: значок на 16 dp от края, как стрелка заголовка
+private val ROW_VERTICAL_PADDING = 8.dp
+private val ROW_LINE_GAP = 6.dp // между заголовком, полосой и цифрами
+private val TRAILING_SIZE = 48.dp
+private val HEADER_HEIGHT = 40.dp
+private val HEADER_ARROW_SIZE = 20.dp
+private val HEADER_ARROW_GAP = 4.dp
+private val PART_VERTICAL_PADDING = 4.dp
+private const val COLLAPSED_ROW_COUNT = 2 // как без заголовка: две строки видны всегда
+private val SCROLLBAR_WIDTH = 3.dp
+private val SCROLLBAR_END = 4.dp // от края плашки; ✕ начинается на 16 dp
+private val SCROLLBAR_INSET = 6.dp // сверху и снизу дорожки
+private val SCROLLBAR_MIN_THUMB = 16.dp
+private const val SCROLLBAR_TRACK_ALPHA = 0.15f
+private const val SCROLLBAR_THUMB_ALPHA = 0.6f
+
+private const val FRACTION_MILLIS = 1000 // доля приходит раз в 0,5–1 с: полоса едет к ней равномерно, без остановок
+private const val REPEAT_TEXT_MILLIS = 1500L // «Уже идёт» вместо цифр
+private const val FLASH_ALPHA = 0.16f
+
+@Composable
+internal fun FileListJobsPart(
+    jobs: List<FileJobProgress>,
+    isCompact: Boolean,
+    maxRowsHeight: Dp,
+    onClose: (Int) -> Unit,
+) {
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    val rows = remember { JobRows() }
+    val entries = rows.update(jobs)
+    val shownIds = when {
+        isCompact -> jobs.takeLast(1)
+        jobs.size >= 3 && !isExpanded -> jobs.takeLast(COLLAPSED_ROW_COUNT)
+        else -> jobs
+    }.mapTo(HashSet()) { it.id }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = PART_VERTICAL_PADDING),
+    ) {
+        val header = when {
+            isCompact && jobs.size >= 2 -> JobsHeader(
+                stringResource(R.string.file_job_island_more_format, jobs.size - 1),
+                isExpandable = false,
+            )
+            !isCompact && jobs.size >= 3 -> JobsHeader(
+                stringResource(R.string.file_job_island_count_format, jobs.size),
+                isExpandable = true,
+            )
+            else -> null
+        }
+        // Пока заголовок уходит, текст у него прежний
+        val lastHeader = remember { arrayOf(header) }
+        if (header != null) lastHeader[0] = header
+        AnimatedVisibility(
+            visible = header != null,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            lastHeader[0]?.let { JobsHeaderRow(it, isExpanded) { expanded -> isExpanded = expanded } }
+        }
+        // Развёрнутый список — целыми строками, сколько их влезает в maxRowsHeight (не меньше двух), прокрутка доводит до
+        // целой строки: в покое половинок нет. Прижат к низу, как вся плашка: последние операции (их видно и в свёрнутом
+        // виде) на месте, ранние — выше. Пока что-то скрыто, справа тонкая полоса прокрутки
+        val scrollState = rememberScrollState()
+        val rowHeight = remember { mutableIntStateOf(0) } // px; строки одной высоты
+        val rowsMaxHeight = with(LocalDensity.current) {
+            val height = rowHeight.intValue
+            if (height == 0) {
+                maxRowsHeight
+            } else {
+                (height * maxOf(COLLAPSED_ROW_COUNT, (maxRowsHeight.toPx() / height).toInt())).toDp()
+            }
+        }
+        val flingBehavior = rememberSnapFlingBehavior(remember(scrollState) { RowSnap(scrollState, rowHeight) })
+        val scrollbarColor = MaterialTheme.colorScheme.onSurfaceVariant
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = rowsMaxHeight)
+                .drawWithContent {
+                    drawContent()
+                    drawRowsScrollbar(scrollState, scrollbarColor)
+                },
+        ) {
+            Column(
+                modifier = Modifier.verticalScroll(
+                    state = scrollState,
+                    flingBehavior = flingBehavior,
+                    reverseScrolling = true,
+                ),
+            ) {
+                entries.forEach { entry ->
+                    key(entry.id) {
+                        entry.visibility.targetState = entry.isPresent && entry.id in shownIds
+                        AnimatedVisibility(
+                            visibleState = entry.visibility,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut(),
+                        ) {
+                            JobRow(
+                                job = entry.job,
+                                modifier = Modifier.onSizeChanged {
+                                    if (it.height > rowHeight.intValue) rowHeight.intValue = it.height
+                                },
+                            ) { onClose(entry.id) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Доводка прокрутки до целой строки: список целыми строками и строки одной высоты — границы строк кратны высоте
+private class RowSnap(private val state: ScrollState, private val rowHeight: IntState) : SnapLayoutInfoProvider {
+    override fun calculateSnapOffset(velocity: Float): Float {
+        val height = rowHeight.intValue.toFloat()
+        if (height <= 0f) return 0f
+        val position = state.value.toFloat()
+        val lower = floor(position / height) * height
+        val upper = minOf(lower + height, state.maxValue.toFloat())
+        val target = when {
+            velocity > 0f -> upper
+            velocity < 0f -> lower
+            position - lower < upper - position -> lower
+            else -> upper
+        }
+        return target - position
+    }
+}
+
+// Тонкая полоса прокрутки у правого края: дорожка и ручка, пока что-то скрыто. Прокрутка от низа: 0 — ручка внизу
+private fun DrawScope.drawRowsScrollbar(state: ScrollState, color: Color) {
+    val maxValue = state.maxValue
+    if (maxValue <= 0) return
+    val inset = SCROLLBAR_INSET.toPx()
+    val width = SCROLLBAR_WIDTH.toPx()
+    val trackHeight = size.height - inset * 2
+    val thumbHeight = (trackHeight * size.height / (size.height + maxValue))
+        .coerceAtLeast(SCROLLBAR_MIN_THUMB.toPx())
+    val thumbTop = inset + (trackHeight - thumbHeight) * (1f - state.value.toFloat() / maxValue)
+    val x = size.width - SCROLLBAR_END.toPx() - width
+    val radius = CornerRadius(width / 2)
+    drawRoundRect(
+        color = color.copy(alpha = SCROLLBAR_TRACK_ALPHA),
+        topLeft = Offset(x, inset),
+        size = Size(width, trackHeight),
+        cornerRadius = radius,
+    )
+    drawRoundRect(
+        color = color.copy(alpha = SCROLLBAR_THUMB_ALPHA),
+        topLeft = Offset(x, thumbTop),
+        size = Size(width, thumbHeight),
+        cornerRadius = radius,
+    )
+}
+
+private class JobsHeader(val text: String, val isExpandable: Boolean)
+
+// Над строками: «Операции: N» со стрелкой сразу после текста (нажимается вся строка; справа — только ✕ строк, рядом с
+// ними стрелку легко спутать) или «Ещё операций: N» без неё. Стрелка — куда появятся строки: свёрнуто — вверх
+@Composable
+private fun JobsHeaderRow(header: JobsHeader, isExpanded: Boolean, onExpandedChange: (Boolean) -> Unit) {
+    val arrowRotation by animateFloatAsState(if (isExpanded) 0f else 180f, label = "arrow")
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(HEADER_HEIGHT)
+            .then(
+                if (header.isExpandable) {
+                    Modifier.toggleable(value = isExpanded, role = Role.Button, onValueChange = onExpandedChange)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(start = ROW_START_PADDING, end = ROW_START_PADDING),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = header.text,
+            modifier = Modifier.weight(1f, fill = false),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        if (header.isExpandable) {
+            Icon(
+                painter = painterResource(R.drawable.expand_more_icon_control_normal_24dp),
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(start = HEADER_ARROW_GAP)
+                    .size(HEADER_ARROW_SIZE)
+                    .rotate(arrowRotation),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun JobRow(job: FileJobProgress, modifier: Modifier = Modifier, onClose: () -> Unit) {
+    val colorScheme = MaterialTheme.colorScheme
+    val result = job.result
+    val isFailed = result is FileJobResult.Failed
+    // Ту же операцию запустили снова: строка дважды вспыхивает, вместо цифр — «Уже идёт»
+    val flash = remember { Animatable(0f) }
+    var isRepeatTextShown by remember { mutableStateOf(false) }
+    LaunchedEffect(job.repeatMillis) {
+        val leftMillis = job.repeatMillis + REPEAT_TEXT_MILLIS - SystemClock.uptimeMillis()
+        if (job.repeatMillis == 0L || leftMillis <= 0L) return@LaunchedEffect
+        isRepeatTextShown = true
+        launch {
+            repeat(2) {
+                flash.animateTo(1f, tween(150))
+                flash.animateTo(0f, tween(350))
+            }
+        }
+        delay(leftMillis)
+        isRepeatTextShown = false
+    }
+    val text = when {
+        isRepeatTextShown -> stringResource(R.string.file_job_island_repeated)
+        result is FileJobResult.Done -> TransferText.join(
+            listOfNotNull(
+                stringResource(R.string.file_job_island_done),
+                result.skippedCount.takeIf { it > 0 }?.let {
+                    stringResource(R.string.file_job_island_skipped_format, it)
+                },
+            )
+        )
+        else -> job.text.orEmpty() // пустая строка держит высоту: подготовка без цифр
+    }
+    val flashColor = colorScheme.primary
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .drawBehind {
+                if (flash.value > 0f) drawRect(flashColor.copy(alpha = FLASH_ALPHA * flash.value))
+            }
+            .padding(start = ROW_START_PADDING, end = ROW_END_PADDING)
+            .padding(vertical = ROW_VERTICAL_PADDING),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            // У ошибки красное — только причина (главное в строке) и заполненная часть полосы: заголовок и дорожка
+            // как у идущей, иначе красного слишком много, а причина тише заголовка
+            Text(
+                text = job.title,
+                color = colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(modifier = Modifier.height(ROW_LINE_GAP))
+            JobProgressBar(job.fraction, isFailed)
+            Spacer(modifier = Modifier.height(ROW_LINE_GAP))
+            Text(
+                text = text,
+                color = if (isFailed) colorScheme.error else colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (result is FileJobResult.Done && result.skippedCount == 0) {
+            // Готово — уйдёт само: вместо ✕ галочка
+            Box(modifier = Modifier.size(TRAILING_SIZE), contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.check_icon_control_normal_24dp),
+                    contentDescription = null,
+                    tint = colorScheme.primary,
+                )
+            }
+        } else {
+            MftlrsIconButton(
+                onClick = onClose,
+                label = stringResource(if (result == null) android.R.string.cancel else R.string.close),
+                modifier = Modifier.size(TRAILING_SIZE),
+                colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.onSurfaceVariant),
+            ) {
+                Icon(painter = painterResource(R.drawable.close_icon_control_normal_24dp), contentDescription = null)
+            }
+        }
+    }
+}
+
+// Доля известна — полоса едет к ней плавно; нет (подготовка) — бегущая. У ошибки заполненная часть — цвета ошибки,
+// стоит, где упала; дорожка — как всегда
+@Composable
+private fun JobProgressBar(fraction: Float?, isFailed: Boolean) {
+    val colorScheme = MaterialTheme.colorScheme
+    val color = if (isFailed) colorScheme.error else colorScheme.primary
+    val trackColor = ProgressIndicatorDefaults.linearTrackColor
+    val modifier = Modifier.fillMaxWidth()
+
+    if (fraction == null) {
+        LinearProgressIndicator(modifier = modifier, color = color, trackColor = trackColor)
+        return
+    }
+    val shownFraction by animateFloatAsState(
+        targetValue = fraction,
+        animationSpec = tween(FRACTION_MILLIS, easing = LinearEasing),
+        label = "fraction",
+    )
+    LinearProgressIndicator(
+        progress = { shownFraction },
+        modifier = modifier,
+        color = color,
+        trackColor = trackColor,
+        drawStopIndicator = {}, // точка в конце дорожки M3: полоса длинная и кончается у ✕, конец и так виден
+    )
+}
+
+// Строки на экране: новые — в конец и появляются (кроме тех, что были с самого начала: плашка появляется сама);
+// ушедшие остаются на своём месте, пока не уедут
+private class JobRows {
+    private val entries = mutableListOf<JobRowEntry>()
+    private var isFirstUpdate = true
+
+    fun update(jobs: List<FileJobProgress>): List<JobRowEntry> {
+        entries.removeAll { !it.isPresent && it.visibility.isIdle && !it.visibility.currentState }
+        val ids = jobs.mapTo(HashSet()) { it.id }
+        entries.forEach { it.isPresent = it.id in ids }
+        for (job in jobs) {
+            val entry = entries.find { it.id == job.id }
+            if (entry != null) {
+                entry.job = job
+            } else {
+                entries += JobRowEntry(job, isFirstUpdate)
+            }
+        }
+        isFirstUpdate = false
+        return entries.toList()
+    }
+}
+
+private class JobRowEntry(var job: FileJobProgress, isVisible: Boolean) {
+    val id = job.id
+    var isPresent = true
+    val visibility = MutableTransitionState(isVisible)
+}

@@ -175,6 +175,24 @@
     <string name="file_job_transfer_remaining_format">còn %1$s</string>
     <string name="file_job_transfer_idle_format">Không có dữ liệu trong %1$s</string>
     <string name="file_job_transfer_waiting">Đang chờ bạn trả lời</string>
+    <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
+    <string name="file_job_island_done">Xong</string>
+    <string name="file_job_island_skipped_format">đã bỏ qua: %1$,d</string>
+    <string name="file_job_island_count_format">Thao tác: %1$,d</string>
+    <string name="file_job_island_more_format">Thao tác khác: %1$,d</string>
+    <string name="file_job_island_repeated">Đang chạy rồi</string>
+    <!-- mftlrs: the operations island while files are still counted: what and where, without the count yet; under it, how many so far (%1$s — file_list_subtitle_file_count_format), then the size -->
+    <string name="file_job_island_prepare_copy_format">Đang sao chép vào \"%1$s\"</string>
+    <string name="file_job_island_prepare_extract_format">Đang giải nén vào \"%1$s\"</string>
+    <string name="file_job_island_prepare_move_format">Đang di chuyển vào \"%1$s\"</string>
+    <string name="file_job_island_prepare_archive_format">Đang nén vào \"%1$s\"</string>
+    <string name="file_job_island_prepare_delete">Đang xóa tệp</string>
+    <string name="file_job_island_prepare_set_owner_format">Đang đổi chủ sở hữu của \"%1$s\"</string>
+    <string name="file_job_island_prepare_set_group_format">Đang đổi nhóm của \"%1$s\"</string>
+    <string name="file_job_island_prepare_set_mode_format">Đang đổi quyền của \"%1$s\"</string>
+    <string name="file_job_island_prepare_set_selinux_context_format">Đang đổi ngữ cảnh SELinux của \"%1$s\"</string>
+    <string name="file_job_island_prepare_restore_selinux_context_format">Đang khôi phục ngữ cảnh SELinux của \"%1$s\"</string>
+    <string name="file_job_island_preparing_format">Đang chuẩn bị: %1$s</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Không thể sao chép \"%1$s\" vào \"%2$s\"</string>
     <string name="file_job_failed_copy_multiple_format">Không thể sao chép các tệp vào \"%1$s\"</string>

@@ -202,6 +202,24 @@
     <string name="file_job_transfer_remaining_format">pozostało %1$s</string>
     <string name="file_job_transfer_idle_format">Brak danych od %1$s</string>
     <string name="file_job_transfer_waiting">Czeka na odpowiedź</string>
+    <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
+    <string name="file_job_island_done">Gotowe</string>
+    <string name="file_job_island_skipped_format">pominięto: %1$,d</string>
+    <string name="file_job_island_count_format">Operacje: %1$,d</string>
+    <string name="file_job_island_more_format">Więcej operacji: %1$,d</string>
+    <string name="file_job_island_repeated">Już trwa</string>
+    <!-- mftlrs: the operations island while files are still counted: what and where, without the count yet; under it, how many so far (%1$s — file_list_subtitle_file_count_format), then the size -->
+    <string name="file_job_island_prepare_copy_format">Kopiowanie do „%1$s”</string>
+    <string name="file_job_island_prepare_extract_format">Wypakowywanie do „%1$s”</string>
+    <string name="file_job_island_prepare_move_format">Przenoszenie do „%1$s”</string>
+    <string name="file_job_island_prepare_archive_format">Kompresowanie do „%1$s”</string>
+    <string name="file_job_island_prepare_delete">Usuwanie plików</string>
+    <string name="file_job_island_prepare_set_owner_format">Zmiana właściciela „%1$s”</string>
+    <string name="file_job_island_prepare_set_group_format">Zmiana grupy „%1$s”</string>
+    <string name="file_job_island_prepare_set_mode_format">Zmiana uprawnień „%1$s”</string>
+    <string name="file_job_island_prepare_set_selinux_context_format">Zmiana kontekstu SELinux „%1$s”</string>
+    <string name="file_job_island_prepare_restore_selinux_context_format">Przywracanie kontekstu SELinux „%1$s”</string>
+    <string name="file_job_island_preparing_format">Przygotowanie: %1$s</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Nie udało się skopiować „%1$s” do „%2$s”</string>
     <string name="file_job_failed_copy_multiple_format">Nie udało się skopiować plików do „%1$s”</string>

@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +19,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -29,12 +33,18 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import java8.nio.file.Path
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isListable
+import me.zhanghai.android.files.filejob.FileJobIslandDemo
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.settings.Settings
@@ -50,6 +60,8 @@ import me.zhanghai.android.files.util.valueCompat
 internal val LocalFileListViewModel = staticCompositionLocalOf<FileListViewModel> {
     error("LocalFileListViewModel не задан: страница вне FileListRoot")
 }
+
+private const val ISLAND_SETTLE_MILLIS = 100L // высота островка не менялась столько — анимация кончилась
 
 // Действия пунктов мест (NavigationPage): их выполняет FileListActivity
 internal val LocalNavigationItemListener = staticCompositionLocalOf<NavigationItem.Listener> {
@@ -187,10 +199,22 @@ private fun FileListRootContent(
     val isFabVisible = !isWide &&
         !state.topBar.isSearchExpanded &&
         (!state.selectionBar.isVisible || state.selectionBar.isPersistent)
-    val fabIslandPadding = if (state.selectionBar.isPersistent) {
-        SELECTION_ISLAND_HEIGHT + dimensionResource(R.dimen.screen_edge_margin)
-    } else {
-        0.dp
+    // Высота островка, пока он на экране: над ним FAB, под неё — конец списка. Меняется каждый кадр анимации, поэтому
+    // здесь не читается: FAB — каждый кадр, список — когда высота устоялась (иначе список перемерялся бы всю анимацию)
+    val islandSpace = remember { mutableStateOf(0.dp) }
+    val settledIslandSpace = produceState(0.dp) {
+        snapshotFlow { islandSpace.value }.collectLatest {
+            delay(ISLAND_SETTLE_MILLIS)
+            value = it
+        }
+    }
+
+    // TODO(mftlrs): этап 1 шага 9.2 — поддельные строки островка операций (FileJobIslandDemo); на этапе 2 убрать
+    if (BuildConfig.DEBUG) {
+        val lifecycleOwner = LocalLifecycleOwner.current
+        LaunchedEffect(lifecycleOwner) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { FileJobIslandDemo.run(context) }
+        }
     }
 
     // Слой контекстного меню файла (долгое нажатие) — над экраном и постоянной панелью мест, под окнами
@@ -281,6 +305,7 @@ private fun FileListRootContent(
                                 onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
                                 isScrollbarSuppressed = !folderTransition.isIdle,
                                 isSkeletonFadeIn = !isOnScreen,
+                                islandSpace = settledIslandSpace.value,
                             )
                         }
                         // Прежний список держится, пока читается новая папка (переход без сдвига): касания не доходят
@@ -298,16 +323,28 @@ private fun FileListRootContent(
                         onAction = { viewModel.onBottomBarAction(it, createFileName.text.toString()) },
                     )
                 },
-                selectionIsland = { bottomPadding, startPadding, endPadding ->
-                    FileListSelectionIsland(
-                        state = state.selectionBar,
+                island = { bottomPadding, startPadding, endPadding ->
+                    FileListIsland(
+                        selection = state.selectionBar,
                         bottomPadding = bottomPadding,
                         startPadding = startPadding,
                         endPadding = endPadding,
-                        onAction = { viewModel.onSelectionAction(it) },
+                        onSelectionAction = { viewModel.onSelectionAction(it) },
+                        onSpaceChange = { islandSpace.value = it },
                     )
                 },
                 fab = { bottomPadding, endPadding ->
+                    // При выборе нескольких файлов для другого приложения островок есть всегда: до первого замера —
+                    // его высота без операций, иначе FAB при открытии поднималась бы
+                    val islandHeight = maxOf(
+                        islandSpace.value,
+                        if (state.selectionBar.isPersistent) SELECTION_ISLAND_HEIGHT else 0.dp,
+                    )
+                    val margin = dimensionResource(R.dimen.screen_edge_margin)
+                    val fabIslandPadding by animateDpAsState(
+                        targetValue = if (islandHeight > 0.dp) islandHeight + margin else 0.dp,
+                        label = "fabIslandPadding",
+                    )
                     FileListFab(
                         visible = isFabVisible,
                         bottomPadding = bottomPadding + fabIslandPadding,

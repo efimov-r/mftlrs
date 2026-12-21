@@ -82,6 +82,7 @@ internal fun FileListContent(
     isScrollbarSuppressed: Boolean = false, // список уезжает (сдвиг папок) — полоса прокрутки гаснет сразу
     // Заготовки строк проявляются медленно; уже были на экране (сосед свайпа, он же после перехода) — сразу
     isSkeletonFadeIn: Boolean = true,
+    islandSpace: Dp = 0.dp, // высота островка на экране (FileListIsland), 0 — его нет
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Без «Доступа ко всем файлам» Android показывает в общей памяти лишь часть файлов — вместо списка сообщение
@@ -121,15 +122,16 @@ internal fun FileListContent(
                         gridState = gridState,
                         columnCount = columnCount,
                         // Последний элемент — над FAB и над островком выделения, он выше. При выборе нескольких файлов
-                        // для другого приложения FAB стоит над островком
-                        bottomPadding = if (state.pickOptions?.allowMultiple == true) {
-                            dimensionResource(R.dimen.list_bottom_padding_with_fab) +
-                                SELECTION_ISLAND_HEIGHT + dimensionResource(R.dimen.screen_edge_margin)
-                        } else {
-                            maxOf(
-                                dimensionResource(R.dimen.list_bottom_padding_with_fab),
-                                dimensionResource(R.dimen.screen_edge_margin) + SELECTION_ISLAND_HEIGHT + 8.dp,
-                            )
+                        // для другого приложения и при операциях на островке FAB стоит над островком
+                        bottomPadding = run {
+                            val fabPadding = dimensionResource(R.dimen.list_bottom_padding_with_fab)
+                            val margin = dimensionResource(R.dimen.screen_edge_margin)
+                            val islandPadding = maxOf(SELECTION_ISLAND_HEIGHT, islandSpace) + margin
+                            when {
+                                state.pickOptions?.allowMultiple == true -> fabPadding + islandPadding
+                                islandSpace > SELECTION_ISLAND_HEIGHT -> fabPadding + islandPadding
+                                else -> maxOf(fabPadding, islandPadding + 8.dp)
+                            }
                         } + bottomInset,
                         listener = listener,
                     )

@@ -204,6 +204,24 @@
     <string name="file_job_transfer_remaining_format">ще %1$s</string>
     <string name="file_job_transfer_idle_format">Немає даних %1$s</string>
     <string name="file_job_transfer_waiting">Чекає на відповідь</string>
+    <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
+    <string name="file_job_island_done">Готово</string>
+    <string name="file_job_island_skipped_format">пропущено: %1$,d</string>
+    <string name="file_job_island_count_format">Операції: %1$,d</string>
+    <string name="file_job_island_more_format">Ще операцій: %1$,d</string>
+    <string name="file_job_island_repeated">Уже виконується</string>
+    <!-- mftlrs: the operations island while files are still counted: what and where, without the count yet; under it, how many so far (%1$s — file_list_subtitle_file_count_format), then the size -->
+    <string name="file_job_island_prepare_copy_format">Копіювання в «%1$s»</string>
+    <string name="file_job_island_prepare_extract_format">Видобування в «%1$s»</string>
+    <string name="file_job_island_prepare_move_format">Переміщення в «%1$s»</string>
+    <string name="file_job_island_prepare_archive_format">Стиснення в «%1$s»</string>
+    <string name="file_job_island_prepare_delete">Видалення файлів</string>
+    <string name="file_job_island_prepare_set_owner_format">Зміна власника «%1$s»</string>
+    <string name="file_job_island_prepare_set_group_format">Зміна групи «%1$s»</string>
+    <string name="file_job_island_prepare_set_mode_format">Зміна прав «%1$s»</string>
+    <string name="file_job_island_prepare_set_selinux_context_format">Зміна контексту SELinux «%1$s»</string>
+    <string name="file_job_island_prepare_restore_selinux_context_format">Відновлення контексту SELinux «%1$s»</string>
+    <string name="file_job_island_preparing_format">Підготовка: %1$s</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Не вдалося скопіювати «%1$s» у «%2$s»</string>
     <string name="file_job_failed_copy_multiple_format">Не вдалося скопіювати файли у «%1$s»</string>

@@ -13,13 +13,9 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -27,7 +23,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,13 +47,13 @@ import me.zhanghai.android.files.ui.compose.MftlrsDropdownMenu
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
 import me.zhanghai.android.files.ui.compose.MftlrsMenuItem
-import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 
-// Островок выделения: плавает внизу по центру, пока включён режим выбора, и без отметок — «Ничего не выбрано» и
+// Выделение на островке (FileListIsland): пока включён режим выбора, и без отметок — «Ничего не выбрано» и
 // «Выбрать все»; «Выбрать» («Сохранить») неактивна, пока ничего не отмечено. Сверху слева — что
 // отмечено («Выбрано: 2 папки, 5 файлов, 1 ссылка») отдельной строкой, чтобы текст не двигал кнопки; под ним действия
 // по важности (selectionBarActions), ряд по центру: что не влезло в ряд — в ⋮. OPEN и CREATE — заметная кнопка с текстом,
-// «Выбрать все» — переключатель. Выход из режима — «Назад» или кнопка выделения сверху
+// «Выбрать все» — переключатель. Выход из режима — «Назад» или кнопка выделения сверху. Ширина — своя: на широкой
+// плашке (с операциями) часть стоит по центру, надпись — у её края, а не у края плашки
 
 internal val ISLAND_BUTTON_SIZE = 56.dp // и ряд значков в меню файла (FileListItems)
 internal val ISLAND_ICON_SIZE = 32.dp
@@ -69,10 +63,8 @@ private val LABEL_HEIGHT = 16.dp // высота строки labelMedium
 private val BOTTOM_PADDING = 4.dp
 private val PRIMARY_BUTTON_WIDTH = 120.dp // оценка кнопки с текстом: под неё освобождается место в ряду
 private val ISLAND_PADDING = 8.dp
-private val ISLAND_MAX_WIDTH = 640.dp
-private val SHADOW_SPACE = 12.dp // запас буфера прозрачности под тень MFTLRS_ELEVATION_FLOATING; меньше screen_edge_margin
 
-// Высота островка: под неё FileListContent поднимает последний элемент списка
+// Высота части выделения: под неё FileListContent поднимает последний элемент списка, пока операций нет
 internal val SELECTION_ISLAND_HEIGHT = LABEL_TOP_PADDING + LABEL_HEIGHT + ISLAND_BUTTON_SIZE + BOTTOM_PADDING
 
 private val PRIMARY_ACTIONS = setOf(FileListSelectionAction.OPEN, FileListSelectionAction.CREATE)
@@ -94,56 +86,9 @@ private val BUTTON_ENTER = expandHorizontally(expandFrom = Alignment.Start) + fa
 private val BUTTON_EXIT = shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut()
 
 @Composable
-internal fun FileListSelectionIsland(
+internal fun FileListSelectionPart(
     state: FileListUiState.SelectionBar,
-    bottomPadding: Dp, // над нижней панелью или панелью навигации
-    startPadding: Dp, // панели навигации сбоку (ландшафт)
-    endPadding: Dp,
-    onAction: (FileListSelectionAction) -> Unit,
-) {
-    val margin = dimensionResource(R.dimen.screen_edge_margin)
-    val isShown = state.isVisible
-    // Уезжает со старыми подписью и кнопками: при снятии последней отметки они уже другие
-    val lastShown = remember { arrayOf(state) }
-    if (isShown) lastShown[0] = state
-    val shownState = lastShown[0]
-
-    // Пустое место слоя не забирает касания: список под ним работает. Отступы — за вычетом запаса под тень (ниже)
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                start = margin + startPadding - SHADOW_SPACE,
-                end = margin + endPadding - SHADOW_SPACE,
-                bottom = margin + bottomPadding - SHADOW_SPACE,
-            ),
-    ) {
-        val maxIslandWidth = minOf(maxWidth - SHADOW_SPACE * 2, ISLAND_MAX_WIDTH)
-        // fadeIn/fadeOut рисуют содержимое в буфер его размера: был бы по островку — тень обрезана до конца анимации и в
-        // последнем кадре возникает рывком (gotchas.md). Островок — с запасом SHADOW_SPACE вокруг: тень целиком и гаснет
-        // вместе с ним. Без буфера (ModulateAlpha, как у FAB) тень не гаснет, а внутренний фон островка просвечивает
-        // отдельным прямоугольником
-        AnimatedVisibility(
-            visible = isShown,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically { it } + fadeIn(),
-            exit = slideOutVertically { it } + fadeOut(),
-        ) {
-            Box(modifier = Modifier.padding(SHADOW_SPACE)) {
-                Island(
-                    state = shownState,
-                    maxWidth = maxIslandWidth,
-                    onAction = onAction,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun Island(
-    state: FileListUiState.SelectionBar,
-    maxWidth: Dp,
+    maxWidth: Dp, // ширина плашки: сколько кнопок влезет в ряд
     onAction: (FileListSelectionAction) -> Unit,
 ) {
     val primaryAction = state.actions.firstOrNull { it in PRIMARY_ACTIONS }
@@ -166,73 +111,67 @@ private fun Island(
         addAll(rowActions)
     }
 
-    Surface(
+    // Ряд по центру: когда надпись шире ряда (одна-две кнопки), кнопки не прижаты влево
+    Column(
         modifier = Modifier
             .widthIn(max = maxWidth)
-            .testTag("selectionIsland"),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = MFTLRS_ELEVATION_FLOATING,
+            .testTag("selectionIsland")
+            .padding(start = ISLAND_PADDING, end = ISLAND_PADDING, bottom = BOTTOM_PADDING),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Ряд по центру: когда надпись шире ряда (одна-две кнопки), кнопки не прижаты влево
-        Column(
-            modifier = Modifier.padding(start = ISLAND_PADDING, end = ISLAND_PADDING, bottom = BOTTOM_PADDING),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = label,
-                modifier = Modifier
-                    .align(Alignment.Start)
-                    .animateContentSize() // ширина меняется плавно, текст — сразу
-                    .padding(start = LABEL_START_PADDING, top = LABEL_TOP_PADDING, end = LABEL_START_PADDING),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelMedium,
-            )
-            // Все возможные кнопки в постоянном порядке, каждая появляется и исчезает на своём месте: новые
-            // расширяются от нуля, соседи разъезжаются (островок по центру, «Выбрать все» справа отъезжает вправо).
-            // Ушедшая в ⋮ кнопка схлопывается, ⋮ проявляется
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ROW_ORDER.forEach { action ->
-                    AnimatedVisibility(
-                        visible = action in shownActions,
-                        enter = BUTTON_ENTER,
-                        exit = BUTTON_EXIT,
-                    ) {
-                        if (action in PRIMARY_ACTIONS) {
-                            MftlrsButton(
-                                onClick = { onAction(action) },
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                                enabled = state.count > 0,
-                            ) {
-                                Text(stringResource(action.titleRes))
-                            }
-                        } else {
-                            val isSelectAll = action == FileListSelectionAction.SELECT_ALL
-                            IslandButton(
-                                iconRes = if (isSelectAll && state.isAllSelected) {
-                                    R.drawable.select_all_checked_icon_control_normal_24dp
-                                } else {
-                                    action.iconRes
-                                },
-                                descriptionRes = action.titleRes,
-                                isChecked = if (isSelectAll) state.isAllSelected else null,
-                                onClick = { onAction(action) },
-                            )
-                        }
-                    }
-                }
-                // Пункты на момент скрытия: пока ⋮ схлопывается, меню у неё не пустое
-                val lastMenuActions = remember { arrayOf(menuActions) }
-                if (menuActions.isNotEmpty()) lastMenuActions[0] = menuActions
+        Text(
+            text = label,
+            modifier = Modifier
+                .align(Alignment.Start)
+                .animateContentSize() // ширина меняется плавно, текст — сразу
+                .padding(start = LABEL_START_PADDING, top = LABEL_TOP_PADDING, end = LABEL_START_PADDING),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        // Все возможные кнопки в постоянном порядке, каждая появляется и исчезает на своём месте: новые
+        // расширяются от нуля, соседи разъезжаются (островок по центру, «Выбрать все» справа отъезжает вправо).
+        // Ушедшая в ⋮ кнопка схлопывается, ⋮ проявляется
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ROW_ORDER.forEach { action ->
                 AnimatedVisibility(
-                    visible = menuActions.isNotEmpty(),
+                    visible = action in shownActions,
                     enter = BUTTON_ENTER,
                     exit = BUTTON_EXIT,
                 ) {
-                    IslandOverflowMenu(lastMenuActions[0], state.isAllSelected, onAction)
+                    if (action in PRIMARY_ACTIONS) {
+                        MftlrsButton(
+                            onClick = { onAction(action) },
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                            enabled = state.count > 0,
+                        ) {
+                            Text(stringResource(action.titleRes))
+                        }
+                    } else {
+                        val isSelectAll = action == FileListSelectionAction.SELECT_ALL
+                        IslandButton(
+                            iconRes = if (isSelectAll && state.isAllSelected) {
+                                R.drawable.select_all_checked_icon_control_normal_24dp
+                            } else {
+                                action.iconRes
+                            },
+                            descriptionRes = action.titleRes,
+                            isChecked = if (isSelectAll) state.isAllSelected else null,
+                            onClick = { onAction(action) },
+                        )
+                    }
                 }
+            }
+            // Пункты на момент скрытия: пока ⋮ схлопывается, меню у неё не пустое
+            val lastMenuActions = remember { arrayOf(menuActions) }
+            if (menuActions.isNotEmpty()) lastMenuActions[0] = menuActions
+            AnimatedVisibility(
+                visible = menuActions.isNotEmpty(),
+                enter = BUTTON_ENTER,
+                exit = BUTTON_EXIT,
+            ) {
+                IslandOverflowMenu(lastMenuActions[0], state.isAllSelected, onAction)
             }
         }
     }

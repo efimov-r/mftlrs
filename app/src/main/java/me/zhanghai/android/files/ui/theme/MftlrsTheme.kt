@@ -71,8 +71,8 @@ private val SHAPES = Shapes(
     small = RoundedCornerShape(8.dp), // превью плитки сетки, наведение и фокус крошки
     // поднятый элемент, карточки «О программе», рамка списка в «Удалить», наведение и фокус кнопки-значка
     medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp), // меню (MFTLRS_MENU_SHAPE), окно у кнопки, плитки «+»
-    extraLarge = RoundedCornerShape(28.dp), // островок, панель снизу (верх), окно по центру, диалоги M3
+    large = RoundedCornerShape(16.dp), // меню (MFTLRS_MENU_SHAPE), окно у кнопки, плитки «+», островок, FAB
+    extraLarge = RoundedCornerShape(28.dp), // панель снизу (верх), окно по центру, диалоги M3
 )
 
 // Тема Compose с палитрой из colors_mftlrs.xml — те же цвета, что у тем на Views (themes_mftlrs.xml).
