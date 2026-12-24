@@ -2049,6 +2049,9 @@ class SaveFileJob(private val source: Path, private val target: Path) : FileJob(
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_save_format, getFileName(target))
 
+    override val islandTitle: String
+        get() = getString(R.string.file_job_island_prepare_copy_format, getFileName(target.parent))
+
     override fun run() {
         save(source, target)
     }

@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobProgresses
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.fileJobFailureNotices
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 import kotlin.math.roundToInt
@@ -167,6 +168,7 @@ internal fun FileListIsland(
                                 jobs = jobs.ifEmpty { lastJobs[0] },
                                 isCompact = isSelectionPartShown,
                                 maxRowsHeight = maxJobRowsHeight,
+                                onFailureShown = { fileJobFailureNotices.onShown(it) },
                                 onClose = { FileJobService.cancelJob(it) },
                             )
                         }

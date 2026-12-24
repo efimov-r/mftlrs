@@ -59,6 +59,8 @@ internal object FileJobQuestionPresenter : SimpleActivityLifecycleCallbacks {
 
     fun initialize(application: Application) {
         application.registerActivityLifecycleCallbacks(this)
+        // Осталось от прежнего процесса: его выгрузили вместе с операцией, отвечать некому
+        notificationManager.cancel(NotificationIds.FILE_JOB_QUESTION)
         MainScope().launch { fileJobQuestions.questions.collect { update() } }
     }
 

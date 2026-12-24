@@ -43,7 +43,7 @@ abstract class FileJob {
     protected abstract val failureTitle: String
 
     // Заголовок на островке главного экрана, пока файлы ещё считаются: «Копирование в “Download”». null — операции на
-    // островке нет (создание, переименование, сохранение): её итоговая ошибка — тостом
+    // островке нет (создание, переименование, запись из редактора): её итоговая ошибка — тостом
     // TODO(mftlrs): открытие из архива — на островок (todo, пункт 17, шаг 9.2, этап 3)
     protected open val islandTitle: String?
         get() = null
@@ -108,6 +108,7 @@ abstract class FileJob {
                 // Полоса стоит, где упала; на подготовке доли ещё нет — пустая
                 it.copy(title = title, fraction = it.fraction ?: 0f, text = text, result = FileJobResult.Failed)
             }
+            fileJobFailureNotices.report(FileJobFailure(id, title, text)) { isCanceled }
         } else {
             service.showToast("$title\n$text", Toast.LENGTH_LONG)
         }

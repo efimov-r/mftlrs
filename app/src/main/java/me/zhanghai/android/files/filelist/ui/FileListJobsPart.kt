@@ -107,6 +107,7 @@ internal fun FileListJobsPart(
     jobs: List<FileJobProgress>,
     isCompact: Boolean,
     maxRowsHeight: Dp,
+    onFailureShown: (Int) -> Unit, // строка ошибки нарисована; вызывается при отрисовке, повторно — тоже
     onClose: (Int) -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
@@ -188,6 +189,7 @@ internal fun FileListJobsPart(
                                 modifier = Modifier.onSizeChanged {
                                     if (it.height > rowHeight.intValue) rowHeight.intValue = it.height
                                 },
+                                onFailureShown = { onFailureShown(entry.id) },
                             ) { onClose(entry.id) }
                         }
                     }
@@ -286,7 +288,12 @@ private fun JobsHeaderRow(header: JobsHeader, isExpanded: Boolean, onExpandedCha
 }
 
 @Composable
-private fun JobRow(job: FileJobProgress, modifier: Modifier = Modifier, onClose: () -> Unit) {
+private fun JobRow(
+    job: FileJobProgress,
+    modifier: Modifier = Modifier,
+    onFailureShown: () -> Unit,
+    onClose: () -> Unit,
+) {
     val colorScheme = MaterialTheme.colorScheme
     val result = job.result
     val isFailed = result is FileJobResult.Failed
@@ -324,6 +331,7 @@ private fun JobRow(job: FileJobProgress, modifier: Modifier = Modifier, onClose:
         modifier = modifier
             .fillMaxWidth()
             .drawBehind {
+                if (isFailed) onFailureShown()
                 if (flash.value > 0f) drawRect(flashColor.copy(alpha = FLASH_ALPHA * flash.value))
             }
             .padding(start = ROW_START_PADDING, end = ROW_END_PADDING)
