@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.fileproperties.permission
 
 import android.content.pm.ApplicationInfo
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -135,6 +136,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
         val listState = rememberMftlrsPageObject("list") { LazyListState() }
         val isListShown = rememberIsMftlrsPageTransitionFinished()
         val context = LocalContext.current
+        val taskId = LocalActivity.current?.taskId
         val isFiltering = filterState.text.isNotEmpty()
         val principals = (stateful as? Success)?.value
         val entries = remember(principals, isFiltering, expandedSections) {
@@ -168,8 +170,10 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
                 (principals.find { it.id == id } ?: return@confirm).name?.toByteString()
             }
             when (type) {
-                PrincipalType.OWNER -> FileJobService.setOwner(file.path, PosixUser(id, name), isRecursive, context)
-                PrincipalType.GROUP -> FileJobService.setGroup(file.path, PosixGroup(id, name), isRecursive, context)
+                PrincipalType.OWNER ->
+                    FileJobService.setOwner(file.path, PosixUser(id, name), isRecursive, context, taskId)
+                PrincipalType.GROUP ->
+                    FileJobService.setGroup(file.path, PosixGroup(id, name), isRecursive, context, taskId)
             }
         }
         MftlrsChildPageContent(isScrollable = false) {
@@ -382,6 +386,7 @@ internal data class SetModePage(val file: FileItem) : MftlrsPage {
         var isRecursive by rememberMftlrsPageState("isRecursive") { false }
         var isUppercaseX by rememberMftlrsPageState("isUppercaseX") { true }
         val context = LocalContext.current
+        val taskId = LocalActivity.current?.taskId
 
         MftlrsChildPageContent {
             MftlrsChoice(
@@ -390,7 +395,7 @@ internal data class SetModePage(val file: FileItem) : MftlrsPage {
                         back()
                         val newMode = viewModel.mode.value
                         if (isRecursive || newMode != fileMode) {
-                            FileJobService.setMode(file.path, newMode, isRecursive, isUppercaseX, context)
+                            FileJobService.setMode(file.path, newMode, isRecursive, isUppercaseX, context, taskId)
                         }
                     }),
                     MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, { back() }),
@@ -488,6 +493,7 @@ internal data class SetSeLinuxContextPage(val file: FileItem) : MftlrsPage {
         val state = rememberMftlrsPageTextFieldState("context", fileContext)
         var isRecursive by rememberMftlrsPageState("isRecursive") { false }
         val context = LocalContext.current
+        val taskId = LocalActivity.current?.taskId
 
         MftlrsChildPageContent {
             MftlrsPageInput(
@@ -496,7 +502,7 @@ internal data class SetSeLinuxContextPage(val file: FileItem) : MftlrsPage {
                 onConfirm = {
                     val seLinuxContext = state.text.toString()
                     if (isRecursive || seLinuxContext != fileContext) {
-                        FileJobService.setSeLinuxContext(file.path, seLinuxContext, isRecursive, context)
+                        FileJobService.setSeLinuxContext(file.path, seLinuxContext, isRecursive, context, taskId)
                     }
                     null
                 },
@@ -508,7 +514,7 @@ internal data class SetSeLinuxContextPage(val file: FileItem) : MftlrsPage {
                 MftlrsOutlinedButton(
                     onClick = {
                         back()
-                        FileJobService.restoreSeLinuxContext(file.path, isRecursive, context)
+                        FileJobService.restoreSeLinuxContext(file.path, isRecursive, context, taskId)
                     },
                 ) {
                     Text(stringResource(R.string.file_properties_permission_set_selinux_context_restore))

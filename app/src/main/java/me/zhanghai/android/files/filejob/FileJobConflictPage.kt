@@ -27,7 +27,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,7 +64,6 @@ import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableContent
 import me.zhanghai.android.files.ui.compose.MftlrsIconToggleButton
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
-import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.mftlrsPageFocus
@@ -80,11 +78,11 @@ private const val SAME_TIME_MILLIS = 2000L // точность времени н
 
 private val WIDE_DIALOG_WIDTH = 640.dp // две карточки рядом: в обычные 560 дата с размером не влезает
 
-// Ответ на вопрос операции — тому, кто показал окно: колбэк в поля страницы не положить, она Parcelable
-internal val LocalFileJobConflictAnswer =
-    staticCompositionLocalOf<(FileJobConflictAction, String?, Boolean) -> Unit> {
-        error("Нет LocalFileJobConflictAnswer: страница открыта не в окне конфликта операции")
-    }
+internal class FileJobConflictAnswer(
+    val action: FileJobConflictAction,
+    val name: String? = null, // новое имя, у RENAME
+    val isAll: Boolean = false, // и остальным файлам (папкам)
+)
 
 @Parcelize
 internal data class FileJobConflictQuestion(
@@ -109,15 +107,13 @@ internal data class FileJobConflictQuestion(
 // путался с пометкой) и «Уже в папке», у более свежего — «новее»; папка — одна. Карандаш открывает поле имени в первой
 // карточке, главная кнопка становится «Переименовать» (вариант «а» владельца: четвёртой кнопки нет). Флажок —
 // отдельно для файлов и папок, как его понимает операция (ActionAllInfo); к новому имени не относится. Файл на папку —
-// без «Заменить»: главная кнопка сразу «Переименовать» и открывает поле, как карандаш. Окно — как у FileJobErrorPage:
-// по центру, тап мимо не закрывает
+// без «Заменить»: главная кнопка сразу «Переименовать» и открывает поле, как карандаш
 @Parcelize
-internal data class FileJobConflictPage(val question: FileJobConflictQuestion) : MftlrsPage {
-    override val hasCancel: Boolean
-        get() = true
-
-    override val isDismissibleOutside: Boolean
-        get() = false
+internal data class FileJobConflictPage(
+    val question: FileJobConflictQuestion,
+) : FileJobQuestionPage<FileJobConflictAnswer> {
+    override val dismissAnswer: FileJobConflictAnswer
+        get() = FileJobConflictAnswer(FileJobConflictAction.SKIP) // только этот файл
 
     override val dialogWidth: Dp
         get() = WIDE_DIALOG_WIDTH
@@ -127,7 +123,7 @@ internal data class FileJobConflictPage(val question: FileJobConflictQuestion) :
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val onAnswer = LocalFileJobConflictAnswer.current
+        val onAnswer = rememberAnswer()
         val focusManager = LocalFocusManager.current
         val targetFile = question.targetFile
         var isAll by rememberMftlrsPageState("isAll") { false }
@@ -144,7 +140,7 @@ internal data class FileJobConflictPage(val question: FileJobConflictQuestion) :
         }
 
         val answer = { action: FileJobConflictAction, name: String? ->
-            onAnswer(action, name, question.canApplyToAll && isAll && !isRenaming)
+            onAnswer(FileJobConflictAnswer(action, name, question.canApplyToAll && isAll && !isRenaming))
             close()
         }
         val rename = newName?.let { { answer(FileJobConflictAction.RENAME, it) } }

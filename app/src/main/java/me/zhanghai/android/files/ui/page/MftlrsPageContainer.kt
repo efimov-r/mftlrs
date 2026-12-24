@@ -64,7 +64,7 @@ internal enum class PageFrame(val growth: PageGrowth) {
 // и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
 // клавиатуру. Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. Ширина окна в широком окне —
 // у страницы (MftlrsPage.dialogWidth); в узком панель на всю ширину. isAlwaysDialog — диалог по центру и в узком окне:
-// вопрос, который приложение задаёт само посреди операции, а не по нажатию
+// вопрос, который приложение задаёт само посреди операции, а не по нажатию; пока появляется и уходит — не нажимается
 @Composable
 fun MftlrsPageContainer(
     stack: MftlrsPageStack,
@@ -259,6 +259,7 @@ private fun PageContainer(
         else ->
             PageDialog(
                 visible = visible,
+                isUnprompted = isAlwaysDialog,
                 scrimAlpha = scrimAlpha,
                 onDismissRequest = outsideTap,
                 onBack = back,

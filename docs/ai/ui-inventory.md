@@ -6,7 +6,7 @@
 
 | Группа | Кол-во |
 |---|---|
-| Activity | 16 + база `AppActivity` |
+| Activity | 14 + база `AppActivity` |
 | Fragment полноэкранные | 5 |
 | PreferenceFragment | 2 + база |
 | DialogFragment | 6 + 1 база |
@@ -34,15 +34,13 @@
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
 | `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | панель мест; долгое нажатие на плитку в шторке |
 
-### Хосты диалогов (5)
+### Хосты диалогов (3)
 
-Прозрачная тема `.Translucent`: Activity только показывает один `DialogFragment` — чтобы диалог можно было открыть из уведомления, фонового сервиса или другой Activity.
+Прозрачная тема `.Translucent`: Activity только показывает диалог — чтобы его можно было открыть из уведомления, фонового сервиса или другой Activity.
 
 | Activity | Пакет | Диалог |
 |---|---|---|
-| `FileJobConflictDialogActivity` | `filejob` | Compose: стек со страницей `FileJobConflictPage` (база — `FileJobQuestionActivity`) |
-| `FileJobErrorDialogActivity` | `filejob` | Compose: стек со страницей `FileJobErrorPage` (та же база) |
-| `FileJobPasswordDialogActivity` | `filejob` | Compose: стек со страницей `FileJobPasswordPage` (та же база) |
+| `FileJobQuestionActivity` | `filejob` | Compose: вопросы операций по очереди — страницы `FileJobErrorPage`, `FileJobConflictPage`, `FileJobPasswordPage` |
 | `OpenFileAsDialogActivity` | `fileaction` | `OpenFileAsDialogFragment` |
 | `EditBookmarkDirectoryDialogActivity` | `settings` | `EditBookmarkDirectoryDialogFragment` |
 

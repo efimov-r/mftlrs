@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -35,7 +34,6 @@ import me.zhanghai.android.files.ui.compose.MftlrsErrorText
 import me.zhanghai.android.files.ui.compose.MftlrsFilledTonalButton
 import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
 import me.zhanghai.android.files.ui.page.MFTLRS_DIALOG_WIDTH
-import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
@@ -43,10 +41,10 @@ import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.isRunning
 
-// Ответ на вопрос операции — тому, кто показал окно: колбэк в поля страницы не положить, она Parcelable
-internal val LocalFileJobErrorAnswer = staticCompositionLocalOf<(FileJobErrorAction, Boolean) -> Unit> {
-    error("Нет LocalFileJobErrorAnswer: страница открыта не в окне ошибки операции")
-}
+internal class FileJobErrorAnswer(
+    val action: FileJobErrorAction,
+    val isAll: Boolean = false, // пропускать и остальные ошибки
+)
 
 // Что показать в окне ошибки; собирает операция (FileJobs.kt)
 @Parcelize
@@ -69,21 +67,18 @@ internal data class FileJobErrorQuestion(
 
 // Ошибка посреди операции: какой файл и куда, причина, «Повторить», «Пропустить» (с флажком — и остальные ошибки до
 // конца операции), «Остановить операцию». По центру в любом окне (isAlwaysDialog): вопрос выходит сам, панель снизу
-// выезжала бы под палец. Кнопки в узком окне столбцом, в широком в ряд. Тап мимо не закрывает: операция ждёт ответа
+// выезжала бы под палец. Кнопки в узком окне столбцом, в широком в ряд
 @Parcelize
-internal data class FileJobErrorPage(val question: FileJobErrorQuestion) : MftlrsPage {
-    override val hasCancel: Boolean
-        get() = true
-
-    override val isDismissibleOutside: Boolean
-        get() = false
+internal data class FileJobErrorPage(val question: FileJobErrorQuestion) : FileJobQuestionPage<FileJobErrorAnswer> {
+    override val dismissAnswer: FileJobErrorAnswer
+        get() = FileJobErrorAnswer(question.dismissAction)
 
     @Composable
     override fun title(): String = question.title
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val onAnswer = LocalFileJobErrorAnswer.current
+        val onAnswer = rememberAnswer()
         val viewModel = viewModel { FileJobErrorViewModel() }
         val remountState by viewModel.remountState.collectAsState()
         var isSkipAll by rememberMftlrsPageState("isSkipAll") { false }
@@ -97,7 +92,8 @@ internal data class FileJobErrorPage(val question: FileJobErrorQuestion) : Mftlr
             onSkipAllChange = { isSkipAll = it },
             onRemount = { question.readOnlyFileStore?.let { viewModel.remount(it) } },
             onAnswer = { action ->
-                onAnswer(action, action == FileJobErrorAction.SKIP && question.canSkipAll && isSkipAll)
+                val isAll = action == FileJobErrorAction.SKIP && question.canSkipAll && isSkipAll
+                onAnswer(FileJobErrorAnswer(action, isAll))
                 close()
             },
         )

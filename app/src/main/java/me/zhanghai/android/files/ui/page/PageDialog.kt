@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ui.page
 
+import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -27,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -38,9 +40,12 @@ import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import kotlinx.coroutines.delay
+import me.zhanghai.android.files.ui.compose.consumeTouches
 
-private const val SHOW_DURATION_MILLIS = 250
-private const val HIDE_DURATION_MILLIS = 200
+internal const val PAGE_DIALOG_SHOW_MILLIS = 250
+internal const val PAGE_DIALOG_HIDE_MILLIS = 200
+private const val TOUCH_GUARD_MILLIS = 300L // не меньше, даже если анимации в системе выключены
 private const val HIDDEN_SCALE = 0.9f
 
 private val MARGIN = 16.dp // от краёв экрана, системных панелей и клавиатуры
@@ -50,10 +55,12 @@ private val MARGIN = 16.dp // от краёв экрана, системных �
 // (safeDrawing). Затемнение рисует сам: затемнение окна Dialog — свойство окна, по странице его не задать; появление и
 // уход — тоже свои, системная анимация окна выключена. «Назад» — onBack (у окна свой диспетчер), тап мимо —
 // onDismissRequest. Ширина — по содержимому (PageLayout: по странице, не больше места). visible = false — уходит с
-// анимацией
+// анимацией. isUnprompted — окно вышло само, без нажатия (вопрос операции): пока появляется и уходит, ни кнопки, ни
+// «Назад» не нажимаются, а анимация ждёт первых кадров окна
 @Composable
 internal fun PageDialog(
     visible: Boolean,
+    isUnprompted: Boolean,
     scrimAlpha: Float,
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
@@ -61,15 +68,22 @@ internal fun PageDialog(
 ) {
     val progress = remember { Animatable(0f) }
     var isShown by remember { mutableStateOf(false) }
-    val currentVisible by rememberUpdatedState(visible)
+    var isSettled by remember { mutableStateOf(false) } // показано целиком
+    val canPress = visible && (isSettled || !isUnprompted)
+    val currentCanPress by rememberUpdatedState(canPress)
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
 
     LaunchedEffect(visible) {
+        isSettled = false
         if (visible) {
             isShown = true
-            progress.animateTo(1f, tween(SHOW_DURATION_MILLIS, easing = FastOutSlowInEasing))
+            if (isUnprompted) awaitPageDialogDrawn()
+            val startMillis = SystemClock.uptimeMillis()
+            progress.animateTo(1f, tween(PAGE_DIALOG_SHOW_MILLIS, easing = FastOutSlowInEasing))
+            delay(startMillis + TOUCH_GUARD_MILLIS - SystemClock.uptimeMillis())
+            isSettled = true
         } else if (isShown) {
-            progress.animateTo(0f, tween(HIDE_DURATION_MILLIS, easing = FastOutSlowInEasing))
+            progress.animateTo(0f, tween(PAGE_DIALOG_HIDE_MILLIS, easing = FastOutSlowInEasing))
             isShown = false
         }
     }
@@ -77,7 +91,7 @@ internal fun PageDialog(
     if (!isShown) return
 
     Dialog(
-        onDismissRequest = { if (currentVisible) onBack() }, // уходящий диалог «Назад» не ловит
+        onDismissRequest = { if (currentCanPress) onBack() }, // уходящий диалог «Назад» не ловит
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         DialogWindowEffect()
@@ -90,7 +104,7 @@ internal fun PageDialog(
                 modifier = Modifier
                     .fillMaxSize()
                     .drawBehind { drawRect(scrimColor, alpha = scrimAlpha * progress.value) }
-                    .pointerInput(Unit) { detectTapGestures { if (currentVisible) currentOnDismissRequest() } },
+                    .pointerInput(Unit) { detectTapGestures { if (currentCanPress) currentOnDismissRequest() } },
             )
             Box(
                 modifier = Modifier
@@ -100,12 +114,14 @@ internal fun PageDialog(
                 contentAlignment = Alignment.Center,
             ) {
                 Surface(
-                    modifier = Modifier.graphicsLayer {
-                        alpha = progress.value
-                        val scale = lerp(HIDDEN_SCALE, 1f, progress.value)
-                        scaleX = scale
-                        scaleY = scale
-                    },
+                    modifier = Modifier
+                        .graphicsLayer {
+                            alpha = progress.value
+                            val scale = lerp(HIDDEN_SCALE, 1f, progress.value)
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .then(if (isUnprompted && !canPress) Modifier.consumeTouches() else Modifier),
                     shape = MaterialTheme.shapes.extraLarge,
                     color = MaterialTheme.colorScheme.surfaceContainer, // как у панели снизу
                     content = content,
@@ -113,6 +129,12 @@ internal fun PageDialog(
             }
         }
     }
+}
+
+// Композиция окна и первая отрисовка — долгие кадры: анимация, начатая до них, дошла бы до конца за один кадр. В первом
+// кадре — композиция, во втором рисуется само окно Dialog, третий — уже после
+internal suspend fun awaitPageDialogDrawn() {
+    repeat(3) { withFrameNanos {} }
 }
 
 // Затемнение и анимация окна — свои

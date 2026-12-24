@@ -13,7 +13,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -37,7 +36,6 @@ import me.zhanghai.android.files.ui.compose.MftlrsPasswordField
 import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.rememberMftlrsHeld
 import me.zhanghai.android.files.ui.page.MFTLRS_DIALOG_WIDTH
-import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.mftlrsPageFocus
@@ -50,11 +48,6 @@ import me.zhanghai.android.files.util.isRunning
 
 private const val PASSWORD_FOCUS_KEY = "password"
 
-// Ответ на вопрос операции — тому, кто показал окно: колбэк в поля страницы не положить, она Parcelable
-internal val LocalFileJobPasswordAnswer = staticCompositionLocalOf<(FileJobPasswordAction) -> Unit> {
-    error("Нет LocalFileJobPasswordAnswer: страница открыта не в окне пароля архива")
-}
-
 @Parcelize
 internal data class FileJobPasswordQuestion(
     val file: @WriteWith<ParcelableParceler> Path, // файл в архиве, на котором остановилась операция
@@ -63,22 +56,20 @@ internal data class FileJobPasswordQuestion(
 
 // Архив под паролем: карточка архива, поле и «Продолжить», «Пропустить» (сразу все файлы архива, к которым нет пароля;
 // вариант «а» владельца), «Остановить операцию». Пароль проверяется здесь же (FileJobPasswordViewModel): неверный —
-// красным под полем, введённое остаётся; поправили — ошибка уходит. Окно — как у FileJobErrorPage: по центру, тап мимо
-// не закрывает
+// красным под полем, введённое остаётся; поправили — ошибка уходит
 @Parcelize
-internal data class FileJobPasswordPage(val question: FileJobPasswordQuestion) : MftlrsPage {
-    override val hasCancel: Boolean
-        get() = true
-
-    override val isDismissibleOutside: Boolean
-        get() = false
+internal data class FileJobPasswordPage(
+    val question: FileJobPasswordQuestion,
+) : FileJobQuestionPage<FileJobPasswordAction> {
+    override val dismissAnswer: FileJobPasswordAction
+        get() = FileJobPasswordAction.SKIP
 
     @Composable
     override fun title(): String = stringResource(R.string.file_action_archive_password_title)
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val onAnswer = LocalFileJobPasswordAnswer.current
+        val onAnswer = rememberAnswer()
         val viewModel = viewModel { FileJobPasswordViewModel() }
         val checkState by viewModel.checkState.collectAsState()
         val password = rememberMftlrsPageTextFieldState("password")

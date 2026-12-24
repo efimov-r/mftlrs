@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.fileaction
@@ -34,7 +35,7 @@ class OpenFileActivity : AppActivity() {
 
     private fun openFile(path: Path, mimeType: MimeType) {
         if (path.isArchivePath) {
-            FileJobService.open(path, mimeType, false, this)
+            FileJobService.open(path, mimeType, false, this, windowTaskId = null) // закрывается сразу
         } else {
             val intent = path.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)

@@ -37,8 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,6 +54,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsPasswordField
 import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
 import me.zhanghai.android.files.ui.compose.MftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.MftlrsTextField
+import me.zhanghai.android.files.ui.compose.consumeTouches
 import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.rememberMftlrsHeld
 import me.zhanghai.android.files.ui.compose.rememberMftlrsLastNonNull
@@ -225,19 +224,6 @@ private fun MftlrsPageScope.ServerForm(
         MftlrsChoice(buttons = buttons, buttonsInRow = isWide, work = work)
     }
 }
-
-// Касания не доходят до вложенного. Свой ключ: сменив на том же месте другой pointerInput (тап по странице хранилища),
-// обработчик перезапустится, а не останется прежним
-internal fun Modifier.consumeTouches(): Modifier =
-    pointerInput(ConsumeTouchesKey) {
-        awaitPointerEventScope {
-            while (true) {
-                awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-            }
-        }
-    }
-
-private object ConsumeTouchesKey
 
 // «Не удалось соединиться», пояснение по причине, подсказки о сети, ответ системы — в форме и на странице сервера.
 // hasMessage = false — без заголовка: на странице хранилища «Не удалось соединиться …» — в строке с ↻

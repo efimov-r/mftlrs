@@ -148,6 +148,7 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
             ?.let { gridState.scrollTo(it) }
         setNavigationOpen(savedInstanceState?.getBoolean(STATE_NAVIGATION_OPEN) == true)
 
+        viewModel.windowTaskId = taskId
         // The start path and the pick mode are read from the intent by the view model.
         viewModel.start(intent, callingPackage, launch)
         viewModel.pickOptionsLiveData.observe(this) { initCreateFileName(it) }

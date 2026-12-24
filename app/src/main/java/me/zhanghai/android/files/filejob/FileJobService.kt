@@ -119,8 +119,11 @@ class FileJobService : Service() {
             @MainThread
             get() = instance?.jobCount ?: 0
 
+        // windowTaskId (Activity.getTaskId) — окно, из которого начата операция: её вопросы — над ним. null — начата
+        // извне, окна нет
         @MainThread
-        private fun startJob(job: FileJob, context: Context) {
+        private fun startJob(job: FileJob, context: Context, windowTaskId: Int?) {
+            job.windowTaskId = windowTaskId
             val instance = instance
             if (instance != null) {
                 instance.startJob(job)
@@ -136,49 +139,63 @@ class FileJobService : Service() {
             format: Int,
             filter: Int,
             password: String?,
-            context: Context
+            context: Context,
+            windowTaskId: Int?
         ) {
-            startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
+            startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context, windowTaskId)
         }
 
-        fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
-            startJob(CopyFileJob(sources, targetDirectory), context)
+        fun copy(sources: List<Path>, targetDirectory: Path, context: Context, windowTaskId: Int?) {
+            startJob(CopyFileJob(sources, targetDirectory), context, windowTaskId)
         }
 
-        fun create(path: Path, createDirectory: Boolean, context: Context) {
-            startJob(CreateFileJob(path, createDirectory), context)
+        fun create(path: Path, createDirectory: Boolean, context: Context, windowTaskId: Int?) {
+            startJob(CreateFileJob(path, createDirectory), context, windowTaskId)
         }
 
-        fun delete(paths: List<Path>, context: Context) {
-            startJob(DeleteFileJob(paths), context)
+        fun delete(paths: List<Path>, context: Context, windowTaskId: Int?) {
+            startJob(DeleteFileJob(paths), context, windowTaskId)
         }
 
-        fun move(sources: List<Path>, targetDirectory: Path, context: Context) {
-            startJob(MoveFileJob(sources, targetDirectory), context)
+        fun move(sources: List<Path>, targetDirectory: Path, context: Context, windowTaskId: Int?) {
+            startJob(MoveFileJob(sources, targetDirectory), context, windowTaskId)
         }
 
-        fun installApk(file: Path, context: Context) {
-            startJob(InstallApkJob(file), context)
+        fun installApk(file: Path, context: Context, windowTaskId: Int?) {
+            startJob(InstallApkJob(file), context, windowTaskId)
         }
 
-        fun open(file: Path, mimeType: MimeType, withChooser: Boolean, context: Context) {
-            startJob(OpenFileJob(file, mimeType, withChooser), context)
+        fun open(
+            file: Path,
+            mimeType: MimeType,
+            withChooser: Boolean,
+            context: Context,
+            windowTaskId: Int?
+        ) {
+            startJob(OpenFileJob(file, mimeType, withChooser), context, windowTaskId)
         }
 
-        fun rename(path: Path, newName: String, context: Context) {
-            startJob(RenameFileJob(path, newName), context)
+        fun rename(path: Path, newName: String, context: Context, windowTaskId: Int?) {
+            startJob(RenameFileJob(path, newName), context, windowTaskId)
         }
 
-        fun restoreSeLinuxContext(path: Path, recursive: Boolean, context: Context) {
-            startJob(RestoreFileSeLinuxContextJob(path, recursive), context)
+        fun restoreSeLinuxContext(path: Path, recursive: Boolean, context: Context, windowTaskId: Int?) {
+            startJob(RestoreFileSeLinuxContextJob(path, recursive), context, windowTaskId)
         }
 
+        // «Сохранить как» закрывается сразу
         fun save(source: Path, target: Path, context: Context) {
-            startJob(SaveFileJob(source, target), context)
+            startJob(SaveFileJob(source, target), context, windowTaskId = null)
         }
 
-        fun setGroup(path: Path, group: PosixGroup, recursive: Boolean, context: Context) {
-            startJob(SetFileGroupJob(path, group, recursive), context)
+        fun setGroup(
+            path: Path,
+            group: PosixGroup,
+            recursive: Boolean,
+            context: Context,
+            windowTaskId: Int?
+        ) {
+            startJob(SetFileGroupJob(path, group, recursive), context, windowTaskId)
         }
 
         fun setMode(
@@ -186,31 +203,40 @@ class FileJobService : Service() {
             mode: Set<PosixFileModeBit>,
             recursive: Boolean,
             uppercaseX: Boolean,
-            context: Context
+            context: Context,
+            windowTaskId: Int?
         ) {
-            startJob(SetFileModeJob(path, mode, recursive, uppercaseX), context)
+            startJob(SetFileModeJob(path, mode, recursive, uppercaseX), context, windowTaskId)
         }
 
-        fun setOwner(path: Path, owner: PosixUser, recursive: Boolean, context: Context) {
-            startJob(SetFileOwnerJob(path, owner, recursive), context)
+        fun setOwner(
+            path: Path,
+            owner: PosixUser,
+            recursive: Boolean,
+            context: Context,
+            windowTaskId: Int?
+        ) {
+            startJob(SetFileOwnerJob(path, owner, recursive), context, windowTaskId)
         }
 
         fun setSeLinuxContext(
             path: Path,
             seLinuxContext: String,
             recursive: Boolean,
-            context: Context
+            context: Context,
+            windowTaskId: Int?
         ) {
-            startJob(SetFileSeLinuxContextJob(path, seLinuxContext, recursive), context)
+            startJob(SetFileSeLinuxContextJob(path, seLinuxContext, recursive), context, windowTaskId)
         }
 
         fun write(
             file: Path,
             content: ByteArray,
             context: Context,
+            windowTaskId: Int?,
             listener: ((Boolean) -> Unit)?
         ) {
-            startJob(WriteFileJob(file, content, listener), context)
+            startJob(WriteFileJob(file, content, listener), context, windowTaskId)
         }
 
         // «Отмена» в уведомлении и ✕ на островке: идущую — отменить, у кончившейся — убрать строку с островка

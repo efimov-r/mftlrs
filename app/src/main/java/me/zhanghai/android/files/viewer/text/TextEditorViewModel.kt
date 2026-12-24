@@ -134,7 +134,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
         MutableStateFlow<ActionState<Pair<Path, String>, Unit>>(ActionState.Ready())
     val writeFileState = _writeFileState.asStateFlow()
 
-    fun writeFile(path: Path, text: String, context: Context) {
+    fun writeFile(path: Path, text: String, context: Context, windowTaskId: Int) {
         viewModelScope.launch {
             check(_writeFileState.value.isReady)
             val argument = path to text
@@ -142,7 +142,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
             val bytes = withContext(Dispatchers.Default) {
                 text.toByteArray(encoding.value)
             }
-            FileJobService.write(path, bytes, context) { successful ->
+            FileJobService.write(path, bytes, context, windowTaskId) { successful ->
                 if (successful) {
                     loadJob?.cancel()?.also { loadJob = null }
                     reloadJob?.cancel()?.also { reloadJob = null }

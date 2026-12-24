@@ -30,6 +30,8 @@ abstract class FileJob {
     internal lateinit var service: FileJobService
         private set
 
+    internal var windowTaskId: Int? = null // FileJobService.startJob
+
     // Guards posting the notification against the job having finished, as the ticker posts from its own thread.
     private val notificationLock = Any()
     private var isFinished = false

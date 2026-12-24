@@ -264,7 +264,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun save() {
         val text = binding.textEdit.text.toString()
-        viewModel.writeFile(argsFile, text, requireContext())
+        viewModel.writeFile(argsFile, text, requireContext(), requireActivity().taskId)
     }
 
     private fun onWriteFileStateChanged(state: ActionState<Pair<Path, String>, Unit>) {

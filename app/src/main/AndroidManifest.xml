@@ -245,19 +245,11 @@
             android:launchMode="singleTop"
             android:theme="@style/Theme.MaterialFiles.Material3" />
 
+        <!-- Без affinity: из уведомления и извне — своей задачей, не вытаскивая главное окно вперёд -->
         <activity
-            android:name="me.zhanghai.android.files.filejob.FileJobErrorDialogActivity"
+            android:name="me.zhanghai.android.files.filejob.FileJobQuestionActivity"
             android:autoRemoveFromRecents="true"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
-            android:name="me.zhanghai.android.files.filejob.FileJobPasswordDialogActivity"
-            android:autoRemoveFromRecents="true"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
-
-        <activity
-            android:name="me.zhanghai.android.files.filejob.FileJobConflictDialogActivity"
-            android:autoRemoveFromRecents="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
 
         <activity

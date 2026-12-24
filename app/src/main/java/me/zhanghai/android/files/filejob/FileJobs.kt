@@ -31,7 +31,6 @@ import java8.nio.file.SimpleFileVisitor
 import java8.nio.file.StandardCopyOption
 import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
-import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
@@ -104,8 +103,6 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 
 private val log = Logger("FileJob")
 
@@ -694,50 +691,38 @@ private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val tar
     }
 }
 
+// Blocks the job until the user answers in FileJobQuestionActivity or cancels the job.
 @Throws(InterruptedIOException::class)
-private fun FileJob.showPasswordDialog(question: FileJobPasswordQuestion): FileJobPasswordAction =
+private fun <A : Any> FileJob.ask(
+    page: FileJobQuestionPage<A>,
+    notificationTitle: String,
+    notificationText: String
+): A =
     awaitAnswer {
         try {
-            runBlocking {
-                suspendCoroutine { continuation ->
-                    BackgroundActivityStarter.startActivity(
-                        FileJobPasswordDialogActivity::class.createIntent().putArgs(
-                            FileJobPasswordDialogActivity.Args(question) { continuation.resume(it) }
-                        ), getString(R.string.file_action_archive_password_title), getString(
-                            R.string.file_action_archive_password_message_format,
-                            getFileName(question.file.archiveFile)
-                        ), service
-                    )
-                }
-            }
+            fileJobQuestions.ask(page, windowTaskId, notificationTitle, notificationText)
         } catch (e: InterruptedException) {
             throw InterruptedIOException().apply { initCause(e) }
         }
     }
+
+@Throws(InterruptedIOException::class)
+private fun FileJob.showPasswordDialog(question: FileJobPasswordQuestion): FileJobPasswordAction =
+    ask(
+        FileJobPasswordPage(question), getString(R.string.file_action_archive_password_title),
+        getString(
+            R.string.file_action_archive_password_message_format,
+            getFileName(question.file.archiveFile)
+        )
+    )
 
 // The notification shown instead while the app is in the background has no file row, so its title names the file.
 @Throws(InterruptedIOException::class)
 private fun FileJob.showErrorDialog(
     question: FileJobErrorQuestion,
     notificationTitle: String
-): ErrorResult =
-    awaitAnswer {
-        try {
-            runBlocking {
-                suspendCoroutine { continuation ->
-                    BackgroundActivityStarter.startActivity(
-                        FileJobErrorDialogActivity::class.createIntent().putArgs(
-                            FileJobErrorDialogActivity.Args(question) { action, isAll ->
-                                continuation.resume(ErrorResult(action, isAll))
-                            }
-                        ), notificationTitle, question.reason, service
-                    )
-                }
-            }
-        } catch (e: InterruptedException) {
-            throw InterruptedIOException().apply { initCause(e) }
-        }
-    }
+): FileJobErrorAnswer =
+    ask(FileJobErrorPage(question), notificationTitle, question.reason)
 
 // For the icon in the error dialog. Falls back to the name if the attributes can't be read either.
 private fun getErrorMimeType(path: Path): MimeType =
@@ -772,31 +757,12 @@ private fun FileJob.getReadOnlyFileStore(path: Path, exception: IOException): Po
     return if (fileStore.isReadOnly) fileStore else null
 }
 
-private class ErrorResult(
-    val action: FileJobErrorAction,
-    val isAll: Boolean
-)
-
-@Throws(IOException::class)
-private fun FileJob.showConflictDialog(question: FileJobConflictQuestion): ConflictResult =
-    awaitAnswer {
-        try {
-            runBlocking {
-                suspendCoroutine { continuation ->
-                    BackgroundActivityStarter.startActivity(
-                        FileJobConflictDialogActivity::class.createIntent().putArgs(
-                            FileJobConflictDialogActivity.Args(question) { action, name, isAll ->
-                                continuation.resume(ConflictResult(action, name, isAll))
-                            }
-                        ), getConflictNotificationTitle(question),
-                        getConflictNotificationText(question), service
-                    )
-                }
-            }
-        } catch (e: InterruptedException) {
-            throw InterruptedIOException().apply { initCause(e) }
-        }
-    }
+@Throws(InterruptedIOException::class)
+private fun FileJob.showConflictDialog(question: FileJobConflictQuestion): FileJobConflictAnswer =
+    ask(
+        FileJobConflictPage(question), getConflictNotificationTitle(question),
+        getConflictNotificationText(question)
+    )
 
 private fun FileJob.getConflictNotificationTitle(question: FileJobConflictQuestion): String {
     if (!question.canMergeOrReplace) {
@@ -848,12 +814,6 @@ fun CopyMoveType.getResourceId(
         CopyMoveType.EXTRACT -> extractRes
         CopyMoveType.MOVE -> moveRes
     }
-
-private class ConflictResult(
-    val action: FileJobConflictAction,
-    val name: String?,
-    val isAll: Boolean
-)
 
 private class ActionAllInfo(
     var merge: Boolean = false,
@@ -1800,7 +1760,7 @@ private fun FileJob.showCopyMoveErrorDialog(
     hint: String? = null,
     readOnlyFileStore: PosixFileStore? = null,
     canRetry: Boolean = true
-): ErrorResult =
+): FileJobErrorAnswer =
     showErrorDialog(
         FileJobErrorQuestion(
             title = getString(

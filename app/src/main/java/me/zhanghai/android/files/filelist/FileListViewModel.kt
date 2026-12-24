@@ -168,6 +168,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
     val pendingState: Parcelable?
         get() = trailLiveData.valueCompat.pendingState
 
+    var windowTaskId: Int? = null // задача этого окна (FileListActivity): над ним — вопросы операций, начатых здесь
+
     // The scroll position of the list, updated by FileListActivity; saved in the trail
     // when navigating away.
     var scrollPosition = ScrollPosition(0, 0)
@@ -1755,7 +1757,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (uri != null) {
             sendEvent(FileListEvent.InstallApk(uri))
         } else {
-            FileJobService.installApk(path, application)
+            FileJobService.installApk(path, application, windowTaskId)
         }
     }
 
@@ -1770,7 +1772,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private fun openFileWithIntent(file: FileItem, withChooser: Boolean) {
         val path = file.path
         if (path.isArchivePath) {
-            FileJobService.open(path, file.mimeType, withChooser, application)
+            FileJobService.open(path, file.mimeType, withChooser, application, windowTaskId)
         } else {
             // The image viewer needs the ordered list on the screen.
             sendEvent(FileListEvent.ViewFile(file, withChooser, _uiState.value.content.files))
@@ -1873,7 +1875,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     fun deleteFiles(files: FileItemSet) {
-        FileJobService.delete(makePathListForJob(files), application)
+        FileJobService.delete(makePathListForJob(files), application, windowTaskId)
         sendEvent(FileListEvent.FileJobStarted)
         deselectAfterAction(files)
     }
@@ -1881,12 +1883,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Result of CreateNamePage: the error for the field, or null when created — the page closes the window.
     fun onCreateOk(text: String, isDirectory: Boolean): Int? =
         onFileNameOk(text, null) {
-            FileJobService.create(currentPath.resolve(it), isDirectory, application)
+            FileJobService.create(currentPath.resolve(it), isDirectory, application, windowTaskId)
         }
 
     fun onRenameFileOk(file: FileItem, text: String): Int? =
         onFileNameOk(text, file.name) {
-            FileJobService.rename(file.path, it, application)
+            FileJobService.rename(file.path, it, application, windowTaskId)
             selectFile(file, false)
         }
 
@@ -1902,7 +1904,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             val archivePassword = if (type.isPasswordSupported) password.takeIfNotEmpty() else null
             FileJobService.archive(
                 makePathListForJob(files), archiveFile, type.format, type.filter, archivePassword,
-                application
+                application, windowTaskId
             )
             sendEvent(FileListEvent.FileJobStarted)
             deselectAfterAction(files)
@@ -2085,9 +2087,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val pasteState = pasteState
         val sources = makePathListForJob(pasteState.files)
         if (pasteState.mode == PasteMode.COPY) {
-            FileJobService.copy(sources, targetDirectory, application)
+            FileJobService.copy(sources, targetDirectory, application, windowTaskId)
         } else {
-            FileJobService.move(sources, targetDirectory, application)
+            FileJobService.move(sources, targetDirectory, application, windowTaskId)
         }
         sendEvent(FileListEvent.FileJobStarted)
         clearPasteState()
