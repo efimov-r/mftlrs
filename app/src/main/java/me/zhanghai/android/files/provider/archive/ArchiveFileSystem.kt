@@ -131,6 +131,21 @@ internal class ArchiveFileSystem(
         }
     }
 
+    // Подходит ли к файлу один из паролей (по умолчанию — известные архиву): у зашифрованного читается начало, раньше
+    // libarchive пароль не проверяет. Не подошёл ни один — ArchivePasswordRequiredException. Сама ссылка — не проверяется
+    @Throws(IOException::class)
+    fun checkPasswords(file: Path, passwords: List<String> = synchronized(lock) { this.passwords }) {
+        val entry = getEntry(file, false)
+        if (!entry.isEncrypted || entry.isDirectory || entry.isSymbolicLink) {
+            return
+        }
+        try {
+            ArchiveReader.newInputStream(archiveFile, passwords, entry)?.use { it.read() }
+        } catch (e: ArchiveException) {
+            throw e.toFileSystemOrInterruptedIOException(file)
+        }
+    }
+
     fun refresh() {
         synchronized(lock) {
             if (!isOpen) {

@@ -22,3 +22,55 @@ sealed interface FileJobResult {
     // Остановилась ошибкой: title — что не удалось, text — почему
     data object Failed : FileJobResult
 }
+
+private const val SHOW_DELAY_MILLIS = 500L // операция быстрее — строки нет вовсе
+private const val DONE_MILLIS = 1000L // «Готово», потом строка уходит сама
+
+// Строка операции и её время (uptime). Отменённой операции здесь нет: она уходит сразу
+internal data class FileJobState(
+    val progress: FileJobProgress,
+    val startMillis: Long,
+    val endMillis: Long? = null, // null — идёт
+) {
+    // Ошибка и пропуски ждут ✕, и у быстрой операции тоже
+    private val isKept: Boolean
+        get() = when (val result = progress.result) {
+            is FileJobResult.Done -> result.skippedCount > 0
+            FileJobResult.Failed -> true
+            null -> false
+        }
+
+    val showMillis: Long
+        get() {
+            val delayedMillis = startMillis + SHOW_DELAY_MILLIS
+            return if (endMillis != null && isKept) minOf(delayedMillis, endMillis) else delayedMillis
+        }
+
+    // null — пока не уберут
+    val hideMillis: Long?
+        get() = when {
+            endMillis == null || isKept -> null
+            endMillis < showMillis -> endMillis // не успела появиться
+            else -> endMillis + DONE_MILLIS
+        }
+
+    fun isOver(nowMillis: Long): Boolean = hideMillis.let { it != null && nowMillis >= it }
+}
+
+// Строки островка сейчас; changeMillis — когда их набор сменится сам, без новых данных (null — не сменится)
+internal data class ShownFileJobs(val progresses: List<FileJobProgress>, val changeMillis: Long?)
+
+// Порядок — по появлению, а не по началу операций: появившаяся строка места не меняет
+internal fun List<FileJobState>.shownAt(nowMillis: Long): ShownFileJobs {
+    val states = filterNot { it.isOver(nowMillis) }
+
+    return ShownFileJobs(
+        progresses = states
+            .filter { nowMillis >= it.showMillis }
+            .sortedBy { it.showMillis }
+            .map { it.progress },
+        changeMillis = states
+            .mapNotNull { if (nowMillis < it.showMillis) it.showMillis else it.hideMillis }
+            .minOrNull(),
+    )
+}

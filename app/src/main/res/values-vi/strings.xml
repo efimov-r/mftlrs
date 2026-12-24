@@ -139,7 +139,9 @@
 
     <string name="file_action_archive_password_title">Yêu cầu mật khẩu</string>
     <string name="file_action_archive_password_message_format">“%1$s” được bảo vệ bằng mật khẩu.</string>
-    <string name="file_action_archive_password_error_empty">Mật khẩu không được để trống</string>
+    <string name="file_action_archive_password_continue">Tiếp tục</string>
+    <string name="file_action_archive_password_error_incorrect">Mật khẩu không đúng</string>
+    <string name="file_action_archive_password_other_format">“%1$s” cần mật khẩu khác</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="other">Đang chuẩn bị nén %1$,d tệp (%2$s)</item>
@@ -292,16 +294,23 @@
     <string name="file_job_merge_copy_message_format">Việc hợp nhất sẽ hỏi xác nhận trước khi thay thế bất kỳ tệp nào trong thư mục mà chúng xung đột với các tệp đang được sao chép.</string>
     <string name="file_job_merge_extract_message_format">Việc hợp nhất sẽ hỏi xác nhận trước khi thay thế bất kỳ tệp nào trong thư mục mà chúng xung đột với các tệp đang được giải nén.</string>
     <string name="file_job_merge_move_message_format">Việc hợp nhất sẽ hỏi xác nhận trước khi thay thế bất kỳ tệp nào trong thư mục mà chúng xung đột với các tệp đang được di chuyển.</string>
-    <string name="file_job_merge_target_name">Thư mục gốc</string>
-    <string name="file_job_merge_source_name">Hợp nhất với</string>
-    <string name="file_job_conflict_show_name">Chọn tên mới cho tệp đích</string>
+    <string name="file_job_conflict_title_file">Tệp đã tồn tại</string>
+    <string name="file_job_conflict_title_folder">Thư mục đã tồn tại</string>
+    <string name="file_job_conflict_copying">Đang sao chép</string>
+    <string name="file_job_conflict_extracting">Đang giải nén</string>
+    <string name="file_job_conflict_moving">Đang di chuyển</string>
+    <string name="file_job_conflict_existing">Đã có trong thư mục</string>
+    <string name="file_job_conflict_newer">mới hơn</string>
+    <string name="file_job_conflict_merge_message">Nội dung sẽ được hợp nhất, các tệp trùng sẽ được hỏi riêng</string>
+    <string name="file_job_conflict_all_files">Làm tương tự với các tệp khác</string>
+    <string name="file_job_conflict_all_folders">Làm tương tự với các thư mục khác</string>
     <string name="file_job_conflict_name_hint">Tên mới</string>
     <string name="file_job_archive_error_title_format">Lỗi khi nén “%1$s”</string>
     <string name="file_job_archive_error_message_format">Đã có lỗi khi nén tệp thành “%1$s”.\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">Không thể sao chép liên kết “%1$s”</string>
     <string name="file_job_move_symbolic_link_error_title_format">Không thể di chuyển liên kết “%1$s”</string>
     <string name="file_job_extract_symbolic_link_error_title_format">Không thể giải nén liên kết “%1$s”</string>
-    <string name="file_job_symbolic_link_error_message_format">Có thể không tạo được liên kết trong “%1$s”. Để lấy nội dung mà liên kết trỏ tới, hãy mở liên kết và sao chép nội dung.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">Có thể không tạo được liên kết trong “%1$s”. Để lấy nội dung mà liên kết trỏ tới, hãy mở liên kết và sao chép nội dung.</string>
     <string name="file_job_copy_error_title_format">Lỗi khi sao chép “%1$s”</string>
     <string name="file_job_copy_error_message_format">Đã có lỗi khi sao chép tệp vào “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Lỗi khi giải nén “%1$s”</string>
@@ -328,6 +337,23 @@
     <string name="file_job_remount_format">Đã mount lại “%1$s” thành thiết bị đọc-ghi</string>
     <string name="file_job_remount_loading_format">Đang mount lại “%1$s” thành thiết bị đọc-ghi…</string>
     <string name="file_job_remount_success_format">“%1$s” đã được mount lại thành thiết bị đọc-ghi</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Không thể sao chép</string>
+    <string name="file_job_error_extract">Không thể giải nén</string>
+    <string name="file_job_error_move">Không thể di chuyển</string>
+    <string name="file_job_error_delete">Không thể xoá</string>
+    <string name="file_job_error_archive">Không thể tạo tệp nén</string>
+    <string name="file_job_error_create">Không thể tạo</string>
+    <string name="file_job_error_rename">Không thể đổi tên</string>
+    <string name="file_job_error_set_mode">Chưa thay đổi quyền</string>
+    <string name="file_job_error_set_owner">Chưa đổi chủ sở hữu</string>
+    <string name="file_job_error_set_group">Chưa thay đổi nhóm</string>
+    <string name="file_job_error_set_selinux_context">Chưa đổi ngữ cảnh SELinux</string>
+    <string name="file_job_error_save">Không thể lưu</string>
+    <string name="file_job_error_target_format">vào %1$s</string>
+    <string name="file_job_error_skip_all">Bỏ qua cả các lỗi khác</string>
+    <string name="file_job_error_stop">Dừng thao tác</string>
+    <string name="file_job_error_remount">Mount lại để ghi</string>
     <string name="file_job_action_all">Áp dụng hành động này cho tất cả tệp</string>
 
     <string name="file_open_apk_message">Tệp này là một gói cài đặt Android. Bạn muốn cài đặt hay xem nội dung của nó?</string>

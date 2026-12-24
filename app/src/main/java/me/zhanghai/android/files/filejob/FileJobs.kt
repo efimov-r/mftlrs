@@ -36,19 +36,24 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.compat.mainExecutorCompat
-import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.fileaction.OpenFileAsDialogActivity
 import me.zhanghai.android.files.fileaction.OpenFileAsDialogFragment
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
+import me.zhanghai.android.files.provider.archive.ArchivePasswordRequiredException
+import me.zhanghai.android.files.provider.archive.archiveCheckPassword
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
@@ -59,7 +64,6 @@ import me.zhanghai.android.files.provider.common.PosixPrincipal
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
-import me.zhanghai.android.files.provider.common.UserActionRequiredException
 import me.zhanghai.android.files.provider.common.asByteStringListPath
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.createDirectories
@@ -264,8 +268,12 @@ private fun FileJob.throwIfInterrupted() {
 }
 
 @Throws(IOException::class)
-private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes: Int): ScanInfo {
-    val scanInfo = ScanInfo()
+private fun FileJob.scan(
+    sources: List<Path?>,
+    @PluralsRes notificationTitleRes: Int,
+    directoryTotals: DirectoryTotals<Path>? = null
+): ScanInfo {
+    val scanInfo = ScanInfo(directoryTotals)
     for (source in sources) {
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
@@ -273,6 +281,7 @@ private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes:
                 directory: Path,
                 attributes: BasicFileAttributes
             ): FileVisitResult {
+                directoryTotals?.enter(scanInfo.fileCount, scanInfo.size)
                 scanPath(attributes, scanInfo, notificationTitleRes)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -289,6 +298,15 @@ private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes:
             override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
                 // TODO: Prompt retry, skip, skip-all or abort.
                 return super.visitFileFailed(file, exception)
+            }
+
+            @Throws(IOException::class)
+            override fun postVisitDirectory(
+                directory: Path,
+                exception: IOException?
+            ): FileVisitResult {
+                directoryTotals?.leave(directory, scanInfo.fileCount, scanInfo.size)
+                return super.postVisitDirectory(directory, exception)
             }
         })
     }
@@ -337,9 +355,20 @@ private fun FileJob.postScanNotification(scanInfo: ScanInfo, @PluralsRes titleRe
     val fileCount: Int = scanInfo.fileCount
     val title: String = getQuantityString(titleRes, fileCount, fileCount, size)
     postNotification(title, null, null, null, 0, 0, true, true)
+    // On the island the title stays short, what and where, and the growing figures are below it.
+    val fileCountText = getQuantityString(
+        R.plurals.file_list_subtitle_file_count_format, fileCount, fileCount
+    )
+    showProgress(
+        null, null, listOf(
+            getString(R.string.file_job_island_preparing_format, fileCountText),
+            scanInfo.size.asFileSize().formatHumanReadableShort(service)
+        )
+    )
 }
 
-private class ScanInfo {
+// directoryTotals is only for jobs that may skip a whole directory: copying and moving.
+private class ScanInfo(val directoryTotals: DirectoryTotals<Path>? = null) {
     var fileCount = 0
         private set
     var size = 0L
@@ -435,6 +464,19 @@ private fun FileJob.postTransferSizeNotification(
         progress = progressLong.toInt()
     }
     postNotification(title, text, null, null, max, progress, false, true, bigText)
+    // After everything has been skipped the title would count 0 files, so the last one stays.
+    if (fileCount > 0) {
+        val fraction = if (size > 0) {
+            transferredSize.toFloat() / size
+        } else {
+            transferInfo.transferredFileCount.toFloat() / fileCount
+        }
+        showProgress(
+            title, fraction.coerceIn(0f, 1f), progressParts,
+            speedTexts.status?.let { listOf(it) }
+                ?: listOfNotNull(speedTexts.speed, speedTexts.remaining)
+        )
+    }
 }
 
 // After this long without data the speed gives way to "No data for …": the connection may have hung.
@@ -534,10 +576,14 @@ private fun FileJob.postTransferCountNotification(
         indeterminate = false
     }
     postNotification(title, text, null, null, max, progress, indeterminate, true)
+    if (fileCount > 0) {
+        val fraction = if (indeterminate) null else (progress.toFloat() / max).coerceIn(0f, 1f)
+        showProgress(title, fraction, listOfNotNull(text))
+    }
 }
 
 // Read from the notification ticker too, hence volatile.
-private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
+private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val target: Path?) {
     @Volatile
     var fileCount: Int = scanInfo.fileCount
         private set
@@ -562,6 +608,8 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
     // A conflict, error or other dialog waits for an answer: see awaitingAnswer.
     @Volatile
     var isWaitingForAnswer = false
+
+    private val directoryTotals = scanInfo.directoryTotals
 
     private var lastNotificationTimeMillis = 0L
 
@@ -594,8 +642,17 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
         }
     }
 
+    // A directory goes with everything in it, as the walk doesn't enter a skipped one, but counts as one skipped file:
+    // that's what the answer was about.
     fun skipFile(path: Path) {
-        --fileCount
+        val directoryTotal = directoryTotals?.get(path)
+        if (directoryTotal != null) {
+            fileCount -= directoryTotal.fileCount
+            size -= directoryTotal.size
+            ++job.skippedCount
+            return
+        }
+        skipFileIgnoringSize()
         try {
             size -= path.readAttributes(
                 BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
@@ -606,6 +663,12 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
     }
 
     fun skipFileIgnoringSize() {
+        excludeFile()
+        ++job.skippedCount
+    }
+
+    // The job has nothing to do with the file, unlike a file skipped by the answer in a dialog.
+    fun excludeFile() {
         --fileCount
     }
 
@@ -631,50 +694,70 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
     }
 }
 
-// TODO: Make invalid file name, remount etc user actions as well.
 @Throws(InterruptedIOException::class)
-private fun FileJob.showUserAction(exception: UserActionRequiredException): Boolean =
-    try {
-        runBlocking {
-            suspendCoroutine { continuation ->
-                val userAction = exception.getUserAction(continuation, service)
-                BackgroundActivityStarter.startActivity(
-                    userAction.intent, userAction.title, userAction.message, service
-                )
+private fun FileJob.showPasswordDialog(question: FileJobPasswordQuestion): FileJobPasswordAction =
+    awaitAnswer {
+        try {
+            runBlocking {
+                suspendCoroutine { continuation ->
+                    BackgroundActivityStarter.startActivity(
+                        FileJobPasswordDialogActivity::class.createIntent().putArgs(
+                            FileJobPasswordDialogActivity.Args(question) { continuation.resume(it) }
+                        ), getString(R.string.file_action_archive_password_title), getString(
+                            R.string.file_action_archive_password_message_format,
+                            getFileName(question.file.archiveFile)
+                        ), service
+                    )
+                }
             }
+        } catch (e: InterruptedException) {
+            throw InterruptedIOException().apply { initCause(e) }
         }
-    } catch (e: InterruptedException) {
-        throw InterruptedIOException().apply { initCause(e) }
     }
 
+// The notification shown instead while the app is in the background has no file row, so its title names the file.
 @Throws(InterruptedIOException::class)
 private fun FileJob.showErrorDialog(
-    title: CharSequence,
-    message: CharSequence,
-    readOnlyFileStore: PosixFileStore?,
-    showAll: Boolean,
-    positiveButtonText: CharSequence?,
-    negativeButtonText: CharSequence?,
-    neutralButtonText: CharSequence?
+    question: FileJobErrorQuestion,
+    notificationTitle: String
 ): ErrorResult =
-    try {
-        runBlocking {
-            suspendCoroutine { continuation ->
-                BackgroundActivityStarter.startActivity(
-                    FileJobErrorDialogActivity::class.createIntent().putArgs(
-                        FileJobErrorDialogFragment.Args(
-                            title, message, readOnlyFileStore, showAll, positiveButtonText,
-                            negativeButtonText, neutralButtonText
-                        ) { action, isAll ->
-                            continuation.resume(ErrorResult(action, isAll))
-                        }
-                    ), title, message, service
-                )
+    awaitAnswer {
+        try {
+            runBlocking {
+                suspendCoroutine { continuation ->
+                    BackgroundActivityStarter.startActivity(
+                        FileJobErrorDialogActivity::class.createIntent().putArgs(
+                            FileJobErrorDialogActivity.Args(question) { action, isAll ->
+                                continuation.resume(ErrorResult(action, isAll))
+                            }
+                        ), notificationTitle, question.reason, service
+                    )
+                }
             }
+        } catch (e: InterruptedException) {
+            throw InterruptedIOException().apply { initCause(e) }
         }
-    } catch (e: InterruptedException) {
-        throw InterruptedIOException().apply { initCause(e) }
     }
+
+// For the icon in the error dialog. Falls back to the name if the attributes can't be read either.
+private fun getErrorMimeType(path: Path): MimeType =
+    try {
+        getErrorMimeType(
+            path, path.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+        )
+    } catch (e: IOException) {
+        log.d(e) { "Не прочитан тип ${path.toLogString()}" }
+        MimeType.guessFromPath(path.toString())
+    }
+
+private fun getErrorMimeType(path: Path, attributes: BasicFileAttributes): MimeType =
+    AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
+
+private fun getErrorMimeType(path: Path, isDirectory: Boolean): MimeType =
+    if (isDirectory) MimeType.DIRECTORY else MimeType.guessFromPath(path.toString())
+
+// What the job was changing the file to, under its name in the error dialog: a new name, mode, owner…
+private fun getErrorNewValue(value: String): String = "→ $value"
 
 private fun FileJob.getReadOnlyFileStore(path: Path, exception: IOException): PosixFileStore? {
     if (exception !is ReadOnlyFileSystemException || !path.isLinuxPath) {
@@ -695,31 +778,59 @@ private class ErrorResult(
 )
 
 @Throws(IOException::class)
-private fun FileJob.showConflictDialog(
-    sourceFile: FileItem,
-    targetFile: FileItem,
-    type: CopyMoveType,
-    showAll: Boolean
-): ConflictResult =
-    try {
-        runBlocking {
-            suspendCoroutine { continuation ->
-                BackgroundActivityStarter.startActivity(
-                    FileJobConflictDialogActivity::class.createIntent().putArgs(
-                        FileJobConflictDialogFragment.Args(
-                            sourceFile, targetFile, type, showAll
-                        ) { action, name, all ->
-                            continuation.resume(ConflictResult(action, name, all))
-                        }
-                    ), FileJobConflictDialogFragment.getTitle(sourceFile, targetFile, service),
-                    FileJobConflictDialogFragment.getMessage(sourceFile, targetFile, type, service),
-                    service
-                )
+private fun FileJob.showConflictDialog(question: FileJobConflictQuestion): ConflictResult =
+    awaitAnswer {
+        try {
+            runBlocking {
+                suspendCoroutine { continuation ->
+                    BackgroundActivityStarter.startActivity(
+                        FileJobConflictDialogActivity::class.createIntent().putArgs(
+                            FileJobConflictDialogActivity.Args(question) { action, name, isAll ->
+                                continuation.resume(ConflictResult(action, name, isAll))
+                            }
+                        ), getConflictNotificationTitle(question),
+                        getConflictNotificationText(question), service
+                    )
+                }
             }
+        } catch (e: InterruptedException) {
+            throw InterruptedIOException().apply { initCause(e) }
         }
-    } catch (e: InterruptedException) {
-        throw InterruptedIOException().apply { initCause(e) }
     }
+
+private fun FileJob.getConflictNotificationTitle(question: FileJobConflictQuestion): String {
+    if (!question.canMergeOrReplace) {
+        return getString(
+            question.type.getResourceId(
+                R.string.file_job_failed_copy_one_format,
+                R.string.file_job_failed_extract_one_format,
+                R.string.file_job_failed_move_one_format
+            ), getSourceName(question.sourceFile.path), getFileName(question.targetFile.path.parent)
+        )
+    }
+    val titleRes = if (question.isMerge) {
+        R.string.file_job_merge_title_format
+    } else {
+        R.string.file_job_replace_title_format
+    }
+    return getString(titleRes, getFileName(question.targetFile.path))
+}
+
+private fun FileJob.getConflictNotificationText(question: FileJobConflictQuestion): String {
+    if (!question.canMergeOrReplace) {
+        return getString(R.string.file_job_conflict_title_folder)
+    }
+    val textRes = if (question.isMerge) {
+        question.type.getResourceId(
+            R.string.file_job_merge_copy_message_format,
+            R.string.file_job_merge_extract_message_format,
+            R.string.file_job_merge_move_message_format
+        )
+    } else {
+        R.string.file_job_replace_message_format
+    }
+    return getString(textRes, getFileName(question.targetFile.path.parent))
+}
 
 enum class CopyMoveType {
     COPY,
@@ -745,20 +856,17 @@ private class ConflictResult(
 )
 
 private class ActionAllInfo(
-    var skipCopyMoveIntoItself: Boolean = false,
-    var skipCopyMoveOverItself: Boolean = false,
     var merge: Boolean = false,
     var replace: Boolean = false,
     var skipMerge: Boolean = false,
     var skipReplace: Boolean = false,
-    var skipCopyMoveError: Boolean = false,
-    var skipDeleteError: Boolean = false,
-    var skipRestoreSeLinuxContextError: Boolean = false,
-    var skipSetGroupError: Boolean = false,
-    var skipSetOwnerError: Boolean = false,
-    var skipSetModeError: Boolean = false,
-    var skipSetSeLinuxContextError: Boolean = false
-)
+    // All kinds of errors at once, as the checkbox promises: after a skipped file, moving a folder also fails to delete
+    // the source folder, as it isn't empty.
+    var skipErrors: Boolean = false
+) {
+    // Archives the user has no password for: their protected files are skipped without asking about each one.
+    val archivesWithoutPassword = mutableSetOf<Path>()
+}
 
 class ArchiveFileJob(
     private val sources: List<Path>,
@@ -770,6 +878,9 @@ class ArchiveFileJob(
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_archive_format, getFileName(archiveFile))
 
+    override val islandTitle: String
+        get() = getString(R.string.file_job_island_prepare_archive_format, getFileName(archiveFile))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
@@ -780,7 +891,7 @@ class ArchiveFileJob(
         try {
             channel.use {
                 ArchiveWriter(channel, format, filter, password).use { writer ->
-                    val transferInfo = TransferInfo(scanInfo, archiveFile)
+                    val transferInfo = TransferInfo(this, scanInfo, archiveFile)
                     for (source in sources) {
                         val target = getTargetFileName(source)
                         archiveRecursively(source, writer, target, transferInfo)
@@ -865,21 +976,20 @@ private fun FileJob.archive(
         log.w(e) { "Архивация ${file.toLogString()} → ${archiveFile.toLogString()}: ошибка" }
         val result = transferInfo.awaitingAnswer({ postArchiveNotification(transferInfo, file) }) {
             showErrorDialog(
-                getString(R.string.file_job_archive_error_title_format, getFileName(file)),
-                getString(
-                    R.string.file_job_archive_error_message_format, getFileName(archiveFile),
-                    e.toString()
-                ),
-                getReadOnlyFileStore(archiveFile, e),
-                false,
-                null,
-                getString(android.R.string.cancel),
-                null
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_archive),
+                    name = getFileName(file),
+                    mimeType = getErrorMimeType(file),
+                    detail = getString(R.string.file_job_error_target_format, getFileName(archiveFile)),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(archiveFile, e),
+                    canRetry = false,
+                    canSkip = false
+                ), getString(R.string.file_job_failed_archive_format, getFileName(archiveFile))
             )
         }
         when (result.action) {
-            FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED ->
-                throw InterruptedIOException()
+            FileJobErrorAction.STOP -> throw InterruptedIOException()
             else -> throw AssertionError(result.action)
         }
     }
@@ -906,6 +1016,15 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             )
         }
 
+    override val islandTitle: String
+        get() = getString(
+            if (sources.all { it.isArchivePath }) {
+                R.string.file_job_island_prepare_extract_format
+            } else {
+                R.string.file_job_island_prepare_copy_format
+            }, getFileName(targetDirectory)
+        )
+
     @Throws(IOException::class)
     override fun run() {
         val isExtract = sources.all { it.isArchivePath }
@@ -914,9 +1033,9 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
                 R.plurals.file_job_extract_scan_notification_title_format
             } else {
                 R.plurals.file_job_copy_scan_notification_title_format
-            }
+            }, DirectoryTotals()
         )
-        val transferInfo = TransferInfo(scanInfo, targetDirectory)
+        val transferInfo = TransferInfo(this, scanInfo, targetDirectory)
         val actionAllInfo = ActionAllInfo()
         for (source in sources) {
             val target = if (source.parent == targetDirectory) {
@@ -937,24 +1056,26 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         transferInfo: TransferInfo,
         actionAllInfo: ActionAllInfo
     ) {
+        val targetDirectories = TargetDirectories(target)
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
                 directory: Path,
                 attributes: BasicFileAttributes
             ): FileVisitResult {
-                val directoryInTarget = target.resolveForeign(source.relativize(directory))
-                val copied = copy(
-                    directory, directoryInTarget, isExtract, transferInfo, actionAllInfo
+                val directoryInTarget = copy(
+                    directory, targetDirectories.getTarget(directory), isExtract, transferInfo,
+                    actionAllInfo
                 )
                 throwIfInterrupted()
-                return if (copied) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
+                directoryInTarget ?: return FileVisitResult.SKIP_SUBTREE
+                targetDirectories.enter(directoryInTarget)
+                return FileVisitResult.CONTINUE
             }
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                val fileInTarget = target.resolveForeign(source.relativize(file))
-                copy(file, fileInTarget, isExtract, transferInfo, actionAllInfo)
+                copy(file, targetDirectories.getTarget(file), isExtract, transferInfo, actionAllInfo)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -963,6 +1084,15 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
                 // TODO: Prompt retry, skip, skip-all or abort.
                 return super.visitFileFailed(file, exception)
+            }
+
+            @Throws(IOException::class)
+            override fun postVisitDirectory(
+                directory: Path,
+                exception: IOException?
+            ): FileVisitResult {
+                targetDirectories.leave()
+                return super.postVisitDirectory(directory, exception)
             }
         })
     }
@@ -1055,6 +1185,24 @@ private fun setDuplicateCount(
 
 private class DuplicateCountInfo(val countStart: Int, val countEnd: Int, val count: Int)
 
+// Where the files being walked go. A directory may get another name in the conflict dialog, and its files must follow it
+// instead of ending up in the existing one.
+private class TargetDirectories(private val rootTarget: Path) {
+    private val directories = ArrayDeque<Path>()
+
+    fun getTarget(source: Path): Path =
+        directories.lastOrNull()?.resolveForeign(source.fileName) ?: rootTarget
+
+    fun enter(target: Path) {
+        directories.addLast(target)
+    }
+
+    fun leave() {
+        directories.removeLast()
+    }
+}
+
+// Returns the actual target, which may have got another name in the conflict dialog, or null if skipped.
 @Throws(IOException::class)
 private fun FileJob.copy(
     source: Path,
@@ -1062,7 +1210,7 @@ private fun FileJob.copy(
     isExtract: Boolean,
     transferInfo: TransferInfo,
     actionAllInfo: ActionAllInfo
-): Boolean =
+): Path? =
     copyOrMove(
         source, target, if (isExtract) CopyMoveType.EXTRACT else CopyMoveType.COPY, true, false,
         transferInfo, actionAllInfo
@@ -1093,31 +1241,25 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
             throw e
         } catch (e: IOException) {
             log.w(e) { "Создание ${path.toLogString()}: ошибка" }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_create_error_title),
-                getString(
-                    R.string.file_job_create_error_message_format, getFileName(path), e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                false,
-                getString(R.string.retry),
-                getString(android.R.string.cancel),
-                null
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_create),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path, createDirectory),
+                    detail = path.parent?.let {
+                        getString(R.string.file_job_error_target_format, it.toUserFriendlyString())
+                    },
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkip = false
+                ), getString(R.string.file_job_failed_create_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED ->
-                    throw InterruptedIOException()
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
                 else -> throw AssertionError(result.action)
             }
         }
@@ -1132,11 +1274,15 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
             getString(R.string.file_job_failed_delete_multiple)
         }
 
+    override val islandTitle: String
+        get() = getString(R.string.file_job_island_prepare_delete)
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(paths, R.plurals.file_job_delete_scan_notification_title_format)
-        val transferInfo = TransferInfo(scanInfo, null)
+        val transferInfo = TransferInfo(this, scanInfo, null)
         val actionAllInfo = ActionAllInfo()
+        paths.firstOrNull()?.let { postDeleteNotification(transferInfo, it) }
         for (path in paths) {
             deleteRecursively(path, transferInfo, actionAllInfo)
             throwIfInterrupted()
@@ -1152,7 +1298,7 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                delete(file, transferInfo, actionAllInfo)
+                delete(file, false, transferInfo, actionAllInfo)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1172,7 +1318,7 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
                 if (exception != null) {
                     throw exception
                 }
-                delete(directory, transferInfo, actionAllInfo)
+                delete(directory, true, transferInfo, actionAllInfo)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1181,7 +1327,12 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
 }
 
 @Throws(IOException::class)
-private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo) {
+private fun FileJob.delete(
+    path: Path,
+    isDirectory: Boolean,
+    transferInfo: TransferInfo?,
+    actionAllInfo: ActionAllInfo
+) {
     var retry: Boolean
     do {
         retry = false
@@ -1195,39 +1346,31 @@ private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInf
             throw e
         } catch (e: IOException) {
             log.w(e) { "Удаление ${path.toLogString()}: ошибка" }
-            if (actionAllInfo.skipDeleteError) {
+            if (actionAllInfo.skipErrors) {
                 if (transferInfo != null) {
                     transferInfo.skipFileIgnoringSize()
                     postDeleteNotification(transferInfo, path)
                 }
                 return
             }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_delete_error_title),
-                getString(
-                    R.string.file_job_delete_error_message_format, getFileName(path), e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                transferInfo?.hasMoreFiles ?: true,
-                getString(R.string.retry),
-                getString(R.string.skip),
-                getString(android.R.string.cancel)
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_delete),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path, isDirectory),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkipAll = transferInfo?.hasMoreFiles ?: true
+                ), getString(R.string.file_job_failed_delete_one_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE -> {
+                FileJobErrorAction.SKIP -> {
                     if (result.isAll) {
-                        actionAllInfo.skipDeleteError = true
+                        actionAllInfo.skipErrors = true
                     }
                     if (transferInfo != null) {
                         transferInfo.skipFileIgnoringSize()
@@ -1235,15 +1378,7 @@ private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInf
                     }
                     return
                 }
-                FileJobErrorAction.CANCELED -> {
-                    if (transferInfo != null) {
-                        transferInfo.skipFileIgnoringSize()
-                        postDeleteNotification(transferInfo, path)
-                    }
-                    return
-                }
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
-                else -> throw AssertionError(result.action)
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
@@ -1263,6 +1398,11 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             R.string.file_job_failed_move_multiple_format
         )
 
+    override val islandTitle: String
+        get() = getString(
+            R.string.file_job_island_prepare_move_format, getFileName(targetDirectory)
+        )
+
     @Throws(IOException::class)
     override fun run() {
         val sourcesToMove = mutableListOf<Path>()
@@ -1277,8 +1417,13 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             }
             throwIfInterrupted()
         }
-        val scanInfo = scan(sourcesToMove, R.plurals.file_job_move_scan_notification_title_format)
-        val transferInfo = TransferInfo(scanInfo, targetDirectory)
+        if (sourcesToMove.isEmpty()) {
+            return
+        }
+        val scanInfo = scan(
+            sourcesToMove, R.plurals.file_job_move_scan_notification_title_format, DirectoryTotals()
+        )
+        val transferInfo = TransferInfo(this, scanInfo, targetDirectory)
         val actionAllInfo = ActionAllInfo()
         for (source in sourcesToMove) {
             val target = targetDirectory.resolveForeign(source.fileName)
@@ -1294,13 +1439,14 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         transferInfo: TransferInfo,
         actionAllInfo: ActionAllInfo
     ) {
+        val targetDirectories = TargetDirectories(target)
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
                 directory: Path,
                 attributes: BasicFileAttributes
             ): FileVisitResult {
-                val directoryInTarget = target.resolveForeign(source.relativize(directory))
+                val directoryInTarget = targetDirectories.getTarget(directory)
                 try {
                     moveAtomically(directory, directoryInTarget)
                     throwIfInterrupted()
@@ -1310,14 +1456,17 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 } catch (e: IOException) {
                     log.d(e) { "Перенос копированием: ${directory.toLogString()} → ${directoryInTarget.toLogString()}" }
                 }
-                val copied = copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
+                val copiedDirectory =
+                    copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
                 throwIfInterrupted()
-                return if (copied) FileVisitResult.CONTINUE else FileVisitResult.SKIP_SUBTREE
+                copiedDirectory ?: return FileVisitResult.SKIP_SUBTREE
+                targetDirectories.enter(copiedDirectory)
+                return FileVisitResult.CONTINUE
             }
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                val fileInTarget = target.resolveForeign(source.relativize(file))
+                val fileInTarget = targetDirectories.getTarget(file)
                 try {
                     moveAtomically(file, fileInTarget)
                     throwIfInterrupted()
@@ -1346,7 +1495,8 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 if (exception != null) {
                     throw exception
                 }
-                delete(directory, null, actionAllInfo)
+                targetDirectories.leave()
+                delete(directory, true, null, actionAllInfo)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1360,7 +1510,7 @@ private fun FileJob.copyForMove(
     target: Path,
     transferInfo: TransferInfo,
     actionAllInfo: ActionAllInfo
-): Boolean = copyOrMove(source, target, CopyMoveType.MOVE, true, true, transferInfo, actionAllInfo)
+): Path? = copyOrMove(source, target, CopyMoveType.MOVE, true, true, transferInfo, actionAllInfo)
 
 @Throws(IOException::class)
 private fun FileJob.moveAtomically(source: Path, target: Path) {
@@ -1373,9 +1523,10 @@ private fun FileJob.moveByCopy(
     target: Path,
     transferInfo: TransferInfo,
     actionAllInfo: ActionAllInfo
-): Boolean =
+): Path? =
     copyOrMove(source, target, CopyMoveType.MOVE, false, true, transferInfo, actionAllInfo)
 
+// Returns the actual target, or null if skipped.
 // @see https://github.com/GNOME/nautilus/blob/master/src/nautilus-file-operations.c copy_move_file
 @Throws(IOException::class)
 private fun FileJob.copyOrMove(
@@ -1386,89 +1537,62 @@ private fun FileJob.copyOrMove(
     copyAttributes: Boolean,
     transferInfo: TransferInfo,
     actionAllInfo: ActionAllInfo
-): Boolean {
+): Path? {
     val targetParent = target.parent
     if (targetParent.startsWith(source)) {
         // Don't allow copy/move into the source itself.
-        if (actionAllInfo.skipCopyMoveIntoItself) {
+        if (actionAllInfo.skipErrors) {
             transferInfo.skipFile(source)
             postCopyMoveNotification(transferInfo, source, type)
-            return false
+            return null
         }
         val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
-            showErrorDialog(
-                getString(
-                    type.getResourceId(
-                        R.string.file_job_cannot_copy_into_itself_title,
-                        R.string.file_job_cannot_extract_into_itself_title,
-                        R.string.file_job_cannot_move_into_itself_title
-                    )
-                ),
-                getString(R.string.file_job_cannot_copy_move_into_itself_message),
-                null,
-                true,
-                getString(R.string.skip),
-                getString(android.R.string.cancel),
-                null
+            showCopyMoveErrorDialog(
+                source, getErrorMimeType(source), targetParent, type,
+                getString(R.string.file_job_cannot_copy_move_into_itself_message), transferInfo, canRetry = false
             )
         }
         return when (result.action) {
-            FileJobErrorAction.POSITIVE -> {
+            FileJobErrorAction.SKIP -> {
                 if (result.isAll) {
-                    actionAllInfo.skipCopyMoveIntoItself = true
+                    actionAllInfo.skipErrors = true
                 }
                 transferInfo.skipFile(source)
                 postCopyMoveNotification(transferInfo, source, type)
-                false
+                null
             }
-            FileJobErrorAction.CANCELED -> {
-                transferInfo.skipFile(source)
-                postCopyMoveNotification(transferInfo, source, type)
-                false
-            }
-            FileJobErrorAction.NEGATIVE -> throw InterruptedIOException()
+            FileJobErrorAction.STOP -> throw InterruptedIOException()
             else -> throw AssertionError(result.action)
         }
     }
     if (source.startsWith(target)) {
         // Don't allow copy/move over the source itself or its ancestors.
-        if (actionAllInfo.skipCopyMoveOverItself) {
+        if (actionAllInfo.skipErrors) {
             transferInfo.skipFile(source)
             postCopyMoveNotification(transferInfo, source, type)
-            return false
+            return null
         }
         val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
-            showErrorDialog(
-                getString(
+            showCopyMoveErrorDialog(
+                source, getErrorMimeType(source), targetParent, type, getString(
                     type.getResourceId(
                         R.string.file_job_cannot_copy_over_itself_title,
                         R.string.file_job_cannot_extract_over_itself_title,
                         R.string.file_job_cannot_move_over_itself_title
                     )
-                ),
-                getString(R.string.file_job_cannot_copy_move_over_itself_message),
-                null,
-                true,
-                getString(R.string.skip),
-                getString(android.R.string.cancel),
-                null
+                ), transferInfo, canRetry = false
             )
         }
         return when (result.action) {
-            FileJobErrorAction.POSITIVE -> {
+            FileJobErrorAction.SKIP -> {
                 if (result.isAll) {
-                    actionAllInfo.skipCopyMoveOverItself = true
+                    actionAllInfo.skipErrors = true
                 }
                 transferInfo.skipFile(source)
                 postCopyMoveNotification(transferInfo, source, type)
-                false
+                null
             }
-            FileJobErrorAction.CANCELED -> {
-                transferInfo.skipFile(source)
-                postCopyMoveNotification(transferInfo, source, type)
-                false
-            }
-            FileJobErrorAction.NEGATIVE -> throw InterruptedIOException()
+            FileJobErrorAction.STOP -> throw InterruptedIOException()
             else -> throw AssertionError(result.action)
         }
     }
@@ -1495,6 +1619,10 @@ private fun FileJob.copyOrMove(
             postCopyMoveNotification(transferInfo, source, type)
             val transferredSizeBeforeAttempt = transferInfo.transferredSize
             try {
+                if (replaceExisting && source.isArchivePath) {
+                    // The old file is deleted before the new one is read, so without a password it would be lost.
+                    source.archiveCheckPassword()
+                }
                 try {
                     if (useCopy) {
                         source.copyTo(target, *options)
@@ -1518,18 +1646,15 @@ private fun FileJob.copyOrMove(
         } catch (e: FileAlreadyExistsException) {
             val sourceFile = source.loadFileItem()
             val targetFile = target.loadFileItem()
-            val sourceIsDirectory = sourceFile.attributesNoFollowLinks.isDirectory
-            val targetIsDirectory = targetFile.attributesNoFollowLinks.isDirectory
-            if (!sourceIsDirectory && targetIsDirectory) {
-                // TODO: Don't allow replace directory with file.
-                throw e
-            }
-            val isMerge = sourceIsDirectory && targetIsDirectory
+            val question =
+                FileJobConflictQuestion(sourceFile, targetFile, type, transferInfo.hasMoreFiles)
+            val isMerge = question.isMerge
+            // A directory is never replaced with a file, so that is asked about even after "replace all".
             if (isMerge && actionAllInfo.merge) {
                 transferInfo.addTransferredFile(target)
                 postCopyMoveNotification(transferInfo, source, type)
-                return true
-            } else if (!isMerge && actionAllInfo.replace) {
+                return target
+            } else if (!isMerge && question.canMergeOrReplace && actionAllInfo.replace) {
                 replaceExisting = true
                 retry = true
                 continue
@@ -1537,10 +1662,10 @@ private fun FileJob.copyOrMove(
                 || (!isMerge && actionAllInfo.skipReplace)) {
                 transferInfo.skipFile(source)
                 postCopyMoveNotification(transferInfo, source, type)
-                return false
+                return null
             }
             val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
-                showConflictDialog(sourceFile, targetFile, type, transferInfo.hasMoreFiles)
+                showConflictDialog(question)
             }
             return when (result.action) {
                 FileJobConflictAction.MERGE_OR_REPLACE -> {
@@ -1554,7 +1679,7 @@ private fun FileJob.copyOrMove(
                     if (isMerge) {
                         transferInfo.addTransferredFile(target)
                         postCopyMoveNotification(transferInfo, source, type)
-                        true
+                        target
                     } else {
                         replaceExisting = true
                         retry = true
@@ -1576,14 +1701,9 @@ private fun FileJob.copyOrMove(
                     }
                     transferInfo.skipFile(source)
                     postCopyMoveNotification(transferInfo, source, type)
-                    false
+                    null
                 }
-                FileJobConflictAction.CANCELED -> {
-                    transferInfo.skipFile(source)
-                    postCopyMoveNotification(transferInfo, source, type)
-                    false
-                }
-                FileJobConflictAction.CANCEL -> throw InterruptedIOException()
+                FileJobConflictAction.STOP -> throw InterruptedIOException()
             }
         } catch (e: InvalidFileNameException) {
             // TODO: Prompt invalid name.
@@ -1594,94 +1714,118 @@ private fun FileJob.copyOrMove(
             throw e
         } catch (e: InterruptedIOException) {
             throw e
-        } catch (e: IOException) {
-            log.w(e) { "${type.name} ${source.toLogString()} → ${target.toLogString()}: ошибка" }
-            if (actionAllInfo.skipCopyMoveError) {
+        } catch (e: ArchivePasswordRequiredException) {
+            val archiveFile = source.archiveFile
+            if (archiveFile in actionAllInfo.archivesWithoutPassword || actionAllInfo.skipErrors) {
+                log.d { "Нет пароля, пропущен ${source.toLogString()}" }
                 transferInfo.skipFile(source)
                 postCopyMoveNotification(transferInfo, source, type)
-                return false
+                return null
             }
-            if (e is UserActionRequiredException) {
-                val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
-                    showUserAction(e)
-                }
-                if (result) {
+            log.i { "Нужен пароль архива ${archiveFile.toLogString()}" }
+            val action = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
+                showPasswordDialog(FileJobPasswordQuestion(source, needsOtherPassword = e.isIncorrect))
+            }
+            return when (action) {
+                FileJobPasswordAction.CONTINUE -> {
                     retry = true
                     continue
                 }
+                FileJobPasswordAction.SKIP -> {
+                    actionAllInfo.archivesWithoutPassword.add(archiveFile)
+                    transferInfo.skipFile(source)
+                    postCopyMoveNotification(transferInfo, source, type)
+                    null
+                }
+                FileJobPasswordAction.STOP -> throw InterruptedIOException()
+            }
+        } catch (e: IOException) {
+            log.w(e) { "${type.name} ${source.toLogString()} → ${target.toLogString()}: ошибка" }
+            if (actionAllInfo.skipErrors) {
+                transferInfo.skipFile(source)
+                postCopyMoveNotification(transferInfo, source, type)
+                return null
             }
             // Ссылка: причину не угадываем (FUSE, vfat, SAF, сервер — «возможно, нельзя»), объясняем, что делать
-            val isSymbolicLink = try {
-                source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).isSymbolicLink
+            val sourceAttributes = try {
+                source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
             } catch (e2: IOException) {
                 log.d(e2) { "Не прочитан тип ${source.toLogString()}" }
-                false
+                null
             }
-            val title = if (isSymbolicLink) {
-                getString(
-                    type.getResourceId(
-                        R.string.file_job_copy_symbolic_link_error_title_format,
-                        R.string.file_job_extract_symbolic_link_error_title_format,
-                        R.string.file_job_move_symbolic_link_error_title_format
-                    ), getFileName(source)
-                )
+            val sourceMimeType = if (sourceAttributes != null) {
+                getErrorMimeType(source, sourceAttributes)
             } else {
-                getString(
-                    type.getResourceId(
-                        R.string.file_job_copy_error_title_format,
-                        R.string.file_job_extract_error_title_format,
-                        R.string.file_job_move_error_title_format
-                    ), getFileName(source)
-                )
+                MimeType.guessFromPath(source.toString())
             }
-            val message = if (isSymbolicLink) {
-                getString(
-                    R.string.file_job_symbolic_link_error_message_format, getFileName(targetParent), e.toString()
-                )
+            val hint = if (sourceAttributes != null && sourceAttributes.isSymbolicLink) {
+                getString(R.string.file_job_symbolic_link_error_message_format, getFileName(targetParent))
             } else {
-                getString(
-                    type.getResourceId(
-                        R.string.file_job_copy_error_message_format,
-                        R.string.file_job_extract_error_message_format,
-                        R.string.file_job_move_error_message_format
-                    ), getFileName(targetParent), e.toString()
-                )
+                null
             }
             val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
-                showErrorDialog(
-                    title,
-                    message,
-                    getReadOnlyFileStore(target, e),
-                    transferInfo.hasMoreFiles,
-                    getString(R.string.retry),
-                    getString(R.string.skip),
-                    getString(android.R.string.cancel)
+                showCopyMoveErrorDialog(
+                    source, sourceMimeType, targetParent, type, e.toString(), transferInfo, hint,
+                    getReadOnlyFileStore(target, e)
                 )
             }
             return when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE -> {
+                FileJobErrorAction.SKIP -> {
                     if (result.isAll) {
-                        actionAllInfo.skipCopyMoveError = true
+                        actionAllInfo.skipErrors = true
                     }
                     transferInfo.skipFile(source)
                     postCopyMoveNotification(transferInfo, source, type)
-                    false
+                    null
                 }
-                FileJobErrorAction.CANCELED -> {
-                    transferInfo.skipFile(source)
-                    postCopyMoveNotification(transferInfo, source, type)
-                    false
-                }
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
-    return true
+    return target
 }
+
+@Throws(InterruptedIOException::class)
+private fun FileJob.showCopyMoveErrorDialog(
+    source: Path,
+    sourceMimeType: MimeType,
+    targetParent: Path,
+    type: CopyMoveType,
+    reason: String,
+    transferInfo: TransferInfo,
+    hint: String? = null,
+    readOnlyFileStore: PosixFileStore? = null,
+    canRetry: Boolean = true
+): ErrorResult =
+    showErrorDialog(
+        FileJobErrorQuestion(
+            title = getString(
+                type.getResourceId(
+                    R.string.file_job_error_copy,
+                    R.string.file_job_error_extract,
+                    R.string.file_job_error_move
+                )
+            ),
+            name = getSourceName(source),
+            mimeType = sourceMimeType,
+            detail = getString(R.string.file_job_error_target_format, targetParent.toUserFriendlyString()),
+            reason = reason,
+            hint = hint,
+            readOnlyFileStore = readOnlyFileStore,
+            canRetry = canRetry,
+            canSkipAll = transferInfo.hasMoreFiles
+        ), getString(
+            type.getResourceId(
+                R.string.file_job_failed_copy_one_format,
+                R.string.file_job_failed_extract_one_format,
+                R.string.file_job_failed_move_one_format
+            ), getSourceName(source), getFileName(targetParent)
+        )
+    )
 
 private fun FileJob.postCopyMoveNotification(
     transferInfo: TransferInfo,
@@ -1770,12 +1914,9 @@ private fun FileJob.open(
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
-    val transferInfo = TransferInfo(scanInfo, cacheDirectory)
+    val transferInfo = TransferInfo(this, scanInfo, cacheDirectory)
     val actionAllInfo = ActionAllInfo(replace = true)
-    val copied = copy(file, targetFile, isExtract, transferInfo, actionAllInfo)
-    if (!copied) {
-        return
-    }
+    copy(file, targetFile, isExtract, transferInfo, actionAllInfo) ?: return
     BackgroundActivityStarter.startActivity(
         intentCreator(targetFile), getString(notificationTitleFormatRes, targetFileName),
         getString(notificationTextRes), service
@@ -1804,32 +1945,23 @@ private fun FileJob.rename(path: Path, newPath: Path) {
             throw e
         } catch (e: IOException) {
             log.w(e) { "Переименование ${path.toLogString()} → ${newPath.toLogString()}: ошибка" }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_rename_error_title_format, getFileName(path)),
-                getString(
-                    R.string.file_job_rename_error_message_format, getFileName(newPath),
-                    e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                false,
-                getString(R.string.retry),
-                getString(android.R.string.cancel),
-                null
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_rename),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path),
+                    detail = getErrorNewValue(getFileName(newPath)),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkip = false
+                ), getString(R.string.file_job_failed_rename_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED ->
-                    throw InterruptedIOException()
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
                 else -> throw AssertionError(result.action)
             }
         }
@@ -1843,14 +1975,20 @@ class RestoreFileSeLinuxContextJob(
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_restore_selinux_context_format, getFileName(path))
 
+    override val islandTitle: String
+        get() = getString(
+            R.string.file_job_island_prepare_restore_selinux_context_format, getFileName(path)
+        )
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
             path, recursive,
             R.plurals.file_job_restore_selinux_context_scan_notification_title_format
         )
-        val transferInfo = TransferInfo(scanInfo, null)
+        val transferInfo = TransferInfo(this, scanInfo, null)
         val actionAllInfo = ActionAllInfo()
+        postRestoreSeLinuxContextNotification(transferInfo, path)
         walkFileTreeForSettingAttributes(path, recursive, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -1902,50 +2040,35 @@ private fun FileJob.restoreSeLinuxContext(
             throw e
         } catch (e: IOException) {
             log.w(e) { "Восстановление контекста SELinux ${path.toLogString()}: ошибка" }
-            if (actionAllInfo.skipRestoreSeLinuxContextError) {
+            if (actionAllInfo.skipErrors) {
                 transferInfo.skipFileIgnoringSize()
                 postRestoreSeLinuxContextNotification(transferInfo, path)
                 return
             }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_restore_selinux_context_error_title),
-                getString(
-                    R.string.file_job_restore_selinux_context_error_message_format,
-                    getFileName(path), e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                transferInfo.hasMoreFiles,
-                getString(R.string.retry),
-                getString(R.string.skip),
-                getString(android.R.string.cancel)
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_set_selinux_context),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkipAll = transferInfo.hasMoreFiles
+                ), getString(R.string.file_job_failed_restore_selinux_context_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE -> {
+                FileJobErrorAction.SKIP -> {
                     if (result.isAll) {
-                        actionAllInfo.skipRestoreSeLinuxContextError = true
+                        actionAllInfo.skipErrors = true
                     }
                     transferInfo.skipFileIgnoringSize()
                     postRestoreSeLinuxContextNotification(transferInfo, path)
                     return
                 }
-                FileJobErrorAction.CANCELED -> {
-                    transferInfo.skipFileIgnoringSize()
-                    postRestoreSeLinuxContextNotification(transferInfo, path)
-                    return
-                }
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
-                else -> throw AssertionError(result.action)
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
@@ -1975,14 +2098,12 @@ class SaveFileJob(private val source: Path, private val target: Path) : FileJob(
 private fun FileJob.save(source: Path, target: Path) {
     val scanInfo = scan(source, R.plurals.file_job_copy_scan_notification_title_format)
     val targetParent = target.parent
-    val transferInfo = TransferInfo(scanInfo, targetParent)
+    val transferInfo = TransferInfo(this, scanInfo, targetParent)
     val actionAllInfo = ActionAllInfo(replace = true)
-    val copied = copy(source, target, false, transferInfo, actionAllInfo)
-    if (!copied) {
-        return
-    }
+    // The name may have changed in the conflict dialog.
+    val savedFile = copy(source, target, false, transferInfo, actionAllInfo) ?: return
     showToast(
-        getString(R.string.save_as_success_format, getFileName(target), getFileName(targetParent))
+        getString(R.string.save_as_success_format, getFileName(savedFile), getFileName(targetParent))
     )
 }
 
@@ -1994,13 +2115,17 @@ class SetFileGroupJob(
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_set_group_format, getFileName(path))
 
+    override val islandTitle: String
+        get() = getString(R.string.file_job_island_prepare_set_group_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
             path, recursive, R.plurals.file_job_set_group_scan_notification_title_format
         )
-        val transferInfo = TransferInfo(scanInfo, null)
+        val transferInfo = TransferInfo(this, scanInfo, null)
         val actionAllInfo = ActionAllInfo()
+        postSetGroupNotification(transferInfo, path)
         walkFileTreeForSettingAttributes(path, recursive, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -2053,50 +2178,36 @@ private fun FileJob.setGroup(
             throw e
         } catch (e: IOException) {
             log.w(e) { "Смена группы ${path.toLogString()}: ошибка" }
-            if (actionAllInfo.skipSetGroupError) {
+            if (actionAllInfo.skipErrors) {
                 transferInfo.skipFileIgnoringSize()
                 postSetGroupNotification(transferInfo, path)
                 return
             }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_set_group_error_title_format, getFileName(path)),
-                getString(
-                    R.string.file_job_set_group_error_message_format, getPrincipalName(group),
-                    e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                transferInfo.hasMoreFiles,
-                getString(R.string.retry),
-                getString(R.string.skip),
-                getString(android.R.string.cancel)
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_set_group),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path),
+                    detail = getErrorNewValue(getPrincipalName(group)),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkipAll = transferInfo.hasMoreFiles
+                ), getString(R.string.file_job_failed_set_group_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE -> {
+                FileJobErrorAction.SKIP -> {
                     if (result.isAll) {
-                        actionAllInfo.skipSetGroupError = true
+                        actionAllInfo.skipErrors = true
                     }
                     transferInfo.skipFileIgnoringSize()
                     postSetGroupNotification(transferInfo, path)
                     return
                 }
-                FileJobErrorAction.CANCELED -> {
-                    transferInfo.skipFileIgnoringSize()
-                    postSetGroupNotification(transferInfo, path)
-                    return
-                }
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
-                else -> throw AssertionError(result.action)
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
@@ -2118,13 +2229,17 @@ class SetFileModeJob(
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_set_mode_format, getFileName(path))
 
+    override val islandTitle: String
+        get() = getString(R.string.file_job_island_prepare_set_mode_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
             path, recursive, R.plurals.file_job_set_mode_scan_notification_title_format
         )
-        val transferInfo = TransferInfo(scanInfo, null)
+        val transferInfo = TransferInfo(this, scanInfo, null)
         val actionAllInfo = ActionAllInfo()
+        postSetModeNotification(transferInfo, path)
         walkFileTreeForSettingAttributes(path, recursive, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -2136,7 +2251,7 @@ class SetFileModeJob(
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
                 if (attributes.isSymbolicLink) {
                     // We cannot set mode on symbolic links.
-                    transferInfo.skipFileIgnoringSize()
+                    transferInfo.excludeFile()
                     return FileVisitResult.CONTINUE
                 }
                 // The file may actually be a directory if we are not entering it.
@@ -2202,50 +2317,36 @@ private fun FileJob.setMode(
             throw e
         } catch (e: IOException) {
             log.w(e) { "Смена прав ${path.toLogString()}: ошибка" }
-            if (actionAllInfo.skipSetModeError) {
+            if (actionAllInfo.skipErrors) {
                 transferInfo.skipFileIgnoringSize()
                 postSetModeNotification(transferInfo, path)
                 return
             }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_set_mode_error_title_format, getFileName(path)),
-                getString(
-                    R.string.file_job_set_mode_error_message_format, mode.toModeString(),
-                    e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                transferInfo.hasMoreFiles,
-                getString(R.string.retry),
-                getString(R.string.skip),
-                getString(android.R.string.cancel)
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_set_mode),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path),
+                    detail = getErrorNewValue(mode.toModeString()),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkipAll = transferInfo.hasMoreFiles
+                ), getString(R.string.file_job_failed_set_mode_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE -> {
+                FileJobErrorAction.SKIP -> {
                     if (result.isAll) {
-                        actionAllInfo.skipSetModeError = true
+                        actionAllInfo.skipErrors = true
                     }
                     transferInfo.skipFileIgnoringSize()
                     postSetModeNotification(transferInfo, path)
                     return
                 }
-                FileJobErrorAction.CANCELED -> {
-                    transferInfo.skipFileIgnoringSize()
-                    postSetModeNotification(transferInfo, path)
-                    return
-                }
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
-                else -> throw AssertionError(result.action)
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
@@ -2266,13 +2367,17 @@ class SetFileOwnerJob(
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_set_owner_format, getFileName(path))
 
+    override val islandTitle: String
+        get() = getString(R.string.file_job_island_prepare_set_owner_format, getFileName(path))
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
             path, recursive, R.plurals.file_job_set_owner_scan_notification_title_format
         )
-        val transferInfo = TransferInfo(scanInfo, null)
+        val transferInfo = TransferInfo(this, scanInfo, null)
         val actionAllInfo = ActionAllInfo()
+        postSetOwnerNotification(transferInfo, path)
         walkFileTreeForSettingAttributes(path, recursive, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -2325,50 +2430,36 @@ private fun FileJob.setOwner(
             throw e
         } catch (e: IOException) {
             log.w(e) { "Смена владельца ${path.toLogString()}: ошибка" }
-            if (actionAllInfo.skipSetOwnerError) {
+            if (actionAllInfo.skipErrors) {
                 transferInfo.skipFileIgnoringSize()
                 postSetOwnerNotification(transferInfo, path)
                 return
             }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_set_owner_error_title_format, getFileName(path)),
-                getString(
-                    R.string.file_job_set_owner_error_message_format, getPrincipalName(owner),
-                    e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                transferInfo.hasMoreFiles,
-                getString(R.string.retry),
-                getString(R.string.skip),
-                getString(android.R.string.cancel)
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_set_owner),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path),
+                    detail = getErrorNewValue(getPrincipalName(owner)),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkipAll = transferInfo.hasMoreFiles
+                ), getString(R.string.file_job_failed_set_owner_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE -> {
+                FileJobErrorAction.SKIP -> {
                     if (result.isAll) {
-                        actionAllInfo.skipSetOwnerError = true
+                        actionAllInfo.skipErrors = true
                     }
                     transferInfo.skipFileIgnoringSize()
                     postSetOwnerNotification(transferInfo, path)
                     return
                 }
-                FileJobErrorAction.CANCELED -> {
-                    transferInfo.skipFileIgnoringSize()
-                    postSetOwnerNotification(transferInfo, path)
-                    return
-                }
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
-                else -> throw AssertionError(result.action)
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
@@ -2392,13 +2483,19 @@ class SetFileSeLinuxContextJob(
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_set_selinux_context_format, getFileName(path))
 
+    override val islandTitle: String
+        get() = getString(
+            R.string.file_job_island_prepare_set_selinux_context_format, getFileName(path)
+        )
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
             path, recursive, R.plurals.file_job_set_selinux_context_scan_notification_title_format
         )
-        val transferInfo = TransferInfo(scanInfo, null)
+        val transferInfo = TransferInfo(this, scanInfo, null)
         val actionAllInfo = ActionAllInfo()
+        postSetSeLinuxContextNotification(transferInfo, path)
         walkFileTreeForSettingAttributes(path, recursive, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -2456,52 +2553,36 @@ private fun FileJob.setSeLinuxContext(
             throw e
         } catch (e: IOException) {
             log.w(e) { "Смена контекста SELinux ${path.toLogString()}: ошибка" }
-            if (actionAllInfo.skipSetSeLinuxContextError) {
+            if (actionAllInfo.skipErrors) {
                 transferInfo.skipFileIgnoringSize()
                 postSetSeLinuxContextNotification(transferInfo, path)
                 return
             }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(
-                    R.string.file_job_set_selinux_context_error_title_format, getFileName(path)
-                ),
-                getString(
-                    R.string.file_job_set_selinux_context_error_message_format, seLinuxContext,
-                    e.toString()
-                ),
-                getReadOnlyFileStore(path, e),
-                transferInfo.hasMoreFiles,
-                getString(R.string.retry),
-                getString(R.string.skip),
-                getString(android.R.string.cancel)
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_set_selinux_context),
+                    name = getFileName(path),
+                    mimeType = getErrorMimeType(path),
+                    detail = getErrorNewValue(seLinuxContext),
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(path, e),
+                    canSkipAll = transferInfo.hasMoreFiles
+                ), getString(R.string.file_job_failed_set_selinux_context_format, getFileName(path))
             )
             when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE -> {
+                FileJobErrorAction.SKIP -> {
                     if (result.isAll) {
-                        actionAllInfo.skipSetSeLinuxContextError = true
+                        actionAllInfo.skipErrors = true
                     }
                     transferInfo.skipFileIgnoringSize()
                     postSetSeLinuxContextNotification(transferInfo, path)
                     return
                 }
-                FileJobErrorAction.CANCELED -> {
-                    transferInfo.skipFileIgnoringSize()
-                    postSetSeLinuxContextNotification(transferInfo, path)
-                    return
-                }
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
-                else -> throw AssertionError(result.action)
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
@@ -2542,7 +2623,7 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
     var retry: Boolean
     do {
         retry = false
-        val transferInfo = TransferInfo(scanInfo, file)
+        val transferInfo = TransferInfo(this, scanInfo, file)
         try {
             file.newOutputStream().use { outputStream ->
                 ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
@@ -2555,31 +2636,26 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
             throw e
         } catch (e: IOException) {
             log.w(e) { "Запись ${file.toLogString()}: ошибка" }
-            if (e is UserActionRequiredException) {
-                val result = showUserAction(e)
-                if (result) {
-                    retry = true
-                    continue
-                }
-            }
             val result = showErrorDialog(
-                getString(R.string.file_job_write_error_title, getFileName(file)),
-                getString(
-                    R.string.file_job_write_error_message_format, getFileName(file), e.toString()
-                ),
-                getReadOnlyFileStore(file, e),
-                false,
-                getString(R.string.retry),
-                getString(android.R.string.cancel),
-                null
+                FileJobErrorQuestion(
+                    title = getString(R.string.file_job_error_save),
+                    name = getFileName(file),
+                    mimeType = getErrorMimeType(file, false),
+                    detail = file.parent?.let {
+                        getString(R.string.file_job_error_target_format, it.toUserFriendlyString())
+                    },
+                    reason = e.toString(),
+                    readOnlyFileStore = getReadOnlyFileStore(file, e),
+                    canSkip = false
+                ), getString(R.string.file_job_failed_save_format, getFileName(file))
             )
             return when (result.action) {
-                FileJobErrorAction.POSITIVE -> {
+                FileJobErrorAction.RETRY -> {
                     retry = true
                     continue
                 }
-                FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED -> false
-                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
+                FileJobErrorAction.STOP -> false
+                else -> throw AssertionError(result.action)
             }
         }
     } while (retry)

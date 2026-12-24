@@ -144,7 +144,9 @@
 
     <string name="file_action_archive_password_title">Потрібен пароль</string>
     <string name="file_action_archive_password_message_format">“%1$s” захищений паролем.</string>
-    <string name="file_action_archive_password_error_empty">Пароль не може бути порожнім</string>
+    <string name="file_action_archive_password_continue">Продовжити</string>
+    <string name="file_action_archive_password_error_incorrect">Неправильний пароль</string>
+    <string name="file_action_archive_password_other_format">Для “%1$s” потрібен інший пароль</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">Підготовка до стиснення %1$,d файлу (%2$s)</item>
@@ -357,16 +359,23 @@
     <string name="file_job_merge_copy_message_format">Під час об\'єднання запитуватиметься підтвердження перед копіюванням файлів, які конфліктують із тими, що вже є у теці.</string>
     <string name="file_job_merge_extract_message_format">Під час об\'єднання запитуватиметься підтвердження перед розпакуванням файлів, які конфліктують із тими, що вже є у теці.</string>
     <string name="file_job_merge_move_message_format">Під час об\'єднання запитуватиметься підтвердження перед заміною файлів, які конфліктують із тими, що вже є у теці.</string>
-    <string name="file_job_merge_target_name">Оригінальна тека</string>
-    <string name="file_job_merge_source_name">Об\'єднати з</string>
-    <string name="file_job_conflict_show_name">Виберіть нове ім\'я для цілі</string>
+    <string name="file_job_conflict_title_file">Файл уже є</string>
+    <string name="file_job_conflict_title_folder">Тека вже є</string>
+    <string name="file_job_conflict_copying">Копіюється</string>
+    <string name="file_job_conflict_extracting">Видобувається</string>
+    <string name="file_job_conflict_moving">Переноситься</string>
+    <string name="file_job_conflict_existing">Уже в теці</string>
+    <string name="file_job_conflict_newer">новіший</string>
+    <string name="file_job_conflict_merge_message">Вміст об\'єднається, про однакові файли буде окреме запитання</string>
+    <string name="file_job_conflict_all_files">Так само з рештою файлів</string>
+    <string name="file_job_conflict_all_folders">Так само з рештою тек</string>
     <string name="file_job_conflict_name_hint">Нова назва</string>
     <string name="file_job_archive_error_title_format">Помилка під час стиснення «%1$s»</string>
     <string name="file_job_archive_error_message_format">Сталася помилка під час стиснення файлу в «%1$s».\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">Не вдалося скопіювати посилання «%1$s»</string>
     <string name="file_job_move_symbolic_link_error_title_format">Не вдалося перемістити посилання «%1$s»</string>
     <string name="file_job_extract_symbolic_link_error_title_format">Не вдалося видобути посилання «%1$s»</string>
-    <string name="file_job_symbolic_link_error_message_format">Можливо, у «%1$s» не можна створювати посилання. Щоб отримати те, на що вказує посилання, відкрийте його та скопіюйте вміст.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">Можливо, у «%1$s» не можна створювати посилання. Щоб отримати те, на що вказує посилання, відкрийте його та скопіюйте вміст.</string>
     <string name="file_job_copy_error_title_format">Помилка під час копіювання «%1$s»</string>
     <string name="file_job_copy_error_message_format">Сталася помилка копіювання файлу в «%1$s».\n%2$s</string>
     <string name="file_job_extract_error_title_format">Помилка під час видобування «%1$s»</string>
@@ -393,6 +402,23 @@
     <string name="file_job_remount_format">Перемонтувати “%1$s” для читання/запису</string>
     <string name="file_job_remount_loading_format">“%1$s” перемонтовується для читання/запису…</string>
     <string name="file_job_remount_success_format">“%1$s” перемонтовано для читання/запису</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Не вдалося скопіювати</string>
+    <string name="file_job_error_extract">Не вдалося видобути</string>
+    <string name="file_job_error_move">Не вдалося перемістити</string>
+    <string name="file_job_error_delete">Не вдалося видалити</string>
+    <string name="file_job_error_archive">Не вдалося створити архів</string>
+    <string name="file_job_error_create">Не вдалося створити</string>
+    <string name="file_job_error_rename">Не вдалося перейменувати</string>
+    <string name="file_job_error_set_mode">Права доступу не змінено</string>
+    <string name="file_job_error_set_owner">Власника не змінено</string>
+    <string name="file_job_error_set_group">Групу не змінено</string>
+    <string name="file_job_error_set_selinux_context">Контекст SELinux не змінено</string>
+    <string name="file_job_error_save">Не вдалося зберегти</string>
+    <string name="file_job_error_target_format">у %1$s</string>
+    <string name="file_job_error_skip_all">Пропускати й решту помилок</string>
+    <string name="file_job_error_stop">Зупинити операцію</string>
+    <string name="file_job_error_remount">Перемонтувати для запису</string>
     <string name="file_job_action_all">Застосувати цю дію для всіх файлів</string>
 
     <string name="file_open_apk_message">Цей файл є пакетом Android. Бажаєте встановити його чи переглянути його вміст?</string>

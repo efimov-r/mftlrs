@@ -141,7 +141,9 @@
 
     <string name="file_action_archive_password_title">Parola este necesară</string>
     <string name="file_action_archive_password_message_format">\"%1$s\" este protejat de o parolă.</string>
-    <string name="file_action_archive_password_error_empty">Câmpul parolă nu poate fi gol</string>
+    <string name="file_action_archive_password_continue">Continuă</string>
+    <string name="file_action_archive_password_error_incorrect">Parolă incorectă</string>
+    <string name="file_action_archive_password_other_format">\"%1$s\" necesită altă parolă</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">Ss pregătesc de compresie %1$,d fișier (%2$s)</item>
@@ -334,16 +336,23 @@
     <string name="file_job_merge_copy_message_format">Îmbinarea va cere confirmarea înainte de a înlocui orice fișiere din dosar ce sunt în conflict cu fișierele copiate.</string>
     <string name="file_job_merge_extract_message_format">Îmbinarea va cere confirmarea înainte de a înlocui orice fișier din dosar ce intra în conflict cu fișierele care sunt extrase.</string>
     <string name="file_job_merge_move_message_format">Îmbinarea va cere confirmarea înainte de a înlocui orice fișier din dosar ce intra în conflict cu fișierele mutate.</string>
-    <string name="file_job_merge_target_name">Dosar original</string>
-    <string name="file_job_merge_source_name">Îmbină cu</string>
-    <string name="file_job_conflict_show_name">Selectează un nume nou pentru destinație</string>
+    <string name="file_job_conflict_title_file">Fișierul există deja</string>
+    <string name="file_job_conflict_title_folder">Dosarul există deja</string>
+    <string name="file_job_conflict_copying">Se copiază</string>
+    <string name="file_job_conflict_extracting">Se extrage</string>
+    <string name="file_job_conflict_moving">Se mută</string>
+    <string name="file_job_conflict_existing">Deja în dosar</string>
+    <string name="file_job_conflict_newer">mai nou</string>
+    <string name="file_job_conflict_merge_message">Conținutul va fi îmbinat, pentru fișierele identice va apărea o întrebare separată</string>
+    <string name="file_job_conflict_all_files">La fel și pentru celelalte fișiere</string>
+    <string name="file_job_conflict_all_folders">La fel și pentru celelalte dosare</string>
     <string name="file_job_conflict_name_hint">Nume nou</string>
     <string name="file_job_archive_error_title_format">A apărut o eroare în timpul compresiei \"%1$s\"</string>
     <string name="file_job_archive_error_message_format">A apărut o eroare în timpul compresiei fișierului în \"%1$s\".\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">Linkul „%1$s” nu a putut fi copiat</string>
     <string name="file_job_move_symbolic_link_error_title_format">Linkul „%1$s” nu a putut fi mutat</string>
     <string name="file_job_extract_symbolic_link_error_title_format">Linkul „%1$s” nu a putut fi extras</string>
-    <string name="file_job_symbolic_link_error_message_format">Este posibil ca în „%1$s” să nu se poată crea linkuri. Pentru a obține ceea ce indică linkul, deschide-l și copiază conținutul.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">Este posibil ca în „%1$s” să nu se poată crea linkuri. Pentru a obține ceea ce indică linkul, deschide-l și copiază conținutul.</string>
     <string name="file_job_copy_error_title_format">A apărut o eroare în timpul copierii \"%1$s\"</string>
     <string name="file_job_copy_error_message_format">A apărut o eroare în timpul copierii fișierului în \"%1$s\".\n%2$s</string>
     <string name="file_job_extract_error_title_format">A apărut o eroare în timpul extragerii \"%1$s\"</string>
@@ -370,6 +379,23 @@
     <string name="file_job_remount_format">Remontează \"%1$s\" cu permisiuni de citire și scriere</string>
     <string name="file_job_remount_loading_format">Se remontează  \"%1$s\" cu permisiuni de citire și scriere…</string>
     <string name="file_job_remount_success_format">\"%1$s\" a fost remontat cu permisiuni de citire și scriere</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Nu s-a putut copia</string>
+    <string name="file_job_error_extract">Nu s-a putut extrage</string>
+    <string name="file_job_error_move">Nu s-a putut muta</string>
+    <string name="file_job_error_delete">Nu s-a putut șterge</string>
+    <string name="file_job_error_archive">Nu s-a putut crea arhiva</string>
+    <string name="file_job_error_create">Nu s-a putut crea</string>
+    <string name="file_job_error_rename">Nu s-a putut redenumi</string>
+    <string name="file_job_error_set_mode">Permisiuni neschimbate</string>
+    <string name="file_job_error_set_owner">Proprietar neschimbat</string>
+    <string name="file_job_error_set_group">Grup neschimbat</string>
+    <string name="file_job_error_set_selinux_context">Context SELinux neschimbat</string>
+    <string name="file_job_error_save">Nu s-a putut salva</string>
+    <string name="file_job_error_target_format">în %1$s</string>
+    <string name="file_job_error_skip_all">Omite și celelalte erori</string>
+    <string name="file_job_error_stop">Oprește operația</string>
+    <string name="file_job_error_remount">Remontează pentru scriere</string>
     <string name="file_job_action_all">Aplică această setare tuturor fișierelor</string>
 
     <string name="file_open_apk_message">Acest fișier este un pachet Android. Dorești să-l instalezi sau să vizualizezi conținutul?</string>

@@ -96,6 +96,7 @@ import me.zhanghai.android.files.ui.compose.MftlrsContextMenuSourceKind
 import me.zhanghai.android.files.ui.compose.mftlrsContextMenuSource
 import me.zhanghai.android.files.ui.compose.rememberMftlrsContextMenuSource
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
 
 // Элементы списка и сетки главного экрана — перенос удалённых file_item_list.xml, file_item_grid.xml и
@@ -105,6 +106,9 @@ import me.zhanghai.android.files.ui.theme.MftlrsTheme
 
 private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary с alpha 0,12
 internal const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f // и заготовки плиток (FileListSkeleton)
+
+// Начало строки списка: миниатюра — на MFTLRS_SIDE_PADDING от края, у FileItemThumbnailIcon вокруг неё свои 4 dp
+private val ROW_START = MFTLRS_SIDE_PADDING - 4.dp
 
 private const val MENU_ROW_SLOT_COUNT = 4
 private val MENU_ROW_PADDING = 4.dp
@@ -425,8 +429,6 @@ private fun FileListItemContent(
     isSelectable: Boolean = true,
     canPress: ((down: PointerInputChange) -> Boolean)? = null,
 ) {
-    var isThumbnailLoaded by remember(ui.thumbnail) { mutableStateOf(false) }
-
     FileItemContainer(
         isChecked = isChecked,
         isSelectionMode = isSelectionMode && isSelectable,
@@ -441,7 +443,8 @@ private fun FileListItemContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimensionResource(R.dimen.two_line_list_item_height)),
+                .height(dimensionResource(R.dimen.two_line_list_item_height))
+                .padding(start = ROW_START, end = MFTLRS_SIDE_PADDING),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedVisibility(visible = isSelectionMode) { // появляется с расширением: строка уезжает вправо
@@ -449,36 +452,19 @@ private fun FileListItemContent(
                     checked = isChecked,
                     onCheckedChange = null, // переключает тап по всему элементу
                     modifier = Modifier
-                        .padding(start = dimensionResource(R.dimen.screen_edge_margin))
+                        .padding(start = MFTLRS_SIDE_PADDING - ROW_START, end = 12.dp)
                         .alpha(if (isSelectable) 1f else 0f),
                 )
             }
 
-            FileItemIcon(
+            FileItemThumbnailIcon(
                 ui = ui,
                 modifier = Modifier.padding(
-                    start = dimensionResource(R.dimen.screen_edge_margin_minus_4dp),
                     end = dimensionResource(R.dimen.content_start_from_screen_edge_margin_minus_44dp),
                 ),
-                isIconVisible = !isThumbnailLoaded, // миниатюра загрузилась — значок типа скрыт
-            ) {
-                if (ui.thumbnail != null) {
-                    AsyncImage(
-                        model = ui.thumbnail,
-                        contentDescription = null,
-                        imageLoader = LocalContext.current.imageLoader,
-                        modifier = Modifier.matchParentSize(),
-                        contentScale = ContentScale.Crop,
-                        onSuccess = { isThumbnailLoaded = true },
-                    )
-                }
-            }
+            )
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = dimensionResource(R.dimen.screen_edge_margin)),
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 FileItemName(
                     name = ui.name,
                     ellipsize = nameEllipsize,
@@ -826,6 +812,31 @@ private fun FileGridThumbnail(
                     shape = shape,
                 )
         )
+    }
+}
+
+// Иконка файла вне списка — та же, что в строке: окно конфликта операции (FileJobConflictPage)
+@Composable
+internal fun FileItemIcon(file: FileItem, modifier: Modifier = Modifier) {
+    FileItemThumbnailIcon(ui = rememberFileItemUi(file, isDescriptionShown = false), modifier = modifier)
+}
+
+// Иконка строки: миниатюра загрузилась — значок типа скрыт
+@Composable
+private fun FileItemThumbnailIcon(ui: FileItemUi, modifier: Modifier = Modifier) {
+    var isThumbnailLoaded by remember(ui.thumbnail) { mutableStateOf(false) }
+
+    FileItemIcon(ui = ui, modifier = modifier, isIconVisible = !isThumbnailLoaded) {
+        if (ui.thumbnail != null) {
+            AsyncImage(
+                model = ui.thumbnail,
+                contentDescription = null,
+                imageLoader = LocalContext.current.imageLoader,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop,
+                onSuccess = { isThumbnailLoaded = true },
+            )
+        }
     }
 }
 

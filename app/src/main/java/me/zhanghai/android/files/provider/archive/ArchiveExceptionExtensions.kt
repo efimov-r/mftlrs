@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2023 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.archive
@@ -22,9 +23,10 @@ fun ArchiveException.toFileSystemOrInterruptedIOException(file: Path): IOExcepti
         // See also ReadArchive.toArchiveException .
         code == OsConstants.EINTR -> InterruptedIOException(message)
         // See also libarchive/archive_read_support_format_zip.c .
-        code == ARCHIVE_ERRNO_MISC && (
-            message == "Incorrect passphrase" || message == "Passphrase required for this entry"
-        ) -> ArchivePasswordRequiredException(file, message)
+        code == ARCHIVE_ERRNO_MISC && message == "Incorrect passphrase" ->
+            ArchivePasswordRequiredException(file, message, true)
+        code == ARCHIVE_ERRNO_MISC && message == "Passphrase required for this entry" ->
+            ArchivePasswordRequiredException(file, message, false)
         else -> FileSystemException(file.toString(), null, message)
     }.apply { initCause(this@toFileSystemOrInterruptedIOException) }
 

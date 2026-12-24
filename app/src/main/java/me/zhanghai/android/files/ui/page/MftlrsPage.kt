@@ -31,7 +31,9 @@ interface MftlrsPage : Parcelable {
     fun height(isWide: Boolean): MftlrsPageHeight = MftlrsPageHeight.CONTENT
 
     // Ширина окна в широком окне — диалога и окна у кнопки; не влезает — сколько есть места. В узком окне панель снизу
-    // на всю ширину, это свойство не читается. У соседних страниц стека разная — окно меняет ширину вместе с высотой
+    // на всю ширину, это свойство не читается; диалог в узком окне (isAlwaysDialog контейнера) — не шире
+    // MFTLRS_QUESTION_DIALOG_WIDTH: кнопки в нём столбцом. У соседних страниц стека разная — окно меняет ширину вместе с
+    // высотой
     val dialogWidth: Dp
         get() = MFTLRS_DIALOG_WIDTH
 

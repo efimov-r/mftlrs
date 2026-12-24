@@ -143,7 +143,9 @@
 
     <string name="file_action_archive_password_title">Requer palavra-passe</string>
     <string name="file_action_archive_password_message_format">\"%1$s\" está protegido por palavra-passe.</string>
-    <string name="file_action_archive_password_error_empty">A palavra-passe não pode estar vazia</string>
+    <string name="file_action_archive_password_continue">Continuar</string>
+    <string name="file_action_archive_password_error_incorrect">Palavra-passe incorreta</string>
+    <string name="file_action_archive_password_other_format">\"%1$s\" requer outra palavra-passe</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">A preparar para comprimir %1$,d ficheiro (%2$s)</item>
@@ -336,16 +338,23 @@
     <string name="file_job_merge_copy_message_format">A junção pede sempre uma confirmação antes de substituir os ficheiros da pasta que entrem em conflito com os que estão a ser copiados.</string>
     <string name="file_job_merge_extract_message_format">A junção pede sempre uma confirmação antes de substituir os ficheiros da pasta que entrem em conflito com os que estão a ser extraídos.</string>
     <string name="file_job_merge_move_message_format">A junção pede sempre uma confirmação antes de substituir os ficheiros da pasta que entrem em conflito com os que estão a ser movidos.</string>
-    <string name="file_job_merge_target_name">Pasta original</string>
-    <string name="file_job_merge_source_name">Juntar com</string>
-    <string name="file_job_conflict_show_name">Selecione um novo nome para o destino</string>
+    <string name="file_job_conflict_title_file">O ficheiro já existe</string>
+    <string name="file_job_conflict_title_folder">A pasta já existe</string>
+    <string name="file_job_conflict_copying">A copiar</string>
+    <string name="file_job_conflict_extracting">A extrair</string>
+    <string name="file_job_conflict_moving">A mover</string>
+    <string name="file_job_conflict_existing">Já na pasta</string>
+    <string name="file_job_conflict_newer">mais recente</string>
+    <string name="file_job_conflict_merge_message">O conteúdo será juntado; os ficheiros coincidentes serão perguntados à parte</string>
+    <string name="file_job_conflict_all_files">O mesmo para os outros ficheiros</string>
+    <string name="file_job_conflict_all_folders">O mesmo para as outras pastas</string>
     <string name="file_job_conflict_name_hint">Novo nome</string>
     <string name="file_job_archive_error_title_format">Erro ao compactar “%1$s”</string>
     <string name="file_job_archive_error_message_format">Ocorreu um erro ao compactar o ficheiro para “%1$s”.\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">Não foi possível copiar a ligação “%1$s”</string>
     <string name="file_job_move_symbolic_link_error_title_format">Não foi possível mover a ligação “%1$s”</string>
     <string name="file_job_extract_symbolic_link_error_title_format">Não foi possível extrair a ligação “%1$s”</string>
-    <string name="file_job_symbolic_link_error_message_format">Talvez não seja possível criar ligações em “%1$s”. Para obter aquilo para que a ligação aponta, abra-a e copie o conteúdo.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">Talvez não seja possível criar ligações em “%1$s”. Para obter aquilo para que a ligação aponta, abra-a e copie o conteúdo.</string>
     <string name="file_job_copy_error_title_format">Erro ao copiar “%1$s”</string>
     <string name="file_job_copy_error_message_format">Ocorreu um erro ao copiar o ficheiro para “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Erro ao extrair “%1$s”</string>
@@ -372,6 +381,23 @@
     <string name="file_job_remount_format">Remontar “%1$s” como apenas leitura</string>
     <string name="file_job_remount_loading_format">A remontar “%1$s” como apenas leitura…</string>
     <string name="file_job_remount_success_format">“%1$s” foi remontado como apenas leitura</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Não foi possível copiar</string>
+    <string name="file_job_error_extract">Não foi possível extrair</string>
+    <string name="file_job_error_move">Não foi possível mover</string>
+    <string name="file_job_error_delete">Não foi possível eliminar</string>
+    <string name="file_job_error_archive">Não foi possível comprimir</string>
+    <string name="file_job_error_create">Não foi possível criar</string>
+    <string name="file_job_error_rename">Nome não alterado</string>
+    <string name="file_job_error_set_mode">Permissões não alteradas</string>
+    <string name="file_job_error_set_owner">Proprietário não alterado</string>
+    <string name="file_job_error_set_group">Grupo não alterado</string>
+    <string name="file_job_error_set_selinux_context">Contexto SELinux inalterado</string>
+    <string name="file_job_error_save">Não foi possível guardar</string>
+    <string name="file_job_error_target_format">para %1$s</string>
+    <string name="file_job_error_skip_all">Ignorar também os outros erros</string>
+    <string name="file_job_error_stop">Parar a operação</string>
+    <string name="file_job_error_remount">Remontar para escrita</string>
     <string name="file_job_action_all">Aplicar esta ação para todos os ficheiros</string>
 
     <string name="file_open_apk_message">Este ficheiro é um pacote Android. Deseja instalar o pacote ou ver o seu conteúdo?</string>

@@ -33,10 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import java8.nio.file.Path
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -44,7 +41,6 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isListable
-import me.zhanghai.android.files.filejob.FileJobIslandDemo
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.settings.Settings
@@ -206,14 +202,6 @@ private fun FileListRootContent(
         snapshotFlow { islandSpace.value }.collectLatest {
             delay(ISLAND_SETTLE_MILLIS)
             value = it
-        }
-    }
-
-    // TODO(mftlrs): этап 1 шага 9.2 — поддельные строки островка операций (FileJobIslandDemo); на этапе 2 убрать
-    if (BuildConfig.DEBUG) {
-        val lifecycleOwner = LocalLifecycleOwner.current
-        LaunchedEffect(lifecycleOwner) {
-            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { FileJobIslandDemo.run(context) }
         }
     }
 

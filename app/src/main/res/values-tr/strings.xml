@@ -128,6 +128,12 @@
     <string name="notification_channel_ftp_server_name">FTP sunucusu</string>
     <string name="notification_channel_ftp_server_description">FTP sunucusunu görüntüle ve yönet</string>
 
+    <string name="file_action_archive_password_title">Parola gerekli</string>
+    <string name="file_action_archive_password_message_format">“%1$s” parola korumalı.</string>
+    <string name="file_action_archive_password_continue">Devam</string>
+    <string name="file_action_archive_password_error_incorrect">Yanlış parola</string>
+    <string name="file_action_archive_password_other_format">“%1$s” için farklı bir parola gerekiyor</string>
+
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">%1$,d dosya sıkıştırılmaya hazırlanıyor (%2$s)</item>
         <item quantity="other">%1$,d dosya sıkıştırılmaya hazırlanıyor (%2$s)</item>
@@ -299,16 +305,23 @@
     <string name="file_job_merge_copy_message_format">Birleştirme işlemi kopyalanan dosyalarla çakışan klasördeki herhangi bir dosyayı değiştirmeden önce onay isteyecektir.</string>
     <string name="file_job_merge_extract_message_format">Birleştirme işlemi çıkartılan dosyalarla çakışan klasördeki herhangi bir dosyayı değiştirmeden önce onay isteyecektir.</string>
     <string name="file_job_merge_move_message_format">Birleştirme işlemi taşınan dosyalarla çakışan klasördeki herhangi bir dosyayı değiştirmeden önce onay isteyecektir.</string>
-    <string name="file_job_merge_target_name">Orijinal klasör</string>
-    <string name="file_job_merge_source_name">Birleştir</string>
-    <string name="file_job_conflict_show_name">Hedef için yeni bir isim seçin</string>
+    <string name="file_job_conflict_title_file">Dosya zaten var</string>
+    <string name="file_job_conflict_title_folder">Klasör zaten var</string>
+    <string name="file_job_conflict_copying">Kopyalanıyor</string>
+    <string name="file_job_conflict_extracting">Çıkartılıyor</string>
+    <string name="file_job_conflict_moving">Taşınıyor</string>
+    <string name="file_job_conflict_existing">Zaten klasörde</string>
+    <string name="file_job_conflict_newer">daha yeni</string>
+    <string name="file_job_conflict_merge_message">İçerik birleştirilecek, eşleşen dosyalar ayrıca sorulacak</string>
+    <string name="file_job_conflict_all_files">Diğer dosyalar için de aynısı</string>
+    <string name="file_job_conflict_all_folders">Diğer klasörler için de aynısı</string>
     <string name="file_job_conflict_name_hint">Yeni isim</string>
     <string name="file_job_archive_error_title_format">“%1$s” sıkıştırılırken hata oluştu</string>
     <string name="file_job_archive_error_message_format">Dosya “%1$s” içine sıkıştırılırken bir sorun oluştu.\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">“%1$s” bağlantısı kopyalanamadı</string>
     <string name="file_job_move_symbolic_link_error_title_format">“%1$s” bağlantısı taşınamadı</string>
     <string name="file_job_extract_symbolic_link_error_title_format">“%1$s” bağlantısı çıkarılamadı</string>
-    <string name="file_job_symbolic_link_error_message_format">“%1$s” içinde bağlantı oluşturulamıyor olabilir. Bağlantının gösterdiği şeyi almak için bağlantıyı açıp içeriğini kopyalayın.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">“%1$s” içinde bağlantı oluşturulamıyor olabilir. Bağlantının gösterdiği şeyi almak için bağlantıyı açıp içeriğini kopyalayın.</string>
     <string name="file_job_copy_error_title_format">“%1$s” kopyalanırken hata oluştu</string>
     <string name="file_job_copy_error_message_format">Dosya “%1$s” içine kopyalanırken bir sorun oluştu.\n%2$s</string>
     <string name="file_job_extract_error_title_format">“%1$s” çıkartılırken hata oluştu</string>
@@ -335,6 +348,23 @@
     <string name="file_job_remount_format">“%1$s”`i okuma ve yazma modunda tekrar bağla</string>
     <string name="file_job_remount_loading_format">“%1$s” okuma ve yazma modunda tekrar bağlanıyor…</string>
     <string name="file_job_remount_success_format">“%1$s” okuma ve yazma modunda tekrar bağlandı</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Kopyalanamadı</string>
+    <string name="file_job_error_extract">Çıkartılamadı</string>
+    <string name="file_job_error_move">Taşınamadı</string>
+    <string name="file_job_error_delete">Silinemedi</string>
+    <string name="file_job_error_archive">Arşiv oluşturulamadı</string>
+    <string name="file_job_error_create">Oluşturulamadı</string>
+    <string name="file_job_error_rename">Yeniden adlandırılamadı</string>
+    <string name="file_job_error_set_mode">İzinler değiştirilemedi</string>
+    <string name="file_job_error_set_owner">Sahibi değiştirilemedi</string>
+    <string name="file_job_error_set_group">Grubu değiştirilemedi</string>
+    <string name="file_job_error_set_selinux_context">SELinux bağlamı değişmedi</string>
+    <string name="file_job_error_save">Kaydedilemedi</string>
+    <string name="file_job_error_target_format">hedef: %1$s</string>
+    <string name="file_job_error_skip_all">Diğer hataları da atla</string>
+    <string name="file_job_error_stop">İşlemi durdur</string>
+    <string name="file_job_error_remount">Yazma için yeniden bağla</string>
     <string name="file_job_action_all">Bu eylemi tüm dosyalara uygula</string>
 
     <string name="file_open_apk_message">Bu dosya bir Android paketidir. Yüklemek mi yoksa içeriğini görmek mi istiyorsunuz?</string>

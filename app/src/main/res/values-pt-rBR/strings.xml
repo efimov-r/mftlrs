@@ -143,7 +143,9 @@
 
     <string name="file_action_archive_password_title">Senha necessária</string>
     <string name="file_action_archive_password_message_format">“%1$s” é protegido por senha.</string>
-    <string name="file_action_archive_password_error_empty">A senha não pode estar vazia</string>
+    <string name="file_action_archive_password_continue">Continuar</string>
+    <string name="file_action_archive_password_error_incorrect">Senha incorreta</string>
+    <string name="file_action_archive_password_other_format">“%1$s” requer outra senha</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">Preparando para compactar %1$,d arquivo (%2$s)</item>
@@ -336,16 +338,23 @@
     <string name="file_job_merge_copy_message_format">A mesclagem solicitará confirmação antes de substituir qualquer arquivo na pasta que entre em conflito com os arquivos que estão sendo copiados.</string>
     <string name="file_job_merge_extract_message_format">A mesclagem solicitará confirmação antes de substituir qualquer arquivo na pasta que entre em conflito com os arquivos que estão sendo extraídos.</string>
     <string name="file_job_merge_move_message_format">A mesclagem solicitará confirmação antes de substituir qualquer arquivo na pasta que entre em conflito com os arquivos que estão sendo movidos.</string>
-    <string name="file_job_merge_target_name">Pasta original</string>
-    <string name="file_job_merge_source_name">Mesclar com</string>
-    <string name="file_job_conflict_show_name">Selecione um novo nome para o destino</string>
+    <string name="file_job_conflict_title_file">O arquivo já existe</string>
+    <string name="file_job_conflict_title_folder">A pasta já existe</string>
+    <string name="file_job_conflict_copying">Copiando</string>
+    <string name="file_job_conflict_extracting">Extraindo</string>
+    <string name="file_job_conflict_moving">Movendo</string>
+    <string name="file_job_conflict_existing">Já na pasta</string>
+    <string name="file_job_conflict_newer">mais recente</string>
+    <string name="file_job_conflict_merge_message">O conteúdo será mesclado; os arquivos coincidentes serão perguntados à parte</string>
+    <string name="file_job_conflict_all_files">O mesmo para os outros arquivos</string>
+    <string name="file_job_conflict_all_folders">O mesmo para as outras pastas</string>
     <string name="file_job_conflict_name_hint">Novo nome</string>
     <string name="file_job_archive_error_title_format">Erro ao compactar \"%1$s\"</string>
     <string name="file_job_archive_error_message_format">Houve um erro ao compactar o arquivo em \"%1$s\".\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">Não foi possível copiar o link “%1$s”</string>
     <string name="file_job_move_symbolic_link_error_title_format">Não foi possível mover o link “%1$s”</string>
     <string name="file_job_extract_symbolic_link_error_title_format">Não foi possível extrair o link “%1$s”</string>
-    <string name="file_job_symbolic_link_error_message_format">Talvez não seja possível criar links em “%1$s”. Para obter aquilo para que o link aponta, abra-o e copie o conteúdo.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">Talvez não seja possível criar links em “%1$s”. Para obter aquilo para que o link aponta, abra-o e copie o conteúdo.</string>
     <string name="file_job_copy_error_title_format">Erro ao copiar \"%1$s\"</string>
     <string name="file_job_copy_error_message_format">Houve um erro ao copiar o arquivo em \"%1$s\".\n%2$s</string>
     <string name="file_job_extract_error_title_format">Erro ao extrair \"%1$s\"</string>
@@ -372,6 +381,23 @@
     <string name="file_job_remount_format">Remontar \"%1$s\" como ler/gravar</string>
     <string name="file_job_remount_loading_format">Remontando \"%1$s\" como ler/gravar…</string>
     <string name="file_job_remount_success_format">\"%1$s\" foi remontado como ler/gravar</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Não foi possível copiar</string>
+    <string name="file_job_error_extract">Não foi possível extrair</string>
+    <string name="file_job_error_move">Não foi possível mover</string>
+    <string name="file_job_error_delete">Não foi possível apagar</string>
+    <string name="file_job_error_archive">Não foi possível compactar</string>
+    <string name="file_job_error_create">Não foi possível criar</string>
+    <string name="file_job_error_rename">Não foi possível renomear</string>
+    <string name="file_job_error_set_mode">Permissões não alteradas</string>
+    <string name="file_job_error_set_owner">Proprietário não alterado</string>
+    <string name="file_job_error_set_group">Grupo não alterado</string>
+    <string name="file_job_error_set_selinux_context">Contexto SELinux inalterado</string>
+    <string name="file_job_error_save">Não foi possível salvar</string>
+    <string name="file_job_error_target_format">para %1$s</string>
+    <string name="file_job_error_skip_all">Pular também os outros erros</string>
+    <string name="file_job_error_stop">Parar a operação</string>
+    <string name="file_job_error_remount">Remontar para gravação</string>
     <string name="file_job_action_all">Aplicar esta ação a todos os arquivos</string>
 
     <string name="file_open_apk_message">Este arquivo é um pacote do Android. Deseja instalá-lo ou visualizar seu conteúdo?</string>

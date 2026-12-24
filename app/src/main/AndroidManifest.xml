@@ -246,12 +246,12 @@
             android:theme="@style/Theme.MaterialFiles.Material3" />
 
         <activity
-            android:name="me.zhanghai.android.files.fileaction.ArchivePasswordDialogActivity"
+            android:name="me.zhanghai.android.files.filejob.FileJobErrorDialogActivity"
             android:autoRemoveFromRecents="true"
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
 
         <activity
-            android:name="me.zhanghai.android.files.filejob.FileJobErrorDialogActivity"
+            android:name="me.zhanghai.android.files.filejob.FileJobPasswordDialogActivity"
             android:autoRemoveFromRecents="true"
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent" />
 

@@ -34,6 +34,12 @@ class MftlrsPageFocus internal constructor(private val initialKey: String?) {
         }
     }
 
+    // Фокус в поле, которое только что появилось по нажатию (карандаш в окне конфликта)
+    suspend fun moveTo(key: String) {
+        withFrameNanos {} // поле размещается в этом кадре
+        request(key)
+    }
+
     // false — поля нет в композиции (скрыто переключателем) или фокус не взять
     private fun request(key: String?): Boolean = key != null && requester(key).requestFocus(FocusDirection.Enter)
 }

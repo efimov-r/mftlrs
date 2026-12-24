@@ -140,7 +140,9 @@
 
     <string name="file_action_archive_password_title">Wachtwoord vereist</string>
     <string name="file_action_archive_password_message_format">‘%1$s’ is beveiligd met een wachtwoord.</string>
-    <string name="file_action_archive_password_error_empty">Voer een wachtwoord in</string>
+    <string name="file_action_archive_password_continue">Doorgaan</string>
+    <string name="file_action_archive_password_error_incorrect">Onjuist wachtwoord</string>
+    <string name="file_action_archive_password_other_format">Voor ‘%1$s’ is een ander wachtwoord nodig</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">Bezig met voorbereiden van %1$,d bestand (%2$s)</item>
@@ -313,16 +315,23 @@
     <string name="file_job_merge_copy_message_format">Er wordt om bevestiging gevraagd alvorens het samenvoegen wegens mogelijke bestandsconflicten tijdens het kopiëren.</string>
     <string name="file_job_merge_extract_message_format">Er wordt om bevestiging gevraagd alvorens het samenvoegen wegens mogelijke bestandsconflicten tijdens het uitpakken.</string>
     <string name="file_job_merge_move_message_format">Er wordt om bevestiging gevraagd alvorens het samenvoegen wegens mogelijke bestandsconflicten tijdens het verplaatsen.</string>
-    <string name="file_job_merge_target_name">Oorspronkelijke map</string>
-    <string name="file_job_merge_source_name">Samenvoegen met</string>
-    <string name="file_job_conflict_show_name">Voer een nieuwe naam in</string>
+    <string name="file_job_conflict_title_file">Bestand bestaat al</string>
+    <string name="file_job_conflict_title_folder">Map bestaat al</string>
+    <string name="file_job_conflict_copying">Wordt gekopieerd</string>
+    <string name="file_job_conflict_extracting">Wordt uitgepakt</string>
+    <string name="file_job_conflict_moving">Wordt verplaatst</string>
+    <string name="file_job_conflict_existing">Al in de map</string>
+    <string name="file_job_conflict_newer">nieuwer</string>
+    <string name="file_job_conflict_merge_message">De inhoud wordt samengevoegd, over gelijke bestanden volgt een aparte vraag</string>
+    <string name="file_job_conflict_all_files">Ook voor andere bestanden</string>
+    <string name="file_job_conflict_all_folders">Ook voor andere mappen</string>
     <string name="file_job_conflict_name_hint">Nieuwe naam</string>
     <string name="file_job_archive_error_title_format">Fout tijdens inpakken van ‘%1$s’</string>
     <string name="file_job_archive_error_message_format">Er is een fout opgetreden tijdens het inpakken in ‘%1$s’.\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">Kan koppeling ‘%1$s’ niet kopiëren</string>
     <string name="file_job_move_symbolic_link_error_title_format">Kan koppeling ‘%1$s’ niet verplaatsen</string>
     <string name="file_job_extract_symbolic_link_error_title_format">Kan koppeling ‘%1$s’ niet uitpakken</string>
-    <string name="file_job_symbolic_link_error_message_format">In ‘%1$s’ kunnen mogelijk geen koppelingen worden gemaakt. Open de koppeling en kopieer de inhoud om te krijgen waarnaar ze verwijst.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">In ‘%1$s’ kunnen mogelijk geen koppelingen worden gemaakt. Open de koppeling en kopieer de inhoud om te krijgen waarnaar ze verwijst.</string>
     <string name="file_job_copy_error_title_format">Fout tijdens kopiëren van ‘%1$s’</string>
     <string name="file_job_copy_error_message_format">Er is een fout opgetreden tijdens het kopiëren naar ‘%1$s’.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Fout tijdens uitpakken van ‘%1$s’</string>
@@ -349,6 +358,23 @@
     <string name="file_job_remount_format">‘%1$s’ opnieuw aankoppelen als beschrijfbaar</string>
     <string name="file_job_remount_loading_format">Bezig met opnieuw aankoppelen van ‘%1$s’…</string>
     <string name="file_job_remount_success_format">‘%1$s’ is opnieuw aangekoppeld als beschrijfbaar</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Kopiëren mislukt</string>
+    <string name="file_job_error_extract">Uitpakken mislukt</string>
+    <string name="file_job_error_move">Verplaatsen mislukt</string>
+    <string name="file_job_error_delete">Verwijderen mislukt</string>
+    <string name="file_job_error_archive">Archief niet gemaakt</string>
+    <string name="file_job_error_create">Maken mislukt</string>
+    <string name="file_job_error_rename">Naam wijzigen mislukt</string>
+    <string name="file_job_error_set_mode">Rechten niet gewijzigd</string>
+    <string name="file_job_error_set_owner">Eigenaar niet gewijzigd</string>
+    <string name="file_job_error_set_group">Groep niet gewijzigd</string>
+    <string name="file_job_error_set_selinux_context">SELinux-context ongewijzigd</string>
+    <string name="file_job_error_save">Opslaan mislukt</string>
+    <string name="file_job_error_target_format">naar %1$s</string>
+    <string name="file_job_error_skip_all">Ook andere fouten overslaan</string>
+    <string name="file_job_error_stop">Bewerking stoppen</string>
+    <string name="file_job_error_remount">Opnieuw aankoppelen om te schrijven</string>
     <string name="file_job_action_all">Toepassen op alle bestanden</string>
 
     <string name="file_open_apk_message">Dit bestand is een Android-pakket. Wil je het installeren of de inhoud ervan bekijken?</string>

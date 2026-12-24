@@ -9,11 +9,11 @@
 | Activity | 16 + база `AppActivity` |
 | Fragment полноэкранные | 5 |
 | PreferenceFragment | 2 + база |
-| DialogFragment | 9 + 1 база |
+| DialogFragment | 6 + 1 база |
 | Свои Preference | 8 |
 | Адаптеры | 2 + 4 базы в `ui/view/` (3 не используются) |
-| Свои View и помощники в `ui/view/` | 18 файлов (5 не используются) |
-| Разметка `res/` | layout 12, menu 2, xml 3 (из них настроек 1) |
+| Свои View и помощники в `ui/view/` | 17 файлов (7 не используются) |
+| Разметка `res/` | layout 9, menu 2, xml 3 (из них настроек 1) |
 
 ## Activity
 
@@ -40,9 +40,9 @@
 
 | Activity | Пакет | Диалог |
 |---|---|---|
-| `FileJobConflictDialogActivity` | `filejob` | `FileJobConflictDialogFragment` |
-| `FileJobErrorDialogActivity` | `filejob` | `FileJobErrorDialogFragment` |
-| `ArchivePasswordDialogActivity` | `fileaction` | `ArchivePasswordDialogFragment` |
+| `FileJobConflictDialogActivity` | `filejob` | Compose: стек со страницей `FileJobConflictPage` (база — `FileJobQuestionActivity`) |
+| `FileJobErrorDialogActivity` | `filejob` | Compose: стек со страницей `FileJobErrorPage` (та же база) |
+| `FileJobPasswordDialogActivity` | `filejob` | Compose: стек со страницей `FileJobPasswordPage` (та же база) |
 | `OpenFileAsDialogActivity` | `fileaction` | `OpenFileAsDialogFragment` |
 | `EditBookmarkDirectoryDialogActivity` | `settings` | `EditBookmarkDirectoryDialogFragment` |
 
@@ -79,7 +79,7 @@
 | `FtpServerPreferenceFragment` | `ftpserver` | `xml/ftp_server.xml` |
 | `StandardDirectoryListPreferenceFragment` | `settings` | строится в коде |
 
-## Диалоги — DialogFragment (9)
+## Диалоги — DialogFragment (6)
 
 Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`.
 
@@ -88,16 +88,6 @@
 | Диалог | Что делает | Layout |
 |---|---|---|
 | `OpenFileAsDialogFragment` | открыть как: текст, картинка и т. д.; через свою Activity | — |
-
-### Фоновые операции (3)
-
-Вызываются из `FileJobService` через Activity-хосты.
-
-| Диалог | Пакет | Layout |
-|---|---|---|
-| `FileJobConflictDialogFragment` | `filejob` | `file_job_conflict_dialog_view` |
-| `FileJobErrorDialogFragment` | `filejob` | `file_job_error_dialog_view` |
-| `ArchivePasswordDialogFragment` | `fileaction` | `archive_password_dialog` |
 
 ### Закладки (1)
 
@@ -160,8 +150,8 @@
 |---|---|---|
 | Панели и прокрутка | `CoordinatorAppBarLayout` (на базе `FitsSystemWindowsAppBarLayout`), `CoordinatorScrollingFrameLayout` — разметка закладок, стандартных папок, FTP, текстового редактора; `ScrollingViewOnApplyWindowInsetsListener` — закладки | `CoordinatorScrollingLinearLayout` |
 | Fast scroll | `ThemedFastScroller` — текстовый редактор | |
-| Элементы списка | `DisabledAlphaImageView` (на базе `AspectRatioImageView`) — окно конфликта | `CheckableFrameLayout`, `CheckableForegroundLinearLayout`, `AutoGoneTextView` |
-| Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` — диалог закладки; `ScrollingChildEditText` — текстовый редактор; `AllowSoftInputHackAlertDialogCustomView` — пароль архива | `FixLayoutSearchView` |
+| Элементы списка | | `CheckableFrameLayout`, `CheckableForegroundLinearLayout`, `AutoGoneTextView`, `DisabledAlphaImageView` (на базе `AspectRatioImageView`) |
+| Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` — диалог закладки; `ScrollingChildEditText` — текстовый редактор | `FixLayoutSearchView` |
 | Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `DepthPageTransformer` (`ViewPagerTransformers.kt`) — просмотр картинок | `ZoomOutPageTransformer` |
 
 Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание в закладках), `subsampling-scale-image-view` и PhotoView (картинки), `systemuihelper`, `insetter`, `preferencex`. `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
@@ -179,6 +169,6 @@
 
 | Папка | Кол-во | Что |
 |---|---|---|
-| `res/layout/` | 12 | экраны, диалоги и элементы списков на Views; `switch_preference_compat_widget_material3` — виджет переключателя для стиля Preference |
+| `res/layout/` | 9 | экраны, диалоги и элементы списков на Views; `switch_preference_compat_widget_material3` — виджет переключателя для стиля Preference |
 | `res/menu/` | 2 | `text_editor`, `image_viewer` |
 | `res/xml/` | 3 | `ftp_server.xml` (настройки), `shortcuts.xml`, `netework_security_config.xml` |

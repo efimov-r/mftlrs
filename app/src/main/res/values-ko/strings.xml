@@ -139,7 +139,9 @@
 
     <string name="file_action_archive_password_title">비밀번호 필요</string>
     <string name="file_action_archive_password_message_format">“%1$s” 파일은 비밀번호로 보호되어 있습니다.</string>
-    <string name="file_action_archive_password_error_empty">비밀번호를 입력하세요</string>
+    <string name="file_action_archive_password_continue">계속</string>
+    <string name="file_action_archive_password_error_incorrect">비밀번호가 잘못되었습니다</string>
+    <string name="file_action_archive_password_other_format">“%1$s” 파일에는 다른 비밀번호가 필요합니다</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="other">%1$,d개 파일 압축 준비 중 (%2$s)</item>
@@ -292,16 +294,23 @@
     <string name="file_job_merge_copy_message_format">합치기를 선택하면 복사할 파일들 중 교체가 필요한 파일이 있을 때 대화 상자를 띄웁니다.</string>
     <string name="file_job_merge_extract_message_format">합치기를 선택하면 압축 해제할 파일들 중 교체가 필요한 파일이 있을 때 대화 상자를 띄웁니다.</string>
     <string name="file_job_merge_move_message_format">합치기를 선택하면 이동할 파일들 중 교체가 필요한 파일이 있을 때 대화 상자를 띄웁니다.</string>
-    <string name="file_job_merge_target_name">기존 폴더</string>
-    <string name="file_job_merge_source_name">와 합치기</string>
-    <string name="file_job_conflict_show_name">새 파일 이름 선택</string>
+    <string name="file_job_conflict_title_file">파일이 이미 있음</string>
+    <string name="file_job_conflict_title_folder">폴더가 이미 있음</string>
+    <string name="file_job_conflict_copying">복사 중</string>
+    <string name="file_job_conflict_extracting">압축 해제 중</string>
+    <string name="file_job_conflict_moving">이동 중</string>
+    <string name="file_job_conflict_existing">폴더에 있는 파일</string>
+    <string name="file_job_conflict_newer">최신</string>
+    <string name="file_job_conflict_merge_message">내용이 합쳐지며, 이름이 같은 파일은 따로 묻습니다</string>
+    <string name="file_job_conflict_all_files">다른 파일에도 적용</string>
+    <string name="file_job_conflict_all_folders">다른 폴더에도 적용</string>
     <string name="file_job_conflict_name_hint">새 이름</string>
     <string name="file_job_archive_error_title_format">“%1$s” 압축 중 오류</string>
     <string name="file_job_archive_error_message_format">“%1$s” 압축 파일을 생성하는 중에 오류가 발생하였습니다.\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">링크 “%1$s”을(를) 복사할 수 없음</string>
     <string name="file_job_move_symbolic_link_error_title_format">링크 “%1$s”을(를) 이동할 수 없음</string>
     <string name="file_job_extract_symbolic_link_error_title_format">링크 “%1$s”을(를) 추출할 수 없음</string>
-    <string name="file_job_symbolic_link_error_message_format">“%1$s”에서는 링크를 만들 수 없을 수 있습니다. 링크가 가리키는 대상을 얻으려면 링크를 열고 내용을 복사하세요.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">“%1$s”에서는 링크를 만들 수 없을 수 있습니다. 링크가 가리키는 대상을 얻으려면 링크를 열고 내용을 복사하세요.</string>
     <string name="file_job_copy_error_title_format">“%1$s” 복사 중 오류</string>
     <string name="file_job_copy_error_message_format">파일을 “%1$s” (으)로 복사하는 중에 오류가 발생하였습니다.\n%2$s</string>
     <string name="file_job_extract_error_title_format">“%1$s” 압축 해제 중 오류</string>
@@ -328,6 +337,23 @@
     <string name="file_job_remount_format">“%1$s” 을(를) 쓰기 허용으로 다시 마운트</string>
     <string name="file_job_remount_loading_format">쓰기 허용으로 “%1$s” 다시 마운트 중…</string>
     <string name="file_job_remount_success_format">“%1$s” 을(를) 쓰기 허용으로 다시 마운트했습니다</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">복사하지 못했습니다</string>
+    <string name="file_job_error_extract">압축을 풀지 못했습니다</string>
+    <string name="file_job_error_move">이동하지 못했습니다</string>
+    <string name="file_job_error_delete">삭제하지 못했습니다</string>
+    <string name="file_job_error_archive">압축하지 못했습니다</string>
+    <string name="file_job_error_create">만들지 못했습니다</string>
+    <string name="file_job_error_rename">이름을 바꾸지 못했습니다</string>
+    <string name="file_job_error_set_mode">권한이 변경되지 않음</string>
+    <string name="file_job_error_set_owner">소유자가 변경되지 않음</string>
+    <string name="file_job_error_set_group">그룹이 변경되지 않음</string>
+    <string name="file_job_error_set_selinux_context">SELinux가 변경되지 않음</string>
+    <string name="file_job_error_save">저장하지 못했습니다</string>
+    <string name="file_job_error_target_format">대상: %1$s</string>
+    <string name="file_job_error_skip_all">다른 오류도 건너뛰기</string>
+    <string name="file_job_error_stop">작업 중지</string>
+    <string name="file_job_error_remount">쓰기 가능으로 다시 마운트</string>
     <string name="file_job_action_all">이 선택을 모든 파일에 적용</string>
 
     <string name="file_open_apk_message">이 파일은 Android 패키지 파일로, 파일 내부를 열어 보거나 기기에 설치할 수 있습니다.</string>

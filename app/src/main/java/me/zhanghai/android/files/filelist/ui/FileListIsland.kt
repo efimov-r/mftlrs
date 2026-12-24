@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.FileJobProgresses
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
@@ -74,7 +75,7 @@ internal fun FileListIsland(
     onSelectionAction: (FileListSelectionAction) -> Unit,
     onSpaceChange: (Dp) -> Unit, // высота плашки, пока она на экране, иначе 0: над ней FAB и конец списка
 ) {
-    val jobs by FileJobService.progresses.collectAsStateWithLifecycle()
+    val jobs by FileJobProgresses.shown.collectAsStateWithLifecycle()
     val margin = dimensionResource(R.dimen.screen_edge_margin)
     val density = LocalDensity.current
     val isShown = jobs.isNotEmpty() || selection.isVisible
@@ -166,7 +167,7 @@ internal fun FileListIsland(
                                 jobs = jobs.ifEmpty { lastJobs[0] },
                                 isCompact = isSelectionPartShown,
                                 maxRowsHeight = maxJobRowsHeight,
-                                onClose = { FileJobService.closeJob(it) },
+                                onClose = { FileJobService.cancelJob(it) },
                             )
                         }
                         AnimatedVisibility(

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -25,11 +27,13 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 // кнопки столбцом во всю ширину, а при buttonsInRow — в ряд справа (широкое окно: ниже и шире). Заголовок — в шапке
 // окна, прокрутка всей страницы — у окна; у страницы BOUNDED content получает место под кнопками. Вид кнопки задаёт роль, а не вызывающий: так все такие вопросы меняются в
 // одном месте. work — окно ждёт результата нажатия (MftlrsButtonWork): работу показывает главная кнопка (PRIMARY),
-// нажатий она тем временем не принимает; кнопка с whileWorking плавно становится той; остальные — как всегда
+// нажатий она тем временем не принимает; кнопка с whileWorking плавно становится той; остальные — как всегда.
+// isCancelApart — в ряду «Отмена» отдельно, у левого края: она не закрывает вопрос, а прерывает всю операцию
 @Composable
 fun MftlrsChoice(
     buttons: List<MftlrsChoiceButton>,
     buttonsInRow: Boolean = false,
+    isCancelApart: Boolean = false,
     horizontalPadding: Dp = MFTLRS_SIDE_PADDING, // внутри карточки — её отступ
     work: MftlrsButtonWork = MftlrsButtonWork.IDLE,
     content: @Composable ColumnScope.() -> Unit = {},
@@ -38,13 +42,19 @@ fun MftlrsChoice(
     Layout(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
-            if (buttonsInRow) {
+            if (buttonsInRow && isCancelApart) {
+                val (cancelButtons, otherButtons) = buttons.partition { it.role == MftlrsChoiceRole.CANCEL }
+                ButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    cancelButtons.forEach { ChoiceButton(it, work, Modifier) }
+                    Spacer(modifier = Modifier.weight(1f))
+                    // Не влезли рядом с «Отменой» — на следующую строку уходят вместе
+                    ButtonRow {
+                        otherButtons.asReversed().forEach { ChoiceButton(it, work, Modifier) }
+                    }
+                }
+            } else if (buttonsInRow) {
                 // Как у диалогов: главная — справа, отмена — слева от неё
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP),
-                ) {
+                ButtonRow(modifier = Modifier.fillMaxWidth()) {
                     buttons.asReversed().forEach { ChoiceButton(it, work, Modifier) }
                 }
             } else {
@@ -75,6 +85,16 @@ fun MftlrsChoice(
             buttonsPlaceable.place(0, buttonsY)
         }
     }
+}
+
+@Composable
+private fun ButtonRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(MFTLRS_BUTTON_GAP),
+        content = content,
+    )
 }
 
 // Главная кнопка, пока окно ждёт, — нажатая, темнеет глубже, текст сменяется крутилкой, нажатий не принимает; кнопка с

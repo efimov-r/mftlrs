@@ -29,6 +29,7 @@ import me.zhanghai.android.files.ui.compose.rememberSkeletonFade
 import me.zhanghai.android.files.ui.compose.rememberSkeletonPaint
 import me.zhanghai.android.files.ui.compose.rememberSkeletonShimmerPhase
 import me.zhanghai.android.files.ui.compose.skeletonShimmerCenter
+import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
 // Вид (плотность, перелив, проявление) — общий у всех заготовок, ui/compose/MftlrsSkeleton.kt
 
@@ -39,13 +40,14 @@ private val DESCRIPTION_WIDTHS = floatArrayOf(96f, 72f, 112f, 84f, 104f, 76f, 12
 private val GRID_NAME_WIDTHS = floatArrayOf(64f, 48f, 80f, 56f, 72f, 44f, 76f, 52f)
 
 // Геометрия — по снимкам настоящих строк и плиток (FileListItems.kt, Infinix, 2026-12-17). Строка 72 dp: значок —
-// глиф 16 × 21 dp (у папки 21 × 16) с центром в (36, 36) — квадрат 18 dp; имя — буквы на 19–32 dp от верха строки,
+// глиф 16 × 21 dp (у папки 21 × 16) по центру миниатюры 40 dp — квадрат 18 dp; имя — буквы на 19–32 dp от верха строки,
 // полоса — по середине их «массы»; подпись — 43–54 dp
 private val ROW_HEIGHT = 72.dp
-private val ICON_CENTER = 36.dp
+private val ICON_CENTER_X = MFTLRS_SIDE_PADDING + 20.dp
+private val ICON_CENTER_Y = 36.dp
 private val ICON_SIZE = 18.dp
-private val TEXT_START = 72.dp
-private val TEXT_END = 16.dp
+private val TEXT_START = MFTLRS_SIDE_PADDING + 56.dp
+private val TEXT_END = MFTLRS_SIDE_PADDING
 private val NAME_CENTER_Y = 26.dp
 private val NAME_HEIGHT = 10.dp
 private val DESCRIPTION_CENTER_Y = 48.5.dp
@@ -153,14 +155,15 @@ private fun Density.bar(kind: SkeletonKind, left: Float, centerY: Float, width: 
 private fun Density.listShapes(size: Size): List<SkeletonShape> {
     val shapes = mutableListOf<SkeletonShape>()
     val rowHeight = ROW_HEIGHT.toPx()
-    val iconCenter = ICON_CENTER.toPx()
+    val iconCenterX = ICON_CENTER_X.toPx()
+    val iconCenterY = ICON_CENTER_Y.toPx()
     val iconSize = ICON_SIZE.toPx()
     val textStart = TEXT_START.toPx()
     val textWidth = (size.width - textStart - TEXT_END.toPx()).coerceAtLeast(0f)
     var top = 0f
     var index = 0
     while (top < size.height) {
-        shapes += centered(SkeletonKind.ICON, iconCenter, top + iconCenter, iconSize, iconSize, ICON_CORNER)
+        shapes += centered(SkeletonKind.ICON, iconCenterX, top + iconCenterY, iconSize, iconSize, ICON_CORNER)
         val nameWidth = NAME_WIDTHS[index % NAME_WIDTHS.size].dp.toPx().coerceAtMost(textWidth)
         shapes += bar(SkeletonKind.NAME, textStart, top + NAME_CENTER_Y.toPx(), nameWidth, NAME_HEIGHT.toPx())
         val descriptionWidth =

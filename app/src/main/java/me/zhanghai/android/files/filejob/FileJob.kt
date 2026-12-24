@@ -9,6 +9,7 @@ package me.zhanghai.android.files.filejob
 import android.app.Notification
 import android.os.SystemClock
 import android.widget.Toast
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileErrorReason
 import me.zhanghai.android.files.file.getText
 import me.zhanghai.android.files.file.toFileError
@@ -39,6 +40,22 @@ abstract class FileJob {
     // Что не удалось, для итоговой ошибки: «Не удалось скопировать “a.txt” в “Download”»
     protected abstract val failureTitle: String
 
+    // Заголовок на островке главного экрана, пока файлы ещё считаются: «Копирование в “Download”». null — операции на
+    // островке нет (создание, переименование, сохранение): её итоговая ошибка — тостом
+    // TODO(mftlrs): открытие из архива — на островок (todo, пункт 17, шаг 9.2, этап 3)
+    protected open val islandTitle: String?
+        get() = null
+
+    // Отменена из уведомления или с островка: больше не спрашивает, её ошибка — следствие отмены
+    @Volatile
+    internal var isCanceled = false
+
+    // Сколько пропущено по ответам в окнах ошибки и конфликта
+    internal var skippedCount = 0
+
+    @Volatile
+    private var progressFigures = emptyList<String>()
+
     // Начало и конец с длительностью — только debug; ошибка операции целиком — и в release. Итоговая ошибка — понятной
     // причиной (FileError); причины нет в словаре — «без понятной причины»: такие строки журнала пополняют словарь
     fun runOn(service: FileJobService) {
@@ -46,23 +63,27 @@ abstract class FileJob {
         val name = javaClass.simpleName
         val startMillis = SystemClock.uptimeMillis()
         log.d { "Операция $name: начата" }
+        val islandTitle = islandTitle
+        if (islandTitle != null) FileJobProgresses.start(id, islandTitle)
         try {
             run()
-            log.d { "Операция $name: закончена за ${SystemClock.uptimeMillis() - startMillis} мс" }
-            // TODO: Toast
+            log.d {
+                "Операция $name: закончена за ${SystemClock.uptimeMillis() - startMillis} мс, пропущено $skippedCount"
+            }
+            FileJobProgresses.finish(id) {
+                it.copy(fraction = 1f, text = null, result = FileJobResult.Done(skippedCount))
+            }
         } catch (e: InterruptedIOException) {
             // TODO
             log.d(e) { "Операция $name прервана через ${SystemClock.uptimeMillis() - startMillis} мс" }
         } catch (e: Exception) {
-            val error = e.toFileError()
-            if (error.reason == FileErrorReason.OTHER) {
-                log.w(e) { "Операция $name: ошибка без понятной причины" }
+            if (isCanceled) {
+                log.d(e) { "Операция $name: ошибка после отмены" }
             } else {
-                log.w(e) { "Операция $name: ошибка, причина ${error.reason}" }
+                onFailure(e, name, isOnIsland = islandTitle != null)
             }
-            // TODO(mftlrs): островок операций вместо тоста (todo, пункт 17, шаг 9.2)
-            service.showToast("$failureTitle\n${error.getText(service)}", Toast.LENGTH_LONG)
         } finally {
+            FileJobProgresses.removeRunning(id)
             synchronized(notificationLock) {
                 isFinished = true
                 progressTicker?.cancel(false)
@@ -71,8 +92,57 @@ abstract class FileJob {
         }
     }
 
+    private fun onFailure(exception: Exception, name: String, isOnIsland: Boolean) {
+        val error = exception.toFileError()
+        if (error.reason == FileErrorReason.OTHER) {
+            log.w(exception) { "Операция $name: ошибка без понятной причины" }
+        } else {
+            log.w(exception) { "Операция $name: ошибка, причина ${error.reason}" }
+        }
+        val title = failureTitle
+        val text = error.getText(service)
+        if (isOnIsland) {
+            FileJobProgresses.finish(id) {
+                // Полоса стоит, где упала; на подготовке доли ещё нет — пустая
+                it.copy(title = title, fraction = it.fraction ?: 0f, text = text, result = FileJobResult.Failed)
+            }
+        } else {
+            service.showToast("$title\n$text", Toast.LENGTH_LONG)
+        }
+    }
+
     @Throws(IOException::class)
     protected abstract fun run()
+
+    // Строка на островке — вместе с уведомлением. title null — прежний; pace — скорость и остаток: на время вопроса
+    // вместо них «Ждёт ответа»
+    internal fun showProgress(
+        title: String?,
+        fraction: Float?,
+        figures: List<String>,
+        pace: List<String> = emptyList()
+    ) {
+        progressFigures = figures
+        FileJobProgresses.update(id) {
+            it.copy(title = title ?: it.title, fraction = fraction, text = TransferText.join(figures + pace))
+        }
+    }
+
+    // Окно с вопросом посреди операции
+    @Throws(InterruptedIOException::class)
+    internal fun <T> awaitAnswer(ask: () -> T): T {
+        if (isCanceled) {
+            throw InterruptedIOException()
+        }
+        val figures = progressFigures
+        val waitingText = TransferText.join(figures + service.getString(R.string.file_job_transfer_waiting))
+        FileJobProgresses.update(id) { it.copy(text = waitingText) }
+        try {
+            return ask()
+        } finally {
+            FileJobProgresses.update(id) { it.copy(text = TransferText.join(figures)) }
+        }
+    }
 
     internal fun showNotification(notification: Notification) {
         synchronized(notificationLock) {

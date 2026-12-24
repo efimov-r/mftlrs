@@ -14,12 +14,8 @@ import androidx.annotation.MainThread
 import java8.nio.file.Path
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -81,7 +77,10 @@ class FileJobService : Service() {
 
     private fun cancelJob(id: Int) {
         synchronized(runningJobs) {
-            runningJobs.removeFirst { it.key.id == id }?.value?.cancel(true)
+            runningJobs.removeFirst { it.key.id == id }?.let { (job, future) ->
+                job.isCanceled = true
+                future.cancel(true)
+            }
             updateWakeWifiLockLocked()
         }
     }
@@ -115,15 +114,6 @@ class FileJobService : Service() {
         private val _jobFinishes =
             MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
         val jobFinishes: SharedFlow<Unit> = _jobFinishes.asSharedFlow()
-
-        // Строки островка операций главного экрана — общие для всех окон (todo, пункт 17, шаг 9.2)
-        private val _progresses = MutableStateFlow<List<FileJobProgress>>(emptyList())
-        val progresses: StateFlow<List<FileJobProgress>> = _progresses.asStateFlow()
-
-        // TODO(mftlrs): этап 1 шага 9.2 — островок на поддельных строках (FileJobIslandDemo); на этапе 2 — убрать
-        internal fun setDemoProgresses(progresses: List<FileJobProgress>) {
-            _progresses.value = progresses
-        }
 
         val runningJobCount: Int
             @MainThread
@@ -223,18 +213,12 @@ class FileJobService : Service() {
             startJob(WriteFileJob(file, content, listener), context)
         }
 
+        // «Отмена» в уведомлении и ✕ на островке: идущую — отменить, у кончившейся — убрать строку с островка
         @MainThread
         fun cancelJob(id: Int) {
             pendingJobs.removeFirst { it.id == id }
             instance?.cancelJob(id)
-        }
-
-        // ✕ на островке: идущую — отменить, кончившуюся — убрать
-        @MainThread
-        fun closeJob(id: Int) {
-            cancelJob(id)
-            _progresses.update { progresses -> progresses.filterNot { it.id == id } }
-            FileJobIslandDemo.onClose(id)
+            FileJobProgresses.remove(id)
         }
     }
 }

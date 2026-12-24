@@ -146,7 +146,10 @@
 
     <string name="file_action_archive_password_title">Password required</string>
     <string name="file_action_archive_password_message_format">“%1$s” is password-protected.</string>
-    <string name="file_action_archive_password_error_empty">Password cannot be empty</string>
+    <string name="file_action_archive_password_continue">Continue</string>
+    <string name="file_action_archive_password_error_incorrect">Incorrect password</string>
+    <!-- Other files in the archive opened with the password entered before, this one did not -->
+    <string name="file_action_archive_password_other_format">“%1$s” needs a different password</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">Preparing to compress %1$,d file (%2$s)</item>
@@ -322,16 +325,23 @@
     <string name="file_job_merge_copy_message_format">Merging will ask for confirmation before replacing any files in the folder that conflict with the files being copied.</string>
     <string name="file_job_merge_extract_message_format">Merging will ask for confirmation before replacing any files in the folder that conflict with the files being extracted.</string>
     <string name="file_job_merge_move_message_format">Merging will ask for confirmation before replacing any files in the folder that conflict with the files being moved.</string>
-    <string name="file_job_merge_target_name">Original folder</string>
-    <string name="file_job_merge_source_name">Merge with</string>
-    <string name="file_job_conflict_show_name">Select a new name for the destination</string>
+    <string name="file_job_conflict_title_file">File already exists</string>
+    <string name="file_job_conflict_title_folder">Folder already exists</string>
+    <string name="file_job_conflict_copying">Copying</string>
+    <string name="file_job_conflict_extracting">Extracting</string>
+    <string name="file_job_conflict_moving">Moving</string>
+    <string name="file_job_conflict_existing">Already in the folder</string>
+    <string name="file_job_conflict_newer">newer</string>
+    <string name="file_job_conflict_merge_message">The contents will be merged; you\'ll be asked about matching files separately</string>
+    <string name="file_job_conflict_all_files">Do the same for other files</string>
+    <string name="file_job_conflict_all_folders">Do the same for other folders</string>
     <string name="file_job_conflict_name_hint">New name</string>
     <string name="file_job_archive_error_title_format">Error while compressing “%1$s”</string>
     <string name="file_job_archive_error_message_format">There was an error compressing the file into “%1$s”.\n%2$s</string>
     <string name="file_job_copy_symbolic_link_error_title_format">Couldn\'t copy link “%1$s”</string>
     <string name="file_job_move_symbolic_link_error_title_format">Couldn\'t move link “%1$s”</string>
     <string name="file_job_extract_symbolic_link_error_title_format">Couldn\'t extract link “%1$s”</string>
-    <string name="file_job_symbolic_link_error_message_format">Links may not be supported in “%1$s”. To get what the link points to, open the link and copy its contents.\n%2$s</string>
+    <string name="file_job_symbolic_link_error_message_format">Links may not be supported in “%1$s”. To get what the link points to, open the link and copy its contents.</string>
     <string name="file_job_copy_error_title_format">Error while copying “%1$s”</string>
     <string name="file_job_copy_error_message_format">There was an error copying the file into “%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Error while extracting “%1$s”</string>
@@ -358,6 +368,23 @@
     <string name="file_job_remount_format">Remount “%1$s” as read-write</string>
     <string name="file_job_remount_loading_format">Remounting “%1$s” as read-write…</string>
     <string name="file_job_remount_success_format">“%1$s” has been remounted as read-write</string>
+    <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
+    <string name="file_job_error_copy">Couldn\'t copy</string>
+    <string name="file_job_error_extract">Couldn\'t extract</string>
+    <string name="file_job_error_move">Couldn\'t move</string>
+    <string name="file_job_error_delete">Couldn\'t delete</string>
+    <string name="file_job_error_archive">Couldn\'t create the archive</string>
+    <string name="file_job_error_create">Couldn\'t create</string>
+    <string name="file_job_error_rename">Couldn\'t rename</string>
+    <string name="file_job_error_set_mode">Permissions not changed</string>
+    <string name="file_job_error_set_owner">Owner not changed</string>
+    <string name="file_job_error_set_group">Group not changed</string>
+    <string name="file_job_error_set_selinux_context">SELinux context not changed</string>
+    <string name="file_job_error_save">Couldn\'t save</string>
+    <string name="file_job_error_target_format">to %1$s</string>
+    <string name="file_job_error_skip_all">Skip other errors too</string>
+    <string name="file_job_error_stop">Stop the operation</string>
+    <string name="file_job_error_remount">Remount for writing</string>
     <string name="file_job_action_all">Apply this action to all files</string>
 
     <string name="file_open_apk_message">This file is an Android package. Do you want to install it, or view its contents?</string>
