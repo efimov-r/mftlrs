@@ -22,6 +22,26 @@ class FileJobProgressTest {
     }
 
     @Test
+    fun opening_shownSooner() {
+        val opening = state(1, start = 1_000, showDelay = OPEN_SHOW_DELAY_MILLIS)
+        val states = listOf(opening, state(2, start = 1_000))
+
+        assertShown(states, now = 1_199, ids = emptyList(), change = 1_200)
+        assertShown(states, now = 1_200, ids = listOf(1), change = 1_500)
+        assertShown(states, now = 1_500, ids = listOf(1, 2), change = null)
+    }
+
+    @Test
+    fun fastOpening_neverShown() {
+        val state = state(
+            1, start = 1_000, end = 1_199, result = FileJobResult.Done(0), showDelay = OPEN_SHOW_DELAY_MILLIS
+        )
+
+        assertShown(listOf(state), now = 1_250, ids = emptyList(), change = null)
+        assertTrue(state.isOver(1_199))
+    }
+
+    @Test
     fun fastDone_neverShown() {
         val state = state(1, start = 1_000, end = 1_499, result = FileJobResult.Done(0))
 
@@ -104,10 +124,17 @@ class FileJobProgressTest {
         assertEquals(change, shown.changeMillis)
     }
 
-    private fun state(id: Int, start: Long, end: Long? = null, result: FileJobResult? = null) =
+    private fun state(
+        id: Int,
+        start: Long,
+        end: Long? = null,
+        result: FileJobResult? = null,
+        showDelay: Long = JOB_SHOW_DELAY_MILLIS,
+    ) =
         FileJobState(
             progress = FileJobProgress(id = id, title = "", fraction = null, text = null, result = result),
             startMillis = start,
             endMillis = end,
+            showDelayMillis = showDelay,
         )
 }

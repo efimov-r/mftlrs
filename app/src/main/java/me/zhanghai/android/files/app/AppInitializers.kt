@@ -14,6 +14,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.coil.initializeCoil
+import me.zhanghai.android.files.filejob.FileJobOpener
 import me.zhanghai.android.files.filejob.FileJobQuestionPresenter
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
@@ -47,7 +48,7 @@ val appInitializers = listOf(
     ::initializeLiveDataObjects,
     ::initializeNightMode,
     ::createNotificationChannels,
-    ::initializeFileJobQuestions
+    ::initializeFileJobs
 )
 
 private fun initializeJournal() {
@@ -106,6 +107,7 @@ private fun createNotificationChannels() {
     )
 }
 
-private fun initializeFileJobQuestions() {
+private fun initializeFileJobs() {
     FileJobQuestionPresenter.initialize(application)
+    FileJobOpener.initialize(application)
 }

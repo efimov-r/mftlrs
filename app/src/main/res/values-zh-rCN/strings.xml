@@ -195,6 +195,9 @@
     <string name="file_job_island_prepare_set_selinux_context_format">正在更改“%1$s”的 SELinux 上下文</string>
     <string name="file_job_island_prepare_restore_selinux_context_format">正在恢复“%1$s”的 SELinux 上下文</string>
     <string name="file_job_island_preparing_format">正在准备：%1$s</string>
+    <!-- mftlrs: opening a file from an archive -->
+    <string name="file_job_open_title_format">正在打开“%1$s”</string>
+    <string name="file_job_open_reading_archive">正在读取压缩文件</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">无法将“%1$s”复制到“%2$s”</string>
     <string name="file_job_failed_copy_multiple_format">无法将文件复制到“%1$s”</string>

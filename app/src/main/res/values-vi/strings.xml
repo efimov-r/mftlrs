@@ -195,6 +195,9 @@
     <string name="file_job_island_prepare_set_selinux_context_format">Đang đổi ngữ cảnh SELinux của \"%1$s\"</string>
     <string name="file_job_island_prepare_restore_selinux_context_format">Đang khôi phục ngữ cảnh SELinux của \"%1$s\"</string>
     <string name="file_job_island_preparing_format">Đang chuẩn bị: %1$s</string>
+    <!-- mftlrs: opening a file from an archive -->
+    <string name="file_job_open_title_format">Đang mở \"%1$s\"</string>
+    <string name="file_job_open_reading_archive">Đang đọc tệp nén</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Không thể sao chép \"%1$s\" vào \"%2$s\"</string>
     <string name="file_job_failed_copy_multiple_format">Không thể sao chép các tệp vào \"%1$s\"</string>

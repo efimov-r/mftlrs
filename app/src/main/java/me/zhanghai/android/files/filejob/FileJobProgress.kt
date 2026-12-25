@@ -23,7 +23,8 @@ sealed interface FileJobResult {
     data object Failed : FileJobResult
 }
 
-private const val SHOW_DELAY_MILLIS = 500L // операция быстрее — строки нет вовсе
+internal const val JOB_SHOW_DELAY_MILLIS = 500L // операция быстрее — строки нет вовсе
+internal const val OPEN_SHOW_DELAY_MILLIS = 200L // открытие из архива: его ждут
 private const val DONE_MILLIS = 1000L // «Готово», потом строка уходит сама
 
 // Строка операции и её время (uptime). Отменённой операции здесь нет: она уходит сразу
@@ -31,6 +32,7 @@ internal data class FileJobState(
     val progress: FileJobProgress,
     val startMillis: Long,
     val endMillis: Long? = null, // null — идёт
+    val showDelayMillis: Long = JOB_SHOW_DELAY_MILLIS,
 ) {
     // Ошибка и пропуски ждут ✕, и у быстрой операции тоже
     private val isKept: Boolean
@@ -42,7 +44,7 @@ internal data class FileJobState(
 
     val showMillis: Long
         get() {
-            val delayedMillis = startMillis + SHOW_DELAY_MILLIS
+            val delayedMillis = startMillis + showDelayMillis
             return if (endMillis != null && isKept) minOf(delayedMillis, endMillis) else delayedMillis
         }
 

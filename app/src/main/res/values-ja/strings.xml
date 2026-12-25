@@ -195,6 +195,9 @@
     <string name="file_job_island_prepare_set_selinux_context_format">「%1$s」のSELinuxコンテキストを変更中</string>
     <string name="file_job_island_prepare_restore_selinux_context_format">「%1$s」のSELinuxコンテキストを復元中</string>
     <string name="file_job_island_preparing_format">準備中: %1$s</string>
+    <!-- mftlrs: opening a file from an archive -->
+    <string name="file_job_open_title_format">「%1$s」を開いています</string>
+    <string name="file_job_open_reading_archive">アーカイブを読み込み中</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">「%1$s」を「%2$s」にコピーできませんでした</string>
     <string name="file_job_failed_copy_multiple_format">ファイルを「%1$s」にコピーできませんでした</string>

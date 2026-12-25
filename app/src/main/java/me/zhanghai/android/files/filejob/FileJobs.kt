@@ -32,7 +32,6 @@ import java8.nio.file.StandardCopyOption
 import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import me.zhanghai.android.files.file.MimeType
@@ -408,9 +407,29 @@ private fun FileJob.postTransferSizeNotification(
     if (!transferInfo.shouldPostNotification()) {
         return
     }
-    val title: String
     val fileCount = transferInfo.fileCount
     val target = transferInfo.target!!
+    if (fileCount == 1) {
+        val title = getString(titleOneRes, getFileName(currentSource), getFileName(target))
+        postTransferSizeNotification(transferInfo, title, null)
+    } else {
+        val title = getQuantityString(titleMultipleRes, fileCount, fileCount, getFileName(target))
+        val currentFileIndex = (transferInfo.transferredFileCount + 1)
+            .coerceAtMost(fileCount)
+        val fileCountText = getString(
+            R.string.file_job_transfer_size_notification_text_multiple_format, currentFileIndex,
+            fileCount
+        )
+        postTransferSizeNotification(transferInfo, title, fileCountText)
+    }
+}
+
+private fun FileJob.postTransferSizeNotification(
+    transferInfo: TransferInfo,
+    title: String,
+    fileCountText: String?
+) {
+    val fileCount = transferInfo.fileCount
     val size = transferInfo.size
     val transferredSize = transferInfo.transferredSize
     val sizeString = size.asFileSize().formatHumanReadableShort(service)
@@ -419,19 +438,7 @@ private fun FileJob.postTransferSizeNotification(
         R.string.file_job_transfer_size_notification_text_one_format,
         TransferText.dropSharedUnit(transferredSizeString, sizeString), sizeString
     )
-    val progressParts = mutableListOf<String>()
-    if (fileCount == 1) {
-        title = getString(titleOneRes, getFileName(currentSource), getFileName(target))
-    } else {
-        title = getQuantityString(titleMultipleRes, fileCount, fileCount, getFileName(target))
-        val currentFileIndex = (transferInfo.transferredFileCount + 1)
-            .coerceAtMost(fileCount)
-        progressParts += getString(
-            R.string.file_job_transfer_size_notification_text_multiple_format, currentFileIndex,
-            fileCount
-        )
-    }
-    progressParts += sizeText
+    val progressParts = listOfNotNull(fileCountText, sizeText)
     val speedTexts = if (transferInfo.isWaitingForAnswer) {
         TransferSpeedTexts(null, null, getString(R.string.file_job_transfer_waiting))
     } else {
@@ -1805,13 +1812,22 @@ private fun FileJob.postCopyMoveNotification(
     )
 }
 
-class InstallApkJob(private val file: Path) : FileJob() {
+// A file in an archive is opened by another app as its copy in the cache.
+abstract class OpenArchivedFileJob(protected val file: Path) : FileJob() {
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_open_format, getSourceName(file))
 
+    override val islandTitle: String
+        get() = getString(R.string.file_job_open_title_format, getSourceName(file))
+
+    override val islandDelayMillis: Long
+        get() = OPEN_SHOW_DELAY_MILLIS
+}
+
+class InstallApkJob(file: Path) : OpenArchivedFileJob(file) {
     override fun run() {
         open(
-            file, R.string.file_install_apk_from_background_title_format,
+            file, islandTitle, R.string.file_install_apk_from_background_title_format,
             R.string.file_install_apk_from_background_text
         ) { file ->
             file.fileProviderUri.createInstallPackageIntent()
@@ -1820,16 +1836,13 @@ class InstallApkJob(private val file: Path) : FileJob() {
 }
 
 class OpenFileJob(
-    private val file: Path,
+    file: Path,
     private val mimeType: MimeType,
     private val withChooser: Boolean
-) : FileJob() {
-    override val failureTitle: String
-        get() = getString(R.string.file_job_failed_open_format, getSourceName(file))
-
+) : OpenArchivedFileJob(file) {
     override fun run() {
         open(
-            file, R.string.file_open_from_background_title_format,
+            file, islandTitle, R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
             file.fileProviderUri.createViewIntent(mimeType)
@@ -1858,29 +1871,93 @@ private val FileJob.cacheDirectory: File
 @Throws(IOException::class)
 private fun FileJob.open(
     file: Path,
-    @StringRes notificationTitleFormatRes: Int,
-    @StringRes notificationTextRes: Int,
+    title: String,
+    @StringRes readyTitleFormatRes: Int,
+    @StringRes readyTextRes: Int,
     intentCreator: (Path) -> Intent
 ) {
-    val isExtract = file.isArchivePath
-    val scanInfo = scan(
-        file, if (isExtract) {
-            R.plurals.file_job_extract_scan_notification_title_format
-        } else {
-            R.plurals.file_job_copy_scan_notification_title_format
-        }
-    )
+    // Follows links, as opening does everywhere else.
+    val scanInfo = ScanInfo().apply {
+        incrementFileCount()
+        addToSize(file.readAttributes(BasicFileAttributes::class.java).size())
+    }
     val cacheDirectory = Paths.get(cacheDirectory.path, "open_cache")
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
-    val transferInfo = TransferInfo(this, scanInfo, cacheDirectory)
-    val actionAllInfo = ActionAllInfo(replace = true)
-    copy(file, targetFile, isExtract, transferInfo, actionAllInfo) ?: return
-    BackgroundActivityStarter.startActivity(
-        intentCreator(targetFile), getString(notificationTitleFormatRes, targetFileName),
-        getString(notificationTextRes), service
+    extractToOpen(file, targetFile, title, TransferInfo(this, scanInfo, cacheDirectory))
+    throwIfInterrupted()
+    FileJobOpener.open(
+        FileJobOpening(
+            id, windowTaskId, intentCreator(targetFile),
+            getString(readyTitleFormatRes, targetFileName), getString(readyTextRes)
+        )
     )
+}
+
+// Unlike copying, an error isn't a question but the end of the job: there is only one file, and opening it again is the
+// retry. A password still has to be asked for.
+@Throws(IOException::class)
+private fun FileJob.extractToOpen(
+    source: Path,
+    target: Path,
+    title: String,
+    transferInfo: TransferInfo
+) {
+    while (true) {
+        try {
+            transferInfo.onTransferStart()
+            postOpenNotification(transferInfo, title)
+            try {
+                source.copyTo(
+                    target, StandardCopyOption.REPLACE_EXISTING,
+                    ProgressCopyOption(PROGRESS_INTERVAL_MILLIS) {
+                        transferInfo.addToTransferredSize(it)
+                        postOpenNotification(transferInfo, title)
+                    }
+                )
+            } finally {
+                transferInfo.onTransferEnd()
+            }
+            return
+        } catch (e: ArchivePasswordRequiredException) {
+            log.i { "Нужен пароль архива ${source.archiveFile.toLogString()}" }
+            transferInfo.rollBackTransferredSize(0)
+            val action = transferInfo.awaitingAnswer({ postOpenNotification(transferInfo, title) }) {
+                showPasswordDialog(
+                    FileJobPasswordQuestion(
+                        source, needsOtherPassword = e.isIncorrect, canSkip = false
+                    )
+                )
+            }
+            if (action != FileJobPasswordAction.CONTINUE) {
+                throw InterruptedIOException()
+            }
+        }
+    }
+}
+
+private fun FileJob.postOpenNotification(transferInfo: TransferInfo, title: String) {
+    setProgressTick {
+        if (transferInfo.speed.isTransferring) {
+            postOpenNotification(transferInfo, title)
+        }
+    }
+    if (!transferInfo.shouldPostNotification()) {
+        return
+    }
+    if (transferInfo.transferredSize > 0 || transferInfo.isWaitingForAnswer) {
+        postTransferSizeNotification(transferInfo, title, null)
+        return
+    }
+    // In tar.gz, and in 7z too, everything before the file is unpacked first, which may take long: neither a share done
+    // nor "no data" would be true yet.
+    val figures = listOf(
+        getString(R.string.file_job_open_reading_archive),
+        transferInfo.size.asFileSize().formatHumanReadableShort(service)
+    )
+    postNotification(title, TransferText.join(figures), null, null, 0, 0, true, true)
+    showProgress(title, null, figures)
 }
 
 class RenameFileJob(private val path: Path, private val newName: String) : FileJob() {

@@ -52,6 +52,7 @@ private const val PASSWORD_FOCUS_KEY = "password"
 internal data class FileJobPasswordQuestion(
     val file: @WriteWith<ParcelableParceler> Path, // файл в архиве, на котором остановилась операция
     val needsOtherPassword: Boolean, // у архива уже есть подошедшие пароли, но к этому файлу — ни один
+    val canSkip: Boolean = true, // false — файл один (открытие из архива): только продолжить или отменить
 ) : Parcelable
 
 // Архив под паролем: карточка архива, поле и «Продолжить», «Пропустить» (сразу все файлы архива, к которым нет пароля;
@@ -62,7 +63,7 @@ internal data class FileJobPasswordPage(
     val question: FileJobPasswordQuestion,
 ) : FileJobQuestionPage<FileJobPasswordAction> {
     override val dismissAnswer: FileJobPasswordAction
-        get() = FileJobPasswordAction.SKIP
+        get() = if (question.canSkip) FileJobPasswordAction.SKIP else FileJobPasswordAction.STOP
 
     @Composable
     override fun title(): String = stringResource(R.string.file_action_archive_password_title)
@@ -100,6 +101,7 @@ internal data class FileJobPasswordPage(
             isPasswordVisible = isPasswordVisible,
             isWrong = text.isNotEmpty() && text == wrongPassword,
             work = work,
+            canSkip = question.canSkip,
             buttonsInRow = isWide,
             fieldModifier = Modifier.mftlrsPageFocus(focus, PASSWORD_FOCUS_KEY),
             onPasswordVisibleChange = { isPasswordVisible = it },
@@ -119,6 +121,7 @@ private fun FileJobPasswordPageContent(
     isPasswordVisible: Boolean,
     isWrong: Boolean,
     work: MftlrsButtonWork,
+    canSkip: Boolean,
     buttonsInRow: Boolean,
     fieldModifier: Modifier = Modifier,
     onPasswordVisibleChange: (Boolean) -> Unit,
@@ -126,20 +129,19 @@ private fun FileJobPasswordPageContent(
     onAnswer: (FileJobPasswordAction) -> Unit,
 ) {
     val confirm = onContinue.takeIf { password.text.isNotEmpty() }
-    val buttons = listOf(
-        MftlrsChoiceButton(
-            stringResource(R.string.file_action_archive_password_continue), MftlrsChoiceRole.PRIMARY, confirm
-        ),
-        MftlrsChoiceButton(
-            stringResource(R.string.skip), MftlrsChoiceRole.SECONDARY, { onAnswer(FileJobPasswordAction.SKIP) }
-        ),
-        MftlrsChoiceButton(
-            stringResource(R.string.file_job_error_stop), MftlrsChoiceRole.CANCEL,
-            { onAnswer(FileJobPasswordAction.STOP) }
-        ),
-    )
+    val next = stringResource(R.string.file_action_archive_password_continue)
+    val skip = stringResource(R.string.skip)
+    val stop = stringResource(if (canSkip) R.string.file_job_error_stop else android.R.string.cancel)
+    val buttons = buildList {
+        add(MftlrsChoiceButton(next, MftlrsChoiceRole.PRIMARY, confirm))
+        if (canSkip) {
+            add(MftlrsChoiceButton(skip, MftlrsChoiceRole.SECONDARY, { onAnswer(FileJobPasswordAction.SKIP) }))
+        }
+        add(MftlrsChoiceButton(stop, MftlrsChoiceRole.CANCEL, { onAnswer(FileJobPasswordAction.STOP) }))
+    }
 
-    MftlrsChoice(buttons = buttons, buttonsInRow = buttonsInRow, isCancelApart = true, work = work) {
+    // «Отмена» без «Пропустить» — на обычном месте, рядом с «Продолжить»
+    MftlrsChoice(buttons = buttons, buttonsInRow = buttonsInRow, isCancelApart = canSkip, work = work) {
         FileJobFileCard(name = archiveName, mimeType = mimeType, detail = archiveDirectory)
         MftlrsPasswordField(
             state = password,
@@ -185,12 +187,20 @@ private fun FileJobPasswordPageOtherPreview() {
     FileJobPasswordPreview(isWide = false, otherPasswordFileName = "report.pdf")
 }
 
+// Открытие файла из архива
+@PreviewLightDark
+@Composable
+private fun FileJobPasswordPageOpenPreview() {
+    FileJobPasswordPreview(isWide = false, canSkip = false)
+}
+
 @Composable
 private fun FileJobPasswordPreview(
     isWide: Boolean,
     password: String = "",
     isWrong: Boolean = false,
     otherPasswordFileName: String? = null,
+    canSkip: Boolean = true,
 ) {
     PagePreview(
         title = stringResource(R.string.file_action_archive_password_title),
@@ -207,6 +217,7 @@ private fun FileJobPasswordPreview(
             isPasswordVisible = false,
             isWrong = isWrong,
             work = MftlrsButtonWork.IDLE,
+            canSkip = canSkip,
             buttonsInRow = isWide,
             onPasswordVisibleChange = {},
             onContinue = {},

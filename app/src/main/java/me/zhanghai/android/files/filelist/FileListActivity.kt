@@ -229,8 +229,8 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
     }
 
     // Файл открывается другим приложением, окном выбора, установщиком или своим просмотрщиком: пока наше окно впереди —
-    // затемнение с крутилкой (FileListOpenWait)
-    private fun openInOtherWindow(intent: Intent) {
+    // затемнение с крутилкой (FileListOpenWait). Файл из архива, когда распакован, — отсюда же (FileJobOpener)
+    internal fun openInOtherWindow(intent: Intent) {
         openWait.start(SystemClock.uptimeMillis())
         if (!startActivitySafe(intent)) openWait.onLaunchFailed()
     }

@@ -40,13 +40,12 @@ internal object FileJobProgresses {
             initialValue = emptyList(),
         )
 
-    fun start(id: Int, title: String) {
+    fun start(id: Int, title: String, showDelayMillis: Long) {
         val nowMillis = SystemClock.uptimeMillis()
         val progress = FileJobProgress(id = id, title = title, fraction = null, text = null)
+        val state = FileJobState(progress, startMillis = nowMillis, showDelayMillis = showDelayMillis)
 
-        states.update { states ->
-            states.filterNot { it.isOver(nowMillis) } + FileJobState(progress, startMillis = nowMillis)
-        }
+        states.update { states -> states.filterNot { it.isOver(nowMillis) } + state }
     }
 
     fun update(id: Int, transform: (FileJobProgress) -> FileJobProgress) =

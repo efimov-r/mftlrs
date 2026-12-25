@@ -215,6 +215,9 @@
     <string name="file_job_island_prepare_set_selinux_context_format">A alterar o contexto SELinux de “%1$s”</string>
     <string name="file_job_island_prepare_restore_selinux_context_format">A restaurar o contexto SELinux de “%1$s”</string>
     <string name="file_job_island_preparing_format">A preparar: %1$s</string>
+    <!-- mftlrs: opening a file from an archive -->
+    <string name="file_job_open_title_format">A abrir “%1$s”</string>
+    <string name="file_job_open_reading_archive">A ler o arquivo comprimido</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Não foi possível copiar “%1$s” para “%2$s”</string>
     <string name="file_job_failed_copy_multiple_format">Não foi possível copiar os ficheiros para “%1$s”</string>

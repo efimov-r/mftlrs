@@ -44,9 +44,11 @@ abstract class FileJob {
 
     // Заголовок на островке главного экрана, пока файлы ещё считаются: «Копирование в “Download”». null — операции на
     // островке нет (создание, переименование, запись из редактора): её итоговая ошибка — тостом
-    // TODO(mftlrs): открытие из архива — на островок (todo, пункт 17, шаг 9.2, этап 3)
     protected open val islandTitle: String?
         get() = null
+
+    protected open val islandDelayMillis: Long
+        get() = JOB_SHOW_DELAY_MILLIS
 
     // Отменена из уведомления или с островка: больше не спрашивает, её ошибка — следствие отмены
     @Volatile
@@ -66,7 +68,7 @@ abstract class FileJob {
         val startMillis = SystemClock.uptimeMillis()
         log.d { "Операция $name: начата" }
         val islandTitle = islandTitle
-        if (islandTitle != null) FileJobProgresses.start(id, islandTitle)
+        if (islandTitle != null) FileJobProgresses.start(id, islandTitle, islandDelayMillis)
         try {
             run()
             log.d {

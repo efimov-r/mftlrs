@@ -213,6 +213,9 @@
     <string name="file_job_island_prepare_set_selinux_context_format">Schimbarea contextului SELinux pentru \"%1$s\"</string>
     <string name="file_job_island_prepare_restore_selinux_context_format">Restabilirea contextului SELinux pentru \"%1$s\"</string>
     <string name="file_job_island_preparing_format">Pregătire: %1$s</string>
+    <!-- mftlrs: opening a file from an archive -->
+    <string name="file_job_open_title_format">Se deschide \"%1$s\"</string>
+    <string name="file_job_open_reading_archive">Se citește arhiva</string>
     <!-- mftlrs: a file operation stopped with an error — what failed; under it, why (file_error_*) -->
     <string name="file_job_failed_copy_one_format">Nu s-a putut copia \"%1$s\" în \"%2$s\"</string>
     <string name="file_job_failed_copy_multiple_format">Nu s-au putut copia fișierele în \"%1$s\"</string>
