@@ -46,7 +46,6 @@ import me.zhanghai.android.files.fileaction.OpenFileAsDialogFragment
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.ArchivePasswordRequiredException
-import me.zhanghai.android.files.provider.archive.archiveCheckPassword
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
@@ -258,7 +257,8 @@ private fun FileJob.walkFileTreeForSettingAttributes(
 
 @Throws(InterruptedIOException::class)
 private fun FileJob.throwIfInterrupted() {
-    if (Thread.interrupted()) {
+    // A file system or a library may have swallowed the interruption.
+    if (Thread.interrupted() || isCanceled) {
         throw InterruptedIOException()
     }
 }
@@ -644,6 +644,13 @@ private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val tar
         } catch (e: IOException) {
             log.d(e) { "Не прочитан размер ${path.toLogString()}" }
         }
+    }
+
+    // Renamed at once, a directory with everything in it. No bytes were transferred, so the speed stays as it was.
+    fun addRenamedFile(path: Path, attributes: BasicFileAttributes) {
+        val directoryTotal = directoryTotals?.get(path)
+        transferredFileCount += directoryTotal?.fileCount ?: 1
+        transferredSize += directoryTotal?.size ?: attributes.size()
     }
 
     // A directory goes with everything in it, as the walk doesn't enter a skipped one, but counts as one skipped file:
@@ -1293,13 +1300,14 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
     }
 }
 
+// Returns false if skipped.
 @Throws(IOException::class)
 private fun FileJob.delete(
     path: Path,
     isDirectory: Boolean,
     transferInfo: TransferInfo?,
     actionAllInfo: ActionAllInfo
-) {
+): Boolean {
     var retry: Boolean
     do {
         retry = false
@@ -1318,7 +1326,7 @@ private fun FileJob.delete(
                     transferInfo.skipFileIgnoringSize()
                     postDeleteNotification(transferInfo, path)
                 }
-                return
+                return false
             }
             val result = showErrorDialog(
                 FileJobErrorQuestion(
@@ -1343,12 +1351,13 @@ private fun FileJob.delete(
                         transferInfo.skipFileIgnoringSize()
                         postDeleteNotification(transferInfo, path)
                     }
-                    return
+                    return false
                 }
                 FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
+    return true
 }
 
 private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPath: Path) {
@@ -1407,6 +1416,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         actionAllInfo: ActionAllInfo
     ) {
         val targetDirectories = TargetDirectories(target)
+        val sourceDirectories = SourceDirectories()
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -1416,6 +1426,8 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 val directoryInTarget = targetDirectories.getTarget(directory)
                 try {
                     moveAtomically(directory, directoryInTarget)
+                    transferInfo.addRenamedFile(directory, attributes)
+                    postCopyMoveNotification(transferInfo, directory, CopyMoveType.MOVE)
                     throwIfInterrupted()
                     return FileVisitResult.SKIP_SUBTREE
                 } catch (e: InterruptedIOException) {
@@ -1426,8 +1438,12 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 val copiedDirectory =
                     copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
                 throwIfInterrupted()
-                copiedDirectory ?: return FileVisitResult.SKIP_SUBTREE
+                if (copiedDirectory == null) {
+                    sourceDirectories.keepCurrent()
+                    return FileVisitResult.SKIP_SUBTREE
+                }
                 targetDirectories.enter(copiedDirectory)
+                sourceDirectories.enter()
                 return FileVisitResult.CONTINUE
             }
 
@@ -1436,6 +1452,8 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 val fileInTarget = targetDirectories.getTarget(file)
                 try {
                     moveAtomically(file, fileInTarget)
+                    transferInfo.addRenamedFile(file, attributes)
+                    postCopyMoveNotification(transferInfo, file, CopyMoveType.MOVE)
                     throwIfInterrupted()
                     return FileVisitResult.CONTINUE
                 } catch (e: InterruptedIOException) {
@@ -1443,7 +1461,9 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 } catch (e: IOException) {
                     log.d(e) { "Перенос копированием: ${file.toLogString()} → ${fileInTarget.toLogString()}" }
                 }
-                moveByCopy(file, fileInTarget, transferInfo, actionAllInfo)
+                if (moveByCopy(file, fileInTarget, transferInfo, actionAllInfo) == null) {
+                    sourceDirectories.keepCurrent()
+                }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1463,12 +1483,34 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     throw exception
                 }
                 targetDirectories.leave()
-                delete(directory, true, null, actionAllInfo)
+                // With something skipped inside, the directory stays: that was the answer, not an error.
+                val isKept = sourceDirectories.leave()
+                if (isKept || !delete(directory, true, null, actionAllInfo)) {
+                    sourceDirectories.keepCurrent()
+                }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
         })
     }
+}
+
+// Whether anything was skipped in the source directories being walked: such a directory stays, and so do its parents.
+private class SourceDirectories {
+    private val directories = ArrayDeque<Boolean>()
+
+    fun enter() {
+        directories.addLast(false)
+    }
+
+    // Nothing to keep if it's the source itself that was skipped.
+    fun keepCurrent() {
+        if (directories.isNotEmpty()) {
+            directories[directories.lastIndex] = true
+        }
+    }
+
+    fun leave(): Boolean = directories.removeLast()
 }
 
 @Throws(IOException::class)
@@ -1565,16 +1607,15 @@ private fun FileJob.copyOrMove(
     }
     var target = target
     var replaceExisting = false
+    var isDirectory = false
     var retry: Boolean
     do {
         retry = false
+        throwIfInterrupted()
         val options = mutableListOf<CopyOption>().apply {
             this += LinkOption.NOFOLLOW_LINKS
             if (copyAttributes) {
                 this += StandardCopyOption.COPY_ATTRIBUTES
-            }
-            if (replaceExisting) {
-                this += StandardCopyOption.REPLACE_EXISTING
             }
             this += ProgressCopyOption(PROGRESS_INTERVAL_MILLIS) {
                 transferInfo.addToTransferredSize(it)
@@ -1586,19 +1627,27 @@ private fun FileJob.copyOrMove(
             postCopyMoveNotification(transferInfo, source, type)
             val transferredSizeBeforeAttempt = transferInfo.transferredSize
             try {
-                if (replaceExisting && source.isArchivePath) {
-                    // The old file is deleted before the new one is read, so without a password it would be lost.
-                    source.archiveCheckPassword()
-                }
                 try {
-                    if (useCopy) {
-                        source.copyTo(target, *options)
+                    if (!replaceExisting) {
+                        if (useCopy) {
+                            source.copyTo(target, *options)
+                        } else {
+                            source.moveTo(target, *options)
+                        }
+                    } else if (isDirectory) {
+                        // Only the directory itself takes the place of the file, its contents come later.
+                        source.copyTo(target, *options, StandardCopyOption.REPLACE_EXISTING)
+                    } else if (useCopy) {
+                        copyReplacing(source, target, options)
                     } else {
-                        source.moveTo(target, *options)
+                        moveReplacing(source, target, options)
                     }
                 } catch (e: UnsupportedOperationException) {
                     // SAF, FTP, WebDAV не умеют создавать ссылки — как обычная ошибка, а не обрыв всей операции
                     throw IOException(e.message, e)
+                } catch (e: FileAlreadyExistsException) {
+                    // To replace is the answer already: as another conflict, "replace all" would try forever.
+                    throw if (replaceExisting) IOException(e.toString(), e) else e
                 }
             } catch (e: Throwable) {
                 // Bytes of a failed attempt aren't progress: a retry copies the file anew, a skip takes its whole
@@ -1616,9 +1665,10 @@ private fun FileJob.copyOrMove(
             val question =
                 FileJobConflictQuestion(sourceFile, targetFile, type, transferInfo.hasMoreFiles)
             val isMerge = question.isMerge
+            isDirectory = sourceFile.attributesNoFollowLinks.isDirectory
             // A directory is never replaced with a file, so that is asked about even after "replace all".
             if (isMerge && actionAllInfo.merge) {
-                transferInfo.addTransferredFile(target)
+                transferInfo.addTransferredFile(source)
                 postCopyMoveNotification(transferInfo, source, type)
                 return target
             } else if (!isMerge && question.canMergeOrReplace && actionAllInfo.replace) {
@@ -1644,7 +1694,7 @@ private fun FileJob.copyOrMove(
                         }
                     }
                     if (isMerge) {
-                        transferInfo.addTransferredFile(target)
+                        transferInfo.addTransferredFile(source)
                         postCopyMoveNotification(transferInfo, source, type)
                         target
                     } else {

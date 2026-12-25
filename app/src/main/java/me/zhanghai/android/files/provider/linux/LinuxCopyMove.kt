@@ -159,24 +159,24 @@ internal object LinuxCopyMove {
             try {
                 Syscall.symlink(sourceTarget, target)
             } catch (e: SyscallException) {
-                if (e.errno == OsConstants.EEXIST && copyOptions.replaceExisting) {
-                    try {
-                        Syscall.remove(target)
-                    } catch (e2: SyscallException) {
-                        if (e2.errno != OsConstants.ENOENT) {
-                            e2.addSuppressed(e.toFileSystemException(target.toString()))
-                            throw e2.toFileSystemException(target.toString())
-                        }
-                    }
-                    try {
-                        Syscall.symlink(sourceTarget, target)
-                    } catch (e2: SyscallException) {
+                if (e.errno != OsConstants.EEXIST || !copyOptions.replaceExisting) {
+                    e.maybeThrowInvalidFileNameException(target.toString())
+                    throw e.toFileSystemException(target.toString())
+                }
+                try {
+                    Syscall.remove(target)
+                } catch (e2: SyscallException) {
+                    if (e2.errno != OsConstants.ENOENT) {
                         e2.addSuppressed(e.toFileSystemException(target.toString()))
                         throw e2.toFileSystemException(target.toString())
                     }
                 }
-                e.maybeThrowInvalidFileNameException(target.toString())
-                throw e.toFileSystemException(target.toString())
+                try {
+                    Syscall.symlink(sourceTarget, target)
+                } catch (e2: SyscallException) {
+                    e2.addSuppressed(e.toFileSystemException(target.toString()))
+                    throw e2.toFileSystemException(target.toString())
+                }
             }
             copyOptions.progressListener?.invoke(sourceStat.st_size)
         } else {
@@ -259,10 +259,13 @@ internal object LinuxCopyMove {
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
             }
-            try {
-                Syscall.remove(target)
-            } catch (e: SyscallException) {
-                throw e.toFileSystemException(target.toString())
+            // rename() puts a file over the old one at once, so that there is always either of them.
+            if (OsConstants.S_ISDIR(sourceStat.st_mode) || OsConstants.S_ISDIR(targetStat.st_mode)) {
+                try {
+                    Syscall.remove(target)
+                } catch (e: SyscallException) {
+                    throw e.toFileSystemException(target.toString())
+                }
             }
         }
         var renameSuccessful = false

@@ -28,13 +28,6 @@ fun Path.archiveTryPassword(password: String): Boolean {
     return true
 }
 
-// Throws ArchivePasswordRequiredException if this file is protected and no password the archive has got fits it.
-@Throws(IOException::class)
-fun Path.archiveCheckPassword() {
-    this as? ArchivePath ?: throw ProviderMismatchException(toString())
-    fileSystem.checkPasswords(this)
-}
-
 val Path.archiveFile: Path
     get() {
         this as? ArchivePath ?: throw ProviderMismatchException(toString())

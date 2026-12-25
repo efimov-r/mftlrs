@@ -70,6 +70,12 @@ internal object DocumentCopyMove {
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(target.toString())
             }
+            // The provider may have created the source under another name: then the target must stay.
+            try {
+                DocumentResolver.getDocumentUri(source)
+            } catch (e: ResolverException) {
+                throw e.toFileSystemException(source.toString())
+            }
             try {
                 DocumentResolver.remove(target)
             } catch (e: ResolverException) {

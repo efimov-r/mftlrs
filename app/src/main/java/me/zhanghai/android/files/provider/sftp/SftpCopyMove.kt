@@ -166,24 +166,23 @@ internal object SftpCopyMove {
                     Client.symlink(target, sourceTarget)
                 } catch (e: ClientException) {
                     val exception = e.toFileSystemException(target.toString())
-                    if (exception is FileAlreadyExistsException && copyOptions.replaceExisting) {
-                        try {
-                            Client.remove(target)
-                        } catch (e2: ClientException) {
-                            if (e2.toFileSystemException(target.toString())
-                                    !is NoSuchFileException) {
-                                e2.addSuppressed(exception)
-                                throw e2.toFileSystemException(target.toString())
-                            }
-                        }
-                        try {
-                            Client.symlink(target, sourceTarget)
-                        } catch (e2: ClientException) {
+                    if (exception !is FileAlreadyExistsException || !copyOptions.replaceExisting) {
+                        throw exception
+                    }
+                    try {
+                        Client.remove(target)
+                    } catch (e2: ClientException) {
+                        if (e2.toFileSystemException(target.toString()) !is NoSuchFileException) {
                             e2.addSuppressed(exception)
                             throw e2.toFileSystemException(target.toString())
                         }
                     }
-                    throw e.toFileSystemException(target.toString())
+                    try {
+                        Client.symlink(target, sourceTarget)
+                    } catch (e2: ClientException) {
+                        e2.addSuppressed(exception)
+                        throw e2.toFileSystemException(target.toString())
+                    }
                 }
                 copyOptions.progressListener?.invoke(sourceSize)
             }

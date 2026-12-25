@@ -274,7 +274,15 @@ object DocumentResolver {
         val sourceParentPath = sourcePath.requireParent()
         val targetParentPath = targetPath.requireParent()
         if (sourceParentPath == targetParentPath) {
-            return rename(sourcePath, targetPath.displayName!!)
+            return try {
+                rename(sourcePath, targetPath.displayName!!)
+            } catch (e: ResolverException) {
+                // Not every provider can rename.
+                if (moveOnly || e.cause !is UnsupportedOperationException) {
+                    throw e
+                }
+                moveByCopy(sourcePath, targetPath, intervalMillis, listener)
+            }
         }
         return if (sourcePath.hasSameAuthority(targetPath) && !sourcePath.isMoveUnsupported) {
             moveApi24(sourcePath, targetPath, moveOnly, intervalMillis, listener)
