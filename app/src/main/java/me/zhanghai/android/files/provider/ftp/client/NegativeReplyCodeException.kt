@@ -1,9 +1,12 @@
+/*
+ * Modified for mftlrs, 2026.
+ */
+
 package me.zhanghai.android.files.provider.ftp.client
 
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
-import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPReply
 import java.io.IOException
@@ -17,7 +20,7 @@ class NegativeReplyCodeException(
             FTPReply.NOT_LOGGED_IN, FTPReply.NEED_ACCOUNT_FOR_STORING_FILES ->
                 AccessDeniedException(file, other, message)
             FTPReply.FILE_UNAVAILABLE -> NoSuchFileException(file, other, message)
-            FTPReply.FILE_NAME_NOT_ALLOWED -> InvalidFileNameException(file, other, message)
+            // 553 "file name not allowed" isn't told apart: vsftpd replies so when it has no permission to write.
             else -> FileSystemException(file, other, message)
         }.apply { initCause(this@NegativeReplyCodeException) }
 }

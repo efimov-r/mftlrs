@@ -116,6 +116,7 @@ fun DavResource.putCompat(
     )
     return object : DelegateOutputStream(pipe.sink.buffer().outputStream()) {
         private var isFailed = false
+        private var isClosed = false
 
         override fun write(b: Int) {
             failOnRequestError { super.write(b) }
@@ -134,28 +135,45 @@ fun DavResource.putCompat(
         }
 
         override fun close() {
+            // The response can be checked only once, its body is closed then. A copy that failed on close closes the
+            // stream again, and that must not replace the error with another one.
+            if (isClosed) {
+                return
+            }
+            isClosed = true
             if (isFailed || Thread.currentThread().isInterrupted) {
-                // A failed or cancelled copy: an incomplete body must not end like a complete one, or the server
-                // keeps the truncated file.
-                call.cancel()
-                pipe.cancel()
-                Client.onUploadAborted(location)
-                exceptionRef.get()?.let { throw it.toWriteException() }
+                // Before the abort, which fails the request too.
+                val exception = exceptionRef.get()
+                abort()
+                exception?.let { throw it.toWriteException() }
                 if (isFailed) {
                     throw IOException("Upload failed")
                 }
                 throw InterruptedIOException()
             }
-            failOnRequestError { super.close() }
+            try {
+                failOnRequestError { super.close() }
+            } catch (e: IOException) {
+                abort()
+                throw e
+            }
             try {
                 callbackLatch.await()
             } catch (e: InterruptedException) {
-                call.cancel()
+                abort()
                 Thread.currentThread().interrupt()
                 throw InterruptedIOException().apply { initCause(e) }
             }
             exceptionRef.get()?.let { throw it.toWriteException() }
-            checkStatus(responseRef!!)
+            responseRef!!.use { checkStatus(it) }
+        }
+
+        // A failed or cancelled copy: an incomplete body must not end like a complete one, or the server keeps the
+        // truncated file.
+        private fun abort() {
+            call.cancel()
+            pipe.cancel()
+            Client.onUploadAborted(location)
         }
 
         private inline fun failOnRequestError(block: () -> Unit) {

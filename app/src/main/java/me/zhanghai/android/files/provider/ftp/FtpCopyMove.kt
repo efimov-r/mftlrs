@@ -79,21 +79,26 @@ internal object FtpCopyMove {
                             targetOutputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
-                        successful = true
-                    } finally {
+                        // The server may only refuse on close, which must also delete the incomplete target.
                         try {
                             targetOutputStream.close()
                         } catch (e: IOException) {
                             throw e.toFileSystemExceptionForFtp(target.toString())
-                        } finally {
-                            if (!successful) {
-                                // A cancelled copy must delete the incomplete target too.
-                                withInterruptCleared {
-                                    try {
-                                        Client.delete(target, sourceFile.isDirectory)
-                                    } catch (e: IOException) {
-                                        log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
-                                    }
+                        }
+                        successful = true
+                    } finally {
+                        if (!successful) {
+                            try {
+                                targetOutputStream.close()
+                            } catch (e: IOException) {
+                                log.d(e) { "Поток в ${target.toLogString()} не закрыт после сбоя копирования" }
+                            }
+                            // A cancelled copy must delete the incomplete target too.
+                            withInterruptCleared {
+                                try {
+                                    Client.delete(target, sourceFile.isDirectory)
+                                } catch (e: IOException) {
+                                    log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
                                 }
                             }
                         }

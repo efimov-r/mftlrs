@@ -56,7 +56,6 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
-import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileStore
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -607,7 +606,12 @@ private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val tar
     // Whether files come after the current one, which isn't counted as transferred yet: "apply to all" in error and
     // conflict dialogs means nothing for the last one.
     val hasMoreFiles: Boolean
-        get() = fileCount - transferredFileCount > 1
+        get() = hasMoreFilesBesides(0)
+
+    // When deleting, the directories above the current file come after it, but nothing is asked about them if it's
+    // skipped.
+    fun hasMoreFilesBesides(directoryCount: Int): Boolean =
+        fileCount - transferredFileCount - directoryCount > 1
 
     // Only bytes actually transferred, not files counted as done without copying (merged directories).
     val speed = TransferSpeed()
@@ -1268,6 +1272,8 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_delete)
 
+    private var lastDeletedPath: Path? = null
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(paths, R.plurals.file_job_delete_scan_notification_title_format)
@@ -1278,6 +1284,13 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
             deleteRecursively(path, transferInfo, actionAllInfo)
             throwIfInterrupted()
         }
+        // Files skipped at the end came too soon for a notification, and the title that stays would still count them.
+        if (skippedCount > 0) {
+            lastDeletedPath?.let {
+                transferInfo.postNextNotification()
+                postDeleteNotification(transferInfo, it)
+            }
+        }
     }
 
     @Throws(IOException::class)
@@ -1286,10 +1299,22 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
         transferInfo: TransferInfo,
         actionAllInfo: ActionAllInfo
     ) {
+        val sourceDirectories = SourceDirectories()
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
+            override fun preVisitDirectory(
+                directory: Path,
+                attributes: BasicFileAttributes
+            ): FileVisitResult {
+                sourceDirectories.enter()
+                return FileVisitResult.CONTINUE
+            }
+
+            @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                delete(file, false, transferInfo, actionAllInfo)
+                if (delete(file, false, transferInfo, actionAllInfo, sourceDirectories)) {
+                    lastDeletedPath = file
+                }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1309,7 +1334,12 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
                 if (exception != null) {
                     throw exception
                 }
-                delete(directory, true, transferInfo, actionAllInfo)
+                // With something skipped inside, the directory stays: that was the answer, not an error. It must not
+                // even be tried: WebDAV and SAF delete a directory with everything in it, the skipped file too.
+                val isKept = sourceDirectories.leave()
+                if (!isKept && delete(directory, true, transferInfo, actionAllInfo, sourceDirectories)) {
+                    lastDeletedPath = directory
+                }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1317,13 +1347,14 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
     }
 }
 
-// Returns false if skipped.
+// Returns false if skipped, and then the directories above it stay too.
 @Throws(IOException::class)
 private fun FileJob.delete(
     path: Path,
     isDirectory: Boolean,
     transferInfo: TransferInfo?,
-    actionAllInfo: ActionAllInfo
+    actionAllInfo: ActionAllInfo,
+    sourceDirectories: SourceDirectories
 ): Boolean {
     var retry: Boolean
     do {
@@ -1339,10 +1370,7 @@ private fun FileJob.delete(
         } catch (e: IOException) {
             log.w(e) { "Удаление ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipErrors) {
-                if (transferInfo != null) {
-                    transferInfo.skipFileIgnoringSize()
-                    postDeleteNotification(transferInfo, path)
-                }
+                skipDelete(path, transferInfo, sourceDirectories)
                 return false
             }
             val result = showErrorDialog(
@@ -1352,7 +1380,7 @@ private fun FileJob.delete(
                     mimeType = getErrorMimeType(path, isDirectory),
                     reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
-                    canSkipAll = transferInfo?.hasMoreFiles ?: true
+                    canSkipAll = transferInfo?.hasMoreFilesBesides(sourceDirectories.removableCount) ?: true
                 ), getString(R.string.file_job_failed_delete_one_format, getFileName(path))
             )
             when (result.action) {
@@ -1364,10 +1392,7 @@ private fun FileJob.delete(
                     if (result.isAll) {
                         actionAllInfo.skipErrors = true
                     }
-                    if (transferInfo != null) {
-                        transferInfo.skipFileIgnoringSize()
-                        postDeleteNotification(transferInfo, path)
-                    }
+                    skipDelete(path, transferInfo, sourceDirectories)
                     return false
                 }
                 FileJobErrorAction.STOP -> throw InterruptedIOException()
@@ -1375,6 +1400,19 @@ private fun FileJob.delete(
         }
     } while (retry)
     return true
+}
+
+private fun FileJob.skipDelete(
+    path: Path,
+    transferInfo: TransferInfo?,
+    sourceDirectories: SourceDirectories
+) {
+    val keptDirectoryCount = sourceDirectories.keep()
+    if (transferInfo != null) {
+        transferInfo.skipFileIgnoringSize()
+        repeat(keptDirectoryCount) { transferInfo.excludeFile() }
+        postDeleteNotification(transferInfo, path)
+    }
 }
 
 private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPath: Path) {
@@ -1456,7 +1494,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     copyForMove(directory, directoryInTarget, transferInfo, actionAllInfo)
                 throwIfInterrupted()
                 if (copiedDirectory == null) {
-                    sourceDirectories.keepCurrent()
+                    sourceDirectories.keep()
                     return FileVisitResult.SKIP_SUBTREE
                 }
                 targetDirectories.enter(copiedDirectory)
@@ -1479,7 +1517,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                     log.d(e) { "Перенос копированием: ${file.toLogString()} → ${fileInTarget.toLogString()}" }
                 }
                 if (moveByCopy(file, fileInTarget, transferInfo, actionAllInfo) == null) {
-                    sourceDirectories.keepCurrent()
+                    sourceDirectories.keep()
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -1502,32 +1540,14 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 targetDirectories.leave()
                 // With something skipped inside, the directory stays: that was the answer, not an error.
                 val isKept = sourceDirectories.leave()
-                if (isKept || !delete(directory, true, null, actionAllInfo)) {
-                    sourceDirectories.keepCurrent()
+                if (!isKept) {
+                    delete(directory, true, null, actionAllInfo, sourceDirectories)
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
         })
     }
-}
-
-// Whether anything was skipped in the source directories being walked: such a directory stays, and so do its parents.
-private class SourceDirectories {
-    private val directories = ArrayDeque<Boolean>()
-
-    fun enter() {
-        directories.addLast(false)
-    }
-
-    // Nothing to keep if it's the source itself that was skipped.
-    fun keepCurrent() {
-        if (directories.isNotEmpty()) {
-            directories[directories.lastIndex] = true
-        }
-    }
-
-    fun leave(): Boolean = directories.removeLast()
 }
 
 @Throws(IOException::class)
@@ -1739,13 +1759,6 @@ private fun FileJob.copyOrMove(
                 }
                 FileJobConflictAction.STOP -> throw InterruptedIOException()
             }
-        } catch (e: InvalidFileNameException) {
-            // TODO: Prompt invalid name.
-            if (false) {
-                retry = true
-                continue
-            }
-            throw e
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: ArchivePasswordRequiredException) {
@@ -1801,7 +1814,9 @@ private fun FileJob.copyOrMove(
                 showCopyMoveErrorDialog(
                     source, sourceMimeType, targetParent, type,
                     getErrorReason(e, source, targetParent), transferInfo, hint,
-                    getReadOnlyFileStore(target, e)
+                    getReadOnlyFileStore(target, e),
+                    // The same name would be refused again.
+                    canRetry = e.toFileError().reason != FileErrorReason.INVALID_NAME
                 )
             }
             return when (result.action) {

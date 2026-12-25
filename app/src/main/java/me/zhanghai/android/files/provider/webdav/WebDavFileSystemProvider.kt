@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2024 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.webdav
@@ -146,7 +147,7 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
                 try {
                     Client.makeFile(file)
                 } catch (e: DavException) {
-                    throw e.toFileSystemException(file.toString())
+                    throw e.toFileSystemExceptionForCreate(file.toString())
                 }
             }
         }
@@ -183,7 +184,7 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
             throw NoSuchFileException(file.toString())
         }
         try {
-            return Client.put(file)
+            return FileSystemExceptionOutputStream(Client.put(file), file.toString())
         } catch (e: DavException) {
             throw e.toFileSystemException(file.toString())
         }
@@ -237,7 +238,7 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
                 try {
                     Client.makeFile(file)
                 } catch (e: DavException) {
-                    throw e.toFileSystemException(file.toString())
+                    throw e.toFileSystemExceptionForCreate(file.toString())
                 }
             }
         }
@@ -275,7 +276,7 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
         try {
             Client.makeCollection(directory)
         } catch (e: DavException) {
-            throw e.toFileSystemException(directory.toString())
+            throw e.toFileSystemExceptionForCreate(directory.toString())
         }
     }
 

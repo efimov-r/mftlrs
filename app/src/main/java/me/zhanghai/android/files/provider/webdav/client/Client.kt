@@ -295,7 +295,7 @@ object Client {
             val resource = DavResource(client, path.url)
             val patchSupport = resource.getPatchSupport()
             return NotifyEntryModifiedSeekableByteChannel(
-                FileByteChannel(resource, patchSupport, isAppend), path as Java8Path
+                FileByteChannel(resource, path.toString(), patchSupport, isAppend), path as Java8Path
             )
         } catch (e: IOException) {
             throw e.toDavException()

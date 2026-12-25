@@ -106,6 +106,7 @@ fun FileError.getText(context: Context): String {
 }
 
 // Числа Linux (asm-generic) — одни на arm, arm64, x86 и x86_64; не OsConstants: их в unit-тестах JVM не прочитать
+private const val EPERM = 1
 private const val EIO = 5
 private const val EBUSY = 16
 private const val ETXTBSY = 26
@@ -135,6 +136,13 @@ private val SMB_AUTHENTICATION = setOf(
     0xC0000072L, // STATUS_ACCOUNT_DISABLED
     0xC0000234L, // STATUS_ACCOUNT_LOCKED_OUT
 )
+private val SMB_INVALID_NAME = setOf(
+    0xC0000033L, // STATUS_OBJECT_NAME_INVALID
+    0xC0000106L, // STATUS_NAME_TOO_LONG
+)
+
+// Общая память Android и карты памяти такие имена не принимают; «/» — разделитель, в имени его не бывает
+private const val SHARED_STORAGE_REFUSED_CHARACTERS = "\"*:<>?\\|"
 
 private const val RESTORECON_FUNCTION = "selinux_android_restorecon" // EIO у неё — «причина неизвестна» (Syscall)
 
@@ -180,11 +188,13 @@ internal fun List<Throwable>.fileErrorReason(): FileErrorReason {
             FileErrorReason.NO_CONNECTION
         network == NetworkFailure.NO_RESPONSE -> FileErrorReason.NO_RESPONSE
         network == NetworkFailure.CONNECTION_LOST -> FileErrorReason.CONNECTION_LOST
+        // До «нет доступа»: на недопустимое имя файла общая память отвечает EPERM, а не ошибкой имени
+        EPERM in errnos && has { it is AccessDeniedException && it.hasRefusedName() } -> FileErrorReason.INVALID_NAME
         has { it is AccessDeniedException } -> FileErrorReason.ACCESS_DENIED
         has { it is NoSuchFileException } -> FileErrorReason.NOT_FOUND
         has { it is FileAlreadyExistsException } -> FileErrorReason.ALREADY_EXISTS
-        has { it is InvalidFileNameException } || ENAMETOOLONG in errnos || messageHas("ENAMETOOLONG") ->
-            FileErrorReason.INVALID_NAME
+        has { it is InvalidFileNameException } || ENAMETOOLONG in errnos || messageHas("ENAMETOOLONG") ||
+            smbStatuses.any { it in SMB_INVALID_NAME } -> FileErrorReason.INVALID_NAME
         has { it is DirectoryNotEmptyException } -> FileErrorReason.NOT_EMPTY
         has { it is ArchiveException } -> FileErrorReason.ARCHIVE
         has { it is UnsupportedOperationException } -> FileErrorReason.UNSUPPORTED
@@ -200,6 +210,10 @@ private fun Throwable.errno(): Int? =
         is ErrnoException -> errno
         else -> null
     }
+
+// Два пути — это переименование: не принято новое имя
+private fun FileSystemException.hasRefusedName(): Boolean =
+    (otherFile ?: file)?.lastName().orEmpty().any { it in SHARED_STORAGE_REFUSED_CHARACTERS || it.isISOControl() }
 
 // Имя из пути, к которому провайдер привязал ошибку: «/storage/emulated/0/Android/data» → «data». Временный файл
 // замены (FileReplacement) — без имени: оно ничего не говорит

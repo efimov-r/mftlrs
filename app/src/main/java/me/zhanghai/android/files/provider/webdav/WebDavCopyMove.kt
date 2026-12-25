@@ -60,7 +60,7 @@ internal object WebDavCopyMove {
                 try {
                     Client.makeCollection(target)
                 } catch (e: DavException) {
-                    throw e.toFileSystemException(target.toString())
+                    throw e.toFileSystemExceptionForCreate(target.toString())
                 }
                 copyOptions.progressListener?.invoke(sourceSize)
             }
@@ -74,7 +74,7 @@ internal object WebDavCopyMove {
                 }
                 try {
                     val targetOutputStream = try {
-                        Client.put(target)
+                        FileSystemExceptionOutputStream(Client.put(target), target.toString())
                     } catch (e: DavException) {
                         throw e.toFileSystemException(target.toString())
                     }
@@ -84,21 +84,22 @@ internal object WebDavCopyMove {
                             targetOutputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
+                        // The server may only refuse on close, which must also delete the incomplete target.
+                        targetOutputStream.close()
                         successful = true
                     } finally {
-                        try {
-                            targetOutputStream.close()
-                        } catch (e: DavException) {
-                            throw e.toFileSystemException(target.toString())
-                        } finally {
-                            if (!successful) {
-                                // A cancelled copy must delete the incomplete target too.
-                                withInterruptCleared {
-                                    try {
-                                        Client.delete(target)
-                                    } catch (e: DavException) {
-                                        log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
-                                    }
+                        if (!successful) {
+                            try {
+                                targetOutputStream.close()
+                            } catch (e: IOException) {
+                                log.d(e) { "Поток в ${target.toLogString()} не закрыт после сбоя копирования" }
+                            }
+                            // A cancelled copy must delete the incomplete target too.
+                            withInterruptCleared {
+                                try {
+                                    Client.delete(target)
+                                } catch (e: DavException) {
+                                    log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
                                 }
                             }
                         }

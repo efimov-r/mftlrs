@@ -446,6 +446,9 @@ object Client {
         private val authority: Authority,
         private val client: FTPClient
     ) : DelegateInputStream(inputStream) {
+        // Closing again would wait for a reply that never comes and put the client into the pool twice.
+        private var isClosed = false
+
         @Throws(IOException::class)
         override fun read(): Int = client.cutOffOnTimeout { super.read() }
 
@@ -461,6 +464,10 @@ object Client {
 
         @Throws(IOException::class)
         override fun close() {
+            if (isClosed) {
+                return
+            }
+            isClosed = true
             try {
                 super.close()
                 // A cut-off client has no control connection to read the reply from.
@@ -487,8 +494,15 @@ object Client {
         private val authority: Authority,
         private val client: FTPClient
     ) : DelegateOutputStream(outputStream) {
+        // As above. A copy that failed on close does close the stream again.
+        private var isClosed = false
+
         @Throws(IOException::class)
         override fun close() {
+            if (isClosed) {
+                return
+            }
+            isClosed = true
             try {
                 super.close()
                 if (client.isCutOff) {

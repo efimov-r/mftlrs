@@ -18,6 +18,7 @@ import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
+import me.zhanghai.android.files.provider.common.withInterruptCleared
 import me.zhanghai.android.files.provider.sftp.client.Client
 import me.zhanghai.android.files.provider.sftp.client.ClientException
 import me.zhanghai.android.files.util.enumSetOf
@@ -123,10 +124,13 @@ internal object SftpCopyMove {
                             } catch (e: IOException) {
                                 log.d(e) { "Поток в ${target.toLogString()} не закрыт после сбоя копирования" }
                             }
-                            try {
-                                Client.remove(target)
-                            } catch (e: ClientException) {
-                                log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
+                            // A cancelled copy must delete the incomplete target too.
+                            withInterruptCleared {
+                                try {
+                                    Client.remove(target)
+                                } catch (e: ClientException) {
+                                    log.d(e) { "Недокопированный ${target.toLogString()} не удалён" }
+                                }
                             }
                         }
                     }

@@ -135,6 +135,25 @@ class FileErrorTest {
     }
 
     @Test
+    fun invalidName() {
+        // SMB: имя не принял сервер — общая ошибка с кодом
+        val refused = SmbClientException(smb(0xC0000033L)).toFileSystemException("/share/a:b.txt")
+        assertEquals(FileError(FileErrorReason.INVALID_NAME, "a:b.txt", null), refused.toFileError())
+        assertEquals(FileErrorReason.INVALID_NAME, reason(wrapped("/share/a.txt", SmbClientException(smb(0xC0000106L)))))
+        assertEquals(
+            FileErrorReason.INVALID_NAME,
+            reason(wrapped("/storage/emulated/0/a.txt", IOException("open failed: ENAMETOOLONG (File name too long)"))),
+        )
+        // «:» в имени без EPERM (общая память) — обычный отказ в доступе. Сам EPERM здесь не проверить, как и EIO ниже
+        assertEquals(FileErrorReason.ACCESS_DENIED, reason(AccessDeniedException("/data/a:b.txt")))
+        // FTP 553 — не об имени: vsftpd отвечает так и без права записи. Ответ сервера — как есть
+        assertEquals(
+            FileError(FileErrorReason.OTHER, null, "553 Could not create file."),
+            NegativeReplyCodeException(553, "553 Could not create file.").toFileSystemException("/dir/a").toFileError(),
+        )
+    }
+
+    @Test
     fun archive() {
         val damaged = ArchiveException(-30, "Truncated input file", null)
         assertEquals(FileErrorReason.ARCHIVE, reason(wrapped("/storage/emulated/0/a.zip", damaged)))
