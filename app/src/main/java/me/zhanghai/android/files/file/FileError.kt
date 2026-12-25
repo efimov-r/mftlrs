@@ -12,10 +12,12 @@ import at.bitfire.dav4jvm.exception.HttpException
 import at.bitfire.dav4jvm.exception.UnauthorizedException
 import com.hierynomus.mssmb2.SMBApiException
 import java8.nio.file.AccessDeniedException
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.TEMPORARY_NAME_PREFIX
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.NetworkFailure
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
@@ -39,7 +41,7 @@ import java.security.cert.CertPathValidatorException
 import java.security.cert.CertificateException
 import javax.net.ssl.SSLPeerUnverifiedException
 
-// Понятная причина ошибки с файлом вместо сырого java.io…: итоговая ошибка операции (todo, пункт 17, шаг 9). Причина —
+// Понятная причина ошибки с файлом вместо сырого java.io…: итоговая ошибка операции и окно ошибки посреди неё. Причина —
 // по цепочке исключений; имя файла — там, где оно что-то говорит. Чего нет в словаре — OTHER: ответ системы без имени
 // класса; в журнале такие помечены «без понятной причины» — по ним словарь пополняется
 enum class FileErrorReason(@StringRes val textRes: Int, val hasFileName: Boolean = false) {
@@ -56,7 +58,10 @@ enum class FileErrorReason(@StringRes val textRes: Int, val hasFileName: Boolean
     NOT_FOUND(R.string.file_error_not_found, hasFileName = true),
     ALREADY_EXISTS(R.string.file_error_already_exists, hasFileName = true),
     INVALID_NAME(R.string.file_error_invalid_name, hasFileName = true),
+    NOT_EMPTY(R.string.file_error_not_empty, hasFileName = true),
     ARCHIVE(R.string.file_error_archive),
+    UNSUPPORTED(R.string.file_error_unsupported),
+    IO(R.string.file_error_io),
     OTHER(R.string.file_error_unexpected),
 }
 
@@ -71,6 +76,25 @@ fun Throwable.toFileError(): FileError {
     return FileError(reason, fileName, systemMessage)
 }
 
+// Для окна ошибки, где файл (path) уже на карточке: причина без имени — о нём. Нет доступа к папке назначения или её
+// уже нет — с именем папки. В ошибке два пути (откуда и куда) — кто виноват, не понять: без имени
+fun Throwable.toFileError(path: String?, targetDirectory: String?): FileError {
+    val error = toFileError()
+    val exception = causeChain().firstNotNullOfOrNull { e -> (e as? FileSystemException)?.takeIf { it.file != null } }
+    if (!error.reason.hasFileName || exception == null) return error
+
+    val file = exception.file.trimEnd('/')
+    val directory = targetDirectory?.trimEnd('/')
+    val fileName = when {
+        exception.otherFile != null || file == path?.trimEnd('/') -> null
+        directory == null || (file != directory && file.substringBeforeLast('/') != directory) -> error.fileName
+        error.reason == FileErrorReason.ACCESS_DENIED || error.reason == FileErrorReason.NOT_FOUND ->
+            directory.lastName()
+        else -> null // занят, слишком большой, имя не подходит — о самом файле, а не о папке
+    }
+    return error.copy(fileName = fileName)
+}
+
 // «Нет доступа: “data”», «Ошибка: 550 Quota limit reached», «Неожиданная ошибка»
 fun FileError.getText(context: Context): String {
     val text = if (reason == FileErrorReason.OTHER && systemMessage != null) {
@@ -82,6 +106,7 @@ fun FileError.getText(context: Context): String {
 }
 
 // Числа Linux (asm-generic) — одни на arm, arm64, x86 и x86_64; не OsConstants: их в unit-тестах JVM не прочитать
+private const val EIO = 5
 private const val EBUSY = 16
 private const val ETXTBSY = 26
 private const val EFBIG = 27
@@ -110,6 +135,8 @@ private val SMB_AUTHENTICATION = setOf(
     0xC0000072L, // STATUS_ACCOUNT_DISABLED
     0xC0000234L, // STATUS_ACCOUNT_LOCKED_OUT
 )
+
+private const val RESTORECON_FUNCTION = "selinux_android_restorecon" // EIO у неё — «причина неизвестна» (Syscall)
 
 private const val HTTP_INSUFFICIENT_STORAGE = 507
 
@@ -158,7 +185,11 @@ internal fun List<Throwable>.fileErrorReason(): FileErrorReason {
         has { it is FileAlreadyExistsException } -> FileErrorReason.ALREADY_EXISTS
         has { it is InvalidFileNameException } || ENAMETOOLONG in errnos || messageHas("ENAMETOOLONG") ->
             FileErrorReason.INVALID_NAME
+        has { it is DirectoryNotEmptyException } -> FileErrorReason.NOT_EMPTY
         has { it is ArchiveException } -> FileErrorReason.ARCHIVE
+        has { it is UnsupportedOperationException } -> FileErrorReason.UNSUPPORTED
+        has { it.errno() == EIO && (it as? SyscallException)?.functionName != RESTORECON_FUNCTION } ||
+            messageHas("EIO (") -> FileErrorReason.IO
         else -> FileErrorReason.OTHER
     }
 }
@@ -170,12 +201,17 @@ private fun Throwable.errno(): Int? =
         else -> null
     }
 
-// Имя из пути, к которому провайдер привязал ошибку: «/storage/emulated/0/Android/data» → «data»
+// Имя из пути, к которому провайдер привязал ошибку: «/storage/emulated/0/Android/data» → «data». Временный файл
+// замены (FileReplacement) — без имени: оно ничего не говорит
 private fun List<Throwable>.fileName(): String? =
     firstNotNullOfOrNull { (it as? FileSystemException)?.file }
-        ?.trimEnd('/')
-        ?.substringAfterLast('/')
-        ?.takeIf { it.isNotEmpty() }
+        ?.lastName()
+        ?.takeUnless { it.startsWith(TEMPORARY_NAME_PREFIX) }
+
+private fun String.lastName(): String? =
+    trimEnd('/')
+        .substringAfterLast('/')
+        .takeIf { it.isNotEmpty() }
 
 // Ответ системы или сервера: у FileSystemException — причина без пути (сообщение начинается с пути)
 private fun List<Throwable>.systemMessage(): String? =

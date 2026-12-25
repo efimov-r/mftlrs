@@ -231,7 +231,10 @@
     <string name="file_error_not_found">見つかりません</string>
     <string name="file_error_already_exists">すでに存在します</string>
     <string name="file_error_invalid_name">この名前はこのストレージでは使えません</string>
+    <string name="file_error_not_empty">フォルダが空ではありません</string>
     <string name="file_error_archive">アーカイブが破損しているか、対応していません</string>
+    <string name="file_error_unsupported">このストレージでは対応していません</string>
+    <string name="file_error_io">ストレージ機器の読み取りまたは書き込みエラー</string>
     <string name="file_error_unexpected">予期しないエラー</string>
     <string name="file_error_other_format">エラー: %1$s</string>
     <string name="file_error_with_name_format">%1$s:「%2$s」</string>

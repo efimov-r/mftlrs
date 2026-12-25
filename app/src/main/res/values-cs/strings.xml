@@ -258,7 +258,10 @@
     <string name="file_error_not_found">Nenalezeno</string>
     <string name="file_error_already_exists">Již existuje</string>
     <string name="file_error_invalid_name">Název není v tomto úložišti povolen</string>
+    <string name="file_error_not_empty">Složka není prázdná</string>
     <string name="file_error_archive">Archiv je poškozený nebo není podporován</string>
+    <string name="file_error_unsupported">Toto úložiště to nepodporuje</string>
+    <string name="file_error_io">Chyba čtení nebo zápisu na úložném zařízení</string>
     <string name="file_error_unexpected">Neočekávaná chyba</string>
     <string name="file_error_other_format">Chyba: %1$s</string>
     <string name="file_error_with_name_format">%1$s: \"%2$s\"</string>

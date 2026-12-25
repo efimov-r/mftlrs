@@ -249,7 +249,10 @@
     <string name="file_error_not_found">Non trovato</string>
     <string name="file_error_already_exists">Esiste già</string>
     <string name="file_error_invalid_name">Il nome non è consentito su questa memoria</string>
+    <string name="file_error_not_empty">La cartella non è vuota</string>
     <string name="file_error_archive">L\'archivio è danneggiato o non supportato</string>
+    <string name="file_error_unsupported">Non supportato da questa memoria</string>
+    <string name="file_error_io">Errore di lettura o scrittura sul dispositivo di archiviazione</string>
     <string name="file_error_unexpected">Errore imprevisto</string>
     <string name="file_error_other_format">Errore: %1$s</string>
     <string name="file_error_with_name_format">%1$s: “%2$s”</string>

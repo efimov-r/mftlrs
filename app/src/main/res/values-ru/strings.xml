@@ -260,7 +260,10 @@
     <string name="file_error_not_found">Не найдено</string>
     <string name="file_error_already_exists">Уже существует</string>
     <string name="file_error_invalid_name">Имя не подходит для этого хранилища</string>
+    <string name="file_error_not_empty">Папка не пуста</string>
     <string name="file_error_archive">Архив повреждён или не поддерживается</string>
+    <string name="file_error_unsupported">Не поддерживается этим хранилищем</string>
+    <string name="file_error_io">Ошибка чтения или записи на накопителе</string>
     <string name="file_error_unexpected">Неожиданная ошибка</string>
     <string name="file_error_other_format">Ошибка: %1$s</string>
     <string name="file_error_with_name_format">%1$s: “%2$s”</string>

@@ -25,7 +25,7 @@ import kotlin.random.Random
 
 private val log = Logger("FileJob")
 
-private const val TEMPORARY_NAME_PREFIX = ".mftlrs-tmp-"
+internal const val TEMPORARY_NAME_PREFIX = ".mftlrs-tmp-"
 
 private const val MAX_TEMPORARY_EXTENSION_LENGTH = 16 // байт: имя целиком — до 255, а после точки бывает что угодно
 

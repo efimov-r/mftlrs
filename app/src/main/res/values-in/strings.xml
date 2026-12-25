@@ -231,7 +231,10 @@
     <string name="file_error_not_found">Tidak ditemukan</string>
     <string name="file_error_already_exists">Sudah ada</string>
     <string name="file_error_invalid_name">Nama tidak diizinkan di penyimpanan ini</string>
+    <string name="file_error_not_empty">Folder tidak kosong</string>
     <string name="file_error_archive">Arsip rusak atau tidak didukung</string>
+    <string name="file_error_unsupported">Tidak didukung oleh penyimpanan ini</string>
+    <string name="file_error_io">Kesalahan baca atau tulis pada perangkat penyimpanan</string>
     <string name="file_error_unexpected">Kesalahan tak terduga</string>
     <string name="file_error_other_format">Kesalahan: %1$s</string>
     <string name="file_error_with_name_format">%1$s: “%2$s”</string>

@@ -10,6 +10,7 @@ import at.bitfire.dav4jvm.exception.UnauthorizedException
 import com.hierynomus.mssmb2.SMB2MessageCommandCode
 import com.hierynomus.mssmb2.SMBApiException
 import java8.nio.file.AccessDeniedException
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
@@ -137,6 +138,98 @@ class FileErrorTest {
     fun archive() {
         val damaged = ArchiveException(-30, "Truncated input file", null)
         assertEquals(FileErrorReason.ARCHIVE, reason(wrapped("/storage/emulated/0/a.zip", damaged)))
+    }
+
+    @Test
+    fun notEmpty() {
+        assertEquals(
+            FileError(FileErrorReason.NOT_EMPTY, "Photos", null),
+            DirectoryNotEmptyException("/sdcard/Photos").toFileError(),
+        )
+    }
+
+    @Test
+    fun unsupported() {
+        // Ссылка на FTP: операция заворачивает UnsupportedOperationException в IOException
+        val e = UnsupportedOperationException("Cannot copy symbolic links")
+        assertEquals(FileError(FileErrorReason.UNSUPPORTED, null, null), IOException(e.message, e).toFileError())
+        assertEquals(FileErrorReason.UNSUPPORTED, reason(IOException(null, UnsupportedOperationException())))
+    }
+
+    @Test
+    fun io() {
+        // По номеру (SyscallException) здесь не проверить: ей нужна нативная библиотека
+        assertEquals(
+            FileErrorReason.IO,
+            reason(wrapped("/storage/1234-5678/a.txt", IOException("read failed: EIO (I/O error)"))),
+        )
+        assertEquals(FileErrorReason.OTHER, reason(FileSystemException("/sdcard/EIO.txt", null, "read: failed")))
+    }
+
+    // Окно ошибки: файл — на карточке
+    private val source = "/storage/emulated/0/Documents/a.txt"
+    private val target = "/storage/emulated/0/Download"
+
+    private fun nameOnCard(e: Throwable): String? = e.toFileError(source, target).fileName
+
+    @Test
+    fun onCard_sourceWithoutName() {
+        assertEquals(
+            FileError(FileErrorReason.ACCESS_DENIED, null, null),
+            AccessDeniedException(source).toFileError(source, target),
+        )
+        assertNull(nameOnCard(NoSuchFileException(source)))
+        assertNull(DirectoryNotEmptyException("/sdcard/Photos").toFileError("/sdcard/Photos", null).fileName)
+    }
+
+    @Test
+    fun onCard_targetDirectoryByName() {
+        assertEquals("Download", nameOnCard(AccessDeniedException("$target/a.txt")))
+        assertEquals("Download", nameOnCard(NoSuchFileException("$target/a.txt")))
+        assertEquals("Download", nameOnCard(AccessDeniedException(target)))
+        assertEquals("Download", nameOnCard(AccessDeniedException("$target/.mftlrs-tmp-0a1b2c3d.txt")))
+        assertEquals("Download", nameOnCard(IOException("wrapped", AccessDeniedException("$target/a.txt"))))
+        assertEquals("Download", AccessDeniedException("$target/new").toFileError(null, "$target/").fileName)
+        // Корень — без имени
+        assertNull(AccessDeniedException("/a.txt").toFileError(source, "/").fileName)
+    }
+
+    @Test
+    fun onCard_aboutTheFileItself() {
+        // Путь — в папке назначения, но причина в файле, а не в папке
+        assertNull(nameOnCard(InvalidFileNameException("$target/a:b.txt")))
+        assertNull(nameOnCard(SmbClientException(smb(0xC0000043L)).toFileSystemException("$target/a.txt")))
+    }
+
+    @Test
+    fun onCard_twoPaths() {
+        // Откуда и куда в одной ошибке: кто виноват, не понять
+        assertNull(nameOnCard(AccessDeniedException(source, "$target/a.txt", null)))
+        assertEquals(
+            FileError(FileErrorReason.ALREADY_EXISTS, null, null),
+            FileAlreadyExistsException("/sdcard/old.txt", "/sdcard/new.txt", null).toFileError("/sdcard/old.txt", null),
+        )
+    }
+
+    @Test
+    fun onCard_anotherFile() {
+        assertEquals("b.zip", nameOnCard(AccessDeniedException("/storage/emulated/0/Backup/b.zip")))
+    }
+
+    @Test
+    fun temporaryNameIsNeverShown() {
+        val e = AccessDeniedException("$target/.mftlrs-tmp-0a1b2c3d.txt")
+        assertEquals(FileError(FileErrorReason.ACCESS_DENIED, null, null), e.toFileError())
+        // Папка назначения записана иначе, чем в ошибке
+        assertNull(e.toFileError(source, "/sdcard/Download").fileName)
+    }
+
+    @Test
+    fun onCard_reasonWithoutName() {
+        assertEquals(
+            FileError(FileErrorReason.NO_SPACE, null, null),
+            wrapped("$target/a.txt", IOException("write failed: ENOSPC")).toFileError(source, target),
+        )
     }
 
     @Test

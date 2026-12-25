@@ -258,7 +258,10 @@
     <string name="file_error_not_found">Nie znaleziono</string>
     <string name="file_error_already_exists">Już istnieje</string>
     <string name="file_error_invalid_name">Ta nazwa jest niedozwolona w tej pamięci</string>
+    <string name="file_error_not_empty">Katalog nie jest pusty</string>
     <string name="file_error_archive">Archiwum jest uszkodzone lub nieobsługiwane</string>
+    <string name="file_error_unsupported">Nieobsługiwane przez tę pamięć</string>
+    <string name="file_error_io">Błąd odczytu lub zapisu na nośniku</string>
     <string name="file_error_unexpected">Nieoczekiwany błąd</string>
     <string name="file_error_other_format">Błąd: %1$s</string>
     <string name="file_error_with_name_format">%1$s: „%2$s”</string>

@@ -240,7 +240,10 @@
     <string name="file_error_not_found">Nicht gefunden</string>
     <string name="file_error_already_exists">Existiert bereits</string>
     <string name="file_error_invalid_name">Der Name ist auf diesem Speicher nicht erlaubt</string>
+    <string name="file_error_not_empty">Der Ordner ist nicht leer</string>
     <string name="file_error_archive">Das Archiv ist beschädigt oder wird nicht unterstützt</string>
+    <string name="file_error_unsupported">Wird von diesem Speicher nicht unterstützt</string>
+    <string name="file_error_io">Lese- oder Schreibfehler auf dem Speichermedium</string>
     <string name="file_error_unexpected">Unerwarteter Fehler</string>
     <string name="file_error_other_format">Fehler: %1$s</string>
     <string name="file_error_with_name_format">%1$s: \"%2$s\"</string>

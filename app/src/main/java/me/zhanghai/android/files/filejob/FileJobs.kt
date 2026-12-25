@@ -34,12 +34,15 @@ import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.compat.mainExecutorCompat
+import me.zhanghai.android.files.file.FileErrorReason
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.getText
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.fileaction.OpenFileAsDialogActivity
 import me.zhanghai.android.files.fileaction.OpenFileAsDialogFragment
@@ -758,6 +761,20 @@ private fun getErrorMimeType(path: Path, isDirectory: Boolean): MimeType =
 // What the job was changing the file to, under its name in the error dialog: a new name, mode, owner…
 private fun getErrorNewValue(value: String): String = "→ $value"
 
+// Why it failed, in plain words, for the error dialog showing path on its card. A reason that isn't
+// in the dictionary is marked in the journal, which is where new ones come from.
+private fun FileJob.getErrorReason(
+    exception: IOException,
+    path: Path?,
+    targetDirectory: Path? = null
+): String {
+    val error = exception.toFileError(path?.toString(), targetDirectory?.toString())
+    if (error.reason == FileErrorReason.OTHER) {
+        log.w { "Окно ошибки: ошибка без понятной причины, ${exception.javaClass.simpleName}" }
+    }
+    return error.getText(service)
+}
+
 private fun FileJob.getReadOnlyFileStore(path: Path, exception: IOException): PosixFileStore? {
     if (exception !is ReadOnlyFileSystemException || !path.isLinuxPath) {
         return null
@@ -955,7 +972,7 @@ private fun FileJob.archive(
                     name = getFileName(file),
                     mimeType = getErrorMimeType(file),
                     detail = getString(R.string.file_job_error_target_format, getFileName(archiveFile)),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, file),
                     readOnlyFileStore = getReadOnlyFileStore(archiveFile, e),
                     canRetry = false,
                     canSkip = false
@@ -1223,7 +1240,7 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
                     detail = path.parent?.let {
                         getString(R.string.file_job_error_target_format, it.toUserFriendlyString())
                     },
-                    reason = e.toString(),
+                    reason = getErrorReason(e, null, path.parent),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkip = false
                 ), getString(R.string.file_job_failed_create_format, getFileName(path))
@@ -1333,7 +1350,7 @@ private fun FileJob.delete(
                     title = getString(R.string.file_job_error_delete),
                     name = getFileName(path),
                     mimeType = getErrorMimeType(path, isDirectory),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkipAll = transferInfo?.hasMoreFiles ?: true
                 ), getString(R.string.file_job_failed_delete_one_format, getFileName(path))
@@ -1782,7 +1799,8 @@ private fun FileJob.copyOrMove(
             }
             val result = transferInfo.awaitingAnswer({ postCopyMoveNotification(transferInfo, source, type) }) {
                 showCopyMoveErrorDialog(
-                    source, sourceMimeType, targetParent, type, e.toString(), transferInfo, hint,
+                    source, sourceMimeType, targetParent, type,
+                    getErrorReason(e, source, targetParent), transferInfo, hint,
                     getReadOnlyFileStore(target, e)
                 )
             }
@@ -2038,7 +2056,7 @@ private fun FileJob.rename(path: Path, newPath: Path) {
                     name = getFileName(path),
                     mimeType = getErrorMimeType(path),
                     detail = getErrorNewValue(getFileName(newPath)),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkip = false
                 ), getString(R.string.file_job_failed_rename_format, getFileName(path))
@@ -2137,7 +2155,7 @@ private fun FileJob.restoreSeLinuxContext(
                     title = getString(R.string.file_job_error_set_selinux_context),
                     name = getFileName(path),
                     mimeType = getErrorMimeType(path),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkipAll = transferInfo.hasMoreFiles
                 ), getString(R.string.file_job_failed_restore_selinux_context_format, getFileName(path))
@@ -2279,7 +2297,7 @@ private fun FileJob.setGroup(
                     name = getFileName(path),
                     mimeType = getErrorMimeType(path),
                     detail = getErrorNewValue(getPrincipalName(group)),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkipAll = transferInfo.hasMoreFiles
                 ), getString(R.string.file_job_failed_set_group_format, getFileName(path))
@@ -2418,7 +2436,7 @@ private fun FileJob.setMode(
                     name = getFileName(path),
                     mimeType = getErrorMimeType(path),
                     detail = getErrorNewValue(mode.toModeString()),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkipAll = transferInfo.hasMoreFiles
                 ), getString(R.string.file_job_failed_set_mode_format, getFileName(path))
@@ -2531,7 +2549,7 @@ private fun FileJob.setOwner(
                     name = getFileName(path),
                     mimeType = getErrorMimeType(path),
                     detail = getErrorNewValue(getPrincipalName(owner)),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkipAll = transferInfo.hasMoreFiles
                 ), getString(R.string.file_job_failed_set_owner_format, getFileName(path))
@@ -2654,7 +2672,7 @@ private fun FileJob.setSeLinuxContext(
                     name = getFileName(path),
                     mimeType = getErrorMimeType(path),
                     detail = getErrorNewValue(seLinuxContext),
-                    reason = e.toString(),
+                    reason = getErrorReason(e, path),
                     readOnlyFileStore = getReadOnlyFileStore(path, e),
                     canSkipAll = transferInfo.hasMoreFiles
                 ), getString(R.string.file_job_failed_set_selinux_context_format, getFileName(path))
@@ -2734,7 +2752,7 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
                     detail = file.parent?.let {
                         getString(R.string.file_job_error_target_format, it.toUserFriendlyString())
                     },
-                    reason = e.toString(),
+                    reason = getErrorReason(e, file),
                     readOnlyFileStore = getReadOnlyFileStore(file, e),
                     canSkip = false
                 ), getString(R.string.file_job_failed_save_format, getFileName(file))

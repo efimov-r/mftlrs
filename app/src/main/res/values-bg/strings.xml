@@ -240,7 +240,10 @@
     <string name="file_error_not_found">Не е намерено</string>
     <string name="file_error_already_exists">Вече съществува</string>
     <string name="file_error_invalid_name">Името не е позволено в това хранилище</string>
+    <string name="file_error_not_empty">Папката не е празна</string>
     <string name="file_error_archive">Архивът е повреден или не се поддържа</string>
+    <string name="file_error_unsupported">Не се поддържа от това хранилище</string>
+    <string name="file_error_io">Грешка при четене или запис на устройството за съхранение</string>
     <string name="file_error_unexpected">Неочаквана грешка</string>
     <string name="file_error_other_format">Грешка: %1$s</string>
     <string name="file_error_with_name_format">%1$s: „%2$s“</string>

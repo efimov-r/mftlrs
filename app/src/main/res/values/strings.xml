@@ -248,7 +248,10 @@
     <string name="file_error_not_found">Not found</string>
     <string name="file_error_already_exists">Already exists</string>
     <string name="file_error_invalid_name">The name isn\'t allowed on this storage</string>
+    <string name="file_error_not_empty">The folder isn\'t empty</string>
     <string name="file_error_archive">The archive is damaged or not supported</string>
+    <string name="file_error_unsupported">Not supported by this storage</string>
+    <string name="file_error_io">Read or write error on the storage device</string>
     <string name="file_error_unexpected">Unexpected error</string>
     <!-- %1$s: the response of the system or the server, e.g. "550 Quota limit reached" -->
     <string name="file_error_other_format">Error: %1$s</string>

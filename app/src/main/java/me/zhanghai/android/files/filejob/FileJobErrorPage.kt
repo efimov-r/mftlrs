@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,8 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
+import me.zhanghai.android.files.file.getText
+import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.provider.common.PosixFileStore
 import me.zhanghai.android.files.ui.compose.MftlrsButtonLabel
 import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
@@ -53,7 +56,7 @@ internal data class FileJobErrorQuestion(
     val name: String,
     val mimeType: MimeType, // значок файла
     val detail: String? = null, // под именем: куда («в /…/Download»), новое имя или значение («→ rw-r--r--»)
-    val reason: String, // TODO(mftlrs): пока сырой e.toString() — заменить на FileError (todo, «Следующая сессия»)
+    val reason: String, // понятная причина (FileError); без имени — о файле на карточке
     val hint: String? = null, // что сделать
     val readOnlyFileStore: @WriteWith<ParcelableParceler> PosixFileStore? = null, // можно перемонтировать для записи
     val canRetry: Boolean = true,
@@ -162,7 +165,7 @@ private fun Remount(storeName: String, state: ActionState<PosixFileStore, Unit>,
         return
     }
     if (state is ActionState.Error && !work.isBusy) {
-        MftlrsErrorText(message = state.throwable.toString(), reason = null)
+        MftlrsErrorText(message = state.throwable.toFileError().getText(LocalContext.current), reason = null)
     }
     MftlrsFilledTonalButton(onClick = onRemount, modifier = Modifier.fillMaxWidth()) {
         MftlrsButtonLabel(text = stringResource(R.string.file_job_error_remount), work = work)
@@ -174,7 +177,7 @@ private val PREVIEW_QUESTION = FileJobErrorQuestion(
     name = "notes.txt",
     mimeType = "text/plain".asMimeType(),
     detail = "to /storage/emulated/0/Download/broken",
-    reason = "java8.nio.file.FileSystemException: /notes.txt: ZIP decompression failed (-3)",
+    reason = "The archive is damaged or not supported",
     canSkipAll = true,
 )
 
@@ -213,7 +216,7 @@ private fun FileJobErrorPageReadOnlyPreview() {
             title = "Couldn't rename",
             name = "hosts",
             detail = "→ hosts.old",
-            reason = "ReadOnlyFileSystemException: /system/etc/hosts",
+            reason = "The storage is read-only",
             canSkip = false,
             canSkipAll = false,
         ),

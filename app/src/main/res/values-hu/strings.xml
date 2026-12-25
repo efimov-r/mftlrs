@@ -240,7 +240,10 @@
     <string name="file_error_not_found">Nem található</string>
     <string name="file_error_already_exists">Már létezik</string>
     <string name="file_error_invalid_name">A név nem engedélyezett ezen a tárhelyen</string>
+    <string name="file_error_not_empty">A mappa nem üres</string>
     <string name="file_error_archive">Az archívum sérült vagy nem támogatott</string>
+    <string name="file_error_unsupported">Ez a tárhely nem támogatja</string>
+    <string name="file_error_io">Olvasási vagy írási hiba a tárolóeszközön</string>
     <string name="file_error_unexpected">Váratlan hiba</string>
     <string name="file_error_other_format">Hiba: %1$s</string>
     <string name="file_error_with_name_format">%1$s: „%2$s”</string>

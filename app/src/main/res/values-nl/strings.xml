@@ -240,7 +240,10 @@
     <string name="file_error_not_found">Niet gevonden</string>
     <string name="file_error_already_exists">Bestaat al</string>
     <string name="file_error_invalid_name">Deze naam is niet toegestaan op deze opslag</string>
+    <string name="file_error_not_empty">De map is niet leeg</string>
     <string name="file_error_archive">Het archief is beschadigd of wordt niet ondersteund</string>
+    <string name="file_error_unsupported">Niet ondersteund door deze opslag</string>
+    <string name="file_error_io">Lees- of schrijffout op het opslagapparaat</string>
     <string name="file_error_unexpected">Onverwachte fout</string>
     <string name="file_error_other_format">Fout: %1$s</string>
     <string name="file_error_with_name_format">%1$s: ‘%2$s’</string>

@@ -230,7 +230,10 @@
     <string name="file_error_not_found">Bulunamadı</string>
     <string name="file_error_already_exists">Zaten var</string>
     <string name="file_error_invalid_name">Bu ad bu depolamada kullanılamaz</string>
+    <string name="file_error_not_empty">Klasör boş değil</string>
     <string name="file_error_archive">Arşiv bozuk veya desteklenmiyor</string>
+    <string name="file_error_unsupported">Bu depolama tarafından desteklenmiyor</string>
+    <string name="file_error_io">Depolama aygıtında okuma veya yazma hatası</string>
     <string name="file_error_unexpected">Beklenmeyen hata</string>
     <string name="file_error_other_format">Hata: %1$s</string>
     <string name="file_error_with_name_format">%1$s: “%2$s”</string>

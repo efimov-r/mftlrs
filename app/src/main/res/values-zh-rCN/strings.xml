@@ -231,7 +231,10 @@
     <string name="file_error_not_found">未找到</string>
     <string name="file_error_already_exists">已存在</string>
     <string name="file_error_invalid_name">此存储空间不允许使用该名称</string>
+    <string name="file_error_not_empty">文件夹不为空</string>
     <string name="file_error_archive">压缩文件已损坏或不受支持</string>
+    <string name="file_error_unsupported">此存储空间不支持该操作</string>
+    <string name="file_error_io">存储设备读取或写入错误</string>
     <string name="file_error_unexpected">意外错误</string>
     <string name="file_error_other_format">错误：%1$s</string>
     <string name="file_error_with_name_format">%1$s：“%2$s”</string>

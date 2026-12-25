@@ -260,7 +260,10 @@
     <string name="file_error_not_found">Не знайдено</string>
     <string name="file_error_already_exists">Уже існує</string>
     <string name="file_error_invalid_name">Ім’я не підходить для цього сховища</string>
+    <string name="file_error_not_empty">Тека не порожня</string>
     <string name="file_error_archive">Архів пошкоджений або не підтримується</string>
+    <string name="file_error_unsupported">Не підтримується цим сховищем</string>
+    <string name="file_error_io">Помилка читання або запису на накопичувачі</string>
     <string name="file_error_unexpected">Неочікувана помилка</string>
     <string name="file_error_other_format">Помилка: %1$s</string>
     <string name="file_error_with_name_format">%1$s: «%2$s»</string>

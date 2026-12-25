@@ -231,7 +231,10 @@
     <string name="file_error_not_found">找不到</string>
     <string name="file_error_already_exists">已存在</string>
     <string name="file_error_invalid_name">此儲存空間不允許使用這個名稱</string>
+    <string name="file_error_not_empty">資料夾不是空的</string>
     <string name="file_error_archive">壓縮檔已損毀或不受支援</string>
+    <string name="file_error_unsupported">此儲存空間不支援這項操作</string>
+    <string name="file_error_io">儲存裝置讀取或寫入錯誤</string>
     <string name="file_error_unexpected">非預期的錯誤</string>
     <string name="file_error_other_format">錯誤：%1$s</string>
     <string name="file_error_with_name_format">%1$s：「%2$s」</string>

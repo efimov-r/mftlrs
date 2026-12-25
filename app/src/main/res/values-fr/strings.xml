@@ -251,7 +251,10 @@
     <string name="file_error_not_found">Introuvable</string>
     <string name="file_error_already_exists">Existe déjà</string>
     <string name="file_error_invalid_name">Ce nom n\'est pas autorisé sur ce stockage</string>
+    <string name="file_error_not_empty">Le dossier n\'est pas vide</string>
     <string name="file_error_archive">L\'archive est endommagée ou n\'est pas prise en charge</string>
+    <string name="file_error_unsupported">Non pris en charge par ce stockage</string>
+    <string name="file_error_io">Erreur de lecture ou d\'écriture sur le périphérique de stockage</string>
     <string name="file_error_unexpected">Erreur inattendue</string>
     <string name="file_error_other_format">Erreur : %1$s</string>
     <string name="file_error_with_name_format">%1$s : “%2$s”</string>

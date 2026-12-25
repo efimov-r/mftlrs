@@ -249,7 +249,10 @@
     <string name="file_error_not_found">No encontrado</string>
     <string name="file_error_already_exists">Ya existe</string>
     <string name="file_error_invalid_name">El nombre no está permitido en este almacenamiento</string>
+    <string name="file_error_not_empty">La carpeta no está vacía</string>
     <string name="file_error_archive">El archivo comprimido está dañado o no es compatible</string>
+    <string name="file_error_unsupported">Este almacenamiento no lo admite</string>
+    <string name="file_error_io">Error de lectura o escritura en el dispositivo de almacenamiento</string>
     <string name="file_error_unexpected">Error inesperado</string>
     <string name="file_error_other_format">Error: %1$s</string>
     <string name="file_error_with_name_format">%1$s: “%2$s”</string>

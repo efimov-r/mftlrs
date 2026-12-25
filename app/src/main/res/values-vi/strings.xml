@@ -231,7 +231,10 @@
     <string name="file_error_not_found">Không tìm thấy</string>
     <string name="file_error_already_exists">Đã tồn tại</string>
     <string name="file_error_invalid_name">Tên này không được phép trên bộ nhớ này</string>
+    <string name="file_error_not_empty">Thư mục không trống</string>
     <string name="file_error_archive">Tệp nén bị hỏng hoặc không được hỗ trợ</string>
+    <string name="file_error_unsupported">Bộ nhớ này không hỗ trợ</string>
+    <string name="file_error_io">Lỗi đọc hoặc ghi trên thiết bị lưu trữ</string>
     <string name="file_error_unexpected">Lỗi không mong muốn</string>
     <string name="file_error_other_format">Lỗi: %1$s</string>
     <string name="file_error_with_name_format">%1$s: \"%2$s\"</string>

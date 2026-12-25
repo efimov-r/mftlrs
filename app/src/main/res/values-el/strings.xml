@@ -240,7 +240,10 @@
     <string name="file_error_not_found">Δεν βρέθηκε</string>
     <string name="file_error_already_exists">Υπάρχει ήδη</string>
     <string name="file_error_invalid_name">Το όνομα δεν επιτρέπεται σε αυτόν τον αποθηκευτικό χώρο</string>
+    <string name="file_error_not_empty">Ο φάκελος δεν είναι κενός</string>
     <string name="file_error_archive">Το αρχείο συμπίεσης είναι κατεστραμμένο ή δεν υποστηρίζεται</string>
+    <string name="file_error_unsupported">Δεν υποστηρίζεται από αυτόν τον αποθηκευτικό χώρο</string>
+    <string name="file_error_io">Σφάλμα ανάγνωσης ή εγγραφής στη συσκευή αποθήκευσης</string>
     <string name="file_error_unexpected">Απρόσμενο σφάλμα</string>
     <string name="file_error_other_format">Σφάλμα: %1$s</string>
     <string name="file_error_with_name_format">%1$s: “%2$s”</string>

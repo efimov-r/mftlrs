@@ -249,7 +249,10 @@
     <string name="file_error_not_found">Nu a fost găsit</string>
     <string name="file_error_already_exists">Există deja</string>
     <string name="file_error_invalid_name">Numele nu este permis pe acest spațiu de stocare</string>
+    <string name="file_error_not_empty">Dosarul nu este gol</string>
     <string name="file_error_archive">Arhiva este deteriorată sau nu este acceptată</string>
+    <string name="file_error_unsupported">Nu este acceptat de acest spațiu de stocare</string>
+    <string name="file_error_io">Eroare de citire sau scriere pe dispozitivul de stocare</string>
     <string name="file_error_unexpected">Eroare neașteptată</string>
     <string name="file_error_other_format">Eroare: %1$s</string>
     <string name="file_error_with_name_format">%1$s: \"%2$s\"</string>
