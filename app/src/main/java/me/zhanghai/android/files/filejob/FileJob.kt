@@ -9,6 +9,7 @@ package me.zhanghai.android.files.filejob
 import android.app.Notification
 import android.os.SystemClock
 import android.widget.Toast
+import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileErrorReason
 import me.zhanghai.android.files.file.getText
@@ -49,6 +50,10 @@ abstract class FileJob {
 
     protected open val islandDelayMillis: Long
         get() = JOB_SHOW_DELAY_MILLIS
+
+    // Файл, который создаёт операция (архив): к нему нет доступа — итоговая ошибка называет папку, а не его
+    protected open val createdFile: Path?
+        get() = null
 
     // Отменена из уведомления или с островка: больше не спрашивает, её ошибка — следствие отмены
     @Volatile
@@ -97,7 +102,7 @@ abstract class FileJob {
     }
 
     private fun onFailure(exception: Exception, name: String, isOnIsland: Boolean) {
-        val error = exception.toFileError()
+        val error = createdFile?.let { exception.toFileError(it.toString()) } ?: exception.toFileError()
         if (error.reason == FileErrorReason.OTHER) {
             log.w(exception) { "Операция $name: ошибка без понятной причины" }
         } else {

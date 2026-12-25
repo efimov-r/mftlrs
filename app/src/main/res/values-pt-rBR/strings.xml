@@ -326,20 +326,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Gravando \"%1$s\"</string>
-    <string name="file_job_create_error_title">Erro ao criar</string>
-    <string name="file_job_create_error_message_format">Houve um erro ao criar \"%1$s\".\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">Não é possível copiar uma pasta para si mesma</string>
-    <string name="file_job_cannot_extract_into_itself_title">Não é possível extrair uma pasta para si mesma</string>
-    <string name="file_job_cannot_move_into_itself_title">Não é possível mover uma pasta para si mesma</string>
     <string name="file_job_cannot_copy_move_into_itself_message">A pasta de destino está dentro da pasta de origem.</string>
     <string name="file_job_cannot_copy_over_itself_title">Não é possível copiar um arquivo sobre si mesmo</string>
     <string name="file_job_cannot_extract_over_itself_title">Não é possível extrair um arquivo sobre si mesmo</string>
     <string name="file_job_cannot_move_over_itself_title">Não é possível mover um arquivo sobre si mesmo</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">O arquivo de origem seria substituído pelo destino.</string>
     <string name="file_job_replace_title_format">Substituir o arquivo \"%1$s\"?</string>
     <string name="file_job_replace_message_format">Outro arquivo com o mesmo nome já existe em \"%1$s\".\nSubstituir irá sobrescrever seu conteúdo.</string>
-    <string name="file_job_replace_target_name">Arquivo original</string>
-    <string name="file_job_replace_source_name">Substituir com</string>
     <string name="file_job_merge_title_format">Mesclar a pasta \"%1$s\"?</string>
     <string name="file_job_merge_copy_message_format">A mesclagem solicitará confirmação antes de substituir qualquer arquivo na pasta que entre em conflito com os arquivos que estão sendo copiados.</string>
     <string name="file_job_merge_extract_message_format">A mesclagem solicitará confirmação antes de substituir qualquer arquivo na pasta que entre em conflito com os arquivos que estão sendo extraídos.</string>
@@ -355,37 +347,7 @@
     <string name="file_job_conflict_all_files">O mesmo para os outros arquivos</string>
     <string name="file_job_conflict_all_folders">O mesmo para as outras pastas</string>
     <string name="file_job_conflict_name_hint">Novo nome</string>
-    <string name="file_job_archive_error_title_format">Erro ao compactar \"%1$s\"</string>
-    <string name="file_job_archive_error_message_format">Houve um erro ao compactar o arquivo em \"%1$s\".\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Não foi possível copiar o link “%1$s”</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Não foi possível mover o link “%1$s”</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Não foi possível extrair o link “%1$s”</string>
     <string name="file_job_symbolic_link_error_message_format">Talvez não seja possível criar links em “%1$s”. Para obter aquilo para que o link aponta, abra-o e copie o conteúdo.</string>
-    <string name="file_job_copy_error_title_format">Erro ao copiar \"%1$s\"</string>
-    <string name="file_job_copy_error_message_format">Houve um erro ao copiar o arquivo em \"%1$s\".\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Erro ao extrair \"%1$s\"</string>
-    <string name="file_job_extract_error_message_format">Houve um erro ao extrair o arquivo em \"%1$s\".\n%2$s</string>
-    <string name="file_job_move_error_title_format">Erro ao mover \"%1$s\"</string>
-    <string name="file_job_move_error_message_format">Houve um erro ao mover o arquivo em \"%1$s\".\n%2$s</string>
-    <string name="file_job_delete_error_title">Erro ao apagar</string>
-    <string name="file_job_delete_error_message_format">Houve um erro ao apagar \"%1$s\".\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Erro ao renomear \"%1$s\"</string>
-    <string name="file_job_rename_error_message_format">Ocorreu um erro ao renomear o arquivo para “%1$s”.\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Erro ao alterar o proprietário de \"%1$s\"</string>
-    <string name="file_job_set_owner_error_message_format">Houve um erro ao alterar o proprietário para \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Erro ao alterar o grupo de \"%1$s\"</string>
-    <string name="file_job_set_group_error_message_format">Houve um erro ao alterar o grupo para \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Erro ao alterar o modo de \"%1$s\"</string>
-    <string name="file_job_set_mode_error_message_format">Houve um erro ao alterar o modo para \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Erro ao alterar o contexto do SELinux de \"%1$s\"</string>
-    <string name="file_job_set_selinux_context_error_message_format">Houve um erro ao alterar o contexto do SELinux para \"%1$s\".\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Erro ao restaurar o contexto do SELinux</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Houve um erro ao restaurar o contexto do SELinux de \"%1$s\".\n%2$s</string>
-    <string name="file_job_write_error_title">Erro ao gravar</string>
-    <string name="file_job_write_error_message_format">Houve um erro ao gravar \"%1$s\".\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Houve um erro ao obter informações sobre \"%1$s\".</string>
-    <string name="file_job_remount_format">Remontar \"%1$s\" como ler/gravar</string>
-    <string name="file_job_remount_loading_format">Remontando \"%1$s\" como ler/gravar…</string>
     <string name="file_job_remount_success_format">\"%1$s\" foi remontado como ler/gravar</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Não foi possível copiar</string>
@@ -404,7 +366,6 @@
     <string name="file_job_error_skip_all">Pular também os outros erros</string>
     <string name="file_job_error_stop">Parar a operação</string>
     <string name="file_job_error_remount">Remontar para gravação</string>
-    <string name="file_job_action_all">Aplicar esta ação a todos os arquivos</string>
 
     <string name="file_open_apk_message">Este arquivo é um pacote do Android. Deseja instalá-lo ou visualizar seu conteúdo?</string>
     <string name="file_open_as_title">Abrir como…</string>

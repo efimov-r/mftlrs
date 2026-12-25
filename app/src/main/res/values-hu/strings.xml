@@ -303,20 +303,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">A(z) „%1$s” írása</string>
-    <string name="file_job_create_error_title">Hiba a létrehozáskor</string>
-    <string name="file_job_create_error_message_format">Hiba történt a(z) „%1$s” létrehozásakor.\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">A mappa nem másolható saját magába</string>
-    <string name="file_job_cannot_extract_into_itself_title">A mappa nem bontható ki saját magába</string>
-    <string name="file_job_cannot_move_into_itself_title">A mappa nem helyezhető át saját magába</string>
     <string name="file_job_cannot_copy_move_into_itself_message">A célmappa a forrásmappán belül van.</string>
     <string name="file_job_cannot_copy_over_itself_title">A fájl nem másolható saját magára</string>
     <string name="file_job_cannot_extract_over_itself_title">A fájl nem bontható ki saját magára</string>
     <string name="file_job_cannot_move_over_itself_title">A fájl nem helyezhető át saját magára</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">A forrásfájlt felülírná a cél</string>
     <string name="file_job_replace_title_format">Lecseréli a(z) „%1$s” fájlt?</string>
     <string name="file_job_replace_message_format">Már létezik egy azonos nevű fájl itt: „%1$s”.\nA csere felülírja a tartalmát.</string>
-    <string name="file_job_replace_target_name">Eredeti fájl</string>
-    <string name="file_job_replace_source_name">Csere ezzel:</string>
     <string name="file_job_merge_title_format">Egyesíti a(z) „%1$s” mappát?</string>
     <string name="file_job_merge_copy_message_format">Az egyesítés a másolt fájlok a mappában lévő fájlokkal történő ütközése esetén megerősítést fog kérni a cseréhez.</string>
     <string name="file_job_merge_extract_message_format">Az egyesítés a kibontott fájlok a mappában lévő fájlokkal történő ütközése esetén megerősítést fog kérni a cseréhez.</string>
@@ -332,37 +324,7 @@
     <string name="file_job_conflict_all_files">A többi fájlnál is így</string>
     <string name="file_job_conflict_all_folders">A többi mappánál is így</string>
     <string name="file_job_conflict_name_hint">Új név</string>
-    <string name="file_job_archive_error_title_format">Hiba a(z) „%1$s” tömörítésekor</string>
-    <string name="file_job_archive_error_message_format">Hiba történt a(z) „%1$s” létrehozásakor.\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Nem sikerült másolni a(z) „%1$s” linket</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Nem sikerült áthelyezni a(z) „%1$s” linket</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Nem sikerült kibontani a(z) „%1$s” linket</string>
     <string name="file_job_symbolic_link_error_message_format">Lehet, hogy ide nem hozhatók létre linkek: „%1$s”. Ahhoz, hogy megkapja, amire a link mutat, nyissa meg, és másolja a tartalmát.</string>
-    <string name="file_job_copy_error_title_format">Hiba a(z) „%1$s” másolásakor</string>
-    <string name="file_job_copy_error_message_format">Hiba történt a fájl ide másolásakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Hiba a(z) „%1$s” kibontásakor</string>
-    <string name="file_job_extract_error_message_format">Hiba történt a fájl ide kibontásakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_move_error_title_format">Hiba a(z) „%1$s” áthelyezésekor</string>
-    <string name="file_job_move_error_message_format">Hiba történt a fájl ide áthelyezésekor: „%1$s”.\n%2$s</string>
-    <string name="file_job_delete_error_title">Hiba a törléskor</string>
-    <string name="file_job_delete_error_message_format">Hiba történt a(z) „%1$s” törlésekor.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Hiba a(z) „%1$s” átnevezésekor</string>
-    <string name="file_job_rename_error_message_format">Hiba történt a fájl erre átnevezésekor: „%1$s”.\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Hiba a(z) „%1$s” tulajdonosának módosításakor</string>
-    <string name="file_job_set_owner_error_message_format">Hiba történt a fájl tulajdonosának erre módosításakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Hiba a(z) „%1$s” csoportjának módosításakor</string>
-    <string name="file_job_set_group_error_message_format">Hiba történt a fájl csoportjának erre módosításakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Hiba a(z) „%1$s” módjának módosításakor</string>
-    <string name="file_job_set_mode_error_message_format">Hiba történt a fájl módjának erre módosításakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Hiba a(z) „%1$s” SELinux környezetének módosításakor</string>
-    <string name="file_job_set_selinux_context_error_message_format">Hiba történt a fájl SELinux környezetének erre módosításakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Hiba az SELinux környezet helyreállításakor</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Hiba történt a(z) „%1$s” SELinux környezetének helyreállításakor.\n%2$s</string>
-    <string name="file_job_write_error_title">Hiba az íráskor</string>
-    <string name="file_job_write_error_message_format">Hiba történt a(z) „%1$s” írásakor.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Hiba történt a(z) „%1$s” információinak lekérésekor.</string>
-    <string name="file_job_remount_format">A(z) „%1$s” újracsatolása írhatóként</string>
-    <string name="file_job_remount_loading_format">A(z) „%1$s” újracsatolása írhatóként…</string>
     <string name="file_job_remount_success_format">A(z) „%1$s” újra lett csatolva írhatóként</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Nem sikerült másolni</string>
@@ -381,7 +343,6 @@
     <string name="file_job_error_skip_all">A többi hiba kihagyása is</string>
     <string name="file_job_error_stop">Művelet leállítása</string>
     <string name="file_job_error_remount">Újracsatolás íráshoz</string>
-    <string name="file_job_action_all">E művelet alkalmazása az összes fájlra</string>
 
     <string name="file_open_apk_message">Ez a fájl egy androidos csomag. Telepíteni szeretné, vagy megtekinti a tartalmát?</string>
     <string name="file_open_as_title">Megnyitás másként…</string>

@@ -303,20 +303,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Записване на „%1$s“</string>
-    <string name="file_job_create_error_title">Грешка при създаване</string>
-    <string name="file_job_create_error_message_format">Грешка при създаване на „%1$s“.\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">Папката не може да бъде копирана в себе си</string>
-    <string name="file_job_cannot_extract_into_itself_title">Папката не може да бъде извлечена в себе си</string>
-    <string name="file_job_cannot_move_into_itself_title">Папката не може да бъде преместена в себе си</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Целевата папка е в папката източник</string>
     <string name="file_job_cannot_copy_over_itself_title">Файлът не може да бъде копиран върху себе си</string>
     <string name="file_job_cannot_extract_over_itself_title">Файлът не може да бъде извлечен върху себе си</string>
     <string name="file_job_cannot_move_over_itself_title">Файлът не може да бъде преместен върху себе си</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">Изходният файл би бил презаписан от целевия.</string>
     <string name="file_job_replace_title_format">Заменяне на файла „%1$s“?</string>
     <string name="file_job_replace_message_format">Друг файл със същото име вече съществува в “%1$s”.\nПри презаписване ще бъде заменено и съдържанието му.</string>
-    <string name="file_job_replace_target_name">Оригинален файл</string>
-    <string name="file_job_replace_source_name">Замяна с</string>
     <string name="file_job_merge_title_format">Обединяване на папката “%1$s”?</string>
     <string name="file_job_merge_copy_message_format">Обединяването ще поиска потвърждение, преди да замени всички файлове в папката, които са в конфликт с копираните файлове.</string>
     <string name="file_job_merge_extract_message_format">Обединяването ще поиска потвърждение, преди да замени всички файлове в папката, които са в конфликт с извличаните файлове.</string>
@@ -332,37 +324,7 @@
     <string name="file_job_conflict_all_files">Същото и за останалите файлове</string>
     <string name="file_job_conflict_all_folders">Същото и за останалите папки</string>
     <string name="file_job_conflict_name_hint">Ново име</string>
-    <string name="file_job_archive_error_title_format">Грешка при компресирането на “%1$s”</string>
-    <string name="file_job_archive_error_message_format">Възникна грешка докато файлът се компресираше в “%1$s”.\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Препратката „%1$s“ не можа да бъде копирана</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Препратката „%1$s“ не можа да бъде преместена</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Препратката „%1$s“ не можа да бъде извлечена</string>
     <string name="file_job_symbolic_link_error_message_format">Възможно е в „%1$s“ да не могат да се създават препратки. За да получите това, към което сочи препратката, отворете я и копирайте съдържанието.</string>
-    <string name="file_job_copy_error_title_format">Грешка при копирането на “%1$s”</string>
-    <string name="file_job_copy_error_message_format">Възникна грешка докато файлът се копираше в “%1$s”.\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Грешка при извличането на “%1$s”</string>
-    <string name="file_job_extract_error_message_format">Възникна грешка при извличането на файлът в “%1$s”.\n%2$s</string>
-    <string name="file_job_move_error_title_format">Грешка при преместването на “%1$s”</string>
-    <string name="file_job_move_error_message_format">Възникна грешка при преместването на файла в “%1$s”.\n%2$s</string>
-    <string name="file_job_delete_error_title">Грешка при изтриване</string>
-    <string name="file_job_delete_error_message_format">Възникна грешка при изтриването на “%1$s”.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Възникна грешка при преименуването на “%1$s”</string>
-    <string name="file_job_rename_error_message_format">Възникна грешка при преименуването на файла на “%1$s”\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Грешка при смяната на притежателя на “%1$s”</string>
-    <string name="file_job_set_owner_error_message_format">Възникна грешка при смяната на притежателя на “%1$s”.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Грешка при промяна на групата на “%1$s”</string>
-    <string name="file_job_set_group_error_message_format">Възникна грешка при промяната на групата на “%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Грешка при промяната на правата на “%1$s”</string>
-    <string name="file_job_set_mode_error_message_format">Възникна грешка при промяна на правата на “%1$s”.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Грешка при промяна на SELinux контекста на “%1$s”</string>
-    <string name="file_job_set_selinux_context_error_message_format">Възникна грешка при промяната на SELinux контекста на “%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Грешка при възстановяване на SELinux контекста</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Възникна грешка при възстановяване на SELinux контекста на “%1$s”.\n%2$s</string>
-    <string name="file_job_write_error_title">Грешка при писане</string>
-    <string name="file_job_write_error_message_format">Възникна грешка при писането на “%1$s”.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Възникна грешка при получаването на информация за “%1$s”.</string>
-    <string name="file_job_remount_format">Закачане “%1$s” за писане и четене</string>
-    <string name="file_job_remount_loading_format">Закачане “%1$s” за писане и четене…</string>
     <string name="file_job_remount_success_format">“%1$s” беше закачено за писане и четене</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Неуспешно копиране</string>
@@ -381,7 +343,6 @@
     <string name="file_job_error_skip_all">Пропускане и на останалите грешки</string>
     <string name="file_job_error_stop">Спиране на операцията</string>
     <string name="file_job_error_remount">Повторно закачане за писане</string>
-    <string name="file_job_action_all">Прилагане за всички файлове</string>
 
     <string name="file_open_apk_message">Този файл е пакет на Андроид. Искате да го инсталирате или да видите съдържанието му?</string>
     <string name="file_open_as_title">Отваряне като…</string>

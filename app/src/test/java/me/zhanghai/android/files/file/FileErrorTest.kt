@@ -252,6 +252,21 @@ class FileErrorTest {
     }
 
     @Test
+    fun createdFile_directoryByName() {
+        val archive = "$target/src.zip"
+        assertEquals(
+            FileError(FileErrorReason.ACCESS_DENIED, "Download", null),
+            AccessDeniedException(archive).toFileError(archive),
+        )
+        assertEquals("Download", NoSuchFileException(archive).toFileError(archive).fileName)
+        // Дело в самом архиве или в исходном файле, пусть он и в той же папке, — их имя
+        assertEquals("src.zip", FileAlreadyExistsException(archive).toFileError(archive).fileName)
+        assertEquals("src", AccessDeniedException("$target/src").toFileError(archive).fileName)
+        // Корень — без имени
+        assertNull(AccessDeniedException("/src.zip").toFileError("/src.zip").fileName)
+    }
+
+    @Test
     fun other_systemMessageWithoutPath() {
         // FTP 451 — общая ошибка: ответ сервера, без пути
         assertEquals(

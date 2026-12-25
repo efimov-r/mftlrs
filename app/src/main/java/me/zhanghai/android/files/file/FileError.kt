@@ -95,6 +95,16 @@ fun Throwable.toFileError(path: String?, targetDirectory: String?): FileError {
     return error.copy(fileName = fileName)
 }
 
+// Для итоговой ошибки операции, которая создаёт файл (createdFile — архив): к нему нет доступа или его «нет» — дело в
+// папке, с её именем. Ошибки остальных файлов — как обычно
+fun Throwable.toFileError(createdFile: String): FileError {
+    val error = toFileError()
+    val file = causeChain().firstNotNullOfOrNull { (it as? FileSystemException)?.file }
+    val isDirectoryError = error.reason == FileErrorReason.ACCESS_DENIED || error.reason == FileErrorReason.NOT_FOUND
+    if (file != createdFile || !isDirectoryError) return error
+    return error.copy(fileName = createdFile.substringBeforeLast('/').lastName())
+}
+
 // «Нет доступа: “data”», «Ошибка: 550 Quota limit reached», «Неожиданная ошибка»
 fun FileError.getText(context: Context): String {
     val text = if (reason == FileErrorReason.OTHER && systemMessage != null) {

@@ -61,7 +61,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -338,7 +342,14 @@ private fun JobRow(
             .padding(vertical = ROW_VERTICAL_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            // TalkBack: строка — одним текстом; вслух сама — только конец и ошибка, ход — нет (меняется раз в 0,5–1 с)
+            modifier = Modifier
+                .weight(1f)
+                .semantics(mergeDescendants = true) {
+                    if (result != null) liveRegion = LiveRegionMode.Polite
+                },
+        ) {
             // У ошибки красное — только причина (главное в строке) и заполненная часть полосы: заголовок и дорожка
             // как у идущей, иначе красного слишком много, а причина тише заголовка
             Text(
@@ -382,13 +393,15 @@ private fun JobRow(
 }
 
 // Доля известна — полоса едет к ней плавно; нет (подготовка) — бегущая. У ошибки заполненная часть — цвета ошибки,
-// стоит, где упала; дорожка — как всегда
+// стоит, где упала; дорожка — как всегда. Для TalkBack полосы нет: доля — в цифрах под ней
 @Composable
 private fun JobProgressBar(fraction: Float?, isFailed: Boolean) {
     val colorScheme = MaterialTheme.colorScheme
     val color = if (isFailed) colorScheme.error else colorScheme.primary
     val trackColor = ProgressIndicatorDefaults.linearTrackColor
-    val modifier = Modifier.fillMaxWidth()
+    val modifier = Modifier
+        .fillMaxWidth()
+        .clearAndSetSemantics {}
 
     if (fraction == null) {
         LinearProgressIndicator(modifier = modifier, color = color, trackColor = trackColor)

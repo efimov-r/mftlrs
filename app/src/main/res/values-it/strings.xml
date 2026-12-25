@@ -324,20 +324,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Scrittura di “%1$s”</string>
-    <string name="file_job_create_error_title">Errore nella creazione</string>
-    <string name="file_job_create_error_message_format">Si è verificato un errore nella creazione di “%1$s”.\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">Impossibile copiare una cartella in se stessa</string>
-    <string name="file_job_cannot_extract_into_itself_title">Impossibile estrarre una cartella in se stessa</string>
-    <string name="file_job_cannot_move_into_itself_title">Impossibile spostare una cartella in se stessa</string>
     <string name="file_job_cannot_copy_move_into_itself_message">La cartella di destinazione è dentro la cartella di origine.</string>
     <string name="file_job_cannot_copy_over_itself_title">Impossibile copiare un file su se stesso</string>
     <string name="file_job_cannot_extract_over_itself_title">Impossibile estrarre un file su se stesso</string>
     <string name="file_job_cannot_move_over_itself_title">Impossibile spostare un file su se stesso</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">Il file di origine verrebbe sovrascritto dalla destinazione.</string>
     <string name="file_job_replace_title_format">Sostituire il file “%1$s”?</string>
     <string name="file_job_replace_message_format">Esiste già un altro file con lo stesso nome in “%1$s”.\nSostituirlo sovrascriverà il suo contenuto.</string>
-    <string name="file_job_replace_target_name">File originale</string>
-    <string name="file_job_replace_source_name">Sostituisci con</string>
     <string name="file_job_merge_title_format">Unire la cartella “%1$s”?</string>
     <string name="file_job_merge_copy_message_format">L\'unione chiederà una conferma prima di sostituire i file nella cartella che vanno in conflitto con i file che vengono copiati.</string>
     <string name="file_job_merge_extract_message_format">L\'unione chiederà una conferma prima di sostituire i file nella cartella che vanno in conflitto con i file che vengono estratti.</string>
@@ -353,37 +345,7 @@
     <string name="file_job_conflict_all_files">Lo stesso per gli altri file</string>
     <string name="file_job_conflict_all_folders">Lo stesso per le altre cartelle</string>
     <string name="file_job_conflict_name_hint">Nuovo nome</string>
-    <string name="file_job_archive_error_title_format">Errore nella compressione di “%1$s”</string>
-    <string name="file_job_archive_error_message_format">Si è verificato un errore comprimendo il file in “%1$s”.\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Impossibile copiare il collegamento “%1$s”</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Impossibile spostare il collegamento “%1$s”</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Impossibile estrarre il collegamento “%1$s”</string>
     <string name="file_job_symbolic_link_error_message_format">In “%1$s” potrebbe non essere possibile creare collegamenti. Per ottenere ciò a cui punta il collegamento, aprilo e copiane il contenuto.</string>
-    <string name="file_job_copy_error_title_format">Errore nella copia di “%1$s”</string>
-    <string name="file_job_copy_error_message_format">Si è verificato un errore copiando il file in “%1$s”.\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Errore nell\'estrazione di “%1$s”</string>
-    <string name="file_job_extract_error_message_format">Si è verificato un errore estraendo il file in “%1$s”.\n%2$s</string>
-    <string name="file_job_move_error_title_format">Errore nello spostamento di “%1$s”</string>
-    <string name="file_job_move_error_message_format">Si è verificato un errore spostando il file in “%1$s”.\n%2$s</string>
-    <string name="file_job_delete_error_title">Errore nell\'eliminazione</string>
-    <string name="file_job_delete_error_message_format">Si è verificato un errore eliminando “%1$s”.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Errore nella rinominazione di “%1$s”</string>
-    <string name="file_job_rename_error_message_format">Si è verificato un errore rinominando il file in “%1$s”.\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Errore nel cambio di proprietario di “%1$s”</string>
-    <string name="file_job_set_owner_error_message_format">Si è verificato un cambiando il proprietario in “%1$s”.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Errore nel cambio del gruppo di “%1$s”</string>
-    <string name="file_job_set_group_error_message_format">Si è verificato un errore cambiando il gruppo in “%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Errore nel cambio dei permessi di base di “%1$s”</string>
-    <string name="file_job_set_mode_error_message_format">Si è verificato un errore cambiando i permessi di base in “%1$s”.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Errore nel cambio del contesto di SELinux di “%1$s”</string>
-    <string name="file_job_set_selinux_context_error_message_format">Si è verificato un errore cambiando il contesto di SELinux in “%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Errore nel ripristino del contesto di SELinux</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Si è verificato un errore ripristinando il contesto di SELinux di “%1$s”.\n%2$s</string>
-    <string name="file_job_write_error_title">Errore di scrittura</string>
-    <string name="file_job_write_error_message_format">Si è verificato un errore scrivendo “%1$s”.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Si è verificato un errore ottenendo informazioni su “%1$s”.</string>
-    <string name="file_job_remount_format">Rimonta “%1$s” in lettura-scrittura</string>
-    <string name="file_job_remount_loading_format">Rimonto “%1$s” in lettura-scrittura…</string>
     <string name="file_job_remount_success_format">“%1$s” è stato rimontato in lettura-scrittura</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Impossibile copiare</string>
@@ -402,7 +364,6 @@
     <string name="file_job_error_skip_all">Salta anche gli altri errori</string>
     <string name="file_job_error_stop">Interrompi l\'operazione</string>
     <string name="file_job_error_remount">Rimonta in scrittura</string>
-    <string name="file_job_action_all">Applica questa azione a tutti i file</string>
 
     <string name="file_open_apk_message">Questo file è un pacchetto di Android. Vuoi installarlo o vederne i contenuti?</string>
     <string name="file_open_as_title">Apri come…</string>

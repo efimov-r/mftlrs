@@ -282,20 +282,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">正在写入“%1$s”</string>
-    <string name="file_job_create_error_title">创建时发生错误</string>
-    <string name="file_job_create_error_message_format">在创建“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">无法将文件夹复制到自身</string>
-    <string name="file_job_cannot_extract_into_itself_title">无法将文件夹提取到自身</string>
-    <string name="file_job_cannot_move_into_itself_title">无法将文件夹移动到自身</string>
     <string name="file_job_cannot_copy_move_into_itself_message">目标文件夹位于来源文件夹内。</string>
     <string name="file_job_cannot_copy_over_itself_title">无法将文件复制到自身</string>
     <string name="file_job_cannot_extract_over_itself_title">无法将文件提取到自身</string>
     <string name="file_job_cannot_move_over_itself_title">无法将文件移动到自身</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">来源文件将被目标覆盖。</string>
     <string name="file_job_replace_title_format">替换文件“%1$s”？</string>
     <string name="file_job_replace_message_format">在“%1$s”中存在相同名称的另一个文件。\n替换将覆盖它的内容。</string>
-    <string name="file_job_replace_target_name">原始文件</string>
-    <string name="file_job_replace_source_name">替换为</string>
     <string name="file_job_merge_title_format">合并文件夹“%1$s”？</string>
     <string name="file_job_merge_copy_message_format">文件中有文件与正在被复制的文件冲突时，合并将在替换前请求确认。</string>
     <string name="file_job_merge_extract_message_format">文件中有文件与正在被提取的文件冲突时，合并将在替换前请求确认。</string>
@@ -311,37 +303,7 @@
     <string name="file_job_conflict_all_files">其他文件也这样处理</string>
     <string name="file_job_conflict_all_folders">其他文件夹也这样处理</string>
     <string name="file_job_conflict_name_hint">新名称</string>
-    <string name="file_job_archive_error_title_format">压缩“%1$s”时发生错误</string>
-    <string name="file_job_archive_error_message_format">将文件压缩进“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">无法复制链接“%1$s”</string>
-    <string name="file_job_move_symbolic_link_error_title_format">无法移动链接“%1$s”</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">无法解压链接“%1$s”</string>
     <string name="file_job_symbolic_link_error_message_format">“%1$s”中可能无法创建链接。要获取链接指向的内容，请打开链接并复制其内容。</string>
-    <string name="file_job_copy_error_title_format">复制“%1$s”时发生错误</string>
-    <string name="file_job_copy_error_message_format">将文件复制到“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_extract_error_title_format">提取“%1$s”时发生错误</string>
-    <string name="file_job_extract_error_message_format">将文件提取到“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_move_error_title_format">移动“%1$s”时发生错误</string>
-    <string name="file_job_move_error_message_format">将文件移动到“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_delete_error_title">删除时发生错误</string>
-    <string name="file_job_delete_error_message_format">在删除“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_rename_error_title_format">重命名“%1$s”时发生错误</string>
-    <string name="file_job_rename_error_message_format">将文件重命名为“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">更改“%1$s”的所有者时发生错误</string>
-    <string name="file_job_set_owner_error_message_format">将所有者更改为“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">更改“%1$s”的组时发生错误</string>
-    <string name="file_job_set_group_error_message_format">将组更改为“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">更改“%1$s”的模式时发生错误</string>
-    <string name="file_job_set_mode_error_message_format">将模式更改为“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">更改“%1$s”的 SELinux 上下文时发生错误</string>
-    <string name="file_job_set_selinux_context_error_message_format">将 SELinux 上下文更改为“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">还原 SELinux 上下文时发生错误</string>
-    <string name="file_job_restore_selinux_context_error_message_format">在还原“%1$s”的 SELinux 上下文时发生错误。\n%2$s</string>
-    <string name="file_job_write_error_title">写入时发生错误</string>
-    <string name="file_job_write_error_message_format">在写入“%1$s”时发生错误。\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">在获取“%1$s”的信息时发生错误。</string>
-    <string name="file_job_remount_format">重新挂载“%1$s”为读写模式</string>
-    <string name="file_job_remount_loading_format">正在重新挂载“%1$s”为读写模式…</string>
     <string name="file_job_remount_success_format">“%1$s”已被重新挂载为读写模式</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">无法复制</string>
@@ -360,7 +322,6 @@
     <string name="file_job_error_skip_all">同时跳过其他错误</string>
     <string name="file_job_error_stop">停止操作</string>
     <string name="file_job_error_remount">重新挂载为可写</string>
-    <string name="file_job_action_all">应用此操作到所有文件</string>
 
     <string name="file_open_apk_message">这个文件是一个 Android 安装包。您想要安装它，还是查看它的内容？</string>
     <string name="file_open_as_title">打开为…</string>

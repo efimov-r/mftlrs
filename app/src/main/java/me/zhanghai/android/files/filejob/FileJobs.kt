@@ -588,8 +588,33 @@ private fun FileJob.postTransferCountNotification(
     }
 }
 
+// At the end of a job. Files skipped last came too soon for a notification, and the title that stays with "Done" would
+// still count them. If everything was skipped, there is nothing to count: the title is the one before counting.
+private fun FileJob.postFinalNotification(
+    transferInfo: TransferInfo,
+    titleWithoutCount: String,
+    postNotification: (Path) -> Unit
+) {
+    if (skippedCount == 0) {
+        return
+    }
+    val lastPath = transferInfo.lastTransferredPath
+    if (lastPath != null) {
+        transferInfo.postNextNotification()
+        postNotification(lastPath)
+    } else if (transferInfo.scannedFileCount > 1) {
+        showProgress(titleWithoutCount, 1f, emptyList())
+    }
+}
+
 // Read from the notification ticker too, hence volatile.
 private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val target: Path?) {
+    val scannedFileCount = scanInfo.fileCount
+
+    // The last file the job is done with, not a skipped one: null if there were none.
+    var lastTransferredPath: Path? = null
+        private set
+
     @Volatile
     var fileCount: Int = scanInfo.fileCount
         private set
@@ -638,12 +663,13 @@ private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val tar
         speed.onTransferEnd(SystemClock.elapsedRealtime())
     }
 
-    fun incrementTransferredFileCount() {
+    fun incrementTransferredFileCount(path: Path) {
         ++transferredFileCount
+        lastTransferredPath = path
     }
 
     fun addTransferredFile(path: Path) {
-        ++transferredFileCount
+        incrementTransferredFileCount(path)
         try {
             transferredSize += path.readAttributes(
                 BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
@@ -657,6 +683,7 @@ private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val tar
     fun addRenamedFile(path: Path, attributes: BasicFileAttributes) {
         val directoryTotal = directoryTotals?.get(path)
         transferredFileCount += directoryTotal?.fileCount ?: 1
+        lastTransferredPath = path
         transferredSize += directoryTotal?.size ?: attributes.size()
     }
 
@@ -876,6 +903,9 @@ class ArchiveFileJob(
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_archive_format, getFileName(archiveFile))
 
+    override val createdFile: Path
+        get() = archiveFile
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
@@ -963,7 +993,7 @@ private fun FileJob.archive(
         } finally {
             transferInfo.onTransferEnd()
         }
-        transferInfo.incrementTransferredFileCount()
+        transferInfo.incrementTransferredFileCount(file)
         postArchiveNotification(transferInfo, file)
     } catch (e: InterruptedIOException) {
         throw e
@@ -1040,6 +1070,10 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             }
             copyRecursively(source, target, isExtract, transferInfo, actionAllInfo)
             throwIfInterrupted()
+        }
+        postFinalNotification(transferInfo, islandTitle) {
+            val type = if (isExtract) CopyMoveType.EXTRACT else CopyMoveType.COPY
+            postCopyMoveNotification(transferInfo, it, type)
         }
     }
 
@@ -1272,8 +1306,6 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_delete)
 
-    private var lastDeletedPath: Path? = null
-
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(paths, R.plurals.file_job_delete_scan_notification_title_format)
@@ -1284,13 +1316,7 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
             deleteRecursively(path, transferInfo, actionAllInfo)
             throwIfInterrupted()
         }
-        // Files skipped at the end came too soon for a notification, and the title that stays would still count them.
-        if (skippedCount > 0) {
-            lastDeletedPath?.let {
-                transferInfo.postNextNotification()
-                postDeleteNotification(transferInfo, it)
-            }
-        }
+        postFinalNotification(transferInfo, islandTitle) { postDeleteNotification(transferInfo, it) }
     }
 
     @Throws(IOException::class)
@@ -1312,9 +1338,7 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                if (delete(file, false, transferInfo, actionAllInfo, sourceDirectories)) {
-                    lastDeletedPath = file
-                }
+                delete(file, false, transferInfo, actionAllInfo, sourceDirectories)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1337,8 +1361,8 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
                 // With something skipped inside, the directory stays: that was the answer, not an error. It must not
                 // even be tried: WebDAV and SAF delete a directory with everything in it, the skipped file too.
                 val isKept = sourceDirectories.leave()
-                if (!isKept && delete(directory, true, transferInfo, actionAllInfo, sourceDirectories)) {
-                    lastDeletedPath = directory
+                if (!isKept) {
+                    delete(directory, true, transferInfo, actionAllInfo, sourceDirectories)
                 }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -1347,7 +1371,7 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
     }
 }
 
-// Returns false if skipped, and then the directories above it stay too.
+// If skipped, the directories above it stay too: see skipDelete.
 @Throws(IOException::class)
 private fun FileJob.delete(
     path: Path,
@@ -1355,14 +1379,14 @@ private fun FileJob.delete(
     transferInfo: TransferInfo?,
     actionAllInfo: ActionAllInfo,
     sourceDirectories: SourceDirectories
-): Boolean {
+) {
     var retry: Boolean
     do {
         retry = false
         try {
             path.delete()
             if (transferInfo != null) {
-                transferInfo.incrementTransferredFileCount()
+                transferInfo.incrementTransferredFileCount(path)
                 postDeleteNotification(transferInfo, path)
             }
         } catch (e: InterruptedIOException) {
@@ -1371,7 +1395,7 @@ private fun FileJob.delete(
             log.w(e) { "Удаление ${path.toLogString()}: ошибка" }
             if (actionAllInfo.skipErrors) {
                 skipDelete(path, transferInfo, sourceDirectories)
-                return false
+                return
             }
             val result = showErrorDialog(
                 FileJobErrorQuestion(
@@ -1393,13 +1417,12 @@ private fun FileJob.delete(
                         actionAllInfo.skipErrors = true
                     }
                     skipDelete(path, transferInfo, sourceDirectories)
-                    return false
+                    return
                 }
                 FileJobErrorAction.STOP -> throw InterruptedIOException()
             }
         }
     } while (retry)
-    return true
 }
 
 private fun FileJob.skipDelete(
@@ -1460,6 +1483,9 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             val target = targetDirectory.resolveForeign(source.fileName)
             moveRecursively(source, target, transferInfo, actionAllInfo)
             throwIfInterrupted()
+        }
+        postFinalNotification(transferInfo, islandTitle) {
+            postCopyMoveNotification(transferInfo, it, CopyMoveType.MOVE)
         }
     }
 
@@ -1694,7 +1720,7 @@ private fun FileJob.copyOrMove(
             } finally {
                 transferInfo.onTransferEnd()
             }
-            transferInfo.incrementTransferredFileCount()
+            transferInfo.incrementTransferredFileCount(source)
             postCopyMoveNotification(transferInfo, source, type)
         } catch (e: FileAlreadyExistsException) {
             val sourceFile = source.loadFileItem()
@@ -2138,6 +2164,9 @@ class RestoreFileSeLinuxContextJob(
                 return super.postVisitDirectory(directory, exception)
             }
         })
+        postFinalNotification(transferInfo, islandTitle) {
+            postRestoreSeLinuxContextNotification(transferInfo, it)
+        }
     }
 }
 
@@ -2154,7 +2183,7 @@ private fun FileJob.restoreSeLinuxContext(
         try {
             val options = if (followLinks) arrayOf() else arrayOf(LinkOption.NOFOLLOW_LINKS)
             path.restoreSeLinuxContext(*options)
-            transferInfo.incrementTransferredFileCount()
+            transferInfo.incrementTransferredFileCount(path)
             postRestoreSeLinuxContextNotification(transferInfo, path)
         } catch (e: InterruptedIOException) {
             throw e
@@ -2278,6 +2307,7 @@ class SetFileGroupJob(
                 return super.postVisitDirectory(directory, exception)
             }
         })
+        postFinalNotification(transferInfo, islandTitle) { postSetGroupNotification(transferInfo, it) }
     }
 }
 
@@ -2295,7 +2325,7 @@ private fun FileJob.setGroup(
         try {
             val options = if (followLinks) arrayOf() else arrayOf(LinkOption.NOFOLLOW_LINKS)
             path.setGroup(group, *options)
-            transferInfo.incrementTransferredFileCount()
+            transferInfo.incrementTransferredFileCount(path)
             postSetGroupNotification(transferInfo, path)
         } catch (e: InterruptedIOException) {
             throw e
@@ -2399,6 +2429,7 @@ class SetFileModeJob(
                 return super.postVisitDirectory(directory, exception)
             }
         })
+        postFinalNotification(transferInfo, islandTitle) { postSetModeNotification(transferInfo, it) }
     }
 
     @Throws(IOException::class)
@@ -2434,7 +2465,7 @@ private fun FileJob.setMode(
         try {
             // This will always follow symbolic links.
             path.setMode(mode)
-            transferInfo.incrementTransferredFileCount()
+            transferInfo.incrementTransferredFileCount(path)
             postSetModeNotification(transferInfo, path)
         } catch (e: InterruptedIOException) {
             throw e
@@ -2530,6 +2561,7 @@ class SetFileOwnerJob(
                 return super.postVisitDirectory(directory, exception)
             }
         })
+        postFinalNotification(transferInfo, islandTitle) { postSetOwnerNotification(transferInfo, it) }
     }
 }
 
@@ -2547,7 +2579,7 @@ private fun FileJob.setOwner(
         try {
             val options = if (followLinks) arrayOf() else arrayOf(LinkOption.NOFOLLOW_LINKS)
             path.setOwner(owner, *options)
-            transferInfo.incrementTransferredFileCount()
+            transferInfo.incrementTransferredFileCount(path)
             postSetOwnerNotification(transferInfo, path)
         } catch (e: InterruptedIOException) {
             throw e
@@ -2653,6 +2685,9 @@ class SetFileSeLinuxContextJob(
                 return super.postVisitDirectory(directory, exception)
             }
         })
+        postFinalNotification(transferInfo, islandTitle) {
+            postSetSeLinuxContextNotification(transferInfo, it)
+        }
     }
 }
 
@@ -2670,7 +2705,7 @@ private fun FileJob.setSeLinuxContext(
         try {
             val options = if (followLinks) arrayOf() else arrayOf(LinkOption.NOFOLLOW_LINKS)
             path.setSeLinuxContext(seLinuxContext.toByteString(), *options)
-            transferInfo.incrementTransferredFileCount()
+            transferInfo.incrementTransferredFileCount(path)
             postSetSeLinuxContextNotification(transferInfo, path)
         } catch (e: InterruptedIOException) {
             throw e

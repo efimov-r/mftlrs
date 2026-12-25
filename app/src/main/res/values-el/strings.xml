@@ -303,20 +303,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Εγγραφή “%1$s”</string>
-    <string name="file_job_create_error_title">Σφάλμα κατά τη δημιουργία</string>
-    <string name="file_job_create_error_message_format">Υπήρξε σφάλμα δημιουργίας “%1$s”.\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">Αδύνατη η αντιγραφή ενός φακέλου στον εαυτό του</string>
-    <string name="file_job_cannot_extract_into_itself_title">Αδύνατη η εξαγωγή φακέλου στον εαυτό του</string>
-    <string name="file_job_cannot_move_into_itself_title">Αδύνατη η μετακίνηση φακέλου στον εαυτό του</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Ο φάκελος προορισμού βρίσκεται μέσα στο φάκελο προέλευσης.</string>
     <string name="file_job_cannot_copy_over_itself_title">Αδύνατη η αντιγραφή ενός αρχείου στον εαυτό του</string>
     <string name="file_job_cannot_extract_over_itself_title">Αδύνατη η εξαγωγή ενός αρχείου στον εαυτό του</string>
     <string name="file_job_cannot_move_over_itself_title">Αδύνατη η μετακίνηση ενός αρχείου στον εαυτό του</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">Το αρχείο προέλευσης θα αντικαθιστόταν από τον προορισμό.</string>
     <string name="file_job_replace_title_format">Αντικατάσταση αρχείου “%1$s”;</string>
     <string name="file_job_replace_message_format">Υπάρχει ήδη ένα άλλο αρχείο με το ίδιο όνομα στο “%1$s”.\nΗ αντικατάστασή του θα αντικαταστήσει το περιεχόμενό του.</string>
-    <string name="file_job_replace_target_name">Αρχικό αρχείο</string>
-    <string name="file_job_replace_source_name">Αντικατάσταση με</string>
     <string name="file_job_merge_title_format">Συγχώνευση φακέλου “%1$s”;</string>
     <string name="file_job_merge_copy_message_format">Η συγχώνευση θα ζητήσει επιβεβαίωση πριν από την αντικατάσταση τυχόν αρχείων στο φάκελο που έρχονται σε σύγκρουση με τα αρχεία που αντιγράφονται.</string>
     <string name="file_job_merge_extract_message_format">Η συγχώνευση θα ζητήσει επιβεβαίωση πριν από την αντικατάσταση τυχόν αρχείων στο φάκελο που έρχονται σε σύγκρουση με τα αρχεία που εξάγονται.</string>
@@ -332,37 +324,7 @@
     <string name="file_job_conflict_all_files">Το ίδιο και για τα άλλα αρχεία</string>
     <string name="file_job_conflict_all_folders">Το ίδιο και για τους άλλους φακέλους</string>
     <string name="file_job_conflict_name_hint">Νέο όνομα</string>
-    <string name="file_job_archive_error_title_format">Σφάλμα κατά τη συμπίεση “%1$s”</string>
-    <string name="file_job_archive_error_message_format">Υπήρξε σφάλμα συμπίεσης του αρχείου σε “%1$s”.\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Δεν ήταν δυνατή η αντιγραφή του συνδέσμου «%1$s»</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Δεν ήταν δυνατή η μετακίνηση του συνδέσμου «%1$s»</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Δεν ήταν δυνατή η εξαγωγή του συνδέσμου «%1$s»</string>
     <string name="file_job_symbolic_link_error_message_format">Ίσως δεν επιτρέπεται η δημιουργία συνδέσμων στο «%1$s». Για να πάρετε αυτό στο οποίο δείχνει ο σύνδεσμος, ανοίξτε τον και αντιγράψτε το περιεχόμενο.</string>
-    <string name="file_job_copy_error_title_format">Σφάλμα κατά την αντιγραφή “%1$s”</string>
-    <string name="file_job_copy_error_message_format">Υπήρξε σφάλμα κατά την αντιγραφή του αρχείου στο “%1$s”.\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Σφάλμα κατά την εξαγωγή “%1$s”</string>
-    <string name="file_job_extract_error_message_format">Υπήρξε σφάλμα κατά την εξαγωγή του αρχείου στο “%1$s”.\n%2$s</string>
-    <string name="file_job_move_error_title_format">Σφάλμα κατά τη μετακίνηση “%1$s”</string>
-    <string name="file_job_move_error_message_format">Υπήρξε σφάλμα κατά τη μετακίνηση του αρχείου στο “%1$s”.\n%2$s</string>
-    <string name="file_job_delete_error_title">Σφάλμα κατά τη διαγραφή</string>
-    <string name="file_job_delete_error_message_format">Υπήρξε σφάλμα κατά τη διαγραφή “%1$s”.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Σφάλμα κατά τη μετονομασία “%1$s”</string>
-    <string name="file_job_rename_error_message_format">Υπήρξε σφάλμα κατά τη μετονομασία του αρχείου σε “%1$s”.\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Σφάλμα κατά την αλλαγή κατόχου για “%1$s”</string>
-    <string name="file_job_set_owner_error_message_format">Υπήρξε ένα σφάλμα αλλαγής του κατόχου σε “%1$s”.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Σφάλμα κατά την αλλαγή ομάδας για “%1$s”</string>
-    <string name="file_job_set_group_error_message_format">Υπήρξε σφάλμα στην αλλαγή της ομάδας σε “%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Σφάλμα κατά την αλλαγή λειτουργίας για “%1$s”</string>
-    <string name="file_job_set_mode_error_message_format">Υπήρξε σφάλμα κατά την αλλαγή του τρόπου λειτουργίας σε “%1$s”.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Σφάλμα κατά την αλλαγή SELinux context για “%1$s”</string>
-    <string name="file_job_set_selinux_context_error_message_format">Υπήρξε σφάλμα κατά την αλλαγή του SELinux context σε “%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Σφάλμα κατά την επαναφορά SELinux context</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Υπήρξε σφάλμα κατά την επαναφορά του SELinux context για “%1$s”.\n%2$s</string>
-    <string name="file_job_write_error_title">Σφάλμα κατά την εγγραφή</string>
-    <string name="file_job_write_error_message_format">Υπήρξε σφάλμα κατά την εγγραφή “%1$s”.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Υπήρξε σφάλμα στη λήψη πληροφοριών για “%1$s”.</string>
-    <string name="file_job_remount_format">Επαναπροσάρτηση “%1$s” ως read-write</string>
-    <string name="file_job_remount_loading_format">Γίνεται επαναπροσάρτηση “%1$s” ως read-write…</string>
     <string name="file_job_remount_success_format">“%1$s” έχει επαναπροσαρτηθεί ως read-write</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Αποτυχία αντιγραφής</string>
@@ -381,7 +343,6 @@
     <string name="file_job_error_skip_all">Παράλειψη και των άλλων σφαλμάτων</string>
     <string name="file_job_error_stop">Διακοπή της λειτουργίας</string>
     <string name="file_job_error_remount">Επαναπροσάρτηση για εγγραφή</string>
-    <string name="file_job_action_all">Εφαρμογή αυτής της ενέργειας σε όλα τα αρχεία</string>
 
     <string name="file_open_apk_message">Αυτό το αρχείο είναι ένα πακέτο Android. Θέλετε να το εγκαταστήσετε ή να προβάλετε τα περιεχόμενά του;</string>
     <string name="file_open_as_title">Άνοιγμα ως…</string>

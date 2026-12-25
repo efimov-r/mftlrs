@@ -345,20 +345,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Zapisování do \"%1$s\"</string>
-    <string name="file_job_create_error_title">Chyba při vytváření</string>
-    <string name="file_job_create_error_message_format">Nastala chyba při vytváření \"%1$s\".\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">Nelze kopírovat složku do sebe</string>
-    <string name="file_job_cannot_extract_into_itself_title">Nelze rozbalit složku do sebe</string>
-    <string name="file_job_cannot_move_into_itself_title">Nelze přesunout složku do stejné složky</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Cílová složka se nachází uvnitř zdrojové složky.</string>
     <string name="file_job_cannot_copy_over_itself_title">Nelze zkopírovat soubor přes sebe</string>
     <string name="file_job_cannot_extract_over_itself_title">Nelze rozbalit soubor přes sebe</string>
     <string name="file_job_cannot_move_over_itself_title">Nelze přesunout soubor přes sebe</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">Zdrojový soubor by byl přepsán cílovým souborem.</string>
     <string name="file_job_replace_title_format">Nahradit soubor \"%1$s\"?</string>
     <string name="file_job_replace_message_format">V \"%1$s\" již existuje soubor se stejným jménem.\nNahrazením se přepíše jeho obsah.</string>
-    <string name="file_job_replace_target_name">Původní soubor</string>
-    <string name="file_job_replace_source_name">Nahradit</string>
     <string name="file_job_merge_title_format">Sloučit složku \"%1$s\"?</string>
     <string name="file_job_merge_copy_message_format">Před nahrazením souborů ve složce, které jsou v rozporu s kopírovanými soubory, bude požádáno o potvrzení o sloučení.</string>
     <string name="file_job_merge_extract_message_format">Před nahrazením souborů ve složce, které jsou v rozporu s extrahovanými soubory, bude požádáno o potvrzení o sloučení.</string>
@@ -374,37 +366,7 @@
     <string name="file_job_conflict_all_files">Stejně i u ostatních souborů</string>
     <string name="file_job_conflict_all_folders">Stejně i u ostatních složek</string>
     <string name="file_job_conflict_name_hint">Nový název</string>
-    <string name="file_job_archive_error_title_format">Chyba při kompresi \"%1$s\"</string>
-    <string name="file_job_archive_error_message_format">Nastala chyba při kompresi souboru do \"%1$s\".\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Odkaz „%1$s“ se nepodařilo zkopírovat</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Odkaz „%1$s“ se nepodařilo přesunout</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Odkaz „%1$s“ se nepodařilo rozbalit</string>
     <string name="file_job_symbolic_link_error_message_format">V „%1$s“ možná nelze vytvářet odkazy. Chcete-li získat to, na co odkaz ukazuje, otevřete jej a zkopírujte obsah.</string>
-    <string name="file_job_copy_error_title_format">Chyba při kopírování \"%1$s\"</string>
-    <string name="file_job_copy_error_message_format">Nastala chyba při kopírování souboru do \"%1$s\".\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Chyba při rozbalování \"%1$s\"</string>
-    <string name="file_job_extract_error_message_format">Nastala chyba při rozbalování souboru do \"%1$s\".\n%2$s</string>
-    <string name="file_job_move_error_title_format">Chyba při přesouvání \"%1$s\"</string>
-    <string name="file_job_move_error_message_format">Nastala chyba při přesouvání souboru do \"%1$s\".\n%2$s</string>
-    <string name="file_job_delete_error_title">Chyba při mazání</string>
-    <string name="file_job_delete_error_message_format">Nastala chyba při mazání \"%1$s\".\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Chyba při přejmenovávání \"%1$s\"</string>
-    <string name="file_job_rename_error_message_format">Nastala chyba při přejmenovávání souboru na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Chyba při změně majitele \"%1$s\"</string>
-    <string name="file_job_set_owner_error_message_format">Nastala chyba při změně majitele na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Chyba při změně skupiny pro \"%1$s\"</string>
-    <string name="file_job_set_group_error_message_format">Nastala chyba při změně skupiny na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Chyba při změně režimu pro \"%1$s\"</string>
-    <string name="file_job_set_mode_error_message_format">Nastala chyba při změně režimu na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Chyba při změně kontextu SELinuxu pro \"%1$s\"</string>
-    <string name="file_job_set_selinux_context_error_message_format">Nastala chyba při změně kontextu SELinuxu na \"%1$s\".\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Chyba při obnově kontextu SELinuxu</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Nastala chyba při obnově kontextu SELinuxu pro \"%1$s\".\n%2$s</string>
-    <string name="file_job_write_error_title">Chyba při zapisování</string>
-    <string name="file_job_write_error_message_format">Nastala chyba při zapisování \"%1$s\".\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Nastala chyba při získávání informací o \"%1$s\".</string>
-    <string name="file_job_remount_format">Nastavit \"%1$s\" jako čtení-zápis</string>
-    <string name="file_job_remount_loading_format">Nastavování \"%1$s\" jako čtení-zápis</string>
     <string name="file_job_remount_success_format">\"%1$s\" bylo nastaveno jako čtení-zápis</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Nelze zkopírovat</string>
@@ -423,7 +385,6 @@
     <string name="file_job_error_skip_all">Přeskakovat i ostatní chyby</string>
     <string name="file_job_error_stop">Zastavit operaci</string>
     <string name="file_job_error_remount">Znovu připojit pro zápis</string>
-    <string name="file_job_action_all">Použít tuto akci na všechny soubory</string>
 
     <string name="file_open_apk_message">Tento soubor je balíčkem pro systém Android. Chcete jej nainstalovat nebo zobrazit jeho obsah?</string>
     <string name="file_open_as_title">Otevřít jako…</string>

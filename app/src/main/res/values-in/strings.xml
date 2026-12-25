@@ -282,20 +282,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Menulis \"%1$s\"</string>
-    <string name="file_job_create_error_title">Terjadi kesalahan saat membuat</string>
-    <string name="file_job_create_error_message_format">Telah terjadi kesalahan saat membuat “%1$s”.\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">Tidak bisa menyalin berkas ke dalam dirinya sendiri</string>
-    <string name="file_job_cannot_extract_into_itself_title">Tidak bisa mengekstrak berkas ke dalam dirinya sendiri</string>
-    <string name="file_job_cannot_move_into_itself_title">Tidak bisa memindahkan folder ke dalam dirinya sendiri</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Folder tujuan berada di dalam folder sumber</string>
     <string name="file_job_cannot_copy_over_itself_title">Tidak bisa menyalin berkas ke dirinya sendiri</string>
     <string name="file_job_cannot_extract_over_itself_title">Tidak bisa mengekstrak berkas ke dirinya sendiri</string>
     <string name="file_job_cannot_move_over_itself_title">Tidak bisa memindahkan berkas ke dirinya sendiri</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">File sumber tujuan akan ditimpa</string>
     <string name="file_job_replace_title_format">Ganti berkas “%1$s”?</string>
     <string name="file_job_replace_message_format">Sudah ada berkas dengan nama yang sama di dalam “%1$s”.\nMenggantinya akan menimpa seluruh isinya.</string>
-    <string name="file_job_replace_target_name">Berkas asli</string>
-    <string name="file_job_replace_source_name">Ganti dengan</string>
     <string name="file_job_merge_title_format">Gabung folder “%1$s”?</string>
     <string name="file_job_merge_copy_message_format">Menggabungkan akan meminta konfirmasi sebelum mengganti berkas di dalam folder yang sama dengan berkas yang akan disalin.</string>
     <string name="file_job_merge_extract_message_format">Menggabungkan akan meminta konfirmasi sebelum mengganti berkas di dalam folder yang sama dengan berkas yang akan diekstrak.</string>
@@ -311,37 +303,7 @@
     <string name="file_job_conflict_all_files">Lakukan juga untuk berkas lainnya</string>
     <string name="file_job_conflict_all_folders">Lakukan juga untuk folder lainnya</string>
     <string name="file_job_conflict_name_hint">Nama baru</string>
-    <string name="file_job_archive_error_title_format">Terjadi kesalahan saat mengompres “%1$s”</string>
-    <string name="file_job_archive_error_message_format">Telah terjadi kesalahan saat mengompres berkas ke dalam “%1$s”.\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Tidak dapat menyalin tautan “%1$s”</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Tidak dapat memindahkan tautan “%1$s”</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Tidak dapat mengekstrak tautan “%1$s”</string>
     <string name="file_job_symbolic_link_error_message_format">Tautan mungkin tidak didukung di “%1$s”. Untuk mendapatkan yang dituju tautan, buka tautan dan salin isinya.</string>
-    <string name="file_job_copy_error_title_format">Terjadi kesalahan saat menyalin “%1$s”</string>
-    <string name="file_job_copy_error_message_format">Telah terjadi kesalahan saat menyalin berkas ke dalam “%1$s”.\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Terjadi kesalahan saat mengekstrak “%1$s”</string>
-    <string name="file_job_extract_error_message_format">Telah terjadi kesalahan saat mengekstrak berkas ke dalam “%1$s”.\n%2$s</string>
-    <string name="file_job_move_error_title_format">Terjadi kesalahan saat memindahkan “%1$s”</string>
-    <string name="file_job_move_error_message_format">Telah terjadi kesalahan saat memindahkan berkas ke dalam “%1$s”.\n%2$s</string>
-    <string name="file_job_delete_error_title">Terjadi kesalahan saat menghapus</string>
-    <string name="file_job_delete_error_message_format">Terjadi kesalahan saat menghapus “%1$s”.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Terjadi kesalahan saat mengubah nama “%1$s”</string>
-    <string name="file_job_rename_error_message_format">Telah terjadi kesalahan saat mengubah nama berkas ke “%1$s”.\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Terjadi kesalahan saat mengubah pemilik untuk “%1$s”</string>
-    <string name="file_job_set_owner_error_message_format">Telah terjadi kesalahan saat mengubah pemilik ke “%1$s”.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Terjadi kesalahan saat mengubah grup untuk “%1$s”</string>
-    <string name="file_job_set_group_error_message_format">Telah terjadi kesalahan saat mengubah grup ke “%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Terjadi kesalahan saat mengubah mode untuk “%1$s”</string>
-    <string name="file_job_set_mode_error_message_format">Telah terjadi kesalahan saat mengubah mode ke “%1$s”.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Terjadi kesalahan saat mengubah konteks SELinux untuk “%1$s”</string>
-    <string name="file_job_set_selinux_context_error_message_format">Telah terjadi kesalahan saat mengubah konteks SELinux ke “%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Terjadi kesalahan saat memulihkan konteks SELinux</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Telah terjadi kesalahan saat mengembalikan koteks SELinux untuk “%1$s”.\n%2$s</string>
-    <string name="file_job_write_error_title">Terjadi kesalahan saat menyimpan</string>
-    <string name="file_job_write_error_message_format">Telah terjadi kesalahan saat menyimpan “%1$s”.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Telah terjadi kesalahan saat mengambil informasi tentang “%1$s”.</string>
-    <string name="file_job_remount_format">Mount ulang “%1$s” sebagai read-write</string>
-    <string name="file_job_remount_loading_format">Mount ulang “%1$s” sebagai read-write…</string>
     <string name="file_job_remount_success_format">“%1$s” telah dimount sebagai read-write</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Tidak dapat menyalin</string>
@@ -360,7 +322,6 @@
     <string name="file_job_error_skip_all">Lewati juga kesalahan lainnya</string>
     <string name="file_job_error_stop">Hentikan operasi</string>
     <string name="file_job_error_remount">Mount ulang untuk menulis</string>
-    <string name="file_job_action_all">Terapkan untuk semua berkas</string>
 
     <string name="file_open_apk_message">Berkas ini adalah paket Android. Apakah Anda ingin memasangnya, atau melihat isinya?</string>
     <string name="file_open_as_title">Buka sebagai…</string>

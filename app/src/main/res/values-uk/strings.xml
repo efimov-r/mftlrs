@@ -347,20 +347,12 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Записується «%1$s»</string>
-    <string name="file_job_create_error_title">Помилка під час створення</string>
-    <string name="file_job_create_error_message_format">Сталася помилка під час створення «%1$s».\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">Неможливо копіювати теку в себе</string>
-    <string name="file_job_cannot_extract_into_itself_title">Неможливо видобути теку в себе</string>
-    <string name="file_job_cannot_move_into_itself_title">Неможливо перемістити теку в себе</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Цільова тека всередині вихідної теки.</string>
     <string name="file_job_cannot_copy_over_itself_title">Неможливо копіювати файл у себе</string>
     <string name="file_job_cannot_extract_over_itself_title">Неможливо видобути файл у себе</string>
     <string name="file_job_cannot_move_over_itself_title">Неможливо перемістити файл у себе</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">Вихідний файл перезапишеться цільовим.</string>
     <string name="file_job_replace_title_format">Замінити файл «%1$s»?</string>
     <string name="file_job_replace_message_format">Файл з такою назвою вже існує у “%1$s”.\nЗамінивши його, ви перезапишете його вміст.</string>
-    <string name="file_job_replace_target_name">Оригінальний файл</string>
-    <string name="file_job_replace_source_name">Замінити на</string>
     <string name="file_job_merge_title_format">Об\'єднати теку “%1$s”?</string>
     <string name="file_job_merge_copy_message_format">Під час об\'єднання запитуватиметься підтвердження перед копіюванням файлів, які конфліктують із тими, що вже є у теці.</string>
     <string name="file_job_merge_extract_message_format">Під час об\'єднання запитуватиметься підтвердження перед розпакуванням файлів, які конфліктують із тими, що вже є у теці.</string>
@@ -376,37 +368,7 @@
     <string name="file_job_conflict_all_files">Так само з рештою файлів</string>
     <string name="file_job_conflict_all_folders">Так само з рештою тек</string>
     <string name="file_job_conflict_name_hint">Нова назва</string>
-    <string name="file_job_archive_error_title_format">Помилка під час стиснення «%1$s»</string>
-    <string name="file_job_archive_error_message_format">Сталася помилка під час стиснення файлу в «%1$s».\n%2$s</string>
-    <string name="file_job_copy_symbolic_link_error_title_format">Не вдалося скопіювати посилання «%1$s»</string>
-    <string name="file_job_move_symbolic_link_error_title_format">Не вдалося перемістити посилання «%1$s»</string>
-    <string name="file_job_extract_symbolic_link_error_title_format">Не вдалося видобути посилання «%1$s»</string>
     <string name="file_job_symbolic_link_error_message_format">Можливо, у «%1$s» не можна створювати посилання. Щоб отримати те, на що вказує посилання, відкрийте його та скопіюйте вміст.</string>
-    <string name="file_job_copy_error_title_format">Помилка під час копіювання «%1$s»</string>
-    <string name="file_job_copy_error_message_format">Сталася помилка копіювання файлу в «%1$s».\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Помилка під час видобування «%1$s»</string>
-    <string name="file_job_extract_error_message_format">Сталася помилка під час видобування файлу в «%1$s».\n%2$s</string>
-    <string name="file_job_move_error_title_format">Помилка під час переміщення «%1$s»</string>
-    <string name="file_job_move_error_message_format">Сталася помилка переміщення файлу в «%1$s».\n%2$s</string>
-    <string name="file_job_delete_error_title">Помилка під час видалення</string>
-    <string name="file_job_delete_error_message_format">Сталася помилка видалення «%1$s».\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Помилка під час перейменування «%1$s»</string>
-    <string name="file_job_rename_error_message_format">Сталася помилка перейменування файлу на «%1$s».\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Помилка під час зміни власника на «%1$s»</string>
-    <string name="file_job_set_owner_error_message_format">Сталася помилка зміни власника на «%1$s».\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Помилка зміни групи на «%1$s»</string>
-    <string name="file_job_set_group_error_message_format">Сталася помилка зміни групи на «%1$s».\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Помилка зміни режиму на «%1$s»</string>
-    <string name="file_job_set_mode_error_message_format">Сталася помилка зміни режиму на «%1$s».\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Помилка під час зміни контексту SELinux для “%1$s”</string>
-    <string name="file_job_set_selinux_context_error_message_format">Сталася помилка під час зміни контексту SELinux на “%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Помилка під час відновлення контексту SELinux</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Сталася помилка під час відновлення контексту SELinux для “%1$s”.\n%2$s</string>
-    <string name="file_job_write_error_title">Помилка під час запису</string>
-    <string name="file_job_write_error_message_format">Сталася помилка під час запису «%1$s».\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Сталася помилка під час отримання інформації про «%1$s».</string>
-    <string name="file_job_remount_format">Перемонтувати “%1$s” для читання/запису</string>
-    <string name="file_job_remount_loading_format">“%1$s” перемонтовується для читання/запису…</string>
     <string name="file_job_remount_success_format">“%1$s” перемонтовано для читання/запису</string>
     <!-- mftlrs: a file operation asks what to do about an error. The titles are short, one line; the file is named below them, with where it goes (%1$s is a path or an archive name) -->
     <string name="file_job_error_copy">Не вдалося скопіювати</string>
@@ -425,7 +387,6 @@
     <string name="file_job_error_skip_all">Пропускати й решту помилок</string>
     <string name="file_job_error_stop">Зупинити операцію</string>
     <string name="file_job_error_remount">Перемонтувати для запису</string>
-    <string name="file_job_action_all">Застосувати цю дію для всіх файлів</string>
 
     <string name="file_open_apk_message">Цей файл є пакетом Android. Бажаєте встановити його чи переглянути його вміст?</string>
     <string name="file_open_as_title">Відкрити як…</string>
