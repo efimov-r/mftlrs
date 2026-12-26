@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import androidx.core.graphics.Insets
+import me.zhanghai.android.files.ui.compose.PressGuard
+import me.zhanghai.android.files.ui.compose.guardPresses
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 import me.zhanghai.android.files.ui.theme.MFTLRS_POPUP_MARGIN
 import kotlin.math.roundToInt
@@ -59,6 +61,7 @@ internal fun PagePopover(
     visible: Boolean,
     anchor: MftlrsPageAnchor,
     windowInsets: Insets, // px: системные панели и клавиатура
+    pressGuard: PressGuard,
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
     content: @Composable () -> Unit,
@@ -90,7 +93,8 @@ internal fun PagePopover(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .zIndex(Z_INDEX),
+            .zIndex(Z_INDEX)
+            .guardPresses(pressGuard),
     ) {
         Box(
             modifier = Modifier

@@ -41,7 +41,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.delay
+import me.zhanghai.android.files.ui.compose.PressGuard
 import me.zhanghai.android.files.ui.compose.consumeTouches
+import me.zhanghai.android.files.ui.compose.guardPresses
 
 internal const val PAGE_DIALOG_SHOW_MILLIS = 250
 internal const val PAGE_DIALOG_HIDE_MILLIS = 200
@@ -62,6 +64,7 @@ internal fun PageDialog(
     visible: Boolean,
     isUnprompted: Boolean,
     scrimAlpha: Float,
+    pressGuard: PressGuard,
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
     content: @Composable () -> Unit,
@@ -99,7 +102,11 @@ internal fun PageDialog(
 
         // Окно растянуто на весь экран. Тап мимо Surface — затемнению за ней: соседи по касанию не делятся, а Surface
         // касания забирает
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .guardPresses(pressGuard),
+        ) {
             Spacer(
                 modifier = Modifier
                     .fillMaxSize()

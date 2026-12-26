@@ -117,6 +117,28 @@ class FileJobProgressTest {
         assertShown(states, now = 6_000, ids = listOf(3, 2), change = null)
     }
 
+    @Test
+    fun repeatedBeforeShown_silent() {
+        val state = state(1, start = 1_000)
+
+        assertEquals(0L, state.repeatedAt(1_499).progress.repeatMillis)
+        assertShown(listOf(state.repeatedAt(1_499)), now = 1_499, ids = emptyList(), change = 1_500) // не раньше времени
+    }
+
+    @Test
+    fun repeatedAfterShown_answers() {
+        assertEquals(1_500L, state(1, start = 1_000).repeatedAt(1_500).progress.repeatMillis)
+    }
+
+    // Строка открытия видна раньше, но второй тап двойного — всё равно молча
+    @Test
+    fun openingRepeatedAtOnce_silent() {
+        val opening = state(1, start = 1_000, showDelay = OPEN_SHOW_DELAY_MILLIS)
+
+        assertEquals(0L, opening.repeatedAt(1_300).progress.repeatMillis)
+        assertEquals(1_500L, opening.repeatedAt(1_500).progress.repeatMillis)
+    }
+
     private fun assertShown(states: List<FileJobState>, now: Long, ids: List<Int>, change: Long?) {
         val shown = states.shownAt(now)
 

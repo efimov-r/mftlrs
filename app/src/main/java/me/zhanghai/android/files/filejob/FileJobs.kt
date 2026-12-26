@@ -903,6 +903,9 @@ class ArchiveFileJob(
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_archive_format, getFileName(archiveFile))
 
+    override val repeatKey: Any
+        get() = listOf(sources, archiveFile)
+
     override val createdFile: Path
         get() = archiveFile
 
@@ -1049,6 +1052,9 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
                 R.string.file_job_island_prepare_copy_format
             }, getFileName(targetDirectory)
         )
+
+    override val repeatKey: Any
+        get() = listOf(sources, targetDirectory)
 
     @Throws(IOException::class)
     override fun run() {
@@ -1249,6 +1255,9 @@ class CreateFileJob(private val path: Path, private val createDirectory: Boolean
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_create_format, getFileName(path))
 
+    override val repeatKey: Any
+        get() = listOf(path, createDirectory)
+
     @Throws(IOException::class)
     override fun run() {
         create(path, createDirectory)
@@ -1305,6 +1314,9 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
 
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_delete)
+
+    override val repeatKey: Any
+        get() = paths
 
     @Throws(IOException::class)
     override fun run() {
@@ -1456,6 +1468,9 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         get() = getString(
             R.string.file_job_island_prepare_move_format, getFileName(targetDirectory)
         )
+
+    override val repeatKey: Any
+        get() = listOf(sources, targetDirectory)
 
     @Throws(IOException::class)
     override fun run() {
@@ -1931,6 +1946,9 @@ abstract class OpenArchivedFileJob(protected val file: Path) : FileJob() {
 
     override val islandDelayMillis: Long
         get() = OPEN_SHOW_DELAY_MILLIS
+
+    override val repeatKey: Any
+        get() = file
 }
 
 class InstallApkJob(file: Path) : OpenArchivedFileJob(file) {
@@ -1949,6 +1967,10 @@ class OpenFileJob(
     private val mimeType: MimeType,
     private val withChooser: Boolean
 ) : OpenArchivedFileJob(file) {
+    // Tapped and then "Open with": not the same.
+    override val repeatKey: Any
+        get() = listOf(file, mimeType, withChooser)
+
     override fun run() {
         open(
             file, islandTitle, R.string.file_open_from_background_title_format,
@@ -2073,6 +2095,9 @@ class RenameFileJob(private val path: Path, private val newName: String) : FileJ
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_rename_format, getFileName(path))
 
+    override val repeatKey: Any
+        get() = listOf(path, newName)
+
     @Throws(IOException::class)
     override fun run() {
         val newPath = path.resolveSibling(newName)
@@ -2125,6 +2150,9 @@ class RestoreFileSeLinuxContextJob(
         get() = getString(
             R.string.file_job_island_prepare_restore_selinux_context_format, getFileName(path)
         )
+
+    override val repeatKey: Any
+        get() = listOf(path, recursive)
 
     @Throws(IOException::class)
     override fun run() {
@@ -2241,6 +2269,9 @@ class SaveFileJob(private val source: Path, private val target: Path) : FileJob(
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_copy_format, getFileName(target.parent))
 
+    override val repeatKey: Any
+        get() = listOf(source, target)
+
     override fun run() {
         save(source, target)
     }
@@ -2269,6 +2300,9 @@ class SetFileGroupJob(
 
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_set_group_format, getFileName(path))
+
+    override val repeatKey: Any
+        get() = listOf(path, group, recursive)
 
     @Throws(IOException::class)
     override fun run() {
@@ -2384,6 +2418,9 @@ class SetFileModeJob(
 
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_set_mode_format, getFileName(path))
+
+    override val repeatKey: Any
+        get() = listOf(path, mode, recursive, uppercaseX)
 
     @Throws(IOException::class)
     override fun run() {
@@ -2524,6 +2561,9 @@ class SetFileOwnerJob(
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_set_owner_format, getFileName(path))
 
+    override val repeatKey: Any
+        get() = listOf(path, owner, recursive)
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(
@@ -2642,6 +2682,9 @@ class SetFileSeLinuxContextJob(
         get() = getString(
             R.string.file_job_island_prepare_set_selinux_context_format, getFileName(path)
         )
+
+    override val repeatKey: Any
+        get() = listOf(path, seLinuxContext, recursive)
 
     @Throws(IOException::class)
     override fun run() {

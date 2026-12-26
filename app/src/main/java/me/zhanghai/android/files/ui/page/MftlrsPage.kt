@@ -84,6 +84,10 @@ interface MftlrsPageScope {
     // и в диалоге — нули
     val contentPadding: PaddingValues
 
+    // Страница верхняя в открытом окне; уходящая — уже нет. Проверять в действии не от нажатия (Enter в поле): нажатия
+    // уходящему окну не отдаёт контейнер
+    val isOnTop: Boolean
+
     fun open(page: MftlrsPage) // новая страница сбоку
 
     fun back() // на страницу назад; с первой — закрыть

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filelist.ui
 
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +35,8 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
+import me.zhanghai.android.files.ui.compose.ShownPressGuard
+import me.zhanghai.android.files.ui.compose.guardPresses
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_BAR
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 
@@ -64,6 +68,8 @@ internal fun FileListScreen(
     val bottomBarBottom = with(density) { maxOf(windowInsets.bottom, imeInset).toDp() }
     var bottomBarHeightPx by remember { mutableIntStateOf(0) } // вместе с отступом под навигацию; меняется при выезде
     val bottomBarHeight = with(density) { bottomBarHeightPx.toDp() }
+    val bottomBarGuard = remember { ShownPressGuard() }
+    LaunchedEffect(isBottomBarVisible) { bottomBarGuard.onVisible(isBottomBarVisible, SystemClock.uptimeMillis()) }
 
     Box(
         modifier = Modifier
@@ -98,7 +104,9 @@ internal fun FileListScreen(
             }
             AnimatedVisibility(
                 visible = isBottomBarVisible,
-                modifier = Modifier.onSizeChanged { bottomBarHeightPx = it.height },
+                modifier = Modifier
+                    .onSizeChanged { bottomBarHeightPx = it.height }
+                    .guardPresses(bottomBarGuard),
                 enter = expandVertically(expandFrom = Alignment.Top),
                 exit = shrinkVertically(shrinkTowards = Alignment.Top),
             ) {

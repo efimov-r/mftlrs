@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ui.page
 
 import android.content.res.Configuration
+import android.os.SystemClock
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,7 +63,8 @@ internal enum class PageFrame(val growth: PageGrowth) {
 // экран (PageDialog) или, если задан anchor, окно у этого элемента (PagePopover, без затемнения). Шапка («←»,
 // заголовок, «✕»), «Назад» (есть куда — назад, иначе закрыть), прокрутка CONTENT, отступы сверху и снизу, смена страниц
 // и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
-// клавиатуру. Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. Ширина окна в широком окне —
+// клавиатуру. Первые 0,3 с на экране и пока уходит, окно нажатий не принимает, тап мимо — тоже (PagePressGuard).
+// Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. Ширина окна в широком окне —
 // у страницы (MftlrsPage.dialogWidth); в узком панель на всю ширину. isAlwaysDialog — диалог по центру и в узком окне:
 // вопрос, который приложение задаёт само посреди операции, а не по нажатию; пока появляется и уходит — не нажимается
 @Composable
@@ -196,6 +198,16 @@ private fun PageContainer(
     SideEffect { entryState.onStackChanged(entries) }
     LaunchedEffect(transition) { transition?.run() }
 
+    val currentShownEntries by rememberUpdatedState(shownEntries)
+    val currentIsWide by rememberUpdatedState(isWide)
+    val pressGuard = remember(stack) {
+        PagePressGuard(topId = { currentShownEntries(stack.entries.value, currentIsWide).lastOrNull()?.id })
+    }
+    LaunchedEffect(pressGuard, top?.id) {
+        awaitPageDialogDrawn() // первые кадры долгие: время — с тех пор, как страницу видно
+        pressGuard.onShown(top?.id, SystemClock.uptimeMillis())
+    }
+
     // Ширина сменилась без пересоздания Activity (DeX, окно в split screen): кадр без страниц — их состояние
     // сохраняется, в следующем кадре восстанавливается в другом контейнере (запись не может быть в двух местах сразу)
     var containerIsWide by remember { mutableStateOf(isWide) }
@@ -239,6 +251,7 @@ private fun PageContainer(
             PageSheet(
                 visible = visible,
                 isDismissible = isDismissible,
+                pressGuard = pressGuard,
                 onDismissRequest = dismiss,
                 onBack = back,
                 windowInsets = layerInsets,
@@ -251,6 +264,7 @@ private fun PageContainer(
                 visible = visible,
                 anchor = anchor,
                 windowInsets = layerInsets,
+                pressGuard = pressGuard,
                 onDismissRequest = outsideTap,
                 onBack = back,
             ) {
@@ -261,6 +275,7 @@ private fun PageContainer(
                 visible = visible,
                 isUnprompted = isAlwaysDialog,
                 scrimAlpha = scrimAlpha,
+                pressGuard = pressGuard,
                 onDismissRequest = outsideTap,
                 onBack = back,
             ) {
@@ -439,21 +454,24 @@ private class PageActions(
     private val onBack: () -> Unit,
     private val onClose: () -> Unit,
 ) {
+    val isOnTop: Boolean
+        get() = stack.top?.id == entryId
+
     fun open(page: MftlrsPage) {
-        if (stack.top?.id == entryId) stack.open(page)
+        if (isOnTop) stack.open(page)
     }
 
     fun back() {
-        if (stack.top?.id == entryId) onBack()
+        if (isOnTop) onBack()
     }
 
     fun backPast(page: MftlrsPage) {
-        if (stack.top?.id != entryId) return
+        if (!isOnTop) return
         if (!stack.backPast(page)) onBack()
     }
 
     fun backWithResult(result: Any) {
-        if (stack.top?.id != entryId) return
+        if (!isOnTop) return
         stack.putResultBelow(entryId, result)
         onBack()
     }
@@ -482,6 +500,9 @@ private class PageScopeImpl(
 ) : MftlrsPageScope {
     override val contentPadding: PaddingValues
         get() = readContentPadding()
+
+    override val isOnTop: Boolean
+        get() = actions.isOnTop
 
     override fun open(page: MftlrsPage) = actions.open(page)
 

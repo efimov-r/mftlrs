@@ -33,11 +33,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ui.compose.MftlrsTooltip
+import me.zhanghai.android.files.ui.compose.MovedPressGuard
+import me.zhanghai.android.files.ui.compose.consumeTouches
+import me.zhanghai.android.files.ui.compose.guardPressesAfterMove
 import me.zhanghai.android.files.ui.compose.mftlrsPressedColor
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
-// FAB главного экрана: открывает нижнюю панель мест. Пустое место слоя не забирает касания: список под ним работает
+// FAB главного экрана: открывает нижнюю панель мест. Пустое место слоя не забирает касания: список под ним работает.
+// Уходит, движется или встала на место меньше 0,3 с назад (съехала под палец после «Вставить») — нажатий не принимает
 @Composable
 internal fun FileListFab(
     visible: Boolean,
@@ -45,6 +49,8 @@ internal fun FileListFab(
     endPadding: Dp, // панель навигации справа (ландшафт)
     onClick: () -> Unit,
 ) {
+    val pressGuard = remember { MovedPressGuard() }
+
     Box(modifier = Modifier.fillMaxSize()) {
         // Без fadeIn/fadeOut: их прозрачность рисует FAB в буфер по его размеру, тень обрезана до конца анимации
         AnimatedVisibility(
@@ -54,7 +60,9 @@ internal fun FileListFab(
                 .padding(
                     end = MFTLRS_SIDE_PADDING + endPadding, // как строки списка
                     bottom = dimensionResource(R.dimen.screen_edge_margin) + bottomPadding,
-                ),
+                )
+                .guardPressesAfterMove(pressGuard)
+                .then(if (visible) Modifier else Modifier.consumeTouches()),
             enter = scaleIn(),
             exit = scaleOut(),
         ) {

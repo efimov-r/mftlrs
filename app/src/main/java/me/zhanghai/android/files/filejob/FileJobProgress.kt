@@ -57,6 +57,15 @@ internal data class FileJobState(
         }
 
     fun isOver(nowMillis: Long): Boolean = hideMillis.let { it != null && nowMillis >= it }
+
+    // Строки ещё нет на островке или операция только началась (строка открытия из архива видна уже через 0,2 с) — без
+    // ответа: это случайный второй тап, сообщение о нём лишнее
+    fun repeatedAt(nowMillis: Long): FileJobState =
+        if (nowMillis >= maxOf(showMillis, startMillis + JOB_SHOW_DELAY_MILLIS)) {
+            copy(progress = progress.copy(repeatMillis = nowMillis))
+        } else {
+            this
+        }
 }
 
 // Строки островка сейчас; changeMillis — когда их набор сменится сам, без новых данных (null — не сменится)

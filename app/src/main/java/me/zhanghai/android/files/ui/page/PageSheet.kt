@@ -55,6 +55,8 @@ import androidx.core.graphics.Insets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import me.zhanghai.android.files.ui.compose.PressGuard
+import me.zhanghai.android.files.ui.compose.guardPresses
 
 private const val SHOW_DURATION_MILLIS = 400
 private const val HIDE_DURATION_MILLIS = 300
@@ -80,6 +82,7 @@ private val FLING_MIN_DISTANCE = 80.dp
 internal fun PageSheet(
     visible: Boolean,
     isDismissible: Boolean,
+    pressGuard: PressGuard,
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
     windowInsets: Insets, // px: сверху — строка состояния, по бокам — панели; низ — у содержимого
@@ -131,7 +134,8 @@ internal fun PageSheet(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .zIndex(Z_INDEX),
+            .zIndex(Z_INDEX)
+            .guardPresses(pressGuard),
     ) {
         Box(
             modifier = Modifier

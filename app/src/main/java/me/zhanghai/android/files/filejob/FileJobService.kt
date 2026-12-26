@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
@@ -26,6 +27,8 @@ import me.zhanghai.android.files.util.removeFirst
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import me.zhanghai.android.files.compat.removeFirstCompat
+
+private val log = Logger("FileJob")
 
 class FileJobService : Service() {
     private lateinit var wakeWifiLock: WakeWifiLock
@@ -75,6 +78,9 @@ class FileJobService : Service() {
         }
     }
 
+    private fun findRepeatedJob(job: FileJob): FileJob? =
+        synchronized(runningJobs) { runningJobs.keys.find { it.isRepeatedBy(job) } }
+
     private fun cancelJob(id: Int) {
         synchronized(runningJobs) {
             runningJobs.removeFirst { it.key.id == id }?.let { (job, future) ->
@@ -120,11 +126,18 @@ class FileJobService : Service() {
             get() = instance?.jobCount ?: 0
 
         // windowTaskId (Activity.getTaskId) — окно, из которого начата операция: её вопросы — над ним. null — начата
-        // извне, окна нет
+        // извне, окна нет. Такая же уже идёт (второй тап) — не запускается; строка той на островке видна — «Уже идёт» на
+        // ней, ещё нет — молча
         @MainThread
         private fun startJob(job: FileJob, context: Context, windowTaskId: Int?) {
             job.windowTaskId = windowTaskId
             val instance = instance
+            val repeatedJob = instance?.findRepeatedJob(job) ?: pendingJobs.find { it.isRepeatedBy(job) }
+            if (repeatedJob != null) {
+                log.d { "Операция ${job.javaClass.simpleName}: такая же уже идёт, не запущена" }
+                FileJobProgresses.repeat(repeatedJob.id)
+                return
+            }
             if (instance != null) {
                 instance.startJob(job)
             } else {

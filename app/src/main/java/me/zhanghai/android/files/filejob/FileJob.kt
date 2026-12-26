@@ -55,6 +55,14 @@ abstract class FileJob {
     protected open val createdFile: Path?
         get() = null
 
+    // Что операция делает, для сравнения с такой же (isRepeatedBy). null — не сравнивать: запись из редактора ждёт ответа
+    protected open val repeatKey: Any?
+        get() = null
+
+    // Работа кончилась. После ошибки операция ещё до 2 с ждёт её показа (fileJobFailureNotices), но уже не идёт
+    @Volatile
+    private var hasRun = false
+
     // Отменена из уведомления или с островка: больше не спрашивает, её ошибка — следствие отмены
     @Volatile
     internal var isCanceled = false
@@ -75,7 +83,11 @@ abstract class FileJob {
         val islandTitle = islandTitle
         if (islandTitle != null) FileJobProgresses.start(id, islandTitle, islandDelayMillis)
         try {
-            run()
+            try {
+                run()
+            } finally {
+                hasRun = true
+            }
             log.d {
                 "Операция $name: закончена за ${SystemClock.uptimeMillis() - startMillis} мс, пропущено $skippedCount"
             }
@@ -123,6 +135,13 @@ abstract class FileJob {
 
     @Throws(IOException::class)
     protected abstract fun run()
+
+    // job — такая же, а эта ещё идёт (или ждёт запуска): вторую не запускать
+    internal fun isRepeatedBy(job: FileJob): Boolean {
+        if (hasRun || isCanceled || javaClass != job.javaClass) return false
+        val repeatKey = repeatKey
+        return repeatKey != null && repeatKey == job.repeatKey
+    }
 
     // Строка на островке — вместе с уведомлением. title null — прежний; pace — скорость и остаток: на время вопроса
     // вместо них «Ждёт ответа»

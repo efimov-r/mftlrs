@@ -1685,7 +1685,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 pasteFiles(currentPath)
             // Окно: абсолютная или относительная, имя — при одной цели. Цели окно берёт из буфера само
             FileListBottomBarAction.CREATE_LINKS ->
-                windowStack.reset(CreateLinksPage(currentPath, pasteState.files.size))
+                if (pasteState.files.isNotEmpty()) {
+                    windowStack.reset(CreateLinksPage(currentPath, pasteState.files.size))
+                }
         }
     }
 
@@ -2083,8 +2085,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
         selectFiles(files, true)
     }
 
+    // Nothing to paste: a second tap or Ctrl+V while the bar is sliding out.
     private fun pasteFiles(targetDirectory: Path) {
         val pasteState = pasteState
+        if (pasteState.files.isEmpty()) {
+            return
+        }
         val sources = makePathListForJob(pasteState.files)
         if (pasteState.mode == PasteMode.COPY) {
             FileJobService.copy(sources, targetDirectory, application, windowTaskId)

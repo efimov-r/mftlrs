@@ -93,7 +93,7 @@ internal data class CreateLinkPage(val directory: @WriteWith<ParcelableParceler>
         val nameText = nameField.text.toString().trim()
         val nameInput = screen.checkSymbolicLinkName(nameText)
         val create: (() -> Unit)? = if (target != null && nameInput is NameInput.Valid) {
-            { viewModel.create(listOf(target), directory, nameInput.name, isRelative) }
+            { if (isOnTop) viewModel.create(listOf(target), directory, nameInput.name, isRelative) } // Enter в уходящем
         } else {
             null
         }

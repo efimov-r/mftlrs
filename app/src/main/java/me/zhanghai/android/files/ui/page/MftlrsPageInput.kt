@@ -49,7 +49,7 @@ fun MftlrsPageScope.MftlrsPageInput(
 ) {
     var errorRes by rememberMftlrsPageState<Int?>("MftlrsPageInput.error") { null }
     val confirm: () -> Unit = confirm@{
-        if (work?.isBusy == true) return@confirm
+        if (work?.isBusy == true || !isOnTop) return@confirm // второй Enter, пока окно уходит
         val error = onConfirm()
         if (error == null) {
             finish()

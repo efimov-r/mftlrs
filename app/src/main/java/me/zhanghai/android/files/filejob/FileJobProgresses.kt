@@ -57,6 +57,12 @@ internal object FileJobProgresses {
         updateRunning(id) { it.copy(progress = transform(it.progress), endMillis = nowMillis) }
     }
 
+    // Такую же операцию запустили снова
+    fun repeat(id: Int) {
+        val nowMillis = SystemClock.uptimeMillis()
+        updateRunning(id) { it.repeatedAt(nowMillis) }
+    }
+
     fun remove(id: Int) = states.update { states -> states.filterNot { it.progress.id == id } }
 
     // Операция кончилась без finish — отменена

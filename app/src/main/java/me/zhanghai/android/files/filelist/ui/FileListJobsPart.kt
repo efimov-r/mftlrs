@@ -80,7 +80,8 @@ import kotlin.math.floor
 
 // Операции с файлами на островке (FileListIsland): строка на операцию — заголовок, полоса, ✕ напротив полосы, цифры.
 // Две видны целиком; с трёх — заголовок «Операции: N» со стрелкой сразу после текста, свёрнуто — две последние,
-// развёрнуто — все (выше maxRowsHeight — прокрутка). Плашка прижата к низу и растёт вверх: у свёрнутого стрелка вверх,
+// развёрнуто — все (выше maxRowsHeight — прокрутка). Скрытую операцию запустили снова — её строка видна, пока на ней
+// «Уже идёт». Плашка прижата к низу и растёт вверх: у свёрнутого стрелка вверх,
 // у развёрнутого — вниз. Под ней выделение (isCompact) — только последняя и «Ещё операций: N», без разворота. Строки
 // появляются и уходят по высоте; ушедшая операция держит место, пока не уедет. Ширина — вся, что даёт плашка: цифры
 // меняются каждую секунду, по тексту плашка дёргалась бы
@@ -117,11 +118,15 @@ internal fun FileListJobsPart(
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val rows = remember { JobRows() }
     val entries = rows.update(jobs)
-    val shownIds = when {
-        isCompact -> jobs.takeLast(1)
-        jobs.size >= 3 && !isExpanded -> jobs.takeLast(COLLAPSED_ROW_COUNT)
-        else -> jobs
-    }.mapTo(HashSet()) { it.id }
+    val shownIds = shownJobIds(
+        ids = jobs.map { it.id },
+        count = when {
+            isCompact -> 1
+            jobs.size >= 3 && !isExpanded -> COLLAPSED_ROW_COUNT
+            else -> jobs.size
+        },
+        repeatedId = repeatedJobId(jobs),
+    )
 
     Column(
         modifier = Modifier
@@ -201,6 +206,30 @@ internal fun FileListJobsPart(
             }
         }
     }
+}
+
+// Операция, которую только что запустили снова, — пока её строка отвечает «Уже идёт»
+@Composable
+private fun repeatedJobId(jobs: List<FileJobProgress>): Int? {
+    val lastRepeated = jobs.maxByOrNull { it.repeatMillis }?.takeIf { it.repeatMillis > 0L }
+    var repeatedId by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(lastRepeated?.id, lastRepeated?.repeatMillis) {
+        val leftMillis = repeatTextLeftMillis(lastRepeated?.repeatMillis ?: 0L)
+        repeatedId = lastRepeated?.id?.takeIf { leftMillis > 0L }
+        delay(leftMillis)
+        repeatedId = null
+    }
+    return repeatedId
+}
+
+private fun repeatTextLeftMillis(repeatMillis: Long): Long =
+    if (repeatMillis == 0L) 0L else repeatMillis + REPEAT_TEXT_MILLIS - SystemClock.uptimeMillis()
+
+// Строки, которые видны: count последних; repeatedId скрыта среди остальных — на месте первой из них
+internal fun shownJobIds(ids: List<Int>, count: Int, repeatedId: Int?): Set<Int> {
+    val lastIds = ids.takeLast(count)
+    if (repeatedId == null || repeatedId in lastIds || repeatedId !in ids) return lastIds.toSet()
+    return lastIds.drop(1).toSet() + repeatedId
 }
 
 // Доводка прокрутки до целой строки: список целыми строками и строки одной высоты — границы строк кратны высоте
@@ -305,8 +334,8 @@ private fun JobRow(
     val flash = remember { Animatable(0f) }
     var isRepeatTextShown by remember { mutableStateOf(false) }
     LaunchedEffect(job.repeatMillis) {
-        val leftMillis = job.repeatMillis + REPEAT_TEXT_MILLIS - SystemClock.uptimeMillis()
-        if (job.repeatMillis == 0L || leftMillis <= 0L) return@LaunchedEffect
+        val leftMillis = repeatTextLeftMillis(job.repeatMillis)
+        if (leftMillis <= 0L) return@LaunchedEffect
         isRepeatTextShown = true
         launch {
             repeat(2) {
@@ -318,7 +347,7 @@ private fun JobRow(
         isRepeatTextShown = false
     }
     val text = when {
-        isRepeatTextShown -> stringResource(R.string.file_job_island_repeated)
+        isRepeatTextShown && result == null -> stringResource(R.string.file_job_island_repeated)
         result is FileJobResult.Done -> TransferText.join(
             listOfNotNull(
                 stringResource(R.string.file_job_island_done),
