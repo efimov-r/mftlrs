@@ -186,6 +186,8 @@
     <string name="file_job_transfer_remaining_format">απομένουν %1$s</string>
     <string name="file_job_transfer_idle_format">Χωρίς δεδομένα για %1$s</string>
     <string name="file_job_transfer_waiting">Αναμένει την απάντησή σας</string>
+    <string name="file_job_pausing">Γίνεται παύση…</string>
+    <string name="file_job_paused">Σε παύση</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Ολοκληρώθηκε</string>
     <string name="file_job_island_skipped_format">παραλείφθηκαν: %1$,d</string>
@@ -343,6 +345,18 @@
     <string name="file_job_error_skip_all">Παράλειψη και των άλλων σφαλμάτων</string>
     <string name="file_job_error_stop">Διακοπή της λειτουργίας</string>
     <string name="file_job_error_remount">Επαναπροσάρτηση για εγγραφή</string>
+    <string name="file_job_stop_copy_title">Διακοπή της αντιγραφής;</string>
+    <string name="file_job_stop_extract_title">Διακοπή της εξαγωγής;</string>
+    <string name="file_job_stop_move_title">Διακοπή της μετακίνησης;</string>
+    <string name="file_job_stop_archive_title">Διακοπή της δημιουργίας του αρχείου συμπίεσης;</string>
+    <string name="file_job_stop_title">Διακοπή της λειτουργίας;</string>
+    <string name="file_job_stop_copy_note_format">Αντιγράφηκαν: %1$,d από %2$,d. Τα έτοιμα αρχεία θα μείνουν στο “%3$s”.</string>
+    <string name="file_job_stop_extract_note_format">Εξήχθησαν: %1$,d από %2$,d. Τα έτοιμα αρχεία θα μείνουν στο “%3$s”.</string>
+    <string name="file_job_stop_move_note_format">Μετακινήθηκαν: %1$,d από %2$,d. Τα έτοιμα αρχεία θα μείνουν στο “%3$s”, τα υπόλοιπα εκεί που ήταν.</string>
+    <string name="file_job_stop_change_note_format">Άλλαξαν: %1$,d από %2$,d. Οι αλλαγές που έγιναν θα μείνουν.</string>
+    <string name="file_job_stop_archive_note">Το ημιτελές αρχείο συμπίεσης θα διαγραφεί.</string>
+    <string name="file_job_stop_none_note">Δεν υπάρχουν ακόμη έτοιμα αρχεία.</string>
+    <string name="file_job_stop_continue">Συνέχεια</string>
 
     <string name="file_open_apk_message">Αυτό το αρχείο είναι ένα πακέτο Android. Θέλετε να το εγκαταστήσετε ή να προβάλετε τα περιεχόμενά του;</string>
     <string name="file_open_as_title">Άνοιγμα ως…</string>

@@ -25,9 +25,13 @@ import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 
 // Объяснение перед запросом разрешения (стек FileListViewModel.permissionStack): шапка, зачем, кнопка запроса и
-// «Не сейчас». Тап мимо и свайп вниз окно не закрывают — случайный отказ отложил бы вопрос; «Назад» — отказ
+// «Не сейчас». Выходит само, поэтому по центру и в узком окне: панель снизу выезжала бы под палец. Тап мимо окно не
+// закрывает — случайный отказ отложил бы вопрос; «Назад» — отказ
 @Parcelize
 internal data class PermissionRationalePage(val rationale: PermissionRationale) : MftlrsPage {
+    override val isCentered: Boolean
+        get() = true
+
     override val dialogWidth: Dp
         get() = MFTLRS_QUESTION_DIALOG_WIDTH
 
@@ -77,7 +81,12 @@ private fun PermissionRationalePageContent(
 @Composable
 private fun PermissionRationalePageFilesPreview() {
     val rationale = PermissionRationale.ALL_FILES_ACCESS
-    PagePreview(title = stringResource(rationale.titleRes), isDialog = false, hasCancel = true) {
+    PagePreview(
+        title = stringResource(rationale.titleRes),
+        isDialog = true,
+        width = MFTLRS_QUESTION_DIALOG_WIDTH,
+        hasCancel = true,
+    ) {
         PermissionRationalePageContent(rationale.messageRes, rationale.confirmRes, onConfirm = {}, onCancel = {})
     }
 }

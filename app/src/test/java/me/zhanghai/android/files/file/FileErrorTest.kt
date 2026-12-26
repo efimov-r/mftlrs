@@ -29,6 +29,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.IOException
 import java.net.ConnectException
+import java.net.ProtocolException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -101,6 +102,11 @@ class FileErrorTest {
         assertEquals(
             FileErrorReason.CONNECTION_LOST,
             reason(wrapped("/a.bin", TransportException("Broken transport; encountered EOF"))),
+        )
+        // OkHttp: сервер закрыл соединение посреди скачивания
+        assertEquals(
+            FileErrorReason.CONNECTION_LOST,
+            reason(wrapped("/a.bin", ProtocolException("unexpected end of stream"))),
         )
     }
 

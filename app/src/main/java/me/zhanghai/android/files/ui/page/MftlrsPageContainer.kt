@@ -55,32 +55,34 @@ val Configuration.isMftlrsWideWindow: Boolean
 // Вид окна стека и куда оно растёт при смене высоты
 internal enum class PageFrame(val growth: PageGrowth) {
     SHEET(PageGrowth.UP), // панель снизу: узкое окно
-    DIALOG(PageGrowth.BOTH), // диалог по центру: широкое, а при isAlwaysDialog — любое
+    DIALOG(PageGrowth.BOTH), // диалог по центру: широкое, а у страницы isCentered — любое
     POPOVER(PageGrowth.DOWN), // окно у кнопки: широкое, если у стека есть anchor
 }
 
-// Окно стека страниц. Ширину решает сам: окно уже 600 dp — панель снизу (PageSheet), шире — диалог по центру во весь
-// экран (PageDialog) или, если задан anchor, окно у этого элемента (PagePopover, без затемнения). Шапка («←»,
+// Окно стека страниц. Ширину решает сам: окно уже 600 dp — панель снизу (PageSheet) или, у страницы с isCentered, диалог
+// по центру; шире — диалог по центру во весь экран (PageDialog) или, если задан anchor, окно у этого элемента
+// (PagePopover, без затемнения). Шапка («←»,
 // заголовок, «✕»), «Назад» (есть куда — назад, иначе закрыть), прокрутка CONTENT, отступы сверху и снизу, смена страниц
 // и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
 // клавиатуру. Первые 0,3 с на экране и пока уходит, окно нажатий не принимает, тап мимо — тоже (PagePressGuard).
 // Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. Ширина окна в широком окне —
-// у страницы (MftlrsPage.dialogWidth); в узком панель на всю ширину. isAlwaysDialog — диалог по центру и в узком окне:
-// вопрос, который приложение задаёт само посреди операции, а не по нажатию; пока появляется и уходит — не нажимается
+// у страницы (MftlrsPage.dialogWidth); в узком панель на всю ширину. isUnprompted — диалоги этого стека приложение
+// показывает само, а не по нажатию (вопрос посреди операции, объяснение перед запросом разрешения): пока диалог
+// появляется и уходит, «Назад» тоже не действует
 @Composable
 fun MftlrsPageContainer(
     stack: MftlrsPageStack,
     windowInsets: Insets, // px, системные панели — для панели снизу и окна у кнопки
     imeInset: Int, // px, клавиатура снизу окна вместе с панелью навигации: панель снизу растёт над ней
     anchor: MftlrsPageAnchor? = null,
-    isAlwaysDialog: Boolean = false,
+    isUnprompted: Boolean = false,
 ) {
     PageContainer(
         stack = stack,
         windowInsets = windowInsets,
         imeInset = imeInset,
         anchor = anchor,
-        isAlwaysDialog = isAlwaysDialog,
+        isUnprompted = isUnprompted,
         shownEntries = { entries, _ -> entries },
         onClose = { stack.close() },
     )
@@ -114,7 +116,7 @@ fun MftlrsRootPageContainer(
         windowInsets = windowInsets,
         imeInset = imeInset,
         anchor = null,
-        isAlwaysDialog = false,
+        isUnprompted = false,
         shownEntries = { entries, isWide ->
             when {
                 isWide -> entries.drop(1)
@@ -178,8 +180,8 @@ private fun PageContainer(
     windowInsets: Insets,
     imeInset: Int,
     anchor: MftlrsPageAnchor?,
-    isAlwaysDialog: Boolean,
-    shownEntries: (entries: List<MftlrsPageEntry>, isWide: Boolean) -> List<MftlrsPageEntry>,
+    isUnprompted: Boolean,
+    shownEntries:(entries: List<MftlrsPageEntry>, isWide: Boolean) -> List<MftlrsPageEntry>,
     onClose: () -> Unit,
 ) {
     val entries by stack.entries.collectAsState()
@@ -246,8 +248,9 @@ private fun PageContainer(
     val isDismissible = top?.page?.isDismissibleOutside ?: true
     val dismiss = if (isDismissible) close else ({})
     val outsideTap = if (isDismissible && top?.page?.isBackOnOutsideTap == true) back else dismiss
+    val isCentered = transition.to.entry.page.isCentered // не top: у закрытого окна его нет, а оно ещё уходит
     when {
-        !isWide && !isAlwaysDialog ->
+        !isWide && !isCentered ->
             PageSheet(
                 visible = visible,
                 isDismissible = isDismissible,
@@ -273,7 +276,7 @@ private fun PageContainer(
         else ->
             PageDialog(
                 visible = visible,
-                isUnprompted = isAlwaysDialog,
+                isUnprompted = isUnprompted,
                 scrimAlpha = scrimAlpha,
                 pressGuard = pressGuard,
                 onDismissRequest = outsideTap,

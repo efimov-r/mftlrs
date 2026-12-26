@@ -66,16 +66,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.FileJobPause
 import me.zhanghai.android.files.filejob.FileJobProgress
 import me.zhanghai.android.files.filejob.FileJobResult
 import me.zhanghai.android.files.filejob.TransferText
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
+import me.zhanghai.android.files.ui.compose.MovedPressGuard
+import me.zhanghai.android.files.ui.compose.guardPressesAfterMove
 import kotlin.math.floor
 
 // Операции с файлами на островке (FileListIsland): строка на операцию — заголовок, полоса, ✕ напротив полосы, цифры.
@@ -346,17 +351,21 @@ private fun JobRow(
         delay(leftMillis)
         isRepeatTextShown = false
     }
+    val pause = job.pause
     val text = when {
-        isRepeatTextShown && result == null -> stringResource(R.string.file_job_island_repeated)
-        result is FileJobResult.Done -> TransferText.join(
-            listOfNotNull(
-                stringResource(R.string.file_job_island_done),
-                result.skippedCount.takeIf { it > 0 }?.let {
-                    stringResource(R.string.file_job_island_skipped_format, it)
-                },
+        isRepeatTextShown && result == null -> AnnotatedString(stringResource(R.string.file_job_island_repeated))
+        result is FileJobResult.Done -> AnnotatedString(
+            TransferText.join(
+                listOfNotNull(
+                    stringResource(R.string.file_job_island_done),
+                    result.skippedCount.takeIf { it > 0 }?.let {
+                        stringResource(R.string.file_job_island_skipped_format, it)
+                    },
+                )
             )
         )
-        else -> job.text.orEmpty() // пустая строка держит высоту: подготовка без цифр
+        pause != null -> pauseText(stringResource(pause.textRes), job.figures, colorScheme.primary)
+        else -> AnnotatedString(job.text.orEmpty()) // пустая строка держит высоту: подготовка без цифр
     }
     val flashColor = colorScheme.primary
 
@@ -389,7 +398,8 @@ private fun JobRow(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(modifier = Modifier.height(ROW_LINE_GAP))
-            JobProgressBar(job.fraction, isFailed)
+            // На паузе бегущая полоса (подготовка) не бежит — пустая, как у ошибки
+            JobProgressBar(if (pause == FileJobPause.PAUSED) job.fraction ?: 0f else job.fraction, isFailed)
             Spacer(modifier = Modifier.height(ROW_LINE_GAP))
             Text(
                 text = text,
@@ -409,16 +419,33 @@ private fun JobRow(
                 )
             }
         } else {
-            MftlrsIconButton(
-                onClick = onClose,
-                label = stringResource(if (result == null) android.R.string.cancel else R.string.close),
-                modifier = Modifier.size(TRAILING_SIZE),
-                colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.onSurfaceVariant),
-            ) {
-                Icon(painter = painterResource(R.drawable.close_icon_control_normal_24dp), contentDescription = null)
+            // ✕ ещё 0,3 с не нажимается, если встал под палец сам: ушла соседняя строка (двойной тап остановил бы и эту
+            // операцию) или операция кончилась и «Отмена» стала «Закрыть» — ошибку убрали бы, не увидев
+            key(result == null) {
+                val pressGuard = remember { MovedPressGuard() }
+                Box(modifier = Modifier.guardPressesAfterMove(pressGuard)) {
+                    MftlrsIconButton(
+                        onClick = onClose,
+                        label = stringResource(if (result == null) android.R.string.cancel else R.string.close),
+                        modifier = Modifier.size(TRAILING_SIZE),
+                        colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.onSurfaceVariant),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.close_icon_control_normal_24dp),
+                            contentDescription = null,
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+// «Приостановлено · 12 из 40»: слово — цветом, по нему видно, что операция стоит (полоса та же). Слово впереди: в конце
+// длинной строки его обрезало бы
+private fun pauseText(word: String, figures: String, wordColor: Color): AnnotatedString {
+    val text = TransferText.join(listOfNotNull(word, figures.takeIf { it.isNotEmpty() }))
+    return AnnotatedString(text, listOf(AnnotatedString.Range(SpanStyle(color = wordColor), 0, word.length)))
 }
 
 // Доля известна — полоса едет к ней плавно; нет (подготовка) — бегущая. У ошибки заполненная часть — цвета ошибки,

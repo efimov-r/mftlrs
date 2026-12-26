@@ -177,6 +177,8 @@
     <string name="file_job_transfer_remaining_format">còn %1$s</string>
     <string name="file_job_transfer_idle_format">Không có dữ liệu trong %1$s</string>
     <string name="file_job_transfer_waiting">Đang chờ bạn trả lời</string>
+    <string name="file_job_pausing">Đang tạm dừng…</string>
+    <string name="file_job_paused">Đã tạm dừng</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Xong</string>
     <string name="file_job_island_skipped_format">đã bỏ qua: %1$,d</string>
@@ -322,6 +324,18 @@
     <string name="file_job_error_skip_all">Bỏ qua cả các lỗi khác</string>
     <string name="file_job_error_stop">Dừng thao tác</string>
     <string name="file_job_error_remount">Mount lại để ghi</string>
+    <string name="file_job_stop_copy_title">Dừng sao chép?</string>
+    <string name="file_job_stop_extract_title">Dừng giải nén?</string>
+    <string name="file_job_stop_move_title">Dừng di chuyển?</string>
+    <string name="file_job_stop_archive_title">Dừng tạo tệp nén?</string>
+    <string name="file_job_stop_title">Dừng thao tác?</string>
+    <string name="file_job_stop_copy_note_format">Đã sao chép: %1$,d trên %2$,d. Các tệp đã xong vẫn nằm trong \"%3$s\".</string>
+    <string name="file_job_stop_extract_note_format">Đã giải nén: %1$,d trên %2$,d. Các tệp đã xong vẫn nằm trong \"%3$s\".</string>
+    <string name="file_job_stop_move_note_format">Đã di chuyển: %1$,d trên %2$,d. Các tệp đã xong vẫn nằm trong \"%3$s\", phần còn lại ở chỗ cũ.</string>
+    <string name="file_job_stop_change_note_format">Đã thay đổi: %1$,d trên %2$,d. Những thay đổi đã thực hiện được giữ lại.</string>
+    <string name="file_job_stop_archive_note">Tệp nén chưa hoàn tất sẽ bị xoá.</string>
+    <string name="file_job_stop_none_note">Chưa có tệp nào xong.</string>
+    <string name="file_job_stop_continue">Tiếp tục</string>
 
     <string name="file_open_apk_message">Tệp này là một gói cài đặt Android. Bạn muốn cài đặt hay xem nội dung của nó?</string>
     <string name="file_open_as_title">Mở dưới dạng…</string>

@@ -197,6 +197,8 @@
     <string name="file_job_transfer_remaining_format">encore %1$s</string>
     <string name="file_job_transfer_idle_format">Aucune donnée depuis %1$s</string>
     <string name="file_job_transfer_waiting">En attente de votre réponse</string>
+    <string name="file_job_pausing">Mise en pause…</string>
+    <string name="file_job_paused">En pause</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Terminé</string>
     <string name="file_job_island_skipped_format">ignorés : %1$,d</string>
@@ -366,6 +368,18 @@
     <string name="file_job_error_skip_all">Ignorer aussi les autres erreurs</string>
     <string name="file_job_error_stop">Arrêter l\'opération</string>
     <string name="file_job_error_remount">Remonter en écriture</string>
+    <string name="file_job_stop_copy_title">Arrêter la copie ?</string>
+    <string name="file_job_stop_extract_title">Arrêter l\'extraction ?</string>
+    <string name="file_job_stop_move_title">Arrêter le déplacement ?</string>
+    <string name="file_job_stop_archive_title">Arrêter la création de l\'archive ?</string>
+    <string name="file_job_stop_title">Arrêter l\'opération ?</string>
+    <string name="file_job_stop_copy_note_format">Copiés : %1$,d sur %2$,d. Les fichiers terminés restent dans “%3$s”.</string>
+    <string name="file_job_stop_extract_note_format">Extraits : %1$,d sur %2$,d. Les fichiers terminés restent dans “%3$s”.</string>
+    <string name="file_job_stop_move_note_format">Déplacés : %1$,d sur %2$,d. Les fichiers terminés restent dans “%3$s”, les autres à leur place d\'origine.</string>
+    <string name="file_job_stop_change_note_format">Modifiés : %1$,d sur %2$,d. Les modifications déjà faites sont conservées.</string>
+    <string name="file_job_stop_archive_note">L\'archive inachevée sera supprimée.</string>
+    <string name="file_job_stop_none_note">Aucun fichier n\'est encore terminé.</string>
+    <string name="file_job_stop_continue">Continuer</string>
 
     <string name="file_open_apk_message">Ce fichier est un package Android. Voulez-vous l\'installer ou afficher son contenu?</string>
     <string name="file_open_as_title">Ouvrir avec…</string>

@@ -44,6 +44,8 @@ fun List<Throwable>.networkFailure(): NetworkFailure? =
         any { it is ConnectException } || messageHas("ECONNREFUSED") -> NetworkFailure.REFUSED
         any { it is SocketException || it is SshTransportException || it is ConnectionException ||
             it is SmbTransportException } ||
-            messageHas("ECONNRESET", "EPIPE", "Connection reset", "Broken pipe") -> NetworkFailure.CONNECTION_LOST
+            // «unexpected end of stream» — OkHttp: сервер закрыл соединение посреди ответа (WebDAV после долгой паузы)
+            messageHas("ECONNRESET", "EPIPE", "Connection reset", "Broken pipe", "unexpected end of stream") ->
+            NetworkFailure.CONNECTION_LOST
         else -> null
     }

@@ -35,6 +35,9 @@ import me.zhanghai.android.files.ui.page.PagePreview
 // удалить нельзя — одна «Закрыть». Текст — по причине: цели нет, она вне архива, ссылки по кругу
 @Parcelize
 internal data class BrokenLinkPage(val file: FileItem) : MftlrsPage {
+    override val isCentered: Boolean
+        get() = true
+
     override val dialogWidth: Dp
         get() = MFTLRS_QUESTION_DIALOG_WIDTH
 
@@ -101,8 +104,13 @@ private fun BrokenLinkPageContent(
 
 @PreviewLightDark
 @Composable
-private fun BrokenLinkPageSheetPreview() {
-    PagePreview(title = stringResource(R.string.file_list_broken_link_title), isDialog = false, hasCancel = true) {
+private fun BrokenLinkPagePreview() {
+    PagePreview(
+        title = stringResource(R.string.file_list_broken_link_title),
+        isDialog = true,
+        width = MFTLRS_QUESTION_DIALOG_WIDTH,
+        hasCancel = true,
+    ) {
         BrokenLinkPageContent(
             messageRes = R.string.file_list_broken_link_message_format,
             name = "link_broken",

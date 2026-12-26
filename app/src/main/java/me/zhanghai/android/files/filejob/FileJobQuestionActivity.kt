@@ -78,12 +78,12 @@ internal class FileJobQuestionActivity : AppActivity() {
                 BackHandler {} // между вопросами; у окна вопроса «Назад» своё
                 QuestionScrim(isShown = viewModel.isScrimShown)
                 CompositionLocalProvider(LocalFileJobAnswer provides onAnswer) {
-                    // Отступы — для панели снизу; у диалога своё окно и свои
+                    // Отступы — для панели снизу; у диалога (isCentered) своё окно и свои
                     MftlrsPageContainer(
                         stack = viewModel.stack,
                         windowInsets = Insets.NONE,
                         imeInset = 0,
-                        isAlwaysDialog = true,
+                        isUnprompted = true,
                     )
                 }
             }

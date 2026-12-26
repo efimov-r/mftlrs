@@ -139,6 +139,89 @@ class FileJobProgressTest {
         assertEquals(1_500L, opening.repeatedAt(1_500).progress.repeatMillis)
     }
 
+    // Обычная пауза: встала за 0,2 с — «Приостанавливается…» не мигает
+    @Test
+    fun pausedFast_noPausingWord() {
+        val pausing = state(1, start = 0).pausedAt(10_000, FileJobPause.PAUSING)
+        assertPause(pausing, now = 10_000, pause = null, change = 10_400)
+        assertPause(pausing, now = 10_399, pause = null, change = 10_400)
+
+        val paused = pausing.pausedAt(10_200, FileJobPause.PAUSED)
+        assertPause(paused, now = 10_200, pause = FileJobPause.PAUSED, change = null)
+        assertPause(paused, now = 10_400, pause = FileJobPause.PAUSED, change = null)
+    }
+
+    @Test
+    fun pausingLong_wordAfterDelay() {
+        val pausing = state(1, start = 0).pausedAt(10_000, FileJobPause.PAUSING)
+
+        assertPause(pausing, now = 10_400, pause = FileJobPause.PAUSING, change = null)
+        assertPause(pausing, now = 100_000, pause = FileJobPause.PAUSING, change = null)
+        assertPause(
+            pausing.pausedAt(60_000, FileJobPause.PAUSED), now = 60_000, pause = FileJobPause.PAUSED, change = null
+        )
+    }
+
+    // «Приостанавливается…» уже показано — держится 1 с, хотя операция встала раньше
+    @Test
+    fun pausedSoonAfterPausingShown_wordKeptForSecond() {
+        val paused = state(1, start = 0)
+            .pausedAt(10_000, FileJobPause.PAUSING)
+            .pausedAt(10_400, FileJobPause.PAUSED)
+
+        assertPause(paused, now = 10_400, pause = FileJobPause.PAUSING, change = 11_400)
+        assertPause(paused, now = 11_399, pause = FileJobPause.PAUSING, change = 11_400)
+        assertPause(paused, now = 11_400, pause = FileJobPause.PAUSED, change = null)
+    }
+
+    // «Продолжить» — слова нет сразу; следующая пауза считается заново
+    @Test
+    fun resumedWhilePausingShown_wordGoneAtOnce() {
+        val resumed = state(1, start = 0)
+            .pausedAt(10_000, FileJobPause.PAUSING)
+            .pausedAt(10_500, FileJobPause.PAUSED)
+            .pausedAt(10_600, null)
+        assertPause(resumed, now = 10_600, pause = null, change = null)
+
+        val pausedAgain = resumed.pausedAt(10_700, FileJobPause.PAUSING).pausedAt(10_800, FileJobPause.PAUSED)
+        assertPause(pausedAgain, now = 10_800, pause = FileJobPause.PAUSED, change = null)
+    }
+
+    // Операция ждала ответа в окне вопроса: стоит сразу
+    @Test
+    fun pausedAtOnce_noPausingWord() {
+        val paused = state(1, start = 0).pausedAt(10_000, FileJobPause.PAUSED)
+
+        assertPause(paused, now = 10_000, pause = FileJobPause.PAUSED, change = null)
+    }
+
+    // Новые числа, пока операция не встала, время паузы не сдвигают
+    @Test
+    fun progressWhilePausing_keepsTime() {
+        val pausing = state(1, start = 0).pausedAt(10_000, FileJobPause.PAUSING)
+        val updated = pausing.updatedTo(pausing.progress.copy(doneCount = 5), nowMillis = 10_300)
+
+        assertPause(updated, now = 10_400, pause = FileJobPause.PAUSING, change = null)
+    }
+
+    // Не успела встать и кончилась
+    @Test
+    fun overWhilePausing_noWord() {
+        val over = state(1, start = 0).pausedAt(10_000, FileJobPause.PAUSING).copy(endMillis = 10_500)
+
+        assertPause(over, now = 10_500, pause = null, change = 11_500) // уйдёт сама: «Готово» — 1 с
+    }
+
+    private fun FileJobState.pausedAt(millis: Long, pause: FileJobPause?): FileJobState =
+        updatedTo(progress.copy(pause = pause), millis)
+
+    private fun assertPause(state: FileJobState, now: Long, pause: FileJobPause?, change: Long?) {
+        val shown = listOf(state).shownAt(now)
+
+        assertEquals(pause, shown.progresses.single().pause)
+        assertEquals(change, shown.changeMillis)
+    }
+
     private fun assertShown(states: List<FileJobState>, now: Long, ids: List<Int>, change: Long?) {
         val shown = states.shownAt(now)
 

@@ -98,7 +98,7 @@ class FileJobRepeatTest {
 
     @Test
     fun canceled_noRepeat() {
-        val job = DeleteFileJob(listOf(a)).apply { isCanceled = true }
+        val job = DeleteFileJob(listOf(a)).apply { cancel() }
 
         assertNoRepeat(job, DeleteFileJob(listOf(a)))
     }

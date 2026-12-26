@@ -195,6 +195,8 @@
     <string name="file_job_transfer_remaining_format">încă %1$s</string>
     <string name="file_job_transfer_idle_format">Fără date de %1$s</string>
     <string name="file_job_transfer_waiting">Așteaptă răspunsul tău</string>
+    <string name="file_job_pausing">Se pune pe pauză…</string>
+    <string name="file_job_paused">În pauză</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Gata</string>
     <string name="file_job_island_skipped_format">omise: %1$,d</string>
@@ -364,6 +366,18 @@
     <string name="file_job_error_skip_all">Omite și celelalte erori</string>
     <string name="file_job_error_stop">Oprește operația</string>
     <string name="file_job_error_remount">Remontează pentru scriere</string>
+    <string name="file_job_stop_copy_title">Oprești copierea?</string>
+    <string name="file_job_stop_extract_title">Oprești extragerea?</string>
+    <string name="file_job_stop_move_title">Oprești mutarea?</string>
+    <string name="file_job_stop_archive_title">Oprești crearea arhivei?</string>
+    <string name="file_job_stop_title">Oprești operația?</string>
+    <string name="file_job_stop_copy_note_format">Copiate: %1$,d din %2$,d. Fișierele terminate rămân în \"%3$s\".</string>
+    <string name="file_job_stop_extract_note_format">Extrase: %1$,d din %2$,d. Fișierele terminate rămân în \"%3$s\".</string>
+    <string name="file_job_stop_move_note_format">Mutate: %1$,d din %2$,d. Fișierele terminate rămân în \"%3$s\", celelalte la locul lor.</string>
+    <string name="file_job_stop_change_note_format">Schimbate: %1$,d din %2$,d. Schimbările făcute până acum rămân.</string>
+    <string name="file_job_stop_archive_note">Arhiva neterminată va fi ștearsă.</string>
+    <string name="file_job_stop_none_note">Încă nu există fișiere terminate.</string>
+    <string name="file_job_stop_continue">Continuă</string>
 
     <string name="file_open_apk_message">Acest fișier este un pachet Android. Dorești să-l instalezi sau să vizualizezi conținutul?</string>
     <string name="file_open_as_title">Deschide ca…</string>

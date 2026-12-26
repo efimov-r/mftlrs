@@ -177,6 +177,8 @@
     <string name="file_job_transfer_remaining_format">剩餘 %1$s</string>
     <string name="file_job_transfer_idle_format">%1$s 無資料</string>
     <string name="file_job_transfer_waiting">等待你的回應</string>
+    <string name="file_job_pausing">正在暫停…</string>
+    <string name="file_job_paused">已暫停</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">完成</string>
     <string name="file_job_island_skipped_format">已略過：%1$,d</string>
@@ -322,6 +324,18 @@
     <string name="file_job_error_skip_all">同時跳過其他錯誤</string>
     <string name="file_job_error_stop">停止操作</string>
     <string name="file_job_error_remount">重新掛接為可寫入</string>
+    <string name="file_job_stop_copy_title">要停止複製嗎？</string>
+    <string name="file_job_stop_extract_title">要停止解開嗎？</string>
+    <string name="file_job_stop_move_title">要停止移動嗎？</string>
+    <string name="file_job_stop_archive_title">要停止建立壓縮檔嗎？</string>
+    <string name="file_job_stop_title">要停止操作嗎？</string>
+    <string name="file_job_stop_copy_note_format">已複製：%1$,d / %2$,d。已完成的檔案會保留在「%3$s」中。</string>
+    <string name="file_job_stop_extract_note_format">已解開：%1$,d / %2$,d。已完成的檔案會保留在「%3$s」中。</string>
+    <string name="file_job_stop_move_note_format">已移動：%1$,d / %2$,d。已完成的檔案會保留在「%3$s」中，其餘的留在原處。</string>
+    <string name="file_job_stop_change_note_format">已變更：%1$,d / %2$,d。已做的變更會保留。</string>
+    <string name="file_job_stop_archive_note">未完成的壓縮檔將被刪除。</string>
+    <string name="file_job_stop_none_note">還沒有已完成的檔案。</string>
+    <string name="file_job_stop_continue">繼續</string>
 
     <string name="file_open_apk_message">這個檔案是一個 Android 套件。您想要安裝它，還是查看它的內容？</string>
     <string name="file_open_as_title">開啟為…</string>

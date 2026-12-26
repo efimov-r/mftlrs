@@ -28,6 +28,9 @@ import me.zhanghai.android.files.ui.page.PagePreview
 // Без заголовка: вопрос с именем в однострочную шапку не влезает
 @Parcelize
 internal data class ReplacePage(val file: FileItem) : MftlrsPage {
+    override val isCentered: Boolean
+        get() = true
+
     override val dialogWidth: Dp
         get() = MFTLRS_QUESTION_DIALOG_WIDTH
 
@@ -66,7 +69,7 @@ private fun ReplacePageContent(name: String, onReplace: () -> Unit, onCancel: ()
 @PreviewLightDark
 @Composable
 private fun ReplacePagePreview() {
-    PagePreview(title = null, isDialog = false, hasCancel = true) {
+    PagePreview(title = null, isDialog = true, width = MFTLRS_QUESTION_DIALOG_WIDTH, hasCancel = true) {
         ReplacePageContent(name = "notes.txt", onReplace = {}, onCancel = {})
     }
 }

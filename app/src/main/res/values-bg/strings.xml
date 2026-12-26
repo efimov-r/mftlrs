@@ -186,6 +186,8 @@
     <string name="file_job_transfer_remaining_format">остават %1$s</string>
     <string name="file_job_transfer_idle_format">Няма данни от %1$s</string>
     <string name="file_job_transfer_waiting">Чака вашия отговор</string>
+    <string name="file_job_pausing">Поставяне на пауза…</string>
+    <string name="file_job_paused">На пауза</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Готово</string>
     <string name="file_job_island_skipped_format">пропуснати: %1$,d</string>
@@ -343,6 +345,18 @@
     <string name="file_job_error_skip_all">Пропускане и на останалите грешки</string>
     <string name="file_job_error_stop">Спиране на операцията</string>
     <string name="file_job_error_remount">Повторно закачане за писане</string>
+    <string name="file_job_stop_copy_title">Спиране на копирането?</string>
+    <string name="file_job_stop_extract_title">Спиране на извличането?</string>
+    <string name="file_job_stop_move_title">Спиране на преместването?</string>
+    <string name="file_job_stop_archive_title">Спиране на създаването на архива?</string>
+    <string name="file_job_stop_title">Спиране на операцията?</string>
+    <string name="file_job_stop_copy_note_format">Копирани: %1$,d от %2$,d. Готовите файлове остават в „%3$s“.</string>
+    <string name="file_job_stop_extract_note_format">Извлечени: %1$,d от %2$,d. Готовите файлове остават в „%3$s“.</string>
+    <string name="file_job_stop_move_note_format">Преместени: %1$,d от %2$,d. Готовите файлове остават в „%3$s“, а другите – на старото си място.</string>
+    <string name="file_job_stop_change_note_format">Променени: %1$,d от %2$,d. Направените промени остават.</string>
+    <string name="file_job_stop_archive_note">Недовършеният архив ще бъде изтрит.</string>
+    <string name="file_job_stop_none_note">Все още няма готови файлове.</string>
+    <string name="file_job_stop_continue">Продължаване</string>
 
     <string name="file_open_apk_message">Този файл е пакет на Андроид. Искате да го инсталирате или да видите съдържанието му?</string>
     <string name="file_open_as_title">Отваряне като…</string>

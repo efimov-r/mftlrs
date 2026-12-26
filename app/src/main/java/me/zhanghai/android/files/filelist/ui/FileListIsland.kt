@@ -47,7 +47,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobProgresses
-import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.fileJobFailureNotices
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
@@ -74,6 +73,7 @@ internal fun FileListIsland(
     startPadding: Dp, // панели навигации сбоку (ландшафт)
     endPadding: Dp,
     onSelectionAction: (FileListSelectionAction) -> Unit,
+    onJobClose: (Int) -> Unit, // ✕ строки операции
     onSpaceChange: (Dp) -> Unit, // высота плашки, пока она на экране, иначе 0: над ней FAB и конец списка
 ) {
     val jobs by FileJobProgresses.shown.collectAsStateWithLifecycle()
@@ -169,7 +169,7 @@ internal fun FileListIsland(
                                 isCompact = isSelectionPartShown,
                                 maxRowsHeight = maxJobRowsHeight,
                                 onFailureShown = { fileJobFailureNotices.onShown(it) },
-                                onClose = { FileJobService.cancelJob(it) },
+                                onClose = onJobClose,
                             )
                         }
                         AnimatedVisibility(

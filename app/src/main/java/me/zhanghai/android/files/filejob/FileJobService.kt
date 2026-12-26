@@ -81,14 +81,20 @@ class FileJobService : Service() {
     private fun findRepeatedJob(job: FileJob): FileJob? =
         synchronized(runningJobs) { runningJobs.keys.find { it.isRepeatedBy(job) } }
 
+    private fun findJob(id: Int): FileJob? = synchronized(runningJobs) { runningJobs.keys.find { it.id == id } }
+
     private fun cancelJob(id: Int) {
         synchronized(runningJobs) {
             runningJobs.removeFirst { it.key.id == id }?.let { (job, future) ->
-                job.isCanceled = true
+                job.cancel()
                 future.cancel(true)
             }
             updateWakeWifiLockLocked()
         }
+    }
+
+    internal fun onJobPauseChanged() {
+        synchronized(runningJobs) { updateWakeWifiLockLocked() }
     }
 
     override fun onDestroy() {
@@ -98,7 +104,9 @@ class FileJobService : Service() {
 
         synchronized(runningJobs) {
             while (runningJobs.isNotEmpty()) {
-                runningJobs.removeFirst().value.cancel(true)
+                val (job, future) = runningJobs.removeFirst()
+                future.cancel(true)
+                job.releasePause()
             }
             updateWakeWifiLockLocked()
         }
@@ -106,8 +114,9 @@ class FileJobService : Service() {
 
     // Synchronize on runningJobs to avoid the potential race condition that the lock is
     // acquired after all jobs are finished in a very short time.
+    // A paused job does nothing, maybe for hours, so it doesn't keep the device awake.
     private fun updateWakeWifiLockLocked() {
-        wakeWifiLock.isAcquired = jobCount > 0
+        wakeWifiLock.isAcquired = runningJobs.keys.any { !it.isPaused }
     }
 
     companion object {
@@ -252,12 +261,24 @@ class FileJobService : Service() {
             startJob(WriteFileJob(file, content, listener), context, windowTaskId)
         }
 
-        // «Отмена» в уведомлении и ✕ на островке: идущую — отменить, у кончившейся — убрать строку с островка
+        // «Отмена» и «Остановить» в уведомлении, ✕ на островке (после вопроса, StopJobPage, или сразу): идущую —
+        // отменить, у кончившейся — убрать строку с островка
         @MainThread
         fun cancelJob(id: Int) {
             pendingJobs.removeFirst { it.id == id }
             instance?.cancelJob(id)
             FileJobProgresses.remove(id)
+        }
+
+        // Стоит, пока не ответят: «Продолжить» или «Остановить» — в окне у ✕ или в уведомлении
+        @MainThread
+        fun pauseJob(id: Int) {
+            instance?.findJob(id)?.pause()
+        }
+
+        @MainThread
+        fun resumeJob(id: Int) {
+            instance?.findJob(id)?.resume()
         }
     }
 }

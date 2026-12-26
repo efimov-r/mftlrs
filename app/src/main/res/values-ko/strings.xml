@@ -177,6 +177,8 @@
     <string name="file_job_transfer_remaining_format">%1$s 남음</string>
     <string name="file_job_transfer_idle_format">%1$s 동안 데이터 없음</string>
     <string name="file_job_transfer_waiting">응답 대기 중</string>
+    <string name="file_job_pausing">일시중지하는 중…</string>
+    <string name="file_job_paused">일시중지됨</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">완료</string>
     <string name="file_job_island_skipped_format">건너뜀: %1$,d</string>
@@ -322,6 +324,18 @@
     <string name="file_job_error_skip_all">다른 오류도 건너뛰기</string>
     <string name="file_job_error_stop">작업 중지</string>
     <string name="file_job_error_remount">쓰기 가능으로 다시 마운트</string>
+    <string name="file_job_stop_copy_title">복사를 중지할까요?</string>
+    <string name="file_job_stop_extract_title">압축 풀기를 중지할까요?</string>
+    <string name="file_job_stop_move_title">이동을 중지할까요?</string>
+    <string name="file_job_stop_archive_title">압축 파일 만들기를 중지할까요?</string>
+    <string name="file_job_stop_title">작업을 중지할까요?</string>
+    <string name="file_job_stop_copy_note_format">복사됨: %1$,d / %2$,d. 완료된 파일은 “%3$s”에 남습니다.</string>
+    <string name="file_job_stop_extract_note_format">압축 풀림: %1$,d / %2$,d. 완료된 파일은 “%3$s”에 남습니다.</string>
+    <string name="file_job_stop_move_note_format">이동됨: %1$,d / %2$,d. 완료된 파일은 “%3$s”에, 나머지는 원래 위치에 남습니다.</string>
+    <string name="file_job_stop_change_note_format">변경됨: %1$,d / %2$,d. 이미 변경된 내용은 유지됩니다.</string>
+    <string name="file_job_stop_archive_note">완성되지 않은 압축 파일은 삭제됩니다.</string>
+    <string name="file_job_stop_none_note">아직 완료된 파일이 없습니다.</string>
+    <string name="file_job_stop_continue">계속</string>
 
     <string name="file_open_apk_message">이 파일은 Android 패키지 파일로, 파일 내부를 열어 보거나 기기에 설치할 수 있습니다.</string>
     <string name="file_open_as_title">연결 프로그램…</string>

@@ -206,6 +206,8 @@
     <string name="file_job_transfer_remaining_format">ще %1$s</string>
     <string name="file_job_transfer_idle_format">Немає даних %1$s</string>
     <string name="file_job_transfer_waiting">Чекає на відповідь</string>
+    <string name="file_job_pausing">Призупиняється…</string>
+    <string name="file_job_paused">Призупинено</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Готово</string>
     <string name="file_job_island_skipped_format">пропущено: %1$,d</string>
@@ -387,6 +389,18 @@
     <string name="file_job_error_skip_all">Пропускати й решту помилок</string>
     <string name="file_job_error_stop">Зупинити операцію</string>
     <string name="file_job_error_remount">Перемонтувати для запису</string>
+    <string name="file_job_stop_copy_title">Зупинити копіювання?</string>
+    <string name="file_job_stop_extract_title">Зупинити видобування?</string>
+    <string name="file_job_stop_move_title">Зупинити переміщення?</string>
+    <string name="file_job_stop_archive_title">Зупинити створення архіву?</string>
+    <string name="file_job_stop_title">Зупинити операцію?</string>
+    <string name="file_job_stop_copy_note_format">Скопійовано: %1$,d з %2$,d. Готові файли залишаться в «%3$s».</string>
+    <string name="file_job_stop_extract_note_format">Видобуто: %1$,d з %2$,d. Готові файли залишаться в «%3$s».</string>
+    <string name="file_job_stop_move_note_format">Переміщено: %1$,d з %2$,d. Готові файли залишаться в «%3$s», решта — на попередньому місці.</string>
+    <string name="file_job_stop_change_note_format">Змінено: %1$,d з %2$,d. Зроблені зміни залишаться.</string>
+    <string name="file_job_stop_archive_note">Недописаний архів буде видалено.</string>
+    <string name="file_job_stop_none_note">Готових файлів поки немає.</string>
+    <string name="file_job_stop_continue">Продовжити</string>
 
     <string name="file_open_apk_message">Цей файл є пакетом Android. Бажаєте встановити його чи переглянути його вміст?</string>
     <string name="file_open_as_title">Відкрити як…</string>

@@ -177,6 +177,8 @@
     <string name="file_job_transfer_remaining_format">残り %1$s</string>
     <string name="file_job_transfer_idle_format">%1$s データなし</string>
     <string name="file_job_transfer_waiting">応答待ち</string>
+    <string name="file_job_pausing">一時停止しています…</string>
+    <string name="file_job_paused">一時停止中</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">完了</string>
     <string name="file_job_island_skipped_format">スキップ: %1$,d</string>
@@ -322,6 +324,18 @@
     <string name="file_job_error_skip_all">以降のエラーもスキップ</string>
     <string name="file_job_error_stop">操作を中止</string>
     <string name="file_job_error_remount">書き込み可能で再マウント</string>
+    <string name="file_job_stop_copy_title">コピーを中止しますか？</string>
+    <string name="file_job_stop_extract_title">展開を中止しますか？</string>
+    <string name="file_job_stop_move_title">移動を中止しますか？</string>
+    <string name="file_job_stop_archive_title">アーカイブの作成を中止しますか？</string>
+    <string name="file_job_stop_title">操作を中止しますか？</string>
+    <string name="file_job_stop_copy_note_format">コピー済み: %1$,d / %2$,d。完了したファイルは「%3$s」に残ります。</string>
+    <string name="file_job_stop_extract_note_format">展開済み: %1$,d / %2$,d。完了したファイルは「%3$s」に残ります。</string>
+    <string name="file_job_stop_move_note_format">移動済み: %1$,d / %2$,d。完了したファイルは「%3$s」に、残りは元の場所に残ります。</string>
+    <string name="file_job_stop_change_note_format">変更済み: %1$,d / %2$,d。すでに行った変更は残ります。</string>
+    <string name="file_job_stop_archive_note">未完成のアーカイブは削除されます。</string>
+    <string name="file_job_stop_none_note">完了したファイルはまだありません。</string>
+    <string name="file_job_stop_continue">続行</string>
 
     <string name="file_open_apk_message">このファイルは Android パッケージです。インストールしますか？ それとも中身を表示しますか？</string>
     <string name="file_open_as_title">…として開く</string>

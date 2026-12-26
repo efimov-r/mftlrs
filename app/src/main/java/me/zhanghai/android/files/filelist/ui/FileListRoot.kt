@@ -318,6 +318,7 @@ private fun FileListRootContent(
                         startPadding = startPadding,
                         endPadding = endPadding,
                         onSelectionAction = { viewModel.onSelectionAction(it) },
+                        onJobClose = { viewModel.onJobClose(it) },
                         onSpaceChange = { islandSpace.value = it },
                     )
                 },
@@ -357,7 +358,7 @@ private fun FileListRootContent(
     MftlrsPageContainer(viewModel.viewSortStack, windowInsets, imeInset, anchor = viewSortAnchor)
     MftlrsPageContainer(viewModel.windowStack, windowInsets, imeInset) // «+», вопросы, «Копировать путь» и др.
     // Последним: объяснение перед запросом разрешения — поверх другого окна, «Назад» сначала ему
-    MftlrsPageContainer(viewModel.permissionStack, windowInsets, imeInset)
+    MftlrsPageContainer(viewModel.permissionStack, windowInsets, imeInset, isUnprompted = true)
 }
 
 // Слой поверх списка: забирает все касания, до списка они не доходят

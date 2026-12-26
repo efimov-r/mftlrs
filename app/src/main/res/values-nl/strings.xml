@@ -186,6 +186,8 @@
     <string name="file_job_transfer_remaining_format">nog %1$s</string>
     <string name="file_job_transfer_idle_format">Geen gegevens sinds %1$s</string>
     <string name="file_job_transfer_waiting">Wacht op je antwoord</string>
+    <string name="file_job_pausing">Pauzeren…</string>
+    <string name="file_job_paused">Gepauzeerd</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Klaar</string>
     <string name="file_job_island_skipped_format">overgeslagen: %1$,d</string>
@@ -343,6 +345,18 @@
     <string name="file_job_error_skip_all">Ook andere fouten overslaan</string>
     <string name="file_job_error_stop">Bewerking stoppen</string>
     <string name="file_job_error_remount">Opnieuw aankoppelen om te schrijven</string>
+    <string name="file_job_stop_copy_title">Stoppen met kopiëren?</string>
+    <string name="file_job_stop_extract_title">Stoppen met uitpakken?</string>
+    <string name="file_job_stop_move_title">Stoppen met verplaatsen?</string>
+    <string name="file_job_stop_archive_title">Stoppen met het maken van het archief?</string>
+    <string name="file_job_stop_title">Bewerking stoppen?</string>
+    <string name="file_job_stop_copy_note_format">Gekopieerd: %1$,d van %2$,d. Voltooide bestanden blijven in ‘%3$s’.</string>
+    <string name="file_job_stop_extract_note_format">Uitgepakt: %1$,d van %2$,d. Voltooide bestanden blijven in ‘%3$s’.</string>
+    <string name="file_job_stop_move_note_format">Verplaatst: %1$,d van %2$,d. Voltooide bestanden blijven in ‘%3$s’, de rest op de oude plek.</string>
+    <string name="file_job_stop_change_note_format">Gewijzigd: %1$,d van %2$,d. De wijzigingen tot nu toe blijven behouden.</string>
+    <string name="file_job_stop_archive_note">Het onvoltooide archief wordt verwijderd.</string>
+    <string name="file_job_stop_none_note">Er zijn nog geen bestanden voltooid.</string>
+    <string name="file_job_stop_continue">Doorgaan</string>
 
     <string name="file_open_apk_message">Dit bestand is een Android-pakket. Wil je het installeren of de inhoud ervan bekijken?</string>
     <string name="file_open_as_title">Openen als…</string>

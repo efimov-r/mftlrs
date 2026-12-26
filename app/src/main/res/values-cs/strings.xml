@@ -204,6 +204,8 @@
     <string name="file_job_transfer_remaining_format">zbývá %1$s</string>
     <string name="file_job_transfer_idle_format">Žádná data %1$s</string>
     <string name="file_job_transfer_waiting">Čeká na vaši odpověď</string>
+    <string name="file_job_pausing">Pozastavuje se…</string>
+    <string name="file_job_paused">Pozastaveno</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Hotovo</string>
     <string name="file_job_island_skipped_format">přeskočeno: %1$,d</string>
@@ -385,6 +387,18 @@
     <string name="file_job_error_skip_all">Přeskakovat i ostatní chyby</string>
     <string name="file_job_error_stop">Zastavit operaci</string>
     <string name="file_job_error_remount">Znovu připojit pro zápis</string>
+    <string name="file_job_stop_copy_title">Zastavit kopírování?</string>
+    <string name="file_job_stop_extract_title">Zastavit rozbalování?</string>
+    <string name="file_job_stop_move_title">Zastavit přesouvání?</string>
+    <string name="file_job_stop_archive_title">Zastavit vytváření archivu?</string>
+    <string name="file_job_stop_title">Zastavit operaci?</string>
+    <string name="file_job_stop_copy_note_format">Zkopírováno: %1$,d z %2$,d. Hotové soubory zůstanou v \"%3$s\".</string>
+    <string name="file_job_stop_extract_note_format">Rozbaleno: %1$,d z %2$,d. Hotové soubory zůstanou v \"%3$s\".</string>
+    <string name="file_job_stop_move_note_format">Přesunuto: %1$,d z %2$,d. Hotové soubory zůstanou v \"%3$s\", ostatní na původním místě.</string>
+    <string name="file_job_stop_change_note_format">Změněno: %1$,d z %2$,d. Provedené změny zůstanou.</string>
+    <string name="file_job_stop_archive_note">Nedokončený archiv bude smazán.</string>
+    <string name="file_job_stop_none_note">Zatím nejsou hotové žádné soubory.</string>
+    <string name="file_job_stop_continue">Pokračovat</string>
 
     <string name="file_open_apk_message">Tento soubor je balíčkem pro systém Android. Chcete jej nainstalovat nebo zobrazit jeho obsah?</string>
     <string name="file_open_as_title">Otevřít jako…</string>

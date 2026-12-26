@@ -24,6 +24,9 @@ internal val fileJobQuestions = FileJobQuestionQueue()
 internal interface FileJobQuestionPage<A : Any> : MftlrsPage {
     val dismissAnswer: A // «Назад»
 
+    override val isCentered: Boolean
+        get() = true
+
     override val hasCancel: Boolean
         get() = true
 

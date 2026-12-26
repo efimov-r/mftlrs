@@ -186,6 +186,8 @@
     <string name="file_job_transfer_remaining_format">noch %1$s</string>
     <string name="file_job_transfer_idle_format">Keine Daten seit %1$s</string>
     <string name="file_job_transfer_waiting">Wartet auf Ihre Antwort</string>
+    <string name="file_job_pausing">Wird pausiert…</string>
+    <string name="file_job_paused">Pausiert</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Fertig</string>
     <string name="file_job_island_skipped_format">übersprungen: %1$,d</string>
@@ -343,6 +345,18 @@
     <string name="file_job_error_skip_all">Weitere Fehler auch überspringen</string>
     <string name="file_job_error_stop">Vorgang stoppen</string>
     <string name="file_job_error_remount">Zum Schreiben neu einhängen</string>
+    <string name="file_job_stop_copy_title">Kopieren stoppen?</string>
+    <string name="file_job_stop_extract_title">Extrahieren stoppen?</string>
+    <string name="file_job_stop_move_title">Verschieben stoppen?</string>
+    <string name="file_job_stop_archive_title">Erstellen des Archivs stoppen?</string>
+    <string name="file_job_stop_title">Vorgang stoppen?</string>
+    <string name="file_job_stop_copy_note_format">Kopiert: %1$,d von %2$,d. Fertige Dateien bleiben in \"%3$s\".</string>
+    <string name="file_job_stop_extract_note_format">Extrahiert: %1$,d von %2$,d. Fertige Dateien bleiben in \"%3$s\".</string>
+    <string name="file_job_stop_move_note_format">Verschoben: %1$,d von %2$,d. Fertige Dateien bleiben in \"%3$s\", die übrigen am bisherigen Ort.</string>
+    <string name="file_job_stop_change_note_format">Geändert: %1$,d von %2$,d. Die bisherigen Änderungen bleiben.</string>
+    <string name="file_job_stop_archive_note">Das unfertige Archiv wird gelöscht.</string>
+    <string name="file_job_stop_none_note">Noch sind keine Dateien fertig.</string>
+    <string name="file_job_stop_continue">Fortsetzen</string>
 
     <string name="file_open_apk_message">Diese Datei ist eine APK-Datei. Möchten Sie sie installieren oder ihren Inhalt ansehen?</string>
     <string name="file_open_as_title">Öffnen als…</string>

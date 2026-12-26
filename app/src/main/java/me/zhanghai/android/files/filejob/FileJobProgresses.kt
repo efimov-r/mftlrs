@@ -11,9 +11,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
@@ -40,16 +43,24 @@ internal object FileJobProgresses {
             initialValue = emptyList(),
         )
 
-    fun start(id: Int, title: String, showDelayMillis: Long) {
+    // Идущая операция; null — кончилась или остановлена. Не из shown: та без подписчика забывает строки
+    fun running(id: Int): Flow<FileJobProgress?> = states.map { it.findRunning(id)?.progress }.distinctUntilChanged()
+
+    fun findRunning(id: Int): FileJobProgress? = states.value.findRunning(id)?.progress
+
+    fun start(id: Int, title: String, showDelayMillis: Long, stopQuestion: FileJobStopQuestion?) {
         val nowMillis = SystemClock.uptimeMillis()
-        val progress = FileJobProgress(id = id, title = title, fraction = null, text = null)
+        val progress =
+            FileJobProgress(id = id, title = title, fraction = null, text = null, stopQuestion = stopQuestion)
         val state = FileJobState(progress, startMillis = nowMillis, showDelayMillis = showDelayMillis)
 
         states.update { states -> states.filterNot { it.isOver(nowMillis) } + state }
     }
 
-    fun update(id: Int, transform: (FileJobProgress) -> FileJobProgress) =
-        updateRunning(id) { it.copy(progress = transform(it.progress)) }
+    fun update(id: Int, transform: (FileJobProgress) -> FileJobProgress) {
+        val nowMillis = SystemClock.uptimeMillis()
+        updateRunning(id) { it.updatedTo(transform(it.progress), nowMillis) }
+    }
 
     // transform ставит result
     fun finish(id: Int, transform: (FileJobProgress) -> FileJobProgress) {
@@ -68,6 +79,9 @@ internal object FileJobProgresses {
     // Операция кончилась без finish — отменена
     fun removeRunning(id: Int) =
         states.update { states -> states.filterNot { it.progress.id == id && it.endMillis == null } }
+
+    private fun List<FileJobState>.findRunning(id: Int): FileJobState? =
+        find { it.progress.id == id && it.endMillis == null }
 
     private fun updateRunning(id: Int, transform: (FileJobState) -> FileJobState) =
         states.update { states ->

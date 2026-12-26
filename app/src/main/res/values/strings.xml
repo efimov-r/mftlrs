@@ -194,6 +194,8 @@
     <string name="file_job_transfer_remaining_format">%1$s left</string>
     <string name="file_job_transfer_idle_format">No data for %1$s</string>
     <string name="file_job_transfer_waiting">Waiting for your answer</string>
+    <string name="file_job_pausing">Pausing…</string>
+    <string name="file_job_paused">Paused</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Done</string>
     <string name="file_job_island_skipped_format">skipped: %1$,d</string>
@@ -353,6 +355,19 @@
     <string name="file_job_error_skip_all">Skip other errors too</string>
     <string name="file_job_error_stop">Stop the operation</string>
     <string name="file_job_error_remount">Remount for writing</string>
+    <!-- mftlrs: the cancel button of a long file operation on the main screen asks first. Notes: how many files are done, of how many; %3$s is the destination folder -->
+    <string name="file_job_stop_copy_title">Stop copying?</string>
+    <string name="file_job_stop_extract_title">Stop extracting?</string>
+    <string name="file_job_stop_move_title">Stop moving?</string>
+    <string name="file_job_stop_archive_title">Stop creating the archive?</string>
+    <string name="file_job_stop_title">Stop the operation?</string>
+    <string name="file_job_stop_copy_note_format">Copied: %1$,d of %2$,d. Finished files stay in “%3$s”.</string>
+    <string name="file_job_stop_extract_note_format">Extracted: %1$,d of %2$,d. Finished files stay in “%3$s”.</string>
+    <string name="file_job_stop_move_note_format">Moved: %1$,d of %2$,d. Finished files stay in “%3$s”, the rest where they were.</string>
+    <string name="file_job_stop_change_note_format">Changed: %1$,d of %2$,d. The changes made so far stay.</string>
+    <string name="file_job_stop_archive_note">The unfinished archive will be deleted.</string>
+    <string name="file_job_stop_none_note">No files are finished yet.</string>
+    <string name="file_job_stop_continue">Continue</string>
 
     <string name="file_open_apk_message">This file is an Android package. Do you want to install it, or view its contents?</string>
     <string name="file_edit_title" translatable="false">@string/edit</string>

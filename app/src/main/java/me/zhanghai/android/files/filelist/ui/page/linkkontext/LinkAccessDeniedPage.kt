@@ -31,6 +31,9 @@ import me.zhanghai.android.files.ui.page.PagePreview
 // «Закрыть». «Перейти к цели» — в меню ссылки
 @Parcelize
 internal data class LinkAccessDeniedPage(val file: FileItem) : MftlrsPage {
+    override val isCentered: Boolean
+        get() = true
+
     override val dialogWidth: Dp
         get() = MFTLRS_QUESTION_DIALOG_WIDTH
 
@@ -69,7 +72,12 @@ private fun LinkAccessDeniedPageContent(
 @PreviewLightDark
 @Composable
 private fun LinkAccessDeniedPagePreview() {
-    PagePreview(title = stringResource(R.string.file_list_link_access_denied_title), isDialog = false, hasCancel = true) {
+    PagePreview(
+        title = stringResource(R.string.file_list_link_access_denied_title),
+        isDialog = true,
+        width = MFTLRS_QUESTION_DIALOG_WIDTH,
+        hasCancel = true,
+    ) {
         LinkAccessDeniedPageContent(
             name = "link_settings",
             target = "/data/data/com.android.settings/files",

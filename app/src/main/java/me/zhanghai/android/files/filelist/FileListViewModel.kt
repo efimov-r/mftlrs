@@ -66,6 +66,7 @@ import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.listablePath
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.toUserFriendlyString
+import me.zhanghai.android.files.filejob.FileJobProgresses
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.data.BreadcrumbData
 import me.zhanghai.android.files.filelist.data.BreadcrumbLiveData
@@ -110,6 +111,7 @@ import me.zhanghai.android.files.filelist.ui.page.NavigationPage
 import me.zhanghai.android.files.filelist.ui.page.OpenApkPage
 import me.zhanghai.android.files.filelist.ui.page.RenamePage
 import me.zhanghai.android.files.filelist.ui.page.ReplacePage
+import me.zhanghai.android.files.filelist.ui.page.StopJobPage
 import me.zhanghai.android.files.filelist.ui.page.ViewSortPage
 import me.zhanghai.android.files.filelist.ui.page.PermissionRationalePage
 import me.zhanghai.android.files.fileproperties.FilePropertiesPage
@@ -990,6 +992,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     init {
         viewModelScope.launch { observePermissionStack() }
+        viewModelScope.launch { resumeJobOnWindowClose() }
     }
 
     // Места: корень — NavigationPage, не снимается; глубже — страницы пунктов («О программе»). Открыта ли панель снизу
@@ -1859,6 +1862,29 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val file = cachedFileItem(path)
         log.d { "Свойства крошки: ${if (file != null) "строка из кэша" else "по пути"}" }
         windowStack.reset(FilePropertiesPage(path, file, isFileFresh = false))
+    }
+
+    // ✕ операции на островке: идущую — на паузу и спросить; кончившуюся убрать, без вопроса (удаление, открытие из
+    // архива) — остановить сразу
+    fun onJobClose(id: Int) {
+        val question = FileJobProgresses.findRunning(id)?.stopQuestion
+        if (question != null) {
+            FileJobService.pauseJob(id)
+            windowStack.reset(StopJobPage(id, question.kind))
+        } else {
+            FileJobService.cancelJob(id)
+        }
+    }
+
+    // Окно у ✕ закрыли («Продолжить», «Назад») — операция идёт дальше (остановленной уже нет). Пропал сам экран (mftlrs
+    // убрали из недавних) — это не ответ: она остаётся на паузе
+    private suspend fun resumeJobOnWindowClose() {
+        var askedJobId: Int? = null
+        windowStack.entries.collect { entries ->
+            val jobId = (entries.lastOrNull()?.page as? StopJobPage)?.jobId
+            askedJobId?.let { if (it != jobId) FileJobService.resumeJob(it) }
+            askedJobId = jobId
+        }
     }
 
     private fun cachedFileItem(path: Path): FileItem? {

@@ -51,6 +51,10 @@ abstract class FileJob {
     protected open val islandDelayMillis: Long
         get() = JOB_SHOW_DELAY_MILLIS
 
+    // Вопрос у ✕ на островке: на него операция встаёт на паузу. null — ✕ останавливает сразу
+    protected open val stopQuestion: FileJobStopQuestion?
+        get() = null
+
     // Файл, который создаёт операция (архив): к нему нет доступа — итоговая ошибка называет папку, а не его
     protected open val createdFile: Path?
         get() = null
@@ -66,12 +70,27 @@ abstract class FileJob {
     // Отменена из уведомления или с островка: больше не спрашивает, её ошибка — следствие отмены
     @Volatile
     internal var isCanceled = false
+        private set
 
     // Сколько пропущено по ответам в окнах ошибки и конфликта
     internal var skippedCount = 0
 
+    // Цифры и темп на островке: «12 из 40 · 1,2 из 3 ГБ» и «25 МБ/с · ещё 1 мин» или «Ждёт ответа»
     @Volatile
     private var progressFigures = emptyList<String>()
+    @Volatile
+    private var progressPace = emptyList<String>()
+
+    private val pauser = FileJobPauser { onPauseChange() }
+
+    internal val isPaused: Boolean // уже стоит
+        get() = pauser.state == FileJobPause.PAUSED
+
+    // The last notification, to post it again when the pause changes; the text is the one of the pause, null if none.
+    private var buildNotification: ((pauseText: String?) -> Notification)? = null
+
+    // Posts the progress as it is now, not skipping it as too soon after the previous one.
+    internal var refreshProgress: (() -> Unit)? = null
 
     // Начало и конец с длительностью — только debug; ошибка операции целиком — и в release. Итоговая ошибка — понятной
     // причиной (FileError); причины нет в словаре — «без понятной причины»: такие строки журнала пополняют словарь
@@ -81,7 +100,7 @@ abstract class FileJob {
         val startMillis = SystemClock.uptimeMillis()
         log.d { "Операция $name: начата" }
         val islandTitle = islandTitle
-        if (islandTitle != null) FileJobProgresses.start(id, islandTitle, islandDelayMillis)
+        if (islandTitle != null) FileJobProgresses.start(id, islandTitle, islandDelayMillis, stopQuestion)
         try {
             try {
                 run()
@@ -143,47 +162,98 @@ abstract class FileJob {
         return repeatKey != null && repeatKey == job.repeatKey
     }
 
+    internal fun cancel() {
+        isCanceled = true
+        releasePause()
+    }
+
+    // Стоять больше незачем: операцию отменили или сервис останавливают
+    internal fun releasePause() = pauser.release()
+
+    internal fun pause() = pauser.pause()
+
+    internal fun resume() = pauser.resume()
+
+    // Точка, где операция встаёт на паузу. true — стояла
+    internal fun awaitResume(): Boolean {
+        if (pauser.state == null) return false
+        refreshProgress?.invoke() // числа отстают до 0,5 с, а в окне паузы они стоят: пусть будут точными
+        return pauser.awaitResume()
+    }
+
+    private fun onPauseChange() {
+        log.d { "Операция ${javaClass.simpleName}: пауза ${pauser.state}" }
+        updateIslandText()
+        synchronized(notificationLock) { buildNotification?.let { showNotification(it) } }
+        service.onJobPauseChanged()
+    }
+
+    // В уведомлении: «Приостановлено · 12 из 40 · …»; null — не на паузе. Слово впереди: в конце длинной строки его
+    // обрезало бы. На островке его пишет сама строка (JobRow)
+    private val pauseText: String?
+        get() = pauser.state?.let { TransferText.join(listOf(service.getString(it.textRes)) + progressFigures) }
+
+    private fun updateIslandText() = FileJobProgresses.update(id) { it.withCurrentText() }
+
+    private fun FileJobProgress.withCurrentText(): FileJobProgress =
+        copy(
+            text = TransferText.join(progressFigures + progressPace),
+            figures = TransferText.join(progressFigures),
+            pause = pauser.state
+        )
+
     // Строка на островке — вместе с уведомлением. title null — прежний; pace — скорость и остаток: на время вопроса
-    // вместо них «Ждёт ответа»
+    // вместо них «Ждёт ответа»; doneCount из fileCount файлов готово — для вопроса у ✕
     internal fun showProgress(
         title: String?,
         fraction: Float?,
         figures: List<String>,
-        pace: List<String> = emptyList()
+        pace: List<String> = emptyList(),
+        doneCount: Int = 0,
+        fileCount: Int = 0
     ) {
         progressFigures = figures
+        progressPace = pace
         FileJobProgresses.update(id) {
-            it.copy(title = title ?: it.title, fraction = fraction, text = TransferText.join(figures + pace))
+            it.withCurrentText().copy(
+                title = title ?: it.title,
+                fraction = fraction,
+                doneCount = doneCount,
+                fileCount = fileCount
+            )
         }
     }
 
-    // Окно с вопросом посреди операции
+    // Окно с вопросом посреди операции. На паузе — только после «Продолжить», не поверх её окна
     @Throws(InterruptedIOException::class)
     internal fun <T> awaitAnswer(ask: () -> T): T {
+        awaitResume()
         if (isCanceled) {
             throw InterruptedIOException()
         }
-        val figures = progressFigures
-        val waitingText = TransferText.join(figures + service.getString(R.string.file_job_transfer_waiting))
-        FileJobProgresses.update(id) { it.copy(text = waitingText) }
+        progressPace = listOf(service.getString(R.string.file_job_transfer_waiting))
+        updateIslandText()
         try {
-            return ask()
+            return pauser.whileStanding(ask)
         } finally {
-            FileJobProgresses.update(id) { it.copy(text = TransferText.join(figures)) }
+            progressPace = emptyList()
+            updateIslandText()
         }
     }
 
-    internal fun showNotification(notification: Notification) {
+    /** [build] gets the text to show instead of the usual one while the job is on pause, null if it isn't. */
+    internal fun showNotification(build: (pauseText: String?) -> Notification) {
         synchronized(notificationLock) {
+            buildNotification = build
             if (!isFinished) {
-                service.notificationManager.notify(id, notification)
+                service.notificationManager.notify(id, build(pauseText))
             }
         }
     }
 
     /**
      * Runs [tick] every second until the job finishes, replacing the previous one: progress is posted when data comes,
-     * so without it the notification would freeze when the transfer stalls.
+     * so without it the notification would freeze when the transfer stalls. On pause nothing changes, so no ticks.
      */
     internal fun setProgressTick(tick: () -> Unit) {
         progressTick = tick
@@ -192,7 +262,7 @@ abstract class FileJob {
                 progressTicker = progressTickExecutor.scheduleWithFixedDelay(
                     {
                         try {
-                            progressTick?.invoke()
+                            if (!isPaused) progressTick?.invoke()
                         } catch (e: Exception) {
                             log.w(e) { "Обновление прогресса: ошибка" }
                         }

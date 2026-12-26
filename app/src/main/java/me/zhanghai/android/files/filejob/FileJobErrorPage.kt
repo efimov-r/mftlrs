@@ -69,7 +69,7 @@ internal data class FileJobErrorQuestion(
 }
 
 // Ошибка посреди операции: какой файл и куда, причина, «Повторить», «Пропустить» (с флажком — и остальные ошибки до
-// конца операции), «Остановить операцию». По центру в любом окне (isAlwaysDialog): вопрос выходит сам, панель снизу
+// конца операции), «Остановить операцию». По центру в любом окне (isCentered): вопрос выходит сам, панель снизу
 // выезжала бы под палец. Кнопки в узком окне столбцом, в широком в ряд
 @Parcelize
 internal data class FileJobErrorPage(val question: FileJobErrorQuestion) : FileJobQuestionPage<FileJobErrorAnswer> {

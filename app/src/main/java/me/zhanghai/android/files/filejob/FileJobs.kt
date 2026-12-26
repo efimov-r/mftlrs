@@ -138,30 +138,44 @@ private fun FileJob.postNotification(
     // Expanded, the text may run longer, on its own lines.
     bigText: CharSequence? = text
 ) {
-    val notification = fileJobNotificationTemplate.createBuilder(service).apply {
-        setContentTitle(title)
-        setContentText(text)
-        setSubText(subText)
-        setContentInfo(info)
-        setProgress(max, progress, indeterminate)
-        if (bigText != null) {
-            setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
-        }
-        // TODO
-        //setContentIntent()
-        if (showCancel) {
-            val intent = FileJobReceiver.createIntent(id)
-            val pendingIntent = PendingIntent.getBroadcast(
-                service, id + 1, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            addAction(
-                R.drawable.close_icon_white_24dp, getString(android.R.string.cancel), pendingIntent
-            )
-        }
-    }.build()
-    showNotification(notification)
+    showNotification { pauseText ->
+        fileJobNotificationTemplate.createBuilder(service).apply {
+            setContentTitle(title)
+            setContentText(pauseText ?: text)
+            setSubText(subText)
+            setContentInfo(info)
+            // Collapsed, the bar takes the place of the text, and nothing would say that the job is on pause.
+            if (pauseText == null) {
+                setProgress(max, progress, indeterminate)
+            }
+            val shownBigText = pauseText ?: bigText
+            if (shownBigText != null) {
+                setStyle(NotificationCompat.BigTextStyle().bigText(shownBigText))
+            }
+            // TODO
+            //setContentIntent()
+            if (pauseText != null) {
+                addAction(
+                    0, getString(R.string.file_job_stop_continue),
+                    createPendingIntent(FileJobReceiver.createResumeIntent(id))
+                )
+            }
+            if (showCancel) {
+                addAction(
+                    R.drawable.close_icon_white_24dp,
+                    getString(if (pauseText != null) R.string.stop else android.R.string.cancel),
+                    createPendingIntent(FileJobReceiver.createCancelIntent(id))
+                )
+            }
+        }.build()
+    }
 }
+
+private fun FileJob.createPendingIntent(intent: Intent): PendingIntent =
+    PendingIntent.getBroadcast(
+        service, id + 1, intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
 
 private const val PROGRESS_INTERVAL_MILLIS = 200L
 
@@ -257,11 +271,24 @@ private fun FileJob.walkFileTreeForSettingAttributes(
     return start
 }
 
+// Called between files, so that's where a job on pause stands; within a large file, see onTransferProgress.
 @Throws(InterruptedIOException::class)
 private fun FileJob.throwIfInterrupted() {
+    awaitResume()
     // A file system or a library may have swallowed the interruption.
     if (Thread.interrupted() || isCanceled) {
         throw InterruptedIOException()
+    }
+}
+
+// Between parts of a file. Nothing is thrown from here if the job is canceled on pause: a file system on root calls
+// this from another thread, and each one checks for the interruption itself.
+private fun FileJob.onTransferProgress(transferInfo: TransferInfo, size: Long, postNotification: () -> Unit) {
+    transferInfo.addToTransferredSize(size)
+    postNotification()
+    if (awaitResume()) {
+        // The time on pause must neither drag the speed down nor count as "no data".
+        transferInfo.onTransferStart()
     }
 }
 
@@ -406,6 +433,10 @@ private fun FileJob.postTransferSizeNotification(
             postTransferSizeNotification(transferInfo, currentSource, titleOneRes, titleMultipleRes)
         }
     }
+    refreshProgress = {
+        transferInfo.postNextNotification()
+        postTransferSizeNotification(transferInfo, currentSource, titleOneRes, titleMultipleRes)
+    }
     if (!transferInfo.shouldPostNotification()) {
         return
     }
@@ -480,7 +511,8 @@ private fun FileJob.postTransferSizeNotification(
         showProgress(
             title, fraction.coerceIn(0f, 1f), progressParts,
             speedTexts.status?.let { listOf(it) }
-                ?: listOfNotNull(speedTexts.speed, speedTexts.remaining)
+                ?: listOfNotNull(speedTexts.speed, speedTexts.remaining),
+            transferInfo.transferredFileCount, fileCount
         )
     }
 }
@@ -554,6 +586,10 @@ private fun FileJob.postTransferCountNotification(
     @StringRes titleOneRes: Int,
     @PluralsRes titleMultipleRes: Int
 ) {
+    refreshProgress = {
+        transferInfo.postNextNotification()
+        postTransferCountNotification(transferInfo, currentPath, titleOneRes, titleMultipleRes)
+    }
     if (!transferInfo.shouldPostNotification()) {
         return
     }
@@ -584,7 +620,10 @@ private fun FileJob.postTransferCountNotification(
     postNotification(title, text, null, null, max, progress, indeterminate, true)
     if (fileCount > 0) {
         val fraction = if (indeterminate) null else (progress.toFloat() / max).coerceIn(0f, 1f)
-        showProgress(title, fraction, listOfNotNull(text))
+        showProgress(
+            title, fraction, listOfNotNull(text), doneCount = transferInfo.transferredFileCount,
+            fileCount = fileCount
+        )
     }
 }
 
@@ -909,6 +948,9 @@ class ArchiveFileJob(
     override val createdFile: Path
         get() = archiveFile
 
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.ARCHIVE)
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
@@ -990,8 +1032,7 @@ private fun FileJob.archive(
         postArchiveNotification(transferInfo, file)
         try {
             writer.write(file, entryName, PROGRESS_INTERVAL_MILLIS) {
-                transferInfo.addToTransferredSize(it)
-                postArchiveNotification(transferInfo, file)
+                onTransferProgress(transferInfo, it) { postArchiveNotification(transferInfo, file) }
             }
         } finally {
             transferInfo.onTransferEnd()
@@ -1051,6 +1092,12 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             } else {
                 R.string.file_job_island_prepare_copy_format
             }, getFileName(targetDirectory)
+        )
+
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(
+            if (sources.all { it.isArchivePath }) FileJobStopKind.EXTRACT else FileJobStopKind.COPY,
+            getFileName(targetDirectory)
         )
 
     override val repeatKey: Any
@@ -1315,6 +1362,10 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_delete)
 
+    // Stopped at once, without a question: the files not deleted yet are safe, there is nothing to lose.
+    override val stopQuestion: FileJobStopQuestion?
+        get() = null
+
     override val repeatKey: Any
         get() = paths
 
@@ -1468,6 +1519,9 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         get() = getString(
             R.string.file_job_island_prepare_move_format, getFileName(targetDirectory)
         )
+
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.MOVE, getFileName(targetDirectory))
 
     override val repeatKey: Any
         get() = listOf(sources, targetDirectory)
@@ -1696,8 +1750,9 @@ private fun FileJob.copyOrMove(
                 this += StandardCopyOption.COPY_ATTRIBUTES
             }
             this += ProgressCopyOption(PROGRESS_INTERVAL_MILLIS) {
-                transferInfo.addToTransferredSize(it)
-                postCopyMoveNotification(transferInfo, source, type)
+                onTransferProgress(transferInfo, it) {
+                    postCopyMoveNotification(transferInfo, source, type)
+                }
             }
         }.toTypedArray()
         try {
@@ -1947,6 +2002,10 @@ abstract class OpenArchivedFileJob(protected val file: Path) : FileJob() {
     override val islandDelayMillis: Long
         get() = OPEN_SHOW_DELAY_MILLIS
 
+    // Stopped at once, without a question: the file can be opened again.
+    override val stopQuestion: FileJobStopQuestion?
+        get() = null
+
     override val repeatKey: Any
         get() = file
 }
@@ -2151,6 +2210,9 @@ class RestoreFileSeLinuxContextJob(
             R.string.file_job_island_prepare_restore_selinux_context_format, getFileName(path)
         )
 
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.CHANGE)
+
     override val repeatKey: Any
         get() = listOf(path, recursive)
 
@@ -2269,6 +2331,9 @@ class SaveFileJob(private val source: Path, private val target: Path) : FileJob(
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_copy_format, getFileName(target.parent))
 
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.COPY, getFileName(target.parent))
+
     override val repeatKey: Any
         get() = listOf(source, target)
 
@@ -2300,6 +2365,9 @@ class SetFileGroupJob(
 
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_set_group_format, getFileName(path))
+
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.CHANGE)
 
     override val repeatKey: Any
         get() = listOf(path, group, recursive)
@@ -2418,6 +2486,9 @@ class SetFileModeJob(
 
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_set_mode_format, getFileName(path))
+
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.CHANGE)
 
     override val repeatKey: Any
         get() = listOf(path, mode, recursive, uppercaseX)
@@ -2561,6 +2632,9 @@ class SetFileOwnerJob(
     override val islandTitle: String
         get() = getString(R.string.file_job_island_prepare_set_owner_format, getFileName(path))
 
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.CHANGE)
+
     override val repeatKey: Any
         get() = listOf(path, owner, recursive)
 
@@ -2682,6 +2756,9 @@ class SetFileSeLinuxContextJob(
         get() = getString(
             R.string.file_job_island_prepare_set_selinux_context_format, getFileName(path)
         )
+
+    override val stopQuestion: FileJobStopQuestion
+        get() = FileJobStopQuestion(FileJobStopKind.CHANGE)
 
     override val repeatKey: Any
         get() = listOf(path, seLinuxContext, recursive)

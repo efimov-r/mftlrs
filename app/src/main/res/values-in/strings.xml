@@ -177,6 +177,8 @@
     <string name="file_job_transfer_remaining_format">sisa %1$s</string>
     <string name="file_job_transfer_idle_format">Tidak ada data selama %1$s</string>
     <string name="file_job_transfer_waiting">Menunggu jawaban Anda</string>
+    <string name="file_job_pausing">Menjeda…</string>
+    <string name="file_job_paused">Dijeda</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Selesai</string>
     <string name="file_job_island_skipped_format">dilewati: %1$,d</string>
@@ -322,6 +324,18 @@
     <string name="file_job_error_skip_all">Lewati juga kesalahan lainnya</string>
     <string name="file_job_error_stop">Hentikan operasi</string>
     <string name="file_job_error_remount">Mount ulang untuk menulis</string>
+    <string name="file_job_stop_copy_title">Hentikan penyalinan?</string>
+    <string name="file_job_stop_extract_title">Hentikan ekstraksi?</string>
+    <string name="file_job_stop_move_title">Hentikan pemindahan?</string>
+    <string name="file_job_stop_archive_title">Hentikan pembuatan arsip?</string>
+    <string name="file_job_stop_title">Hentikan operasi?</string>
+    <string name="file_job_stop_copy_note_format">Disalin: %1$,d dari %2$,d. Berkas yang selesai tetap ada di “%3$s”.</string>
+    <string name="file_job_stop_extract_note_format">Diekstrak: %1$,d dari %2$,d. Berkas yang selesai tetap ada di “%3$s”.</string>
+    <string name="file_job_stop_move_note_format">Dipindahkan: %1$,d dari %2$,d. Berkas yang selesai tetap ada di “%3$s”, sisanya di tempat semula.</string>
+    <string name="file_job_stop_change_note_format">Diubah: %1$,d dari %2$,d. Perubahan yang sudah dibuat tetap ada.</string>
+    <string name="file_job_stop_archive_note">Arsip yang belum selesai akan dihapus.</string>
+    <string name="file_job_stop_none_note">Belum ada berkas yang selesai.</string>
+    <string name="file_job_stop_continue">Lanjutkan</string>
 
     <string name="file_open_apk_message">Berkas ini adalah paket Android. Apakah Anda ingin memasangnya, atau melihat isinya?</string>
     <string name="file_open_as_title">Buka sebagai…</string>

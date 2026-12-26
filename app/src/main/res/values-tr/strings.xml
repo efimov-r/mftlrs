@@ -176,6 +176,8 @@
     <string name="file_job_transfer_remaining_format">%1$s kaldı</string>
     <string name="file_job_transfer_idle_format">%1$s süredir veri yok</string>
     <string name="file_job_transfer_waiting">Yanıtınız bekleniyor</string>
+    <string name="file_job_pausing">Duraklatılıyor…</string>
+    <string name="file_job_paused">Duraklatıldı</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Bitti</string>
     <string name="file_job_island_skipped_format">atlanan: %1$,d</string>
@@ -333,6 +335,18 @@
     <string name="file_job_error_skip_all">Diğer hataları da atla</string>
     <string name="file_job_error_stop">İşlemi durdur</string>
     <string name="file_job_error_remount">Yazma için yeniden bağla</string>
+    <string name="file_job_stop_copy_title">Kopyalama durdurulsun mu?</string>
+    <string name="file_job_stop_extract_title">Çıkartma durdurulsun mu?</string>
+    <string name="file_job_stop_move_title">Taşıma durdurulsun mu?</string>
+    <string name="file_job_stop_archive_title">Arşiv oluşturma durdurulsun mu?</string>
+    <string name="file_job_stop_title">İşlem durdurulsun mu?</string>
+    <string name="file_job_stop_copy_note_format">Kopyalanan: %1$,d / %2$,d. Tamamlanan dosyalar “%3$s” içinde kalır.</string>
+    <string name="file_job_stop_extract_note_format">Çıkartılan: %1$,d / %2$,d. Tamamlanan dosyalar “%3$s” içinde kalır.</string>
+    <string name="file_job_stop_move_note_format">Taşınan: %1$,d / %2$,d. Tamamlanan dosyalar “%3$s” içinde, diğerleri eski yerinde kalır.</string>
+    <string name="file_job_stop_change_note_format">Değiştirilen: %1$,d / %2$,d. Yapılan değişiklikler kalır.</string>
+    <string name="file_job_stop_archive_note">Tamamlanmamış arşiv silinecek.</string>
+    <string name="file_job_stop_none_note">Henüz tamamlanan dosya yok.</string>
+    <string name="file_job_stop_continue">Devam</string>
 
     <string name="file_open_apk_message">Bu dosya bir Android paketidir. Yüklemek mi yoksa içeriğini görmek mi istiyorsunuz?</string>
     <string name="file_open_as_title">Farklı aç…</string>

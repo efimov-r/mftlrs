@@ -197,6 +197,8 @@
     <string name="file_job_transfer_remaining_format">faltam %1$s</string>
     <string name="file_job_transfer_idle_format">Sem dados há %1$s</string>
     <string name="file_job_transfer_waiting">Aguardando sua resposta</string>
+    <string name="file_job_pausing">Pausando…</string>
+    <string name="file_job_paused">Em pausa</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Concluído</string>
     <string name="file_job_island_skipped_format">ignorados: %1$,d</string>
@@ -366,6 +368,18 @@
     <string name="file_job_error_skip_all">Pular também os outros erros</string>
     <string name="file_job_error_stop">Parar a operação</string>
     <string name="file_job_error_remount">Remontar para gravação</string>
+    <string name="file_job_stop_copy_title">Parar a cópia?</string>
+    <string name="file_job_stop_extract_title">Parar a extração?</string>
+    <string name="file_job_stop_move_title">Parar de mover?</string>
+    <string name="file_job_stop_archive_title">Parar a criação do arquivo compactado?</string>
+    <string name="file_job_stop_title">Parar a operação?</string>
+    <string name="file_job_stop_copy_note_format">Copiados: %1$,d de %2$,d. Os arquivos concluídos ficam em “%3$s”.</string>
+    <string name="file_job_stop_extract_note_format">Extraídos: %1$,d de %2$,d. Os arquivos concluídos ficam em “%3$s”.</string>
+    <string name="file_job_stop_move_note_format">Movidos: %1$,d de %2$,d. Os arquivos concluídos ficam em “%3$s”, os demais onde estavam.</string>
+    <string name="file_job_stop_change_note_format">Alterados: %1$,d de %2$,d. As alterações já feitas são mantidas.</string>
+    <string name="file_job_stop_archive_note">O arquivo compactado incompleto será apagado.</string>
+    <string name="file_job_stop_none_note">Nenhum arquivo foi concluído ainda.</string>
+    <string name="file_job_stop_continue">Continuar</string>
 
     <string name="file_open_apk_message">Este arquivo é um pacote do Android. Deseja instalá-lo ou visualizar seu conteúdo?</string>
     <string name="file_open_as_title">Abrir como…</string>

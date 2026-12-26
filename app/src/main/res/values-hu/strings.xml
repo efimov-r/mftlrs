@@ -186,6 +186,8 @@
     <string name="file_job_transfer_remaining_format">még %1$s</string>
     <string name="file_job_transfer_idle_format">Nincs adat: %1$s</string>
     <string name="file_job_transfer_waiting">Válaszra vár</string>
+    <string name="file_job_pausing">Szüneteltetés…</string>
+    <string name="file_job_paused">Szüneteltetve</string>
     <!-- mftlrs: the operations island on the main screen: an operation is done, how many files were skipped by an answer in a dialog, the header of three or more operations, how many more are hidden while files are selected, the same operation started again -->
     <string name="file_job_island_done">Kész</string>
     <string name="file_job_island_skipped_format">kihagyva: %1$,d</string>
@@ -343,6 +345,18 @@
     <string name="file_job_error_skip_all">A többi hiba kihagyása is</string>
     <string name="file_job_error_stop">Művelet leállítása</string>
     <string name="file_job_error_remount">Újracsatolás íráshoz</string>
+    <string name="file_job_stop_copy_title">Leállítja a másolást?</string>
+    <string name="file_job_stop_extract_title">Leállítja a kibontást?</string>
+    <string name="file_job_stop_move_title">Leállítja az áthelyezést?</string>
+    <string name="file_job_stop_archive_title">Leállítja az archívum létrehozását?</string>
+    <string name="file_job_stop_title">Leállítja a műveletet?</string>
+    <string name="file_job_stop_copy_note_format">Másolva: %1$,d / %2$,d. A kész fájlok itt maradnak: „%3$s”.</string>
+    <string name="file_job_stop_extract_note_format">Kibontva: %1$,d / %2$,d. A kész fájlok itt maradnak: „%3$s”.</string>
+    <string name="file_job_stop_move_note_format">Áthelyezve: %1$,d / %2$,d. A kész fájlok itt maradnak: „%3$s”, a többi az eredeti helyén.</string>
+    <string name="file_job_stop_change_note_format">Módosítva: %1$,d / %2$,d. Az eddigi módosítások megmaradnak.</string>
+    <string name="file_job_stop_archive_note">A befejezetlen archívum törlődik.</string>
+    <string name="file_job_stop_none_note">Még nincs kész fájl.</string>
+    <string name="file_job_stop_continue">Folytatás</string>
 
     <string name="file_open_apk_message">Ez a fájl egy androidos csomag. Telepíteni szeretné, vagy megtekinti a tartalmát?</string>
     <string name="file_open_as_title">Megnyitás másként…</string>
