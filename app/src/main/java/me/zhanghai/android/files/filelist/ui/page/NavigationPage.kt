@@ -27,9 +27,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -46,12 +49,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.filelist.ui.LocalNavigationItemListener
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.navigation.NavigationItemListLiveData
+import me.zhanghai.android.files.provider.common.StorageSpace
+import me.zhanghai.android.files.storage.format
+import me.zhanghai.android.files.storage.localStorageSpace
 import me.zhanghai.android.files.ui.compose.MftlrsIconButton
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
@@ -91,20 +102,45 @@ internal data object NavigationPage : MftlrsPage {
         val checked = remember(items, currentPath) { items.map { it?.isChecked(listener) == true } }
         // Переживает переезд панель снизу ↔ панель слева
         val listState = rememberMftlrsPageObject("list") { LazyListState() }
+        val spaces = rememberLocalSpaces(items)
+        val scope = rememberCoroutineScope()
+        val clicks = remember { ClickJob() }
 
         NavigationPageContent(
             items = items,
             checked = checked,
+            spaces = spaces,
             listState = listState,
             // В постоянной панели отступ сверху свой; в панели снизу сверху — ручка. Снизу — и под панель навигации
             contentPadding = PaddingValues(
                 top = if (isWide) VERTICAL_PADDING else 0.dp,
                 bottom = VERTICAL_PADDING + contentPadding.calculateBottomPadding(),
             ),
-            onClick = { it.onClick(listener) },
+            onClick = { item ->
+                clicks.job?.cancel()
+                // Сразу, без ожидания кадра: в фон уходят только долгие пункты (Android/data и obb)
+                clicks.job = scope.launch(start = CoroutineStart.UNDISPATCHED) { item.onClick(listener) }
+            },
             onEdit = { it.onEdit(listener) },
         )
     }
+}
+
+private class ClickJob {
+    var job: Job? = null // тап по пункту, который ещё выполняется
+}
+
+// Место томов: путь → место, null — не том; нет пути — ещё не прочитано. Читается с диска, поэтому в фоне: при открытии
+// панели и смене пунктов; до ответа — прежнее (живёт дольше открытой панели)
+@Composable
+private fun rememberLocalSpaces(items: List<NavigationItem?>): Map<String, StorageSpace?> {
+    val spaces = rememberMftlrsPageObject("spaces") { mutableStateMapOf<String, StorageSpace?>() }
+    LaunchedEffect(items) {
+        for (path in items.mapNotNullTo(LinkedHashSet()) { it?.spacePath }) {
+            launch { spaces[path] = withContext(Dispatchers.IO) { localStorageSpace(path) } }
+        }
+    }
+    return spaces
 }
 
 // Список пунктов; разделители — null в списке
@@ -117,6 +153,7 @@ private fun NavigationPageContent(
     contentPadding: PaddingValues,
     onClick: (NavigationItem) -> Unit,
     onEdit: (NavigationItem) -> Unit,
+    spaces: Map<String, StorageSpace?> = emptyMap(),
 ) {
     LazyColumn(
         modifier = Modifier
@@ -128,7 +165,13 @@ private fun NavigationPageContent(
     ) {
         itemsIndexed(items) { index, item ->
             if (item != null) {
-                NavigationRow(item, checked[index], onClick = { onClick(item) }, onEdit = { onEdit(item) })
+                NavigationRow(
+                    item = item,
+                    isChecked = checked[index],
+                    spaces = spaces,
+                    onClick = { onClick(item) },
+                    onEdit = { onEdit(item) },
+                )
             } else {
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = MFTLRS_SECTION_DIVIDER_GAP),
@@ -143,12 +186,22 @@ private fun NavigationPageContent(
 private fun NavigationRow(
     item: NavigationItem,
     isChecked: Boolean,
+    spaces: Map<String, StorageSpace?>,
     onClick: () -> Unit,
     onEdit: () -> Unit,
 ) {
     val context = LocalContext.current
     val title = remember(item) { item.getTitle(context) }
-    val subtitle = remember(item) { item.getSubtitle(context) } // свободное место хранилища — считается здесь
+    val spacePath = remember(item) { item.spacePath }
+    val space = spacePath?.let { spaces[it] }
+    val isSpaceUnknown = spacePath != null && spacePath !in spaces
+    val subtitle = remember(item, space, isSpaceUnknown) {
+        when {
+            space != null -> space.format(context)
+            isSpaceUnknown -> "" // место строки занято: имя не прыгнет вверх, когда место придёт
+            else -> item.getSubtitle(context)
+        }
+    }
     val colorScheme = MaterialTheme.colorScheme
     val contentColor = if (isChecked) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant
 
@@ -253,5 +306,5 @@ private class PreviewItem(
 
     override fun getSubtitle(context: Context): String? = subtitle
 
-    override fun onClick(listener: Listener) {}
+    override suspend fun onClick(listener: Listener) {}
 }

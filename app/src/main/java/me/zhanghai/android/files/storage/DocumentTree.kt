@@ -11,7 +11,6 @@ import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.DocumentTreeUri
-import me.zhanghai.android.files.file.displayName
 import me.zhanghai.android.files.file.storageVolume
 import me.zhanghai.android.files.provider.document.createDocumentTreeRootPath
 import kotlin.random.Random
@@ -29,9 +28,10 @@ data class DocumentTree(
         uri: DocumentTreeUri
     ) : this(id ?: Random.nextLong(), customName, uri, true)
 
+    // The name comes from another app, in background: until it's known - the end of the address.
     override fun getDefaultName(context: Context): String =
-        uri.storageVolume?.getDescription(context) ?: uri.displayName
-            ?: uri.value.lastPathSegment ?: uri.value.toString()
+        uri.storageVolume?.getDescription(context) ?: DocumentTreeNames.get(uri)
+            ?: uri.value.lastPathSegment?.let { documentIdToName(it) } ?: uri.value.toString()
 
     override val description: String
         get() = uri.value.toString()
@@ -45,3 +45,8 @@ data class DocumentTree(
     override fun withSettings(customName: String?, isVisible: Boolean): DocumentTree =
         copy(customName = customName, isVisible = isVisible)
 }
+
+// "primary:DCIM/Camera" - "Camera": the same as the real name if the id is a path, as in the system
+// provider. Other apps may have any id.
+internal fun documentIdToName(documentId: String): String =
+    documentId.substringAfterLast('/').substringAfterLast(':').ifEmpty { documentId }

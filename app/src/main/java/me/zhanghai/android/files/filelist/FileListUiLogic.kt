@@ -84,24 +84,16 @@ internal fun FileListUiState.Content.withStatus(
 internal fun Throwable.errorText(): String =
     hostKeyChangedMessage() ?: certificateRejectedException()?.userMessage ?: toString()
 
-// searchDirectory — папка поиска, null вне поиска. Результаты поиска не сортируются: остаются в порядке
-// нахождения, «Папки первые» поиска только поднимает папки наверх
-internal fun filterAndSortFiles(
+// Результаты поиска не сортируются: остаются в порядке нахождения, «Папки первые» поиска только поднимает папки наверх.
+// Файлы папки — FolderSorter
+internal fun filterSearchFiles(
     files: List<FileItem>,
     showHiddenFiles: Boolean,
-    sortOptions: FileSortOptions,
-    searchDirectory: Path?,
-    isSearchDirectoriesFirst: Boolean,
+    searchDirectory: Path,
+    isDirectoriesFirst: Boolean,
 ): List<FileItem> {
-    var result = files
-    if (!showHiddenFiles) {
-        result = result.filterNot { isFileHidden(it, searchDirectory) }
-    }
-    return when {
-        searchDirectory == null -> result.sortedWith(sortOptions.createComparator())
-        isSearchDirectoriesFirst -> result.sortedBy { !it.attributes.isDirectory } // сортировка стабильная
-        else -> result
-    }
+    val result = if (showHiddenFiles) files else files.filterNot { isFileHidden(it, searchDirectory) }
+    return if (isDirectoriesFirst) result.sortedBy { !it.attributes.isDirectory } else result // сортировка стабильная
 }
 
 // Пропадает ли файл при выключенных скрытых. В поиске — и содержимое папок с точкой ниже папки поиска

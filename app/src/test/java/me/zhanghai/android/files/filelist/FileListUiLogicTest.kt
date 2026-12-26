@@ -155,52 +155,37 @@ class FileListUiLogicTest {
         assertFalse(updated.isLoading)
     }
 
-    // Фильтр и сортировка
+    // Фильтр результатов поиска (файлы папки — FolderSorterTest)
 
     @Test
-    fun filterAndSort_hidesHiddenAndSorts() {
-        val all = listOf(file("/d/b"), file("/d/.h", isHidden = true), directory("/d/z"), file("/d/a"))
-        val sortOptions = FileSortOptions(By.NAME, Order.ASCENDING, true)
-
-        val hidden = filterAndSortFiles(all, false, sortOptions, null, false)
-        val shown = filterAndSortFiles(all, true, sortOptions, null, false)
-
-        assertEquals(listOf("z", "a", "b"), hidden.map { it.name })
-        assertEquals(listOf("z", "a", "b", ".h"), shown.map { it.name })
-    }
-
-    @Test
-    fun filterAndSort_searchKeepsFoundOrder() {
+    fun filterSearch_keepsFoundOrder() {
         val found = listOf(file("/d/b"), file("/d/x/.h", isHidden = true), directory("/d/z"), file("/d/a"))
-        val sortOptions = FileSortOptions(By.NAME, Order.ASCENDING, true)
 
-        val result = filterAndSortFiles(found, false, sortOptions, dir, false)
+        val result = filterSearchFiles(found, false, dir, false)
 
         assertEquals(listOf("b", "z", "a"), result.map { it.name })
     }
 
     @Test
-    fun filterAndSort_searchDirectoriesFirst_keepsFoundOrderInsideGroups() {
+    fun filterSearch_directoriesFirst_keepsFoundOrderInsideGroups() {
         val found = listOf(file("/d/b"), directory("/d/y"), file("/d/a"), directory("/d/x"))
-        val sortOptions = FileSortOptions(By.NAME, Order.ASCENDING, false)
 
-        val result = filterAndSortFiles(found, true, sortOptions, dir, true)
+        val result = filterSearchFiles(found, true, dir, true)
 
         assertEquals(listOf("y", "x", "b", "a"), result.map { it.name })
     }
 
     @Test
-    fun filterAndSort_searchHidesContentsOfHiddenDirectories() {
+    fun filterSearch_hidesContentsOfHiddenDirectories() {
         val found = listOf(
             directory("/d/.git", isHidden = true),
             file("/d/.git/config"),
             file("/d/sub/.cache/c"),
             file("/d/sub/a"),
         )
-        val sortOptions = FileSortOptions(By.NAME, Order.ASCENDING, true)
 
-        val hidden = filterAndSortFiles(found, false, sortOptions, dir, false)
-        val shown = filterAndSortFiles(found, true, sortOptions, dir, false)
+        val hidden = filterSearchFiles(found, false, dir, false)
+        val shown = filterSearchFiles(found, true, dir, false)
 
         assertEquals(listOf("a"), hidden.map { it.name })
         assertEquals(4, shown.size)

@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -127,8 +128,10 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
     override fun title(): String? {
         val context = LocalContext.current
         // Имя при открытии: заголовок не меняется на каждую букву в поле. Ключ — хранилище: заголовок у контейнера
-        // считается в одном месте композиции, и без ключа страница хранилища поверх другой взяла бы его имя
-        return remember(storageId) { Settings.STORAGES.valueCompat.find { it.id == storageId }?.getName(context) }
+        // считается в одном месте композиции, и без ключа страница хранилища поверх другой взяла бы его имя. Имя папки из
+        // другого приложения может прийти и позже
+        val names = DocumentTreeNames.changes.observeAsState().value
+        return remember(storageId, names) { Settings.STORAGES.valueCompat.find { it.id == storageId }?.getName(context) }
     }
 
     override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide)
@@ -142,6 +145,9 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         if (isRemoved) LaunchedEffect(Unit) { back() }
         val storage = rememberMftlrsLastNonNull(currentStorage) ?: return // не пустеет, пока уходит
         val nameField = rememberMftlrsPageTextFieldState("name", storage.getName(context))
+        DocumentTreeNames.changes.observeAsState().value // имя папки из другого приложения пришло — страница заново
+        val defaultName = storage.getDefaultName(context)
+        var fieldDefaultName by rememberMftlrsPageState("defaultName") { defaultName }
         var isRemoveConfirming by rememberMftlrsPageState("removeConfirming") { false } // переживает смену ширины
         val volumes by StorageVolumeListLiveData.observeAsState(StorageVolumeListLiveData.valueCompat)
         val access = produceState<AndroidAppDirectoryAccess?>(null, storage) {
@@ -172,6 +178,13 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         // Проверка соединения узнала и место — оно свежее
         LaunchedEffect(connectionState.connected) {
             connectionState.connected?.space?.let { spaceViewModel.setSpace(it) }
+        }
+
+        // Имя по умолчанию сменилось при открытой странице, а в поле прежнее — в поле новое
+        LaunchedEffect(defaultName) {
+            if (defaultName == fieldDefaultName) return@LaunchedEffect
+            if (nameField.text.toString() == fieldDefaultName) nameField.setTextAndPlaceCursorAtEnd(defaultName)
+            fieldDefaultName = defaultName
         }
 
         // Имя сохраняется по мере ввода: пустое или как у системы — системное

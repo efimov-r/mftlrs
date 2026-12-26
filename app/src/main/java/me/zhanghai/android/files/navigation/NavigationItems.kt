@@ -15,6 +15,8 @@ import androidx.annotation.Size
 import androidx.annotation.StringRes
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.ui.page.about.AboutPage
@@ -32,7 +34,6 @@ import me.zhanghai.android.files.storage.ExternalStorageVolumes
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StoragePage
-import me.zhanghai.android.files.storage.format
 import me.zhanghai.android.files.storage.isStorageSpaceSupported
 import me.zhanghai.android.files.storage.localStorageSpace
 import me.zhanghai.android.files.storage.readStorageSpace
@@ -79,7 +80,7 @@ private val storageItems: List<NavigationItem>
 private abstract class PathItem(val path: Path) : NavigationItem() {
     override fun isChecked(listener: Listener): Boolean = listener.currentPath == path
 
-    override fun onClick(listener: Listener) {
+    override suspend fun onClick(listener: Listener) {
         if (this is NavigationRoot) {
             listener.navigateToRoot(path)
         } else {
@@ -107,12 +108,10 @@ private class PathStorageItem(
 
     // Local — free space, except Root (no single space, isStorageSpaceSupported()); server — its
     // protocol (temporarily, the design comes later).
-    override fun getSubtitle(context: Context): String? =
-        if (storage is FileSystemRoot) {
-            null
-        } else {
-            storage.linuxPath?.let { getStorageSubtitle(it, context) } ?: serverProtocolName(storage)
-        }
+    override fun getSubtitle(context: Context): String? = serverProtocolName(storage)
+
+    override val spacePath: String?
+        get() = if (storage is FileSystemRoot) null else storage.linuxPath
 
     override val isEditable: Boolean
         get() = true
@@ -166,8 +165,9 @@ private class AndroidAppDirectoryItem(
 
     override fun getTitle(context: Context): String = storage.getName(context)
 
-    override fun onClick(listener: Listener) {
-        when (storage.getAccess()) {
+    // Проверка su запускает процесс — не в главном потоке
+    override suspend fun onClick(listener: Listener) {
+        when (withContext(Dispatchers.IO) { storage.getAccess() }) {
             AndroidAppDirectoryAccess.DIRECT, AndroidAppDirectoryAccess.SHIZUKU, AndroidAppDirectoryAccess.ROOT ->
                 super.onClick(listener)
             AndroidAppDirectoryAccess.DOCUMENTS_UI -> {
@@ -207,8 +207,8 @@ private class StorageVolumeItem(
 
     override fun getTitle(context: Context): String = storageVolume.getDescription(context)
 
-    override fun getSubtitle(context: Context): String? =
-        getStorageSubtitle(storageVolume.pathCompat, context)
+    override val spacePath: String?
+        get() = storageVolume.pathCompat
 
     override val isEditable: Boolean
         get() = true
@@ -225,10 +225,6 @@ private class StorageVolumeItem(
     override fun readSpace(): StorageSpace? = localStorageSpace(storageVolume.pathCompat)
 }
 
-// The same as on the storage page (storage/StorageSpaces.kt).
-private fun getStorageSubtitle(linuxPath: String, context: Context): String? =
-    localStorageSpace(linuxPath)?.format(context)
-
 private class AddStorageItem : NavigationItem() {
     override val id: Long = R.string.navigation_add_storage.toLong()
 
@@ -238,7 +234,7 @@ private class AddStorageItem : NavigationItem() {
     override fun getTitle(context: Context): String =
         context.getString(R.string.navigation_add_storage)
 
-    override fun onClick(listener: Listener) {
+    override suspend fun onClick(listener: Listener) {
         listener.openPage(AddStoragePage)
     }
 }
@@ -380,7 +376,7 @@ private class IntentMenuItem(
     override val id: Long
         get() = intent.component.hashCode().toLong()
 
-    override fun onClick(listener: Listener) {
+    override suspend fun onClick(listener: Listener) {
         listener.launchIntent(intent)
         listener.closeNavigationDrawer()
     }
@@ -396,7 +392,7 @@ private class PageMenuItem(
     override val id: Long
         get() = titleRes.toLong()
 
-    override fun onClick(listener: Listener) {
+    override suspend fun onClick(listener: Listener) {
         listener.openPage(page)
     }
 }

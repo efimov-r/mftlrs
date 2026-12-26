@@ -16,7 +16,16 @@ import org.junit.Test
 
 class FileSortOptionsTest {
     private fun List<FileItem>.sortedNames(by: By, order: Order, isDirectoriesFirst: Boolean): List<String> =
-        sortedWith(FileSortOptions(by, order, isDirectoriesFirst).createComparator()).map { it.name }
+        FileSortOptions(by, order, isDirectoriesFirst).sortedIndices(this) { true }.map { this[it].name }
+
+    @Test
+    fun filter_keepsIndicesOfAllFiles() {
+        val files = listOf(file("/d/c"), file("/d/b"), file("/d/a"))
+
+        val indices = FileSortOptions(By.NAME, Order.ASCENDING, false).sortedIndices(files) { it.name != "b" }
+
+        assertEquals(listOf(2, 0), indices)
+    }
 
     @Test
     fun byName_numbersNaturally_dotFilesLast() {

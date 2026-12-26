@@ -22,9 +22,16 @@ abstract class NavigationItem {
 
     open fun getSubtitle(context: Context): String? = null
 
+    // The volume, whose free space is the subtitle instead of getSubtitle(): the space is read from the
+    // disk, NavigationPage does it in background.
+    open val spacePath: String?
+        get() = null
+
     open fun isChecked(listener: Listener): Boolean = false
 
-    abstract fun onClick(listener: Listener)
+    // On the main thread; long work goes to background here. Canceled by the next click and by closing
+    // the list of places.
+    abstract suspend fun onClick(listener: Listener)
 
     // TODO(mftlrs): temporary pencil button in the navigation list, until a proper edit UI.
     open val isEditable: Boolean

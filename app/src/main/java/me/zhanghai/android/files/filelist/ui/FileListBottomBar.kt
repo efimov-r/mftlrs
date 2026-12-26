@@ -18,6 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,9 +137,8 @@ private fun titleText(title: FileListUiState.BottomBarTitle): String =
         }
         is FileListUiState.BottomBarTitle.OpenDirectory -> {
             val context = LocalContext.current
-            val name = remember(title.path) {
-                NavigationRootMapLiveData.valueCompat[title.path]?.getName(context) ?: title.path.name
-            }
+            val roots by NavigationRootMapLiveData.observeAsState(NavigationRootMapLiveData.valueCompat)
+            val name = remember(title.path, roots) { roots[title.path]?.getName(context) ?: title.path.name }
             stringResource(R.string.file_list_open_current_directory_format, name)
         }
     }

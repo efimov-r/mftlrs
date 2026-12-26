@@ -87,6 +87,7 @@ internal data object StorageListPage : MftlrsPage {
         val context = LocalContext.current
         val storages by Settings.STORAGES.observeAsState(Settings.STORAGES.valueCompat)
         val volumes by StorageVolumeListLiveData.observeAsState(StorageVolumeListLiveData.valueCompat)
+        DocumentTreeNames.changes.observeAsState().value // имя папки из другого приложения пришло — строки заново
         // Проверка su запускает процесс — не в главном потоке
         val accesses = produceState(emptyMap<Long, AndroidAppDirectoryAccess>(), storages) {
             value = withContext(Dispatchers.IO) {

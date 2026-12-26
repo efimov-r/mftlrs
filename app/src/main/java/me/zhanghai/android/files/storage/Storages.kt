@@ -21,14 +21,14 @@ object Storages {
             }
         }
         Settings.STORAGES.putValue(storages)
-        forgetUnusedTrust()
+        forgetUnused()
     }
 
     fun replace(storage: Storage) {
         val storages = Settings.STORAGES.valueCompat.toMutableList()
             .apply { this[indexOfFirst { it.id == storage.id }] = storage }
         Settings.STORAGES.putValue(storages)
-        forgetUnusedTrust()
+        forgetUnused()
     }
 
     fun move(fromPosition: Int, toPosition: Int) {
@@ -41,12 +41,13 @@ object Storages {
         val bookmarkDirectories = Settings.STORAGES.valueCompat.toMutableList()
             .apply { removeFirst { it.id == storage.id } }
         Settings.STORAGES.putValue(bookmarkDirectories)
-        forgetUnusedTrust()
+        forgetUnused()
     }
 
-    // Ключи SFTP и принятые сертификаты FTPS адресов, на которые не осталось серверов, — забыть
-    private fun forgetUnusedTrust() {
+    // Ключи SFTP и принятые сертификаты FTPS адресов, на которые не осталось серверов, имена удалённых папок — забыть
+    private fun forgetUnused() {
         SftpKnownHosts.forgetUnused()
         FtpsCertificates.forgetUnused()
+        DocumentTreeNames.forgetUnused()
     }
 }

@@ -76,6 +76,7 @@ import me.zhanghai.android.files.filelist.data.FileSortOptionsLiveData
 import me.zhanghai.android.files.filelist.data.FileViewSortPathSpecificLiveData
 import me.zhanghai.android.files.filelist.data.FileViewTypeLiveData
 import me.zhanghai.android.files.filelist.data.FolderCache
+import me.zhanghai.android.files.filelist.data.FolderSorter
 import me.zhanghai.android.files.filelist.data.JumpSearch
 import me.zhanghai.android.files.filelist.data.LastPickDirectories
 import me.zhanghai.android.files.filelist.data.toPickStartOrNull
@@ -612,6 +613,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     private val folderCache =
         FolderCache(viewModelScope, isFileListShown) { Settings.FILE_LIST_FOLDER_SWIPE.valueCompat }
     private var isCachedFileListPending = false // первый Success новой папки — из кэша: прокрутка — её, а не прежней
+    private val folderSorter = FolderSorter()
 
     init {
         viewModelScope.launch { Settings.FILE_LIST_FOLDER_SWIPE.asFlow().collect { folderCache.onEnabledChanged() } }
@@ -627,7 +629,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val viewType = PathSettings.getFileListViewType(path).value ?: Settings.FILE_LIST_VIEW_TYPE.valueCompat
         val sortOptions =
             PathSettings.getFileListSortOptions(path).value ?: Settings.FILE_LIST_SORT_OPTIONS.valueCompat
-        val shownFiles = files?.let { filterAndSortFiles(it, topBar.showHiddenFiles, sortOptions, null, false) }
+        val shownFiles = files?.let { folderSorter.sort(path, it, topBar.showHiddenFiles, sortOptions) }
         val content = _uiState.value.content.copy(
             files = shownFiles.orEmpty(),
             isRefreshing = false,
@@ -1098,10 +1100,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
         else -> PathSettings.getFileListViewType(directory).value ?: Settings.FILE_LIST_VIEW_TYPE.valueCompat
     }
 
-    private fun contentSortOptions(directory: Path?): FileSortOptions {
-        if (directory == null) return _uiState.value.topBar.sortOptions
-        return PathSettings.getFileListSortOptions(directory).value ?: Settings.FILE_LIST_SORT_OPTIONS.valueCompat
-    }
+    private fun contentSortOptions(directory: Path): FileSortOptions =
+        PathSettings.getFileListSortOptions(directory).value ?: Settings.FILE_LIST_SORT_OPTIONS.valueCompat
 
     // In the search the view and "Directories first" are for the results only.
     private fun selectViewType(viewType: FileViewType) {
@@ -1272,16 +1272,17 @@ class FileListViewModel : ViewModel(), FileItemListener {
         // May be called by sort options before the file list has a value.
         val fileList = _fileList.value
         val allFiles = fileList.stateful.value ?: return
-        val directory = _uiState.value.content.directory
+        val directory = fileList.directory ?: currentPath
         // Список другой папки или поиска вместо папки (и наоборот) ещё не на экране: его разложит onFileListChanged, с
         // видом и сортировкой его папки
-        if ((fileList.directory ?: currentPath) != directory || fileList.isSearch != isSearchListShown) return
+        if (directory != _uiState.value.content.directory || fileList.isSearch != isSearchListShown) return
         val topBar = _uiState.value.topBar
         val isSearching = isSearchListShown
-        val files = filterAndSortFiles(
-            allFiles, topBar.showHiddenFiles, contentSortOptions(directory), searchDirectory,
-            topBar.isSearchDirectoriesFirst
-        )
+        val files = if (isSearching) {
+            filterSearchFiles(allFiles, topBar.showHiddenFiles, directory, topBar.isSearchDirectoriesFirst)
+        } else {
+            folderSorter.sort(directory, allFiles, topBar.showHiddenFiles, contentSortOptions(directory))
+        }
         if (isSearching != lastIsSearching) {
             lastIsSearching = isSearching
             _events.trySend(FileListEvent.ScrollTo(ScrollPosition(0, 0)))
@@ -2143,7 +2144,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // Without the paths inside another selected directory: it takes them along.
     private fun makePathListForJob(files: FileItemSet): List<Path> =
-        files.pathsWithoutNested().sortedBy { it.toUri() }
+        files.pathsWithoutNested()
+            .map { it.toUri() to it } // the URI is built every time: once per path, not in every comparison
+            .sortedBy { (uri, _) -> uri }
+            .map { (_, path) -> path }
 
     // A copy for a dialog: the selection is changed in place.
     private fun FileItemSet.toFileItemSet(): FileItemSet = FileItemSet().apply { addAll(this@toFileItemSet) }
