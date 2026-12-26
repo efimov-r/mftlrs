@@ -33,6 +33,7 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.util.withShareChooser
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 
 // Интенты главного экрана — перенос из FileListFragment. Собирает их FileListActivity, выполняя события FileListViewModel
@@ -114,7 +115,7 @@ internal fun Path.installPackageUriOrNull(): Uri? = if (!isArchivePath) fileProv
 internal fun createShareIntent(paths: List<Path>, mimeTypes: List<MimeType>): Intent =
     paths.map { it.fileProviderUri }
         .createSendStreamIntent(mimeTypes)
-        .withChooser()
+        .withShareChooser()
 
 // Ярлык на рабочем столе: папка открывается отдельным окном в своей задаче (SeparateFileListActivity) — основное окно
 // не трогается; файл — через OpenFileActivity. icon = null — общая иконка папки или файла. id — новый на каждый ярлык:

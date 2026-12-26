@@ -59,6 +59,7 @@ import me.zhanghai.android.files.util.layoutInNavigation
 import me.zhanghai.android.files.util.layoutInStatusBar
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.tryStartActivity
 
 // The whole screen is FileListRoot in Compose, the logic and the screen
 // state are in FileListViewModel. This activity executes the one-time events, keeps the states of
@@ -232,7 +233,11 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
     // затемнение с крутилкой (FileListOpenWait). Файл из архива, когда распакован, — отсюда же (FileJobOpener)
     internal fun openInOtherWindow(intent: Intent) {
         openWait.start(SystemClock.uptimeMillis())
-        if (!startActivitySafe(intent)) openWait.onLaunchFailed()
+        if (tryStartActivity(intent)) return
+
+        openWait.onLaunchFailed()
+        val path = if (intent.action == Intent.ACTION_VIEW) intent.extraPath else null // установщик — не VIEW
+        if (path == null || !viewModel.showNoApp(path)) showToast(R.string.activity_not_found)
     }
 
     // The bottom sheet of places; the persistent panel in a wide window is always shown.

@@ -15,6 +15,8 @@
     <string name="file_list_broken_link_loop_message_format">El enlace «%1$s» apunta a %2$s, pero los enlaces ahí forman un bucle.</string>
     <string name="file_list_link_access_denied_title">Sin acceso</string>
     <string name="file_list_link_access_denied_message_format">El enlace «%1$s» apunta a %2$s, pero mftlrs no tiene acceso.</string>
+    <string name="file_list_no_app_title">Ninguna aplicación adecuada</string>
+    <string name="file_list_no_app_message_format">En el dispositivo no hay ninguna aplicación que pueda abrir «%1$s».</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Destino fuera del archivo comprimido → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Bucle de enlaces → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Sin acceso al destino → %1$s</string>

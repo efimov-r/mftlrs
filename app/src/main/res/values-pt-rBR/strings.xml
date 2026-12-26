@@ -17,6 +17,8 @@
     <string name="file_list_broken_link_loop_message_format">O link “%1$s” aponta para %2$s, mas os links ali formam um ciclo.</string>
     <string name="file_list_link_access_denied_title">Sem acesso</string>
     <string name="file_list_link_access_denied_message_format">O link “%1$s” aponta para %2$s, mas o mftlrs não tem acesso a ele.</string>
+    <string name="file_list_no_app_title">Nenhum aplicativo adequado</string>
+    <string name="file_list_no_app_message_format">Não há nenhum aplicativo no dispositivo que possa abrir “%1$s”.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Destino fora do arquivo compactado → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Ciclo de links → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Sem acesso ao destino → %1$s</string>

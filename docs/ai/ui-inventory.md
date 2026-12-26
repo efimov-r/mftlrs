@@ -52,7 +52,7 @@
 |---|---|---|
 | `OpenFileActivity` | `fileaction` | открывает файл из ярлыка (`intent.action.OPEN_FILE`) |
 | `EditFileActivity` | `fileaction` | передаёт файл внешнему редактору (`createEditIntent`) |
-| `SaveAsActivity` | `viewer.saveas` | «Сохранить как» для `VIEW`/`SEND` от других приложений: выбор места через `FileListActivity.CreateFileContract` |
+| `SaveAsActivity` | `viewer.saveas` | «Сохранить как» для `SEND` («Поделиться») от других приложений: выбор места через `FileListActivity.CreateFileContract` |
 
 ## Fragment
 

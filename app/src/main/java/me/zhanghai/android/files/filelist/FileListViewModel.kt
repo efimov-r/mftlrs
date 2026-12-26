@@ -108,6 +108,7 @@ import me.zhanghai.android.files.filelist.ui.page.DeletePage
 import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
 import me.zhanghai.android.files.filelist.ui.page.CreateShortcutPage
 import me.zhanghai.android.files.filelist.ui.page.NavigationPage
+import me.zhanghai.android.files.filelist.ui.page.NoAppPage
 import me.zhanghai.android.files.filelist.ui.page.OpenApkPage
 import me.zhanghai.android.files.filelist.ui.page.RenamePage
 import me.zhanghai.android.files.filelist.ui.page.ReplacePage
@@ -1782,6 +1783,14 @@ class FileListViewModel : ViewModel(), FileItemListener {
             // The image viewer needs the ordered list on the screen.
             sendEvent(FileListEvent.ViewFile(file, withChooser, _uiState.value.content.files))
         }
+    }
+
+    // Файл нечем открыть. false — на экране уже другое окно (файл из архива распаковался, пока оно открыто): не трогаем
+    fun showNoApp(path: Path): Boolean {
+        log.d { "Нечем открыть ${path.toLogString()}" }
+        if (windowStack.isOpen) return false
+        windowStack.reset(NoAppPage(path))
+        return true
     }
 
     override fun cutFile(file: FileItem) {

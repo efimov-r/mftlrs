@@ -242,13 +242,16 @@ fun Context.showToast(text: CharSequence, duration: Int = Toast.LENGTH_SHORT) {
     Toast.makeText(this, text, duration).show()
 }
 
-// false — открыть нечем (тост уже показан)
-fun Context.startActivitySafe(intent: Intent, options: Bundle? = null): Boolean =
+fun Context.startActivitySafe(intent: Intent, options: Bundle? = null) {
+    if (!tryStartActivity(intent, options)) showToast(R.string.activity_not_found)
+}
+
+// false — открыть нечем; сказать об этом — дело вызвавшего
+fun Context.tryStartActivity(intent: Intent, options: Bundle? = null): Boolean =
     try {
         startActivity(intent, options)
         true
     } catch (e: ActivityNotFoundException) {
-        showToast(R.string.activity_not_found)
         false
     }
 

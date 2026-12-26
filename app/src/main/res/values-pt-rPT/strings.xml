@@ -17,6 +17,8 @@
     <string name="file_list_broken_link_loop_message_format">A ligação “%1$s” aponta para %2$s, mas as ligações aí formam um ciclo.</string>
     <string name="file_list_link_access_denied_title">Sem acesso</string>
     <string name="file_list_link_access_denied_message_format">A ligação “%1$s” aponta para %2$s, mas o mftlrs não tem acesso.</string>
+    <string name="file_list_no_app_title">Nenhuma aplicação adequada</string>
+    <string name="file_list_no_app_message_format">Não existe no dispositivo uma aplicação que possa abrir “%1$s”.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Destino fora do arquivo → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Ciclo de ligações → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Sem acesso ao destino → %1$s</string>

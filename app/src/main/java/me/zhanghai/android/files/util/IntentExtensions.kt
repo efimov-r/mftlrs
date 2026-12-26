@@ -6,6 +6,7 @@
 
 package me.zhanghai.android.files.util
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -19,6 +20,7 @@ import me.zhanghai.android.files.app.packageManager
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.intentType
+import me.zhanghai.android.files.viewer.saveas.SaveAsActivity
 import kotlin.reflect.KClass
 
 fun <T : Context> KClass<T>.createIntent(): Intent = Intent(application, java)
@@ -103,6 +105,13 @@ fun Intent.withChooser(title: CharSequence? = null, vararg initialIntents: Inten
     }
 
 fun Intent.withChooser(vararg initialIntents: Intent) = withChooser(null, *initialIntents)
+
+// Without our own "Save as": the file being shared is already in mftlrs.
+fun Intent.withShareChooser(): Intent =
+    withChooser().putExtra(
+        Intent.EXTRA_EXCLUDE_COMPONENTS,
+        arrayOf(ComponentName(application, SaveAsActivity::class.java))
+    )
 
 fun Uri.createEditIntent(mimeType: MimeType): Intent =
     Intent(Intent.ACTION_EDIT)

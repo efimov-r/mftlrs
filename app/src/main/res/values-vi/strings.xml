@@ -15,6 +15,8 @@
     <string name="file_list_broken_link_loop_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng các liên kết ở đó tạo thành vòng lặp.</string>
     <string name="file_list_link_access_denied_title">Không có quyền truy cập</string>
     <string name="file_list_link_access_denied_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng mftlrs không có quyền truy cập.</string>
+    <string name="file_list_no_app_title">Không có ứng dụng phù hợp</string>
+    <string name="file_list_no_app_message_format">Thiết bị không có ứng dụng nào mở được “%1$s”.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Đích nằm ngoài tệp nén → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Vòng lặp liên kết → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Không có quyền truy cập đích → %1$s</string>

@@ -44,7 +44,7 @@ import me.zhanghai.android.files.util.mediumAnimTime
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.util.withShareChooser
 import me.zhanghai.android.systemuihelper.SystemUiHelper
 import java.io.IOException
 
@@ -207,7 +207,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         val path = currentPath
         val intent = path.fileProviderUri.createSendImageIntent()
             .apply { extraPath = path }
-            .withChooser()
+            .withShareChooser()
         startActivitySafe(intent)
     }
 

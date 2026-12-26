@@ -15,6 +15,8 @@
     <string name="file_list_broken_link_loop_message_format">链接“%1$s”指向 %2$s，但那里的链接形成了循环。</string>
     <string name="file_list_link_access_denied_title">无访问权限</string>
     <string name="file_list_link_access_denied_message_format">链接“%1$s”指向 %2$s，但 mftlrs 无权访问。</string>
+    <string name="file_list_no_app_title">没有合适的应用</string>
+    <string name="file_list_no_app_message_format">设备上没有可以打开“%1$s”的应用。</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">目标在压缩包之外 → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">链接循环 → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">无权访问目标 → %1$s</string>

@@ -37,7 +37,7 @@
 | О программе | 270 (0,5%) | 1 | `filelist/ui/page/about/` | **Переделано**: ссылки на форк, пункт «Основано на» |
 | Контрольные суммы | 210 (0,4%) | 0 | `fileproperties/checksum/` | **Оставить** |
 | Hidden API | 80 (0,1%) | 0 | `hiddenapi/`, `jni/hiddenapi.c` | **Оставить** — нужен `compat/` |
-| «Сохранить как» | 46 (0,1%) | 0 | `viewer/saveas/` | **Оставить** |
+| «Сохранить как» | 46 (0,1%) | 0 | `viewer/saveas/` | **Оставить** — с 2026-12-27 только через «Поделиться» |
 | «Открыть в Termux» | ~200 (0,3%) | 0 | `terminal/Termux.kt`, «Рекомендации» в `settings/SettingsPage.kt` | **Переделано 2026-11-28** — только Termux, через `RUN_COMMAND`; Android Terminal Emulator (`TermHere`) убран — [decisions.md](decisions.md), «„Открыть в Termux“…» |
 | Samsung DeX, оконный режим | — | 0 | манифест: `resizeableActivity`, `touchscreen required=false` | **Оставить** |
 | Переводы (22) | — | 0 | `res/values-*` | **Оставить**; новые строки — сразу во все локали ([style.md](style.md), «Тексты») |

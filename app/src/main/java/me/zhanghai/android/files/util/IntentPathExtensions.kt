@@ -39,12 +39,8 @@ var Intent.extraPath: Path?
 
 val Intent.saveAsPath: Path?
     get() {
-        val uri =
-            when (action) {
-                Intent.ACTION_VIEW -> data
-                Intent.ACTION_SEND -> getParcelableExtraSafe(Intent.EXTRA_STREAM) as? Uri
-                else -> null
-            }
+        if (action != Intent.ACTION_SEND) return null
+        val uri = getParcelableExtraSafe(Intent.EXTRA_STREAM) as? Uri
         return uri?.toPathOrNull()
     }
 
