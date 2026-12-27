@@ -50,7 +50,7 @@
 
 | Activity | Пакет | Что делает |
 |---|---|---|
-| `OpenFileActivity` | `fileaction` | открывает файл из ярлыка (`intent.action.OPEN_FILE`) |
+| `OpenFileActivity` | `fileaction` | открывает файл из ярлыка (`intent.action.OPEN_FILE`); файл SAF ищется дольше 0,2 с — затемнение с крутилкой (Compose) |
 | `EditFileActivity` | `fileaction` | передаёт файл внешнему редактору (`createEditIntent`) |
 | `SaveAsActivity` | `viewer.saveas` | «Сохранить как» для `SEND` («Поделиться») от других приложений: выбор места через `FileListActivity.CreateFileContract` |
 

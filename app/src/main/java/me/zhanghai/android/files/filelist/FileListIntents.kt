@@ -74,7 +74,8 @@ internal fun createOpenInNewTaskIntent(path: Path): Intent =
 internal fun createViewFileIntent(file: FileItem, withChooser: Boolean, files: List<FileItem>): Intent {
     val path = file.path
     val mimeType = file.mimeType
-    val intent = path.fileProviderUri.createViewIntent(mimeType)
+    val uri = path.fileProviderUri
+    val intent = uri.createViewIntent(mimeType)
         .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         .apply {
             extraPath = path
@@ -84,9 +85,9 @@ internal fun createViewFileIntent(file: FileItem, withChooser: Boolean, files: L
 
     return intent.withChooser(
         EditFileActivity::class.createIntent()
-            .putArgs(EditFileActivity.Args(path, mimeType)),
+            .putArgs(EditFileActivity.Args(uri, mimeType)),
         OpenFileAsDialogActivity::class.createIntent()
-            .putArgs(OpenFileAsDialogFragment.Args(path)),
+            .putArgs(OpenFileAsDialogFragment.Args(path, uri)),
     )
 }
 
@@ -119,11 +120,13 @@ internal fun createShareIntent(paths: List<Path>, mimeTypes: List<MimeType>): In
 
 // Ярлык на рабочем столе: папка открывается отдельным окном в своей задаче (SeparateFileListActivity) — основное окно
 // не трогается; файл — через OpenFileActivity. icon = null — общая иконка папки или файла. id — новый на каждый ярлык:
-// с прежним id лаунчер не обновит иконку и название уже добавленного
+// с прежним id лаунчер не обновит иконку и название уже добавленного. documentId — у файла из папки другого приложения:
+// по нему ярлык находит файл, не читая всю папку
 internal fun createShortcutInfo(
     context: Context,
     path: Path,
     mimeType: MimeType,
+    documentId: String?,
     label: String,
     icon: IconCompat?,
 ): ShortcutInfoCompat {
@@ -135,7 +138,7 @@ internal fun createShortcutInfo(
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .apply { extraPath = path }
     } else {
-        OpenFileActivity.createIntent(path, mimeType)
+        OpenFileActivity.createIntent(path, mimeType, documentId)
     }
     val iconRes = if (isDirectory) R.mipmap.directory_shortcut_icon else R.mipmap.file_shortcut_icon
 

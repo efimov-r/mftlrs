@@ -2042,14 +2042,15 @@ class OpenFileJob(
             file, islandTitle, R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
-            file.fileProviderUri.createViewIntent(mimeType)
+            val uri = file.fileProviderUri
+            uri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply { extraPath = file }
                 .let {
                     if (withChooser) {
                         it.withChooser(
                             OpenFileAsDialogActivity::class.createIntent()
-                                .putArgs(OpenFileAsDialogFragment.Args(file))
+                                .putArgs(OpenFileAsDialogFragment.Args(file, uri))
                         )
                     } else {
                         it

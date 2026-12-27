@@ -237,7 +237,8 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
 
         openWait.onLaunchFailed()
         val path = if (intent.action == Intent.ACTION_VIEW) intent.extraPath else null // установщик — не VIEW
-        if (path == null || !viewModel.showNoApp(path)) showToast(R.string.activity_not_found)
+        val uri = intent.data
+        if (path == null || uri == null || !viewModel.showNoApp(path, uri)) showToast(R.string.activity_not_found)
     }
 
     // The bottom sheet of places; the persistent panel in a wide window is always shown.

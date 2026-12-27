@@ -515,6 +515,33 @@ object DocumentResolver {
         return DocumentsContract.buildDocumentUriUsingTree(path.treeUri, documentId)
     }
 
+    /**
+     * A shortcut remembers the document ID, so that a single query is enough instead of listing the
+     * whole directory. If there is no such document any more, the file is looked up by its name,
+     * bypassing the cache.
+     */
+    @Throws(ResolverException::class)
+    fun getDocumentUri(path: Path, rememberedDocumentId: String?): Uri {
+        if (rememberedDocumentId != null) {
+            val uri = DocumentsContract.buildDocumentUriUsingTree(
+                path.treeUri, rememberedDocumentId
+            )
+            try {
+                query(uri, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null)
+                    .use { it.moveToFirstOrThrow() }
+                pathDocumentIdCache[path] = rememberedDocumentId
+                return uri
+            } catch (e: ResolverException) {
+                log.d(e) { "Документа $uri нет — поиск по имени" }
+            }
+        }
+        pathDocumentIdCache -= path
+        return getDocumentUri(path)
+    }
+
+    @Throws(ResolverException::class)
+    fun getDocumentId(path: Path): String = queryDocumentId(path)
+
     @Throws(ResolverException::class)
     fun getDocumentChildrenUri(path: Path): Uri {
         val documentId = queryDocumentId(path)

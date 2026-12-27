@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filelist.ui.page
 
+import android.net.Uri
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 @Parcelize
 internal data class NoAppPage(
     val path: @WriteWith<ParcelableParceler> Path, // у файла из архива — распакованная копия
+    val uri: Uri, // адрес, с которым не открылось
 ) : MftlrsPage {
     override val isCentered: Boolean
         get() = true
@@ -59,7 +61,7 @@ internal data class NoAppPage(
             name = path.name,
             onOpenAs = {
                 context.startActivitySafe(
-                    OpenFileAsDialogActivity::class.createIntent().putArgs(OpenFileAsDialogFragment.Args(path)),
+                    OpenFileAsDialogActivity::class.createIntent().putArgs(OpenFileAsDialogFragment.Args(path, uri)),
                 )
                 close()
             },

@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.document
@@ -14,14 +15,26 @@ import java.io.IOException
 
 val Path.documentUri: Uri
     @Throws(IOException::class)
-    get() {
-        this as? DocumentPath ?: throw ProviderMismatchException(toString())
-        return try {
-            DocumentResolver.getDocumentUri(this)
-        } catch (e: ResolverException) {
-            throw e.toFileSystemException(toString())
-        }
+    get() = resolveDocument { DocumentResolver.getDocumentUri(it) }
+
+/** @see DocumentResolver.getDocumentUri */
+@Throws(IOException::class)
+fun Path.getDocumentUri(rememberedDocumentId: String?): Uri =
+    resolveDocument { DocumentResolver.getDocumentUri(it, rememberedDocumentId) }
+
+val Path.documentId: String
+    @Throws(IOException::class)
+    get() = resolveDocument { DocumentResolver.getDocumentId(it) }
+
+@Throws(IOException::class)
+private inline fun <T> Path.resolveDocument(block: (DocumentPath) -> T): T {
+    this as? DocumentPath ?: throw ProviderMismatchException(toString())
+    return try {
+        block(this)
+    } catch (e: ResolverException) {
+        throw e.toFileSystemException(toString())
     }
+}
 
 val Path.documentTreeUri: Uri
     get() {

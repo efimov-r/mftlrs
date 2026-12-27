@@ -47,10 +47,15 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.imageLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -64,6 +69,8 @@ import me.zhanghai.android.files.file.supportsThumbnail
 import me.zhanghai.android.files.filelist.createShortcutInfo
 import me.zhanghai.android.files.filelist.loadShortcutPreviewIcon
 import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.provider.document.documentId
+import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.ui.compose.MftlrsCard
 import me.zhanghai.android.files.ui.compose.rememberMftlrsButtonWork
 import me.zhanghai.android.files.ui.page.MftlrsPage
@@ -75,10 +82,12 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
+import java.io.IOException
 
 private val log = Logger("FileList")
 
 private const val PREVIEW_ICON_TIMEOUT_MILLIS = 15_000L // как у окон, ждущих хранилище
+private const val DOCUMENT_ID_TIMEOUT_MILLIS = 15_000L // сверх ожидания иконки: запросы идут одновременно
 private val ICON_PREVIEW_SIZE = 56.dp // иконка на рабочем столе
 private const val ADAPTIVE_ICON_SCALE = 1.5f // адаптивная иконка 108 dp, лаунчер показывает середину 72 dp
 private val OPTION_PADDING = 16.dp
@@ -138,8 +147,8 @@ internal data class CreateShortcutPage(val file: FileItem) : MftlrsPage {
 }
 
 // Ярлык — лаунчеру: иконка из превью (ждём не дольше PREVIEW_ICON_TIMEOUT_MILLIS, не пришла — общая, как при ошибке
-// превью), потом системное «Добавить на главный экран». Своя у записи стека страниц: «Отмена» закрывает окно, и чтение
-// превью прерывается
+// превью) и id документа, потом системное «Добавить на главный экран». Своя у записи стека страниц: «Отмена» закрывает
+// окно, и чтение превью прерывается
 internal class ShortcutPinViewModel : ViewModel() {
     private val _pin = MutableStateFlow(ShortcutPin.IDLE)
     val pin: StateFlow<ShortcutPin> = _pin.asStateFlow()
@@ -149,6 +158,7 @@ internal class ShortcutPinViewModel : ViewModel() {
         if (_pin.value != ShortcutPin.IDLE) return
         _pin.value = ShortcutPin.PINNING
         viewModelScope.launch {
+            val documentId = async { loadDocumentId(file) }
             val icon = if (withPreview) {
                 withTimeoutOrNull(PREVIEW_ICON_TIMEOUT_MILLIS) { loadShortcutPreviewIcon(application, file) }
                     .also { if (it == null) log.w { "Иконка ярлыка из превью не получена — общая" } }
@@ -156,10 +166,28 @@ internal class ShortcutPinViewModel : ViewModel() {
                 null
             }
             val shortcutInfo = createShortcutInfo(
-                application, file.path, file.mimeType, label.trim().ifEmpty { file.name }, icon,
+                context = application,
+                path = file.path,
+                mimeType = file.mimeType,
+                documentId = withTimeoutOrNull(DOCUMENT_ID_TIMEOUT_MILLIS) { documentId.await() },
+                label = label.trim().ifEmpty { file.name },
+                icon = icon,
             )
             ShortcutManagerCompat.requestPinShortcut(application, shortcutInfo, null)
             _pin.value = ShortcutPin.PINNED
+        }
+    }
+
+    // Файл из папки другого приложения: с id ярлык открывает его, не читая всю папку. Обычно id уже в памяти; не узнали —
+    // ярлык будет искать файл по имени
+    private suspend fun loadDocumentId(file: FileItem): String? {
+        if (!file.path.isDocumentPath || file.mimeType == MimeType.DIRECTORY) return null
+        return try {
+            runInterruptible(Dispatchers.IO) { file.path.documentId }
+        } catch (e: IOException) {
+            currentCoroutineContext().ensureActive()
+            log.w(e) { "Id документа для ярлыка не получен" }
+            null
         }
     }
 }

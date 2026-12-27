@@ -1787,10 +1787,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     // Файл нечем открыть. false — на экране уже другое окно (файл из архива распаковался, пока оно открыто): не трогаем
-    fun showNoApp(path: Path): Boolean {
+    fun showNoApp(path: Path, uri: Uri): Boolean {
         log.d { "Нечем открыть ${path.toLogString()}" }
         if (windowStack.isOpen) return false
-        windowStack.reset(NoAppPage(path))
+        windowStack.reset(NoAppPage(path, uri))
         return true
     }
 

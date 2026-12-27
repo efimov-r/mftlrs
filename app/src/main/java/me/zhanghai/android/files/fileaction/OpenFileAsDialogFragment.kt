@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.fileaction
@@ -8,6 +9,7 @@ package me.zhanghai.android.files.fileaction
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -17,7 +19,6 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
-import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
@@ -41,7 +42,7 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
             .create()
 
     private fun openAs(mimeType: MimeType) {
-        val intent = args.path.fileProviderUri.createViewIntent(mimeType)
+        val intent = args.uri.createViewIntent(mimeType)
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             .apply { extraPath = args.path }
             .withChooser()
@@ -66,6 +67,13 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
         ).map { it.first to it.second.asMimeType() }
     }
 
+    /**
+     * @param uri The [me.zhanghai.android.files.file.fileProviderUri] already known to the caller:
+     * finding it out again might take listing a whole directory of another app.
+     */
     @Parcelize
-    class Args(val path: @WriteWith<ParcelableParceler> Path) : ParcelableArgs
+    class Args(
+        val path: @WriteWith<ParcelableParceler> Path,
+        val uri: Uri
+    ) : ParcelableArgs
 }
