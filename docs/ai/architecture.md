@@ -137,7 +137,7 @@ FileJobService (копирование, удаление, архивы…) и Ft
 
 ## Окна и страницы — `ui/page/`
 
-Все окна поверх экрана — страницы в стеке; стек показан в контейнере по ширине окна. Решение — [decisions.md](decisions.md), «Окна и страницы: одна система»; что ещё не перенесено — [todo.md](todo.md); элементы — [compose.md](compose.md).
+Все окна поверх экрана — страницы в стеке; стек показан в контейнере по ширине окна. Решение — [decisions.md](decisions.md), «Окна и страницы: одна система»; элементы — [compose.md](compose.md).
 
 - `MftlrsPage` — страница: `Parcelable` data class или object, параметры — поля (id и пути), `title()`, `height(isWide)` (`CONTENT`, `BOUNDED` или `FULL`), `dialogWidth` (ширина в широком окне), `scrimAlpha`, `hasCancel`, `MftlrsPageScope.Content()`. От контейнера — `MftlrsPageScope`: `isWide`, `open`, `back`, `backPast(page)` (назад вместе с этой страницей), `backWithResult(result)` и `PageResultEffect` (страница поверх отдаёт выбор той, что её открыла), `close`, `contentPadding`.
 - `MftlrsPageStack` — стек без Compose (`StateFlow` записей «id + страница»), лежит там, где окно открывают (обычно ViewModel); id записи растёт — по нему контейнер понимает направление; результаты страниц — `results`, снимаются вместе с записью. Unit-тест — `MftlrsPageStackTest`.
@@ -146,6 +146,16 @@ FileJobService (копирование, удаление, архивы…) и Ft
 - Состояние записи — `PageEntryState`: `SaveableStateHolder` (ключ «id стека:id записи») и своё хранилище ViewModel; снимается, когда записи нет ни в стеке, ни на экране. Поля, которые должны пережить смену ширины, — `rememberMftlrsPageTextFieldState` / `rememberMftlrsPageState` / `rememberMftlrsPageObject`, не `rememberSaveable` ([gotchas.md](gotchas.md), «`rememberSaveable` в странице теряется при смене ширины»).
 - Ширина изменилась без пересоздания Activity (DeX, split screen) — контейнер пропускает кадр без страниц и показывает их в новом виде.
 - Стеки переживают пересоздание Activity (ViewModel), выгрузку процесса — нет: окна закрыты.
+- Правила контейнера:
+  - шапка — 48 dp, есть, только если у страницы есть заголовок или «←»; «✕» — у первой страницы диалога без своей «Отмены» (`hasCancel`). Страницу без шапки (места, «Вид и сортировка») закрывают тап мимо, «Назад» и свайп вниз. При смене страницы и при прокрутке шапка стоит на месте;
+  - страница-панель закрывается и тапом мимо, и свайпом вниз, если `isDismissibleOutside` не `false`;
+  - `CONTENT` — высота по содержимому, `BOUNDED` — тоже, но не выше места, `FULL` — всё место. Страница с `LazyColumn` — только `FULL`: в `verticalScroll` ленивый список падает;
+  - в поля страницы — только id и пути; крупное (`FileItemSet`, списки) — через ViewModel, иначе лимит `Bundle`.
+- Задел под несколько стеков и плавающие окна (сами они не сделаны) — не ломать:
+  - стек передают контейнеру объектом: никаких глобальных стеков и `CompositionLocal` с единственным стеком;
+  - ключи состояния и хранилищ ViewModel — с id стека;
+  - страница не знает о контейнере: только `MftlrsPageScope`, без `LocalConfiguration`, без расчёта на затемнение и тап мимо;
+  - шапка и «Назад» — у контейнера: у плавающего окна за шапку тянут, а «Назад» получает только активное.
 - Превью: `Content()` берёт экран, состояние записи и действия, `private fun XxxPageContent(...)` только рисует по простым значениям. Превью в конце файла страницы (`@PreviewLightDark`) рисуют `XxxPageContent` в `PagePreview` (`ui/page/PagePreview.kt`) — окно без стека.
 
 ## Панель мест — `navigation/`
