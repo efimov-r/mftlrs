@@ -196,8 +196,8 @@ FileJobService (копирование, удаление, архивы…) и Ft
 
 ## Просмотрщики — `viewer/`
 
-- `image/` — `ImageViewerActivity`: ViewPager по картинкам папки, PhotoView для обычных и SubsamplingScaleImageView для больших картинок, полноэкранный режим (systemuihelper, insetter), удаление.
-- `text/` — `TextEditorActivity` + `TextEditorViewModel`: открыть, править, сохранить (`WriteFileJob`), подтверждение при выходе и перезагрузке.
+- `image/` — `ImageViewerActivity`: ViewPager по картинкам папки, PhotoView для обычных и SubsamplingScaleImageView для больших картинок, полноэкранный режим (systemuihelper, insetter), удаление — операцией `FileJobService.delete` (`ImageViewerViewModel`): картинка уходит из просмотра, когда удалена на самом деле (`deletedPaths`), что показать дальше — `positionAfterDelete`; не удалилась — окно ошибки операции, картинка остаётся.
+- `text/` — `TextEditorActivity` + `TextEditorViewModel`: открыть, править, сохранить (`WriteFileJob`), подтверждение при выходе и перезагрузке. Список меню «Кодировка» — `Encodings` в фоне, до его прихода пункт неактивен (`MenuBinding.setEncodings`).
 - `saveas/` — `SaveAsActivity`: приём одного файла из «Поделиться» других приложений и сохранение через выбор папки.
 
 ## FTP-сервер — `ftpserver/`

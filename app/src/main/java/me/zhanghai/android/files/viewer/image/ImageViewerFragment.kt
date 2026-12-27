@@ -19,17 +19,18 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
 import dev.chrisbanes.insetter.applySystemWindowInsetsToPadding
 import java8.nio.file.Path
+import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
-import me.zhanghai.android.files.log.Logger
-import me.zhanghai.android.files.log.toLogString
-import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.ui.view.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
@@ -42,13 +43,10 @@ import me.zhanghai.android.files.util.finish
 import me.zhanghai.android.files.util.getState
 import me.zhanghai.android.files.util.mediumAnimTime
 import me.zhanghai.android.files.util.putState
-import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withShareChooser
 import me.zhanghai.android.systemuihelper.SystemUiHelper
-import java.io.IOException
-
-private val log = Logger("ImageViewer")
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val args by args<Args>()
@@ -61,6 +59,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private lateinit var systemUiHelper: SystemUiHelper
 
     private lateinit var adapter: ImageViewerAdapter
+
+    private val viewModel by viewModels { { ImageViewerViewModel() } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,6 +134,13 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
 
         updateTitle()
+
+        // Here and not earlier: the position of the pager is restored by now.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.deletedPaths.collect { onPathsDeleted(it) }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -166,23 +173,26 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     }
 
     override fun delete(path: Path) {
-        try {
-            path.delete()
-        } catch (e: IOException) {
-            log.w(e) { "Картинка ${path.toLogString()} не удалена" }
-            showToast(e.toString())
+        val activity = requireActivity()
+        viewModel.delete(path, activity, activity.taskId)
+    }
+
+    private fun onPathsDeleted(deletedPaths: Set<Path>) {
+        if (paths.none { it in deletedPaths }) {
             return
         }
-        paths.removeAll(listOf(path))
-        if (paths.isEmpty()) {
+        // Another image may be shown by now, as deletion takes time.
+        val position = positionAfterDelete(paths, binding.viewPager.currentItem, deletedPaths)
+        paths.removeAll(deletedPaths)
+        if (position == null) {
             finish()
             return
         }
         adapter.replace(paths)
         // ViewPager only asynchronously sets current item to 0, which isn't a desirable behavior
         // for us and will make updateTitle() crash for index out of bounds.
-        if (binding.viewPager.currentItem > paths.lastIndex) {
-            binding.viewPager.currentItem = paths.lastIndex
+        if (binding.viewPager.currentItem != position) {
+            binding.viewPager.setCurrentItem(position, false)
         }
         updateTitle()
         // Work around blank screen due to ViewPager2.PageTransformer not being called (and thus the

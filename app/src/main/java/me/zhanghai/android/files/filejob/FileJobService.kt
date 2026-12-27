@@ -175,8 +175,14 @@ class FileJobService : Service() {
             startJob(CreateFileJob(path, createDirectory), context, windowTaskId)
         }
 
-        fun delete(paths: List<Path>, context: Context, windowTaskId: Int?) {
-            startJob(DeleteFileJob(paths), context, windowTaskId)
+        // onDeleted — в главном потоке, когда удалено всё; пропустили, остановили или ошибка — не вызывается
+        fun delete(
+            paths: List<Path>,
+            context: Context,
+            windowTaskId: Int?,
+            onDeleted: (() -> Unit)? = null
+        ) {
+            startJob(DeleteFileJob(paths, onDeleted), context, windowTaskId)
         }
 
         fun move(sources: List<Path>, targetDirectory: Path, context: Context, windowTaskId: Int?) {

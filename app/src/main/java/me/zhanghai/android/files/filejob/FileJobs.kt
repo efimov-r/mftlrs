@@ -1351,7 +1351,11 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
     } while (retry)
 }
 
-class DeleteFileJob(private val paths: List<Path>) : FileJob() {
+// onDeleted, on the main thread: everything is deleted, nothing was skipped.
+class DeleteFileJob(
+    private val paths: List<Path>,
+    private val onDeleted: (() -> Unit)? = null
+) : FileJob() {
     override val failureTitle: String
         get() = if (paths.size == 1) {
             getString(R.string.file_job_failed_delete_one_format, getFileName(paths.single()))
@@ -1380,6 +1384,9 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
             throwIfInterrupted()
         }
         postFinalNotification(transferInfo, islandTitle) { postDeleteNotification(transferInfo, it) }
+        if (onDeleted != null && skippedCount == 0) {
+            mainExecutor.execute { onDeleted() }
+        }
     }
 
     @Throws(IOException::class)

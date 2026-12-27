@@ -12,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
-import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
@@ -28,6 +27,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
+import me.zhanghai.android.files.settings.Encodings
 import me.zhanghai.android.files.ui.view.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
@@ -63,6 +63,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreate(savedInstanceState)
 
         setHasOptionsMenu(true)
+        lifecycleScope.launch { onEncodingsLoaded(Encodings.load()) }
 
         lifecycleScope.launchWhenStarted {
             onBackPressedCallback = object : OnBackPressedCallback(false) {
@@ -143,6 +144,15 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
+        Encodings.list?.let { menuBinding.setEncodings(it) }
+    }
+
+    private fun onEncodingsLoaded(encodings: List<Pair<String, String>>) {
+        if (!this::menuBinding.isInitialized) {
+            return
+        }
+        menuBinding.setEncodings(encodings)
+        updateEncodingMenuItems()
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
@@ -190,9 +200,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             return
         }
         val charsetName = viewModel.encoding.value.name()
-        val charsetItem = menuBinding.encodingSubMenu.children
-            .find { it.titleCondensed == charsetName }!!
-        charsetItem.isChecked = true
+        // No item yet if the encodings are still being loaded.
+        val charsetItem = menuBinding.encodingItem.subMenu!!.children
+            .find { it.titleCondensed == charsetName }
+        charsetItem?.isChecked = true
     }
 
     private fun onTextStateChanged(state: DataState<String>) {
@@ -293,19 +304,28 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private class MenuBinding private constructor(
         val menu: Menu,
         val saveItem: MenuItem,
-        val encodingSubMenu: SubMenu
+        val encodingItem: MenuItem
     ) {
+        fun setEncodings(encodings: List<Pair<String, String>>) {
+            val encodingSubMenu = encodingItem.subMenu!!
+            if (encodingSubMenu.size() != 0) {
+                return
+            }
+            for ((charsetName, displayName) in encodings) {
+                // HACK: Use titleCondensed to store charset name.
+                encodingSubMenu.add(Menu.NONE, Menu.FIRST, Menu.NONE, displayName)
+                    .titleCondensed = charsetName
+            }
+            encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
+            encodingItem.isEnabled = true
+        }
+
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
                 inflater.inflate(R.menu.text_editor, menu)
-                val encodingSubMenu = menu.findItem(R.id.action_encoding).subMenu!!
-                for ((charsetName, charset) in Charset.availableCharsets()) {
-                    // HACK: Use titleCondensed to store charset name.
-                    encodingSubMenu.add(Menu.NONE, Menu.FIRST, Menu.NONE, charset.displayName())
-                        .titleCondensed = charsetName
-                }
-                encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
-                return MenuBinding(menu, menu.findItem(R.id.action_save), encodingSubMenu)
+                // Disabled until the encodings are loaded, see Encodings.
+                val encodingItem = menu.findItem(R.id.action_encoding).setEnabled(false)
+                return MenuBinding(menu, menu.findItem(R.id.action_save), encodingItem)
             }
         }
     }
