@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.storage
 
+import android.annotation.SuppressLint
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
@@ -91,10 +92,21 @@ internal object LanSmbMdnsSearch {
         val addresses = hostAddresses
         if (addresses.isEmpty()) return null
 
-        val hostName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) hostname else null
-        val server = MdnsSmbServer(serviceName, resolvableHostName(hostName, addresses), addresses, port)
+        val server = MdnsSmbServer(serviceName, resolvableHostName(hostNameOrNull(), addresses), addresses, port)
         log.d { "Найден ${server.name}: ${server.addresses}, имя ${server.hostName}, порт ${server.port}" }
         return server
+    }
+
+    // hostname официально есть с T Extensions 17, а это модуль, он обновляется отдельно от Android: на Android 15 метода
+    // может не быть. Версию не проверяем: на 16 он уже работает. Без catch ошибка остановила бы весь поиск mDNS
+    @SuppressLint("NewApi")
+    private fun NsdServiceInfo.hostNameOrNull(): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return null
+        return try {
+            hostname
+        } catch (e: NoSuchMethodError) {
+            null
+        }
     }
 
     // Имя .local, если телефон разрешает его в один из адресов сервера (не через VPN и мобильную сеть); иначе null —

@@ -225,6 +225,11 @@
 - **Причина:** `NsdManager.ServiceInfoCallback.onServiceUpdated` приходит несколько раз, каждый раз со своим набором адресов (avahi объявляет адреса всех интерфейсов). Android 14+ кеширует mDNS: служба приходит ещё ~1 мин, а имя `.local` уже не разрешается. Лог системы `NsdService: Invalid attribute … Key cannot be empty` — служба без TXT-записи, не mftlrs
 - **Как правильно:** обновления одной службы сводить по имени экземпляра и копить адреса; адрес строки — от NetBIOS, потом из подсети телефона, потом любой IPv4 (`mergeLanSmbServers`, `storage/LanSmbServers.kt`). Имя `.local` проверять резолвером в момент находки. Что идёт в системе — `adb shell dumpsys servicediscovery`
 
+## Метод из T Extensions: версии Android мало
+- **Что случится:** `NoSuchMethodError` на части телефонов с той же версией Android. В поиске SMB приложение не падает — ошибку ловит `.catch` в `LanSmbMdnsSearch.search()`, — но весь поиск mDNS молча останавливается, серверы находит только NetBIOS (проверено 2026-12-29 подставленной ошибкой, Infinix, debug)
+- **Причина:** часть системных API (`NsdManager`, `NsdServiceInfo`) живёт в модуле, который обновляется отдельно от Android. `NsdServiceInfo.hostname` — API 36 или T Extensions 17. Версия на телефоне — `adb shell getprop build.version.extensions.t`
+- **Как правильно:** смотреть на `NewApi` в `:app:lintDebug` — `lintVitalRelease` и CI его пропускают. Обычно — `SdkExtensions.getExtensionVersion(Build.VERSION_CODES.TIRAMISU) >= N`. Для `hostname` — `catch (NoSuchMethodError)`: метод уже работает на Android 15 с T Extensions 16 (Infinix), проверка версии отняла бы там имя `.local`
+
 ## `targetSdk 37` — локальная сеть только с разрешением
 - **Что случится:** после перехода на `targetSdk 37` на Android 17+ перестанут работать серверы в домашней сети (SMB, SFTP, FTP, WebDAV по частному адресу), поиск SMB (NetBIOS) и любой свой UDP; TCP падает по таймауту, UDP — с `EPERM`; `.local` не разрешается
 - **Причина:** с 37 нужно разрешение `ACCESS_LOCAL_NETWORK` (группа `NEARBY_DEVICES`), [документация Android](https://developer.android.com/privacy-and-security/local-network-permission). Без него можно к адресам из `NsdManager` и DNS на порт 53
