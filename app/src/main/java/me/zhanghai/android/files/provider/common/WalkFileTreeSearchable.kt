@@ -53,9 +53,7 @@ object WalkFileTreeSearchable {
 
             @Throws(InterruptedIOException::class)
             override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
-                if (exception is InterruptedIOException) {
-                    throw exception
-                }
+                throwIfInterruption(exception)
                 log.d(exception) { "Поиск: ${file.toLogString()} не прочитан" }
                 visit(file)
                 throwIfInterrupted()
@@ -67,10 +65,10 @@ object WalkFileTreeSearchable {
                 directory: Path,
                 exception: IOException?
             ): FileVisitResult {
-                if (exception is InterruptedIOException) {
-                    throw exception
+                exception?.let {
+                    throwIfInterruption(it)
+                    log.d(it) { "Поиск: папка ${directory.toLogString()} прочитана не полностью" }
                 }
-                exception?.let { log.d(it) { "Поиск: папка ${directory.toLogString()} прочитана не полностью" } }
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -182,6 +180,7 @@ object WalkFileTreeSearchable {
                         exception: IOException
                     ): FileVisitResult {
                         if (file == path) {
+                            throwIfInterruption(exception)
                             // We are searching and ignoring errors, so just log it.
                             log.d(exception) { "Поиск: ${file.toLogString()} не прочитан" }
                             return FileVisitResult.CONTINUE
@@ -197,6 +196,7 @@ object WalkFileTreeSearchable {
                         if (directory == path) {
                             // We are searching and ignoring errors, so just log it.
                             exception?.let {
+                                throwIfInterruption(it)
                                 log.d(it) { "Поиск: папка ${directory.toLogString()} прочитана не полностью" }
                             }
                             return FileVisitResult.CONTINUE
@@ -214,6 +214,16 @@ object WalkFileTreeSearchable {
     private fun throwIfInterrupted() {
         if (Thread.interrupted()) {
             throw InterruptedIOException()
+        }
+    }
+
+    // Without this a cancelled search would skip the directory whose reading was interrupted and go
+    // on.
+    @Throws(InterruptedIOException::class)
+    private fun throwIfInterruption(exception: IOException) {
+        if (exception.isInterruption) {
+            throw exception as? InterruptedIOException
+                ?: InterruptedIOException().apply { initCause(exception) }
         }
     }
 }

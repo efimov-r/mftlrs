@@ -9,14 +9,15 @@ package me.zhanghai.android.files.filelist.data
 import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.Path
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
@@ -35,13 +36,15 @@ import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import java.io.IOException
+import kotlin.coroutines.CoroutineContext
 
 private val log = Logger("FileList")
 
 /**
  * The files of the directory, read at once, on [reloads] and when the directory changes. Changes
  * while the screen isn't shown ([isShown] is false) are only noted, and the directory is read
- * again once it's shown. A new read interrupts the unfinished one. Was FileListLiveData.
+ * again once it's shown. A new read interrupts the unfinished one and doesn't wait for it to
+ * end. Was FileListLiveData.
  * cachedFiles — список папки из кэша крошек: сразу как прочитанный, первое чтение — без «Загрузки» (список уже на
  * экране, индикатор обновления не нужен). stops — перечитывание прерывается, прежний список отдаётся как готовый
  * (тап по крутящемуся «Обновить»); чтение с нуля не прерывается — отдать нечего
@@ -52,13 +55,33 @@ fun Path.directoryFiles(
     stops: Flow<Unit>,
     cachedFiles: List<FileItem>? = null,
 ): Flow<Stateful<List<FileItem>>> =
+    directoryReads(
+        changes = observeChanges(),
+        isShown = isShown,
+        reloads = reloads,
+        stops = stops,
+        cachedFiles = cachedFiles,
+        read = { readDirectoryFiles() },
+        toFailure = { fileInsteadOfDirectory(it) ?: it },
+    )
+
+// Чтения папки по командам, без самой папки — для тестов
+internal fun <T> directoryReads(
+    changes: Flow<Unit>,
+    isShown: StateFlow<Boolean>,
+    reloads: Flow<Unit>,
+    stops: Flow<Unit>,
+    cachedFiles: List<T>?,
+    read: suspend () -> List<T>,
+    toFailure: suspend (Exception) -> Throwable,
+): Flow<Stateful<List<T>>> =
     channelFlow {
         val loads = Channel<Boolean>(Channel.CONFLATED) // true — прочитать, false — прервать перечитывание
         loads.trySend(true)
         var isChangedWhileHidden = false
         launch { reloads.collect { loads.send(true) } }
         launch {
-            observeChanges().collect {
+            changes.collect {
                 if (isShown.value) {
                     loads.send(true)
                 } else {
@@ -75,7 +98,7 @@ fun Path.directoryFiles(
             }
         }
 
-        var files: List<FileItem>? = cachedFiles
+        var files: List<T>? = cachedFiles
         var isSilentLoad = cachedFiles != null
         var isReading = false
         launch {
@@ -83,29 +106,34 @@ fun Path.directoryFiles(
                 val stoppedFiles = files
                 if (!isReading || stoppedFiles == null) return@collect
                 isReading = false
-                // Прежний список — сразу: своя память прерыванием не останавливается и дочитывает (gotchas.md),
-                // collectLatest ждал бы её; результат отменённого чтения отбросит runInterruptible
                 loads.send(false)
                 send(Success(stoppedFiles))
             }
         }
         if (cachedFiles != null) send(Success(cachedFiles))
-        loads.receiveAsFlow().collectLatest { isLoad ->
-            if (!isLoad) return@collectLatest // стоп: чтение отменено, прежний список уже отдан
-            isReading = true
-            if (isSilentLoad) isSilentLoad = false else send(Loading(files))
-            val stateful: Stateful<List<FileItem>> = try {
-                Success(runInterruptible(Dispatchers.IO) { readDirectory(this@directoryFiles) })
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Прерванное чтение сервера приходит ошибкой (gotchas.md): после стопа или нового чтения — не сбой
-                currentCoroutineContext().ensureActive()
-                Failure(files, this@directoryFiles.fileInsteadOfDirectory(e) ?: e)
+        var readJob: Job? = null
+        loads.receiveAsFlow().collect { isLoad ->
+            // Не collectLatest: он ждал бы конца отменённого чтения, а сервер может молчать до таймаута (gotchas.md).
+            // Прежнее чтение дорабатывает рядом, его ответ отбрасывается
+            readJob?.cancel()
+            if (!isLoad) return@collect // стоп: прежний список уже отдан
+            readJob = launch(start = CoroutineStart.UNDISPATCHED) {
+                isReading = true
+                if (isSilentLoad) isSilentLoad = false else send(Loading(files))
+                val stateful: Stateful<List<T>> = try {
+                    Success(read())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Прерванное чтение сервера приходит ошибкой (gotchas.md): после стопа или нового чтения — не сбой
+                    ensureActive()
+                    Failure(files, toFailure(e))
+                }
+                ensureActive()
+                files = stateful.value
+                isReading = false
+                send(stateful)
             }
-            files = stateful.value
-            isReading = false
-            send(stateful)
         }
     }
 
@@ -132,14 +160,20 @@ private suspend fun Path.fileInsteadOfDirectory(exception: Exception): PathIsFil
 
 // Папка целиком, один раз, без слежения и «Загрузки» — для соседей свайпа (FolderCache): тот же список, что у
 // directoryFiles
-suspend fun Path.readDirectoryFiles(): List<FileItem> = runInterruptible(Dispatchers.IO) { readDirectory(this) }
+suspend fun Path.readDirectoryFiles(): List<FileItem> {
+    val context = currentCoroutineContext()
+    return runInterruptible(Dispatchers.IO) { readDirectory(this, context) }
+}
 
-// Blocking, call on a background thread.
+// Blocking, call on a background thread. Отменённое чтение останавливается перед следующим файлом: рядом может идти новое
+// чтение той же папки, а клиенты серверов отдают атрибуты из листинга один раз — брошенное забрало бы их у нового.
+// По context, а не Thread.interrupted(): sshj и smbj флаг прерывания снимают
 @Throws(IOException::class)
-private fun readDirectory(directory: Path): List<FileItem> =
+private fun readDirectory(directory: Path, context: CoroutineContext): List<FileItem> =
     directory.newDirectoryStream().use { directoryStream ->
         val fileList = mutableListOf<FileItem>()
         for (path in directoryStream) {
+            context.ensureActive()
             try {
                 fileList.add(path.loadFileItem())
             } catch (e: DirectoryIteratorException) {

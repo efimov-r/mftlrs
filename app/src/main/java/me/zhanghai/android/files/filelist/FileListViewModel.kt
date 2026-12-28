@@ -25,7 +25,6 @@ import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
@@ -41,7 +40,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -154,6 +152,7 @@ import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.asFileNameOrNull
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.flatMapLatestWithoutJoin
 import me.zhanghai.android.files.util.getParcelableExtraSafe
 import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.valueCompat
@@ -512,13 +511,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
     }
 
-    // A new directory or search interrupts the unfinished read of the previous one.
-    @OptIn(ExperimentalCoroutinesApi::class)
+    // A new directory or search interrupts the unfinished read of the previous one and doesn't wait for it to end: a
+    // silent server would hold the screen until the timeout.
     private fun loadFileList() {
         viewModelScope.launch {
             listSource
                 .filterNotNull()
-                .flatMapLatest { source ->
+                .flatMapLatestWithoutJoin { source ->
                     val path = source.trail.currentPath
                     val searchState = source.searchState
                     refreshIndicator.reset()
@@ -592,9 +591,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     // Список вместе с путём своей папки и тем, поиск это или папка: ответ прежней папки или поиска, оставшийся в буфере
-    // flatMapLatest после смены пути или закрытия поиска, не подпишется новыми; одинаковые списки разных папок (пустые) —
-    // разные значения StateFlow. source — переход, к которому относится ответ: панель и крошки ждут ответ последнего
-    // (updateTopFrame). isRereading — список папки на экране, а она читается заново (RefreshIndicator)
+    // flatMapLatestWithoutJoin после смены пути или закрытия поиска, не подпишется новыми; одинаковые списки разных
+    // папок (пустые) — разные значения StateFlow. source — переход, к которому относится ответ: панель и крошки ждут
+    // ответ последнего (updateTopFrame). isRereading — список папки на экране, а она читается заново (RefreshIndicator)
     private data class DirectoryFileList(
         val source: ListSource?,
         val directory: Path?,
