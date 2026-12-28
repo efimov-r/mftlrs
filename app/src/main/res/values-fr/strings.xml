@@ -475,6 +475,7 @@
     <string name="file_list_empty">Pas de fichiers</string>
     <string name="file_list_refresh_failed">Liste non actualisée</string>
     <string name="file_list_refresh_failed_time_format">lue : %1$s</string>
+    <string name="file_list_search_incomplete">Résultats incomplets</string>
     <string name="file_list_directory_not_found">Dossier introuvable</string>
     <string name="file_list_archive_not_found">Archive introuvable</string>
     <string name="file_list_open_directory_format">Ouvrir “%1$s”</string>

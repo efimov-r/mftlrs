@@ -38,9 +38,10 @@ import me.zhanghai.android.files.ui.compose.MftlrsRefreshButton
 import java.time.Instant
 
 // Отметка на островке (FileListIsland), что список на экране — прежний: «Список не обновлён», под ним причина красным и
-// время списка, справа ↻. Как строка ошибки операции, но без полосы. Повтор показывает сам ↻ (крутится, тап — стоп),
-// причина видна до ответа. ✕ нет: закрыл — и старый список снова выглядит свежим. Ширина — вся, что даёт плашка: ↻ на
-// месте, когда операции над отметкой приходят и уходят
+// время списка, справа ↻. Поиск оборвался — «Найдено не всё» и причина, без времени (владелец, 2026-12-29). Как строка
+// ошибки операции, но без полосы. Повтор показывает сам ↻ (крутится, тап — стоп), причина видна до ответа. ✕ нет:
+// закрыл — и старый или неполный список снова выглядит свежим и полным. Ширина — вся, что даёт плашка: ↻ на месте,
+// когда операции над отметкой приходят и уходят
 
 private val LINE_GAP = 2.dp
 private val DOT_GAP = 3.dp // как пробел bodySmall
@@ -53,7 +54,7 @@ internal fun FileListRefreshFailurePart(
     onStop: () -> Unit,
 ) {
     val context = LocalContext.current
-    val listTime = Instant.ofEpochMilli(failure.listTimeMillis).formatShortTime(context)
+    val titleRes = if (failure.isSearch) R.string.file_list_search_incomplete else R.string.file_list_refresh_failed
 
     Row(
         modifier = Modifier
@@ -70,7 +71,7 @@ internal fun FileListRefreshFailurePart(
                 .padding(vertical = ROW_VERTICAL_PADDING),
         ) {
             Text(
-                text = stringResource(R.string.file_list_refresh_failed),
+                text = stringResource(titleRes),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -79,13 +80,16 @@ internal fun FileListRefreshFailurePart(
             Spacer(modifier = Modifier.height(LINE_GAP))
             // Причина не влезла рядом со временем — время строкой ниже: обрезать его нельзя, а причина — главное
             FlowRow(horizontalArrangement = Arrangement.spacedBy(DOT_GAP)) {
-                ReasonText(failure.error.errorText(context))
-                Text(
-                    text = stringResource(R.string.file_list_refresh_failed_time_format, listTime),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                ReasonText(failure.error.errorText(context), hasDot = !failure.isSearch)
+                if (!failure.isSearch) {
+                    val listTime = Instant.ofEpochMilli(failure.listTimeMillis).formatShortTime(context)
+                    Text(
+                        text = stringResource(R.string.file_list_refresh_failed_time_format, listTime),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         }
         MftlrsRefreshButton(
@@ -100,12 +104,12 @@ internal fun FileListRefreshFailurePart(
 }
 
 @Composable
-private fun ReasonText(text: String) {
+private fun ReasonText(text: String, hasDot: Boolean) {
     val dotColor = MaterialTheme.colorScheme.onSurfaceVariant
     Text(
         text = buildAnnotatedString {
             append(text)
-            withStyle(SpanStyle(color = dotColor)) { append(DOT) }
+            if (hasDot) withStyle(SpanStyle(color = dotColor)) { append(DOT) }
         },
         color = MaterialTheme.colorScheme.error,
         maxLines = 2,

@@ -219,10 +219,10 @@ class DirectoryNotFoundException(
     cause: Throwable,
 ) : IOException(path.toString(), cause)
 
-// Почему папка не прочиталась: по пути файл, папки больше нет или сама ошибка. Папку спрашиваем ещё раз, только если
+// Почему папка не прочиталась (или в ней не вышло искать): по пути файл, папки больше нет или сама ошибка. Папку спрашиваем ещё раз, только если
 // источник ответил: после обрыва связи снова ждали бы таймаут. Внутри архива — не спрашиваем: про путь там знает
 // оглавление
-private suspend fun Path.directoryFailure(exception: Exception, upperDirectories: List<Path>): Throwable {
+internal suspend fun Path.directoryFailure(exception: Exception, upperDirectories: List<Path>): Throwable {
     val reason = exception.toFileError().reason
     val isNotFound = reason == FileErrorReason.NOT_FOUND
     if (reason == FileErrorReason.CONNECTION_LOST) return exception // serverConnectionProblem отдаёт обрыв как OTHER

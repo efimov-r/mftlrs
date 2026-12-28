@@ -500,6 +500,7 @@
     <string name="file_list_empty">Žádné soubory</string>
     <string name="file_list_refresh_failed">Seznam není aktuální</string>
     <string name="file_list_refresh_failed_time_format">stav k %1$s</string>
+    <string name="file_list_search_incomplete">Nenalezeno vše</string>
     <string name="file_list_directory_not_found">Složka nenalezena</string>
     <string name="file_list_archive_not_found">Archiv nenalezen</string>
     <string name="file_list_open_directory_format">Otevřít \"%1$s\"</string>

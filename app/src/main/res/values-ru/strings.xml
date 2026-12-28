@@ -502,6 +502,7 @@
     <string name="file_list_empty">Нет файлов</string>
     <string name="file_list_refresh_failed">Список не обновлён</string>
     <string name="file_list_refresh_failed_time_format">от %1$s</string>
+    <string name="file_list_search_incomplete">Найдено не всё</string>
     <string name="file_list_directory_not_found">Папка не найдена</string>
     <string name="file_list_archive_not_found">Архив не найден</string>
     <string name="file_list_open_directory_format">Открыть “%1$s”</string>

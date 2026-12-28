@@ -448,6 +448,7 @@
     <string name="file_list_empty">Keine Dateien</string>
     <string name="file_list_refresh_failed">Liste nicht aktualisiert</string>
     <string name="file_list_refresh_failed_time_format">Stand: %1$s</string>
+    <string name="file_list_search_incomplete">Nicht alles gefunden</string>
     <string name="file_list_directory_not_found">Ordner nicht gefunden</string>
     <string name="file_list_archive_not_found">Archiv nicht gefunden</string>
     <string name="file_list_open_directory_format">\"%1$s\" öffnen</string>

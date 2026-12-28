@@ -460,6 +460,7 @@
     <string name="file_list_empty">Fără fișiere</string>
     <string name="file_list_refresh_failed">Lista nu a fost reîmprospătată</string>
     <string name="file_list_refresh_failed_time_format">citită: %1$s</string>
+    <string name="file_list_search_incomplete">Rezultate incomplete</string>
     <string name="file_list_directory_not_found">Dosarul nu a fost găsit</string>
     <string name="file_list_archive_not_found">Arhiva nu a fost găsită</string>
     <string name="file_list_open_directory_format">Deschide \"%1$s\"</string>

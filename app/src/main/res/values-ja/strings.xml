@@ -422,6 +422,7 @@
     <string name="file_list_empty">ファイルがありません</string>
     <string name="file_list_refresh_failed">リストは更新されていません</string>
     <string name="file_list_refresh_failed_time_format">%1$s 時点</string>
+    <string name="file_list_search_incomplete">検索結果は不完全です</string>
     <string name="file_list_directory_not_found">フォルダが見つかりません</string>
     <string name="file_list_archive_not_found">アーカイブが見つかりません</string>
     <string name="file_list_open_directory_format">「%1$s」を開く</string>

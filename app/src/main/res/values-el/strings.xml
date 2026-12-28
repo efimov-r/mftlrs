@@ -448,6 +448,7 @@
     <string name="file_list_empty">Χωρίς αρχεία</string>
     <string name="file_list_refresh_failed">Η λίστα δεν ανανεώθηκε</string>
     <string name="file_list_refresh_failed_time_format">από %1$s</string>
+    <string name="file_list_search_incomplete">Δεν βρέθηκαν όλα</string>
     <string name="file_list_directory_not_found">Ο φάκελος δεν βρέθηκε</string>
     <string name="file_list_archive_not_found">Η αρχειοθήκη δεν βρέθηκε</string>
     <string name="file_list_open_directory_format">Άνοιγμα “%1$s”</string>

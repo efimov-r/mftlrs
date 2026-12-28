@@ -422,6 +422,7 @@
     <string name="file_list_empty">파일 없음</string>
     <string name="file_list_refresh_failed">목록이 새로고침되지 않음</string>
     <string name="file_list_refresh_failed_time_format">%1$s 기준</string>
+    <string name="file_list_search_incomplete">검색 결과가 완전하지 않음</string>
     <string name="file_list_directory_not_found">폴더를 찾을 수 없습니다</string>
     <string name="file_list_archive_not_found">압축 파일을 찾을 수 없습니다</string>
     <string name="file_list_open_directory_format">“%1$s” 열기</string>

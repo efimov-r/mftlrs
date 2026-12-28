@@ -9,6 +9,7 @@ import me.zhanghai.android.files.filelist.archivePath
 import me.zhanghai.android.files.filelist.linuxPath
 import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.util.Success
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -206,7 +207,7 @@ class TrailDataTest {
 
     @Test
     fun jump_chainKeepsSearchOfEarlierJump() {
-        val search = JumpSearch("q", emptyList())
+        val search = JumpSearch("q", SearchRead(Success(emptyList())))
         val trail = TrailData.of(linuxPath("/a"))
             .jumpTo(scrolled, linuxPath("/b"), search)
             .jumpTo(other, linuxPath("/c"))

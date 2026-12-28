@@ -500,6 +500,7 @@
     <string name="file_list_empty">Brak plików</string>
     <string name="file_list_refresh_failed">Lista nie została odświeżona</string>
     <string name="file_list_refresh_failed_time_format">stan: %1$s</string>
+    <string name="file_list_search_incomplete">Nie wszystko znaleziono</string>
     <string name="file_list_directory_not_found">Nie znaleziono folderu</string>
     <string name="file_list_archive_not_found">Nie znaleziono archiwum</string>
     <string name="file_list_open_directory_format">Otwórz „%1$s”</string>

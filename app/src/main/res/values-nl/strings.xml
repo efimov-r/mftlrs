@@ -448,6 +448,7 @@
     <string name="file_list_empty">Geen bestanden</string>
     <string name="file_list_refresh_failed">Lijst niet ververst</string>
     <string name="file_list_refresh_failed_time_format">van %1$s</string>
+    <string name="file_list_search_incomplete">Niet alles gevonden</string>
     <string name="file_list_directory_not_found">Map niet gevonden</string>
     <string name="file_list_archive_not_found">Archief niet gevonden</string>
     <string name="file_list_open_directory_format">‘%1$s’ openen</string>

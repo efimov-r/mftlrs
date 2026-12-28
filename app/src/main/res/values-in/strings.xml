@@ -422,6 +422,7 @@
     <string name="file_list_empty">Tidak ada berkas</string>
     <string name="file_list_refresh_failed">Daftar tidak diperbarui</string>
     <string name="file_list_refresh_failed_time_format">per %1$s</string>
+    <string name="file_list_search_incomplete">Hasil tidak lengkap</string>
     <string name="file_list_directory_not_found">Folder tidak ditemukan</string>
     <string name="file_list_archive_not_found">Arsip tidak ditemukan</string>
     <string name="file_list_open_directory_format">Buka “%1$s”</string>

@@ -20,12 +20,16 @@ import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
 import me.zhanghai.android.files.provider.root.RootUnavailableException
 import me.zhanghai.android.libarchive.ArchiveException
+import net.schmizz.concurrent.Promise
+import net.schmizz.sshj.common.LoggerFactory
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPException
 import net.schmizz.sshj.transport.TransportException
 import net.schmizz.sshj.userauth.UserAuthException
+import org.apache.commons.net.ftp.FTPConnectionClosedException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.IOException
 import java.net.ConnectException
@@ -33,6 +37,7 @@ import java.net.ProtocolException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.concurrent.TimeUnit
 import me.zhanghai.android.files.provider.sftp.client.ClientException as SftpClientException
 import me.zhanghai.android.files.provider.smb.client.ClientException as SmbClientException
 
@@ -108,6 +113,20 @@ class FileErrorTest {
             FileErrorReason.CONNECTION_LOST,
             reason(wrapped("/a.bin", ProtocolException("unexpected end of stream"))),
         )
+        // commons-net: сервер FTP закрыл управляющее соединение
+        assertEquals(
+            FileErrorReason.CONNECTION_LOST,
+            reason(FTPConnectionClosedException("Connection closed without indication.")),
+        )
+    }
+
+    // Настоящий таймаут sshj: сервер SFTP не ответил на запрос. Своё исключение, а TimeoutException — причиной
+    @Test
+    fun sftpRequestTimeout_isNoResponse() {
+        val promise = Promise<Response, SFTPException>("sftp / 1", SFTPException.chainer, LoggerFactory.DEFAULT)
+        val timeout = assertThrows(SFTPException::class.java) { promise.retrieve(1, TimeUnit.MILLISECONDS) }
+
+        assertEquals(FileErrorReason.NO_RESPONSE, reason(wrapped("/a.bin", SftpClientException(timeout))))
     }
 
     @Test

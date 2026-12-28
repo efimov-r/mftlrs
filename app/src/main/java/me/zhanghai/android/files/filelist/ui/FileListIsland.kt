@@ -57,8 +57,8 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_ELEVATION_FLOATING
 import kotlin.math.roundToInt
 
 // Островок внизу главного экрана: одна плашка, сверху — операции с файлами (FileListJobsPart), под ними — отметка
-// «Список не обновлён» (FileListRefreshFailurePart), снизу — выделение (FileListSelectionPart). Плашка появляется снизу,
-// когда появилась первая часть, и уезжает с последней. Части внутри появляются и уходят по высоте, низ плашки на месте:
+// «Список не обновлён» или «Найдено не всё» (FileListRefreshFailurePart), снизу — выделение (FileListSelectionPart).
+// Плашка появляется снизу, когда появилась первая часть, и уезжает с последней. Части внутри появляются и уходят по высоте, низ плашки на месте:
 // кнопки выделения не двигаются. Ширина — по самой широкой части (операции и отметка — вся, что есть, до
 // ISLAND_MAX_WIDTH), меняется плавно; выделение — по центру. Пустое место слоя не забирает касания: список под ним
 // работает
@@ -74,7 +74,7 @@ private val WIDTH_SPEC = spring(stiffness = Spring.StiffnessMediumLow, visibilit
 @Composable
 internal fun FileListIsland(
     selection: FileListUiState.SelectionBar,
-    refreshFailure: FileListUiState.RefreshFailure?, // список прежний: обновить не вышло
+    refreshFailure: FileListUiState.RefreshFailure?, // список прежний: обновить не вышло; или поиск оборвался
     bottomPadding: Dp, // над нижней панелью или панелью навигации
     startPadding: Dp, // панели навигации сбоку (ландшафт)
     endPadding: Dp,

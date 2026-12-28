@@ -448,6 +448,7 @@
     <string name="file_list_empty">Няма файлове</string>
     <string name="file_list_refresh_failed">Списъкът не е обновен</string>
     <string name="file_list_refresh_failed_time_format">от %1$s</string>
+    <string name="file_list_search_incomplete">Не всичко е намерено</string>
     <string name="file_list_directory_not_found">Папката не е намерена</string>
     <string name="file_list_archive_not_found">Архивът не е намерен</string>
     <string name="file_list_open_directory_format">Отваряне на „%1$s“</string>

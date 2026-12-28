@@ -89,6 +89,7 @@ import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
 import me.zhanghai.android.files.filelist.data.PathIsFileException
 import me.zhanghai.android.files.filelist.data.PickOptions
+import me.zhanghai.android.files.filelist.data.SearchRead
 import me.zhanghai.android.files.filelist.data.SearchState
 import me.zhanghai.android.files.filelist.data.TrailData
 import me.zhanghai.android.files.filelist.data.TrailLiveData
@@ -217,14 +218,17 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
     }
 
-    // Папка из списка: из результатов поиска — прыжок с запросом и, если поиск закончился, результатами (кеш для
-    // возврата); системная ссылка в том (sdcard в Root) — прыжок по реальному пути, «Назад» вернёт; иначе — переход
+    // Папка из списка: из результатов поиска — прыжок с запросом и, если поиск закончился (или оборвался — тогда и с
+    // причиной), результатами (кеш для возврата); системная ссылка в том (sdcard в Root) — прыжок по реальному пути,
+    // «Назад» вернёт; иначе — переход
     private fun openDirectory(path: Path) {
         val searchState = searchState
-        val files = (fileListStateful as? Success)?.value
+        val fileList = _fileList.value
+        val results = SearchRead(fileList.stateful, fileList.failure)
+            .takeIf { fileList.isSearch && fileList.stateful !is Loading }
         withStorageVolumePath(path) { directory, isReal ->
             when {
-                searchState.isSearching -> jumpTo(directory, search = JumpSearch(searchState.query, files))
+                searchState.isSearching -> jumpTo(directory, search = JumpSearch(searchState.query, results))
                 isReal -> jumpTo(directory)
                 else -> navigateToPath(directory, isEntry = false)
             }
@@ -384,9 +388,9 @@ class FileListViewModel : ViewModel(), FileItemListener {
         updateRefreshViews()
     }
 
-    // Тап по крутящемуся «Обновить» — на панели (владелец, 2026-12-17) или на отметке «Список не обновлён»: поиск, который
-    // ждёт секунду или идёт, останавливается — найденное остаётся; перечитывание папки прерывается — остаётся прежний
-    // список, и отметка, если была. Не было — не появляется: остановил сам
+    // Тап по крутящемуся «Обновить» — на панели (владелец, 2026-12-17) или на отметке островка: поиск, который ждёт
+    // секунду или идёт, останавливается — найденное остаётся; перечитывание папки прерывается — остаётся прежний список.
+    // Отметка, если была, остаётся. Не было — не появляется: остановил сам
     fun stopRefresh() {
         if (!isSearchWorking && !refreshIndicator.isShown) return
         if (isSearchWorking) {
@@ -418,8 +422,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
 
     // Кто показывает работу (владелец, 2026-12-17). «Обновить» на панели (TopBar.isRefreshInTopBar) крутится, пока ищет
     // поиск — как бы он ни начался: вводом, Enter, «потянуть вниз», «Обновить», Ctrl+R — или перечитывается папка
-    // (RefreshIndicator). На островке отметка «Список не обновлён» — крутится и её ↻ (владелец, 2026-12-28: оба значка).
-    // Ни кнопки, ни отметки — перечитывание папки показывает кружок поверх списка
+    // (RefreshIndicator). На островке отметка «Список не обновлён» или «Найдено не всё» — крутится и её ↻ (владелец,
+    // 2026-12-28: оба значка). Ни кнопки, ни отметки — перечитывание папки показывает кружок поверх списка
     private fun updateRefreshViews() {
         val topBar = _uiState.value.topBar
         val isInTopBar = topBar.isRefreshInTopBar
@@ -433,10 +437,15 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 content = it.content.withRefreshOverlay(
                     refreshIndicator.isShown && !isInTopBar && it.refreshFailure == null
                 ),
-                refreshFailure = it.refreshFailure?.copy(isRetrying = refreshIndicator.isShown),
+                refreshFailure = it.refreshFailure?.let { failure ->
+                    failure.copy(isRetrying = isRetryRunning(failure.isSearch))
+                },
             )
         }
     }
+
+    // Крутится ли ↻ отметки: у поиска — пока ищет, у папки — пока перечитывается
+    private fun isRetryRunning(isSearch: Boolean): Boolean = if (isSearch) isSearchWorking else refreshIndicator.isShown
 
     // The files of the current directory or the search results. The directory is read again when
     // it changes, but only while the screen collects the list (see directoryFiles()).
@@ -544,21 +553,21 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     refreshIndicator.reset()
                     val breadcrumbs = breadcrumbData(source.trail, NavigationRootMapLiveData.valueCompat, emptySet())
                     folderCache.setPosition(source.trail.trail, path, breadcrumbs.swipeNeighbors())
+                    // Папки выше — по крошкам на момент открытия: вынут карту — корня её хранилища уже не будет
+                    val upperDirectories = breadcrumbs.paths.take(breadcrumbs.selectedIndex).asReversed()
                     if (searchState.isSearching) {
-                        val cachedFiles = restoredSearch
+                        val cached = restoredSearch
                             ?.takeIf { (directory, search) -> directory == path && search.query == searchState.query }
                             ?.second
-                            ?.files
+                            ?.results
                         restoredSearch = null
-                        cachedFiles?.let { log.d { "Результаты поиска из прыжка: ${it.size}" } }
-                        path.searchFiles(searchState.query, fileListReloads, searchStops, cachedFiles)
-                            .map { DirectoryFileList(source, path, true, it) }
+                        cached?.let { log.d { "Результаты поиска из прыжка: ${it.stateful.value?.size}" } }
+                        path.searchFiles(searchState.query, fileListReloads, searchStops, cached, upperDirectories)
+                            .map { DirectoryFileList(source, path, true, it.stateful, failure = it.failure) }
                     } else {
                         val copy = folderCache.getCopy(path)
                         isCachedFileListPending = copy != null
                         copy?.let { log.d { "Список из кэша: ${it.files.size}" } }
-                        // Папки выше — по крошкам на момент открытия: вынут карту — корня её хранилища уже не будет
-                        val upperDirectories = breadcrumbs.paths.take(breadcrumbs.selectedIndex).asReversed()
                         path.directoryFiles(
                             isShown = isFileListShown,
                             reloads = fileListReloads,
@@ -626,7 +635,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // flatMapLatestWithoutJoin после смены пути или закрытия поиска, не подпишется новыми; одинаковые списки разных
     // папок (пустые) — разные значения StateFlow. source — переход, к которому относится ответ: панель и крошки ждут
     // ответ последнего (updateTopFrame). isRereading — список папки на экране, а она читается заново (RefreshIndicator);
-    // failure и readTimeMillis — DirectoryRead, у поиска их нет
+    // failure — DirectoryRead или SearchRead; readTimeMillis — DirectoryRead, у поиска его нет
     private data class DirectoryFileList(
         val source: ListSource?,
         val directory: Path?,
@@ -636,9 +645,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
         val failure: Throwable? = null,
         val readTimeMillis: Long? = null,
     ) {
-        // Почему список на экране — прежний: отметка на островке. Показать нечего — ошибка вместо списка (Content.error)
+        // Почему список на экране — прежний, а у поиска — неполный: отметка на островке. Показать нечего — ошибка вместо
+        // списка (Content.error); у поиска это и пустой список: прежний список папки может быть пустым, а находки — нет
         val refreshFailure: Throwable?
-            get() = failure.takeIf { stateful.value != null }
+            get() = failure.takeIf { if (isSearch) !stateful.value.isNullOrEmpty() else stateful.value != null }
     }
 
     // На экране результаты поиска, а не список папки — по списку, который разложил onFileListChanged, а не по
@@ -1268,22 +1278,26 @@ class FileListViewModel : ViewModel(), FileItemListener {
             revealPath = throwable.path
             return
         }
-        if (throwable != null && throwable !== reportedError) onListError(throwable, isSearching, directory, files)
+        if (throwable != null && throwable !== reportedError) onListError(throwable, isSearching, directory)
         val isStorageAccessMissing = isStorageAccessMissing(directory)
         val refreshFailure = fileList.refreshFailure?.let {
             FileListUiState.RefreshFailure(
                 error = it,
-                listTimeMillis = fileList.readTimeMillis ?: System.currentTimeMillis(), // у файлов время есть всегда
-                isRetrying = refreshIndicator.isShown,
+                isSearch = isSearching,
+                listTimeMillis = fileList.readTimeMillis ?: System.currentTimeMillis(), // у файлов папки время есть всегда
+                isRetrying = isRetryRunning(isSearching),
             )
         }
+        // Повтор после ошибки вместо списка: она на экране до ответа. У поиска это не isRereading — его работу показывает
+        // «Обновить» на панели, а не RefreshIndicator
+        val isRereading = fileList.isRereading || isSearching && fileList.failure != null
         val isRefreshShown = isRefreshOverlayShown && refreshFailure == null
         shownListSource = fileList.source
         updateTopFrame() // в том же обновлении экрана, что и список; до contentViewType
         isSearchListShown = isSearching // до contentViewType
         _uiState.update {
             it.copy(
-                content = it.content.withStatus(stateful, isSearching, isRefreshShown, fileList.isRereading)
+                content = it.content.withStatus(stateful, isSearching, isRefreshShown, isRereading)
                     .copy(
                         isStorageAccessMissing = isStorageAccessMissing,
                         directory = directory,
@@ -1300,7 +1314,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
             _uiState.update { it.copy(content = it.content.copy(files = emptyList())) }
             _events.trySend(FileListEvent.ScrollTo(ScrollPosition(0, 0)))
         }
-        if (stateful is Success) {
+        // Неполные результаты поиска — тоже готовый список: «Назад» возвращает к ним с прокруткой
+        if (stateful is Success || isSearching && stateful is Failure && !files.isNullOrEmpty()) {
             // Список из кэша — без пустого «Загрузка…», сброса прокрутки не было: у папки без своей прокрутки — с начала
             val defaultPosition = if (isCachedFileListPending) ScrollPosition(0, 0) else null
             isCachedFileListPending = false
@@ -1312,7 +1327,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // Последняя ошибка, о которой уже сказано: тот же список приходит снова после стопа и при возврате на экран
     private var reportedError: Throwable? = null
 
-    private fun onListError(error: Throwable, isSearching: Boolean, directory: Path, files: List<FileItem>?) {
+    private fun onListError(error: Throwable, isSearching: Boolean, directory: Path) {
         reportedError = error
         log.w(error) {
             val what = if (isSearching) "Поиск" else "Чтение папки"
@@ -1320,8 +1335,6 @@ class FileListViewModel : ViewModel(), FileItemListener {
             val reason = if (error.toFileError().reason == FileErrorReason.OTHER) " без понятной причины" else ""
             "$what: ошибка$reason, ${directory.toLogString()}"
         }
-        // Поиск упал посреди: найденное остаётся, о том, что оно не всё, — тост (отметка на островке — про папку)
-        if (isSearching && !files.isNullOrEmpty()) _events.trySend(FileListEvent.ShowError(error))
         // Отмеченных файлов больше нет — нечего и предлагать с ними делать
         if (error is DirectoryNotFoundException) endSelectionForNewList()
     }
@@ -2290,12 +2303,14 @@ internal data class FileListUiState(
     // Прежний список держится, пока читается новая папка (переход без сдвига): касания списка не принимаются — второй
     // тап открыл бы папку прежней
     val isListHeld: Boolean = false,
-    val refreshFailure: RefreshFailure? = null, // отметка «Список не обновлён» на островке
+    val refreshFailure: RefreshFailure? = null, // отметка «Список не обновлён» или «Найдено не всё» на островке
 ) {
-    // Перечитать папку не вышло, на экране прежний список. Держится, пока список не обновится или из папки не уйдут
+    // Перечитать папку не вышло, на экране прежний список; у поиска — он оборвался, на экране то, что успели найти.
+    // Держится, пока список не обновится (поиск не пройдёт до конца) или из папки (поиска) не уйдут
     data class RefreshFailure(
         val error: Throwable,
-        val listTimeMillis: Long, // когда прочитан список на экране, по часам
+        val isSearch: Boolean,
+        val listTimeMillis: Long, // когда прочитан список на экране, по часам; у поиска не показывается
         val isRetrying: Boolean = false,
     )
 
@@ -2382,8 +2397,6 @@ internal data class FileListUiState(
 // One-time events of the main screen, executed by FileListActivity.
 internal sealed interface FileListEvent {
     data class ScrollTo(val position: ScrollPosition) : FileListEvent
-
-    data class ShowError(val error: Throwable) : FileListEvent // a toast: the search failed, but something is found
 
     data class ShowToast(@StringRes val textRes: Int) : FileListEvent
 

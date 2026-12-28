@@ -448,6 +448,7 @@
     <string name="file_list_empty">Nincsenek fájlok</string>
     <string name="file_list_refresh_failed">A lista nem frissült</string>
     <string name="file_list_refresh_failed_time_format">beolvasva: %1$s</string>
+    <string name="file_list_search_incomplete">A találatok hiányosak</string>
     <string name="file_list_directory_not_found">A mappa nem található</string>
     <string name="file_list_archive_not_found">Az archívum nem található</string>
     <string name="file_list_open_directory_format">„%1$s” megnyitása</string>

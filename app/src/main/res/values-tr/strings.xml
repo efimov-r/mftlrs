@@ -412,6 +412,7 @@
     <string name="file_list_empty">Dosya yok</string>
     <string name="file_list_refresh_failed">Liste yenilenmedi</string>
     <string name="file_list_refresh_failed_time_format">okunma: %1$s</string>
+    <string name="file_list_search_incomplete">Sonuçlar eksik</string>
     <string name="file_list_directory_not_found">Klasör bulunamadı</string>
     <string name="file_list_archive_not_found">Arşiv bulunamadı</string>
     <string name="file_list_open_directory_format">“%1$s” klasörünü aç</string>

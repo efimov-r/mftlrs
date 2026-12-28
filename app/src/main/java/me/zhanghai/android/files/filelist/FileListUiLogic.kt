@@ -60,7 +60,8 @@ internal fun FileListUiState.Content.withRefreshOverlay(isShown: Boolean): FileL
 // список папки (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и сколько он виден —
 // isRefreshShown (RefreshIndicator, кружок поверх — если работу не показывает «Обновить» на панели или на отметке).
 // Повтор после ошибки (isRereading без файлов: жест, «Повторить», папка изменилась) — так же: ошибка на экране до
-// ответа, без заготовок (владелец, 2026-12-17). Идущий поиск показывает крутящееся «Обновить» на панели, не список
+// ответа, без заготовок (владелец, 2026-12-17); у поиска — до первой находки. Идущий поиск показывает крутящееся
+// «Обновить» на панели, не список
 internal fun FileListUiState.Content.withStatus(
     stateful: Stateful<List<FileItem>>,
     isSearching: Boolean,
@@ -69,7 +70,7 @@ internal fun FileListUiState.Content.withStatus(
 ): FileListUiState.Content {
     val files = stateful.value
     val hasList = if (isSearching) !files.isNullOrEmpty() else files != null
-    val isRetrying = isRereading && stateful is Loading && files == null && !isSearching && error != null
+    val isRetrying = isRereading && stateful is Loading && !hasList && error != null
     val isLoading = stateful is Loading && files == null && !isSearching && !isRetrying
     return copy(
         isRefreshing = !isLoading && !isSearching && isRefreshShown,

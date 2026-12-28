@@ -236,4 +236,4 @@ class TrailData private constructor(
 
 // The search a jump was made from: the query and the results, if the search had finished (null —
 // search again).
-class JumpSearch(val query: String, val files: List<FileItem>?)
+class JumpSearch(val query: String, val results: SearchRead<FileItem>?)

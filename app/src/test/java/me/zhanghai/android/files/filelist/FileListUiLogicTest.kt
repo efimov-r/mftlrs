@@ -153,6 +153,22 @@ class FileListUiLogicTest {
     }
 
     @Test
+    fun status_searchRetryAfterError_keepsErrorUntilFound() {
+        val failed = FileListUiState.Content().withStatus(Failure(emptyList(), error), true)
+
+        val retrying = failed.withStatus(Loading(emptyList()), true, isRereading = true)
+        val found = retrying.withStatus(Loading(files), true)
+        val nothingFound = retrying.withStatus(Success(emptyList()), true)
+        val otherQuery = failed.withStatus(Loading(emptyList()), true)
+
+        assertEquals(error, retrying.error)
+        assertTrue(!retrying.isLoading && !retrying.isRefreshing && !retrying.isEmpty)
+        assertNull(found.error)
+        assertTrue(nothingFound.error == null && nothingFound.isEmpty)
+        assertNull(otherQuery.error)
+    }
+
+    @Test
     fun status_loadingFromScratch_withoutErrorOrRereading_showsLoading() {
         val failed = FileListUiState.Content().withStatus(Failure(null, error), false)
 

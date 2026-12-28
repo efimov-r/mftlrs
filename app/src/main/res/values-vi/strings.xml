@@ -402,6 +402,7 @@
     <string name="file_list_empty">Không có tệp</string>
     <string name="file_list_refresh_failed">Danh sách chưa được làm mới</string>
     <string name="file_list_refresh_failed_time_format">lúc %1$s</string>
+    <string name="file_list_search_incomplete">Kết quả chưa đầy đủ</string>
     <string name="file_list_directory_not_found">Không tìm thấy thư mục</string>
     <string name="file_list_archive_not_found">Không tìm thấy tệp nén</string>
     <string name="file_list_open_directory_format">Mở \"%1$s\"</string>

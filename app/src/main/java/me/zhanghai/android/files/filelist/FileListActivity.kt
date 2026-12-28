@@ -215,7 +215,6 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
     private fun onEvent(event: FileListEvent) {
         when (event) {
             is FileListEvent.ScrollTo -> gridState.scrollTo(event.position)
-            is FileListEvent.ShowError -> showToast(event.error.errorText(this))
             is FileListEvent.ShowToast -> showToast(event.textRes)
             is FileListEvent.SetCreateFileName -> setCreateFileName(event.name)
             is FileListEvent.OpenInNewTask ->
