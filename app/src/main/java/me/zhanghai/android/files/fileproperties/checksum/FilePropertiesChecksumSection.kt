@@ -15,10 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.fileproperties.ChecksumCompareResult
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.compareChecksum
@@ -116,7 +118,7 @@ private fun ChecksumGroup(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    text = failure.throwable.message ?: failure.throwable.toString(),
+                    text = failure.throwable.errorText(LocalContext.current),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )

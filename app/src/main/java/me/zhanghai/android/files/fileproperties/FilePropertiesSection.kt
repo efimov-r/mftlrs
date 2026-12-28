@@ -19,10 +19,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -43,9 +41,7 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_VERTICAL_PADDING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
-import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
-import me.zhanghai.android.files.util.showToast
 
 // Кнопка-значок 48 dp у правого края: значок — на линии отступа окна
 private val ICON_BUTTON_INSET = 12.dp
@@ -67,20 +63,14 @@ internal fun FilePropertiesSection(
 }
 
 // Содержимое раздела по Stateful (читать — rememberMftlrsLoad): пока данных нет — загрузка или ошибка в блоке под
-// заголовком; с данными — строки content, ошибка повторной загрузки — тостом. Отступов по бокам нет: строки
-// FilePropertyItem подсвечиваются во всю ширину, остальное (кнопки, поле) ставит MFTLRS_SIDE_PADDING само
+// заголовком; с данными — строки content. Файл изменился и раздел больше не читается — ошибка вместо прежних строк.
+// Отступов по бокам нет: строки FilePropertyItem подсвечиваются во всю ширину, остальное (кнопки, поле) ставит
+// MFTLRS_SIDE_PADDING само
 @Composable
 internal fun <T> FilePropertiesStatefulItems(
     stateful: Stateful<T>?,
     content: @Composable ColumnScope.(T) -> Unit,
 ) {
-    val value = stateful?.value
-    val context = LocalContext.current
-
-    LaunchedEffect(stateful) {
-        if (stateful is Failure && value != null) context.showToast(stateful.throwable.toString())
-    }
-
     MftlrsStatefulContent(stateful) { value ->
         Column(modifier = Modifier.fillMaxWidth()) {
             content(value)

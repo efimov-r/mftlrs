@@ -15,13 +15,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java8.nio.file.FileSystemException
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
@@ -38,6 +38,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.file.resolveSymbolicLinkTarget
 import me.zhanghai.android.files.file.toUserFriendlyString
 import me.zhanghai.android.files.log.Logger
@@ -156,18 +157,18 @@ private fun TargetInfo(linkPath: Path, target: String) {
     }
 }
 
-// Не вышло — крупно, ниже мелко причина от системы; не ответило — что цель могла и не измениться
+// Не вышло — крупно, ниже мелко причина (errorText); не ответило — что цель могла и не измениться
 @Composable
 private fun ChangeTargetErrorText(error: ChangeSymbolicLinkTargetError) {
     MftlrsErrorText(
         message = stringResource(
-            if (error.reason != null) {
+            if (error.exception != null) {
                 R.string.file_properties_basic_change_symbolic_link_target_error
             } else {
                 R.string.file_properties_basic_change_symbolic_link_target_timeout
             }
         ),
-        reason = error.reason,
+        reason = error.exception?.errorText(LocalContext.current),
         modifier = Modifier.padding(top = 8.dp),
     )
 }
@@ -192,14 +193,13 @@ internal class ChangeSymbolicLinkTargetViewModel : ViewModel() {
                     SymbolicLinkTargetChange(isChanged = true)
                 } else {
                     log.w { "Цель ссылки ${path.toLogString()}: хранилище не ответило за $CHANGE_TIMEOUT_MILLIS мс" }
-                    SymbolicLinkTargetChange(error = ChangeSymbolicLinkTargetError(reason = null))
+                    SymbolicLinkTargetChange(error = ChangeSymbolicLinkTargetError(exception = null))
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // не только IOException: провайдер бросает и UnsupportedOperationException
                 log.w(e) { "Цель ссылки ${path.toLogString()} не изменена" }
-                val reason = (e as? FileSystemException)?.reason ?: e.message ?: e.javaClass.simpleName
-                SymbolicLinkTargetChange(error = ChangeSymbolicLinkTargetError(reason))
+                SymbolicLinkTargetChange(error = ChangeSymbolicLinkTargetError(e))
             }
         }
     }
@@ -217,8 +217,8 @@ internal data class SymbolicLinkTargetChange(
     val isChanged: Boolean = false,
 )
 
-// reason = null — хранилище не ответило за CHANGE_TIMEOUT_MILLIS, цель могла и не измениться
-internal data class ChangeSymbolicLinkTargetError(val reason: String?)
+// exception = null — хранилище не ответило за CHANGE_TIMEOUT_MILLIS, цель могла и не измениться
+internal data class ChangeSymbolicLinkTargetError(val exception: Exception?)
 
 // Новая ссылка рядом под временным именем, затем переименование поверх старой: не создалась — старая цела
 @Throws(IOException::class)

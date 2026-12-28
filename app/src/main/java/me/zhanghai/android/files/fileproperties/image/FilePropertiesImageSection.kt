@@ -18,6 +18,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.readFileContent
 import me.zhanghai.android.files.fileproperties.Equipment
 import me.zhanghai.android.files.fileproperties.FileLocationItem
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
@@ -40,7 +41,7 @@ fun isImageSectionAvailable(file: FileItem): Boolean = file.mimeType.isImage
 @Composable
 internal fun FilePropertiesImageSection(file: FileItem) {
     val stateful = rememberMftlrsLoad("image", file.contentVersion) {
-        runInterruptible { readImageInfo(file.path, file.mimeType) }
+        readFileContent(file.path) { runInterruptible { readImageInfo(file.path, file.mimeType) } }
     }
 
     FilePropertiesStatefulItems(stateful) { imageInfo ->

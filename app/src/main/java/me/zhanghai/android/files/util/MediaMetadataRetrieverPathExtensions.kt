@@ -28,7 +28,15 @@ fun MediaMetadataRetriever.setDataSource(path: Path) {
         path.isDocumentPath ->
             DocumentResolver.openParcelFileDescriptor(path as DocumentResolver.Path, "r")
                 .use { pfd -> setDataSource(pfd.fileDescriptor) }
-        else -> setDataSource(newPathMediaDataSource(path))
+        else -> {
+            val dataSource = newPathMediaDataSource(path)
+            try {
+                setDataSource(dataSource)
+            } catch (e: RuntimeException) {
+                // The framework doesn't tell a failed read (e.g. a lost connection) from a damaged file.
+                throw dataSource.exception?.apply { addSuppressed(e) } ?: e
+            }
+        }
     }
 }
 
@@ -43,7 +51,7 @@ fun MediaExtractor.setDataSource(path: Path) {
     }
 }
 
-private fun newPathMediaDataSource(path: Path): MediaDataSource {
+private fun newPathMediaDataSource(path: Path): PathMediaDataSource {
     val channel = try {
         path.newByteChannel()
     } catch (e: IOException) {
@@ -53,11 +61,20 @@ private fun newPathMediaDataSource(path: Path): MediaDataSource {
 }
 
 private class PathMediaDataSource(private val channel: SeekableByteChannel) : MediaDataSource() {
+    // Read by the media service on a binder thread.
+    @Volatile
+    var exception: IOException? = null
+        private set
+
     @Throws(IOException::class)
-    override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
-        channel.position(position)
-        return channel.read(ByteBuffer.wrap(buffer, offset, size))
-    }
+    override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
+        try {
+            channel.position(position)
+            channel.read(ByteBuffer.wrap(buffer, offset, size))
+        } catch (e: IOException) {
+            exception = e
+            throw e
+        }
 
     @Throws(IOException::class)
     override fun getSize(): Long {

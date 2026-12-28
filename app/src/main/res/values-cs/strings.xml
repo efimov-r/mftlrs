@@ -255,6 +255,7 @@
     <string name="file_error_invalid_name">Název není v tomto úložišti povolen</string>
     <string name="file_error_not_empty">Složka není prázdná</string>
     <string name="file_error_archive">Archiv je poškozený nebo není podporován</string>
+    <string name="file_error_damaged">Soubor je poškozený nebo není podporován</string>
     <string name="file_error_unsupported">Toto úložiště to nepodporuje</string>
     <string name="file_error_io">Chyba čtení nebo zápisu na úložném zařízení</string>
     <string name="file_error_unexpected">Neočekávaná chyba</string>
@@ -976,6 +977,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Uloženo</string>
+    <string name="text_editor_file_too_large">Soubor je větší než 1 MB, editor ho neotevře</string>
     <string name="text_editor_reload_message">Jste si jisti, že chcete dokument znovu načíst? Neuložené změny budou ztraceny.</string>
     <string name="text_editor_encoding">Kódování</string>
     <string name="text_editor_close_message">Jste si jisti, že chcete zahodit neuložené změny v tomto dokumentu?</string>

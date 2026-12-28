@@ -228,6 +228,7 @@
     <string name="file_error_invalid_name">此存储空间不允许使用该名称</string>
     <string name="file_error_not_empty">文件夹不为空</string>
     <string name="file_error_archive">压缩文件已损坏或不受支持</string>
+    <string name="file_error_damaged">文件已损坏或不受支持</string>
     <string name="file_error_unsupported">此存储空间不支持该操作</string>
     <string name="file_error_io">存储设备读取或写入错误</string>
     <string name="file_error_unexpected">意外错误</string>
@@ -895,6 +896,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">已保存</string>
+    <string name="text_editor_file_too_large">文件大于 1 MB，编辑器无法打开</string>
     <string name="text_editor_reload_message">您确定要重新加载吗？对此文档未保存的变更将丢失。</string>
     <string name="text_editor_encoding">编码</string>
     <string name="text_editor_close_message">您确定要舍弃对此文档未保存的变更吗？</string>

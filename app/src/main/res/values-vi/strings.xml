@@ -228,6 +228,7 @@
     <string name="file_error_invalid_name">Tên này không được phép trên bộ nhớ này</string>
     <string name="file_error_not_empty">Thư mục không trống</string>
     <string name="file_error_archive">Tệp nén bị hỏng hoặc không được hỗ trợ</string>
+    <string name="file_error_damaged">Tệp bị hỏng hoặc không được hỗ trợ</string>
     <string name="file_error_unsupported">Bộ nhớ này không hỗ trợ</string>
     <string name="file_error_io">Lỗi đọc hoặc ghi trên thiết bị lưu trữ</string>
     <string name="file_error_unexpected">Lỗi không mong muốn</string>
@@ -823,6 +824,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">* %1$s</string>
     <string name="text_editor_save_success">Đã lưu</string>
+    <string name="text_editor_file_too_large">Tệp lớn hơn 1 MB, trình chỉnh sửa không mở được</string>
     <string name="text_editor_reload_message">Bạn có chắc chắn muốn tải lại không? Những thay đổi chưa lưu sẽ bị mất.</string>
     <string name="text_editor_encoding">Bảng mã kí tự</string>
     <string name="text_editor_close_message">Bạn có chắc chắn muốn huỷ bỏ những thay đổi chưa lưu đối với tài liệu này?</string>

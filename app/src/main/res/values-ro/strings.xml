@@ -246,6 +246,7 @@
     <string name="file_error_invalid_name">Numele nu este permis pe acest spațiu de stocare</string>
     <string name="file_error_not_empty">Dosarul nu este gol</string>
     <string name="file_error_archive">Arhiva este deteriorată sau nu este acceptată</string>
+    <string name="file_error_damaged">Fișierul este deteriorat sau nu este acceptat</string>
     <string name="file_error_unsupported">Nu este acceptat de acest spațiu de stocare</string>
     <string name="file_error_io">Eroare de citire sau scriere pe dispozitivul de stocare</string>
     <string name="file_error_unexpected">Eroare neașteptată</string>
@@ -887,6 +888,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Salvat</string>
+    <string name="text_editor_file_too_large">Fișierul depășește 1 MB, editorul nu îl poate deschide</string>
     <string name="text_editor_reload_message">Ești sigur că dorești să reîncarci? Schimbările nesalvate la acest document vor fi pierdute.</string>
     <string name="text_editor_encoding">Codificare</string>
     <string name="text_editor_close_message">Ești sigur că dorești să renunți schimbările nesalvate la cest document?</string>

@@ -237,6 +237,7 @@
     <string name="file_error_invalid_name">Името не е позволено в това хранилище</string>
     <string name="file_error_not_empty">Папката не е празна</string>
     <string name="file_error_archive">Архивът е повреден или не се поддържа</string>
+    <string name="file_error_damaged">Файлът е повреден или не се поддържа</string>
     <string name="file_error_unsupported">Не се поддържа от това хранилище</string>
     <string name="file_error_io">Грешка при четене или запис на устройството за съхранение</string>
     <string name="file_error_unexpected">Неочаквана грешка</string>
@@ -922,6 +923,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Запазен</string>
+    <string name="text_editor_file_too_large">Файлът е по-голям от 1 МБ, редакторът не може да го отвори</string>
     <string name="text_editor_reload_message">Сигурни ли сте, че желаете да презаредите? Незапазените промени в документа ще бъдат загубени.</string>
     <string name="text_editor_encoding">Кодиране на знаците</string>
     <string name="text_editor_close_message">Сигурни ли сте, че желаете да отхвърлите незапазените промени в документа?</string>

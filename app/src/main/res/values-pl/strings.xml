@@ -255,6 +255,7 @@
     <string name="file_error_invalid_name">Ta nazwa jest niedozwolona w tej pamięci</string>
     <string name="file_error_not_empty">Katalog nie jest pusty</string>
     <string name="file_error_archive">Archiwum jest uszkodzone lub nieobsługiwane</string>
+    <string name="file_error_damaged">Plik jest uszkodzony lub nieobsługiwany</string>
     <string name="file_error_unsupported">Nieobsługiwane przez tę pamięć</string>
     <string name="file_error_io">Błąd odczytu lub zapisu na nośniku</string>
     <string name="file_error_unexpected">Nieoczekiwany błąd</string>
@@ -980,6 +981,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Zapisano</string>
+    <string name="text_editor_file_too_large">Plik jest większy niż 1 MB, edytor go nie otworzy</string>
     <string name="text_editor_reload_message">Czy na pewno chcesz załadować ponownie? Niezapisane zmiany w tym dokumencie zostaną utracone.</string>
     <string name="text_editor_encoding">Kodowanie</string>
     <string name="text_editor_close_message">Czy na pewno chcesz porzucić niezapisane zmiany w tym dokumencie?</string>

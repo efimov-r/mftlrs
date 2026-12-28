@@ -12,6 +12,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.format
 import me.zhanghai.android.files.file.isAudio
+import me.zhanghai.android.files.file.readFileContent
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.bitRateText
@@ -31,7 +32,9 @@ fun isAudioSectionAvailable(file: FileItem): Boolean = file.mimeType.isAudio && 
 // если не тот же, что у трека; трек и диск — одной строкой; кодек, каналы, битность, битрейт и частота — строкой «Формат»
 @Composable
 internal fun FilePropertiesAudioSection(file: FileItem) {
-    val stateful = rememberMftlrsLoad("audio", file.contentVersion) { runInterruptible { readAudioInfo(file.path) } }
+    val stateful = rememberMftlrsLoad("audio", file.contentVersion) {
+        readFileContent(file.path, isOpenedBySystem = true) { runInterruptible { readAudioInfo(file.path) } }
+    }
 
     FilePropertiesStatefulItems(stateful) { audioInfo ->
         audioInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }

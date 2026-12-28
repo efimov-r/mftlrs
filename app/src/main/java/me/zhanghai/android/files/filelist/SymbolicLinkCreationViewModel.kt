@@ -44,7 +44,7 @@ internal class SymbolicLinkCreationViewModel : ViewModel() {
                 )
                 failures.isEmpty() -> SymbolicLinkCreation(isCreated = true)
                 else -> SymbolicLinkCreation(
-                    error = CreateSymbolicLinksError(failures.map { it.name }, targets.size, failures.first().reason),
+                    error = CreateSymbolicLinksError(failures.map { it.name }, targets.size, failures.first().exception),
                     retryTargets = failures.map { it.target }, // «Повторить» — только несозданные
                 )
             }
@@ -80,9 +80,10 @@ internal data class SymbolicLinkCreation(
     val retryTargets: List<Path>? = null,
 )
 
-// failedNames пуст — хранилище не ответило за CREATE_LINKS_TIMEOUT_MILLIS, ссылки могли не создаться
+// failedNames пуст — хранилище не ответило за CREATE_LINKS_TIMEOUT_MILLIS, ссылки могли не создаться; exception тогда
+// null, иначе — первая ошибка
 internal data class CreateSymbolicLinksError(
     val failedNames: List<String>,
     val totalCount: Int,
-    val reason: String?,
+    val exception: Exception?,
 )

@@ -246,6 +246,7 @@
     <string name="file_error_invalid_name">El nombre no está permitido en este almacenamiento</string>
     <string name="file_error_not_empty">La carpeta no está vacía</string>
     <string name="file_error_archive">El archivo comprimido está dañado o no es compatible</string>
+    <string name="file_error_damaged">El archivo está dañado o no es compatible</string>
     <string name="file_error_unsupported">Este almacenamiento no lo admite</string>
     <string name="file_error_io">Error de lectura o escritura en el dispositivo de almacenamiento</string>
     <string name="file_error_unexpected">Error inesperado</string>
@@ -950,6 +951,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Guardado</string>
+    <string name="text_editor_file_too_large">El archivo ocupa más de 1 MB, el editor no puede abrirlo</string>
     <string name="text_editor_reload_message">¿Seguro que quieres recargar? Los cambios que no se hayan guardado en el documento se perderán.</string>
     <string name="text_editor_encoding">Codificación</string>
     <string name="text_editor_close_message">¿Seguro que quieres descartar los cambios sin guardar en el documento?</string>

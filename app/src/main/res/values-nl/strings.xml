@@ -237,6 +237,7 @@
     <string name="file_error_invalid_name">Deze naam is niet toegestaan op deze opslag</string>
     <string name="file_error_not_empty">De map is niet leeg</string>
     <string name="file_error_archive">Het archief is beschadigd of wordt niet ondersteund</string>
+    <string name="file_error_damaged">Het bestand is beschadigd of wordt niet ondersteund</string>
     <string name="file_error_unsupported">Niet ondersteund door deze opslag</string>
     <string name="file_error_io">Lees- of schrijffout op het opslagapparaat</string>
     <string name="file_error_unexpected">Onverwachte fout</string>
@@ -922,6 +923,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Opgeslagen</string>
+    <string name="text_editor_file_too_large">Het bestand is groter dan 1 MB, de editor kan het niet openen</string>
     <string name="text_editor_reload_message">Weet je zeker dat je wilt herladen? Niet-opgeslagen wijzigingen gaan verloren.</string>
     <string name="text_editor_encoding">Versleuteling</string>
     <string name="text_editor_close_message">Weet je zeker dat je de niet-opgeslagen wijzigingen wilt verwerpen?</string>

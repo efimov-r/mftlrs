@@ -26,10 +26,12 @@ import me.zhanghai.android.files.provider.common.messageHas
 import me.zhanghai.android.files.provider.common.networkFailure
 import me.zhanghai.android.files.provider.ftp.client.CertificateRejectedException
 import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
+import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.provider.root.RootUnavailableException
 import me.zhanghai.android.files.provider.sftp.client.HostKeyChangedException
 import me.zhanghai.android.files.provider.sftp.client.SshAlgorithmsMismatchException
+import me.zhanghai.android.files.provider.sftp.client.hostKeyChangedMessage
 import me.zhanghai.android.libarchive.ArchiveException
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPException
@@ -41,9 +43,10 @@ import java.security.cert.CertPathValidatorException
 import java.security.cert.CertificateException
 import javax.net.ssl.SSLPeerUnverifiedException
 
-// Понятная причина ошибки с файлом вместо сырого java.io…: итоговая ошибка операции и окно ошибки посреди неё. Причина —
-// по цепочке исключений; имя файла — там, где оно что-то говорит. Чего нет в словаре — OTHER: ответ системы без имени
-// класса; в журнале такие помечены «без понятной причины» — по ним словарь пополняется
+// Понятная причина ошибки с файлом вместо сырого java.io… — везде, где ошибку показывают: операции, список папки,
+// «Свойства», просмотр картинок, текстовый редактор. Причина — по цепочке исключений; имя файла — там, где оно что-то
+// говорит. Чего нет в словаре — OTHER: ответ системы без имени класса; в журнале такие помечены «без понятной причины» —
+// по ним словарь пополняется
 enum class FileErrorReason(@StringRes val textRes: Int, val hasFileName: Boolean = false) {
     NO_ROOT(R.string.file_error_no_root),
     NO_SPACE(R.string.file_error_no_space),
@@ -60,6 +63,7 @@ enum class FileErrorReason(@StringRes val textRes: Int, val hasFileName: Boolean
     INVALID_NAME(R.string.file_error_invalid_name, hasFileName = true),
     NOT_EMPTY(R.string.file_error_not_empty, hasFileName = true),
     ARCHIVE(R.string.file_error_archive),
+    DAMAGED(R.string.file_error_damaged),
     UNSUPPORTED(R.string.file_error_unsupported),
     IO(R.string.file_error_io),
     OTHER(R.string.file_error_unexpected),
@@ -114,6 +118,13 @@ fun FileError.getText(context: Context): String {
     }
     return if (fileName != null) context.getString(R.string.file_error_with_name_format, text, fileName) else text
 }
+
+// Причина на экране, где файл или папка уже названы, — без имени. Смена ключа сервера SFTP и неподтверждённый сертификат
+// FTPS — свой текст: в нём сказано, что делать, у FileError для них только «Не удалось соединиться с сервером»
+internal fun Throwable.errorText(context: Context): String =
+    hostKeyChangedMessage()
+        ?: certificateRejectedException()?.userMessage
+        ?: toFileError().copy(fileName = null).getText(context)
 
 // Числа Linux (asm-generic) — одни на arm, arm64, x86 и x86_64; не OsConstants: их в unit-тестах JVM не прочитать
 private const val EPERM = 1
@@ -171,6 +182,7 @@ internal fun List<Throwable>.fileErrorReason(): FileErrorReason {
     val httpCodes = mapNotNull { (it as? HttpException)?.code }
     val network = networkFailure()
     return when {
+        has { it is FileContentException } -> FileErrorReason.DAMAGED // причиной у неё — что угодно из разбора
         has { it is RootUnavailableException } -> FileErrorReason.NO_ROOT
         ENOSPC in errnos || EDQUOT in errnos || messageHas("ENOSPC", "EDQUOT") ||
             smbStatuses.any { it in SMB_NO_SPACE } ||

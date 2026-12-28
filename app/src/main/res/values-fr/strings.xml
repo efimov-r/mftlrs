@@ -248,6 +248,7 @@
     <string name="file_error_invalid_name">Ce nom n\'est pas autorisé sur ce stockage</string>
     <string name="file_error_not_empty">Le dossier n\'est pas vide</string>
     <string name="file_error_archive">L\'archive est endommagée ou n\'est pas prise en charge</string>
+    <string name="file_error_damaged">Le fichier est endommagé ou n\'est pas pris en charge</string>
     <string name="file_error_unsupported">Non pris en charge par ce stockage</string>
     <string name="file_error_io">Erreur de lecture ou d\'écriture sur le périphérique de stockage</string>
     <string name="file_error_unexpected">Erreur inattendue</string>
@@ -952,6 +953,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Sauvegarder</string>
+    <string name="text_editor_file_too_large">Le fichier dépasse 1 Mo, l\'éditeur ne peut pas l\'ouvrir</string>
     <string name="text_editor_reload_message">Êtes-vous sûr de vouloir recharger ? Les modifications non enregistrées apportées à ce document seront perdues.</string>
     <string name="text_editor_encoding">Encodage</string>
     <string name="text_editor_close_message">Êtes-vous sûr de vouloir rejeter les modifications non enregistrées apportées à ce document ?</string>

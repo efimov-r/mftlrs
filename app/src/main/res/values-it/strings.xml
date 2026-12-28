@@ -246,6 +246,7 @@
     <string name="file_error_invalid_name">Il nome non è consentito su questa memoria</string>
     <string name="file_error_not_empty">La cartella non è vuota</string>
     <string name="file_error_archive">L\'archivio è danneggiato o non supportato</string>
+    <string name="file_error_damaged">Il file è danneggiato o non supportato</string>
     <string name="file_error_unsupported">Non supportato da questa memoria</string>
     <string name="file_error_io">Errore di lettura o scrittura sul dispositivo di archiviazione</string>
     <string name="file_error_unexpected">Errore imprevisto</string>
@@ -950,6 +951,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Salvato</string>
+    <string name="text_editor_file_too_large">Il file supera 1 MB, l\'editor non può aprirlo</string>
     <string name="text_editor_reload_message">Sei sicuro di volere ricaricare? Le modifiche a questo documento non salvate verranno perse.</string>
     <string name="text_editor_encoding">Codifica</string>
     <string name="text_editor_close_message">Sei sicuro di volere scartare le modifiche a questo documento non salvate?</string>

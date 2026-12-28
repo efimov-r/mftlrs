@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
@@ -249,7 +250,7 @@ private fun CreateLinksPageErrorPreview() {
             error = CreateSymbolicLinksError(
                 failedNames = listOf("photo.jpg", "video.mp4"),
                 totalCount = 3,
-                reason = "/storage/emulated/0/photo.jpg: Permission denied",
+                exception = AccessDeniedException("/storage/emulated/0/photo.jpg"),
             ),
             buttonsInRow = false,
             onCreate = {},

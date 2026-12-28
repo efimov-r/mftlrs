@@ -30,7 +30,8 @@ import me.zhanghai.android.files.util.Success
 private val log = Logger("Load")
 
 // Данные блока страницы (был FilePropertiesLoadViewModel): read — в фоне (Dispatchers.IO). Прочитанное хранится, пока
-// жива запись страницы; новая версия читается заново, прежнее видно до конца чтения
+// жива запись страницы; новая версия читается заново, прежнее видно до конца чтения. Не прочиталась — ошибка вместо
+// прежнего: оно от старой версии (владелец, 2026-12-29)
 private class LoadViewModel<T>(private val key: String) : ViewModel() {
     private val _state = MutableStateFlow<Stateful<T>?>(null)
     val state: StateFlow<Stateful<T>?> = _state.asStateFlow()
@@ -45,8 +46,7 @@ private class LoadViewModel<T>(private val key: String) : ViewModel() {
 
         job?.cancel()
         this.version = version
-        val oldValue = _state.value?.value
-        _state.value = Loading(oldValue)
+        _state.value = Loading(_state.value?.value)
         job = viewModelScope.launch {
             val startMillis = SystemClock.uptimeMillis()
             _state.value = try {
@@ -55,7 +55,7 @@ private class LoadViewModel<T>(private val key: String) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 log.w(e) { "«$key» не прочитан" }
-                Failure(oldValue, e)
+                Failure(null, e)
             }
             log.d { "«$key»: чтение ${SystemClock.uptimeMillis() - startMillis} мс" }
         }

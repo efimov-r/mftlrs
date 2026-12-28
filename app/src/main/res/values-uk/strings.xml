@@ -257,6 +257,7 @@
     <string name="file_error_invalid_name">Ім’я не підходить для цього сховища</string>
     <string name="file_error_not_empty">Тека не порожня</string>
     <string name="file_error_archive">Архів пошкоджений або не підтримується</string>
+    <string name="file_error_damaged">Файл пошкоджений або не підтримується</string>
     <string name="file_error_unsupported">Не підтримується цим сховищем</string>
     <string name="file_error_io">Помилка читання або запису на накопичувачі</string>
     <string name="file_error_unexpected">Неочікувана помилка</string>
@@ -982,6 +983,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Збережено</string>
+    <string name="text_editor_file_too_large">Файл більший за 1 МБ, редактор його не відкриє</string>
     <string name="text_editor_reload_message">Ви впевнені, що хочете перезавантажити? Незбережені зміни в цьому документі буде втрачено.</string>
     <string name="text_editor_encoding">Кодування</string>
     <string name="text_editor_close_message">Ви впевнені, що бажаєте скасувати незбережені зміни в цьому документі?</string>

@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.file
 
 import androidx.annotation.WorkerThread
-import java8.nio.file.FileSystemException
 import java8.nio.file.InvalidPathException
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
@@ -34,8 +33,8 @@ val Path.supportsSymbolicLinks: Boolean
 // Строка цели новой ссылки в этой папке, относительная: «../a/target.txt»
 fun Path.relativizeSymbolicLinkTarget(target: Path): String = relativize(target).toString().ifEmpty { "." }
 
-// Не созданная ссылка: на что и почему (текст причины без имени класса, если есть)
-class SymbolicLinkFailure(val target: Path, val name: String, val reason: String)
+// Не созданная ссылка: на что и почему
+class SymbolicLinkFailure(val target: Path, val name: String, val exception: Exception)
 
 // Ссылки на targets в directory, по очереди; ошибка одной не мешает остальным. Имя — name (только при одной цели)
 // или имя цели, занято — с номером, как при копировании. Цель — абсолютным путём или относительным от directory.
@@ -56,8 +55,7 @@ fun createSymbolicLinks(targets: List<Path>, directory: Path, name: String?, isR
             log.w(e) {
                 "Ссылка $linkName в ${directory.toLogString()} на ${target.toLogString()} не создана"
             }
-            val reason = (e as? FileSystemException)?.reason ?: e.message ?: e.javaClass.simpleName
-            SymbolicLinkFailure(target, linkName, reason)
+            SymbolicLinkFailure(target, linkName, e)
         }
     }
 

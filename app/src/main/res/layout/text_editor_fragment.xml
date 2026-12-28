@@ -3,6 +3,7 @@
 <!--
   ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
   ~ All Rights Reserved.
+  ~ Modified for mftlrs, 2026.
   -->
 
 <androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -43,6 +44,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:paddingHorizontal="24dp"
             android:paddingTop="12dp"
             android:paddingBottom="32dp"
             android:drawablePadding="8dp"

@@ -52,9 +52,9 @@ import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.DirectoryNotFoundException
-import me.zhanghai.android.files.filelist.errorText
 import me.zhanghai.android.files.filelist.selectionCounts
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsButton

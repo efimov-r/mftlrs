@@ -15,6 +15,7 @@ import me.zhanghai.android.files.file.format
 import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.readFileContent
 import me.zhanghai.android.files.fileproperties.FileLocationItem
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
@@ -35,7 +36,9 @@ fun isVideoSectionAvailable(file: FileItem): Boolean = file.mimeType.isVideo && 
 // кадров (у замедленной — и частота съёмки), HDR, битрейт; ниже — звуковые дорожки и субтитры, если есть
 @Composable
 internal fun FilePropertiesVideoSection(file: FileItem) {
-    val stateful = rememberMftlrsLoad("video", file.contentVersion) { runInterruptible { readVideoInfo(file.path) } }
+    val stateful = rememberMftlrsLoad("video", file.contentVersion) {
+        readFileContent(file.path, isOpenedBySystem = true) { runInterruptible { readVideoInfo(file.path) } }
+    }
 
     FilePropertiesStatefulItems(stateful) { videoInfo ->
         videoInfo.title?.let { FilePropertyItem(stringResource(R.string.file_properties_media_title), it, copyText = it) }

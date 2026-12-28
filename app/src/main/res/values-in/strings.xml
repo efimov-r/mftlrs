@@ -228,6 +228,7 @@
     <string name="file_error_invalid_name">Nama tidak diizinkan di penyimpanan ini</string>
     <string name="file_error_not_empty">Folder tidak kosong</string>
     <string name="file_error_archive">Arsip rusak atau tidak didukung</string>
+    <string name="file_error_damaged">Berkas rusak atau tidak didukung</string>
     <string name="file_error_unsupported">Tidak didukung oleh penyimpanan ini</string>
     <string name="file_error_io">Kesalahan baca atau tulis pada perangkat penyimpanan</string>
     <string name="file_error_unexpected">Kesalahan tak terduga</string>
@@ -891,6 +892,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Disimpan</string>
+    <string name="text_editor_file_too_large">Berkas lebih besar dari 1 MB, penyunting tidak dapat membukanya</string>
     <string name="text_editor_reload_message">Apakah Anda yakin ingin memuat ulang? Perubahan yang belum disimpan pada dokumen ini akan hilang.</string>
     <string name="text_editor_encoding">Enkode</string>
     <string name="text_editor_close_message">Apakah Anda yakin ingin menghapus perubahan yang belum disimpan pada dokumen ini?</string>

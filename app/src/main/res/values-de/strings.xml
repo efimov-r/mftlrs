@@ -237,6 +237,7 @@
     <string name="file_error_invalid_name">Der Name ist auf diesem Speicher nicht erlaubt</string>
     <string name="file_error_not_empty">Der Ordner ist nicht leer</string>
     <string name="file_error_archive">Das Archiv ist beschädigt oder wird nicht unterstützt</string>
+    <string name="file_error_damaged">Die Datei ist beschädigt oder wird nicht unterstützt</string>
     <string name="file_error_unsupported">Wird von diesem Speicher nicht unterstützt</string>
     <string name="file_error_io">Lese- oder Schreibfehler auf dem Speichermedium</string>
     <string name="file_error_unexpected">Unerwarteter Fehler</string>
@@ -922,6 +923,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Gespeichert</string>
+    <string name="text_editor_file_too_large">Die Datei ist größer als 1 MB, der Editor kann sie nicht öffnen</string>
     <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
     <string name="text_editor_encoding">Kodierung</string>
     <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>

@@ -197,6 +197,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
                     modifier = Modifier.weight(1f, fill = false),
                     isEmpty = { it.isEmpty() },
                     isDeferred = !isListShown,
+                    horizontalPadding = 0.dp,
                 ) {
                     LazyColumn(state = listState) {
                         items(entries.orEmpty()) { entry ->

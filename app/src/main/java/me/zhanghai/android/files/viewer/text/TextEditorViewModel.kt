@@ -83,7 +83,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
             val bytes = runInterruptible(Dispatchers.IO) {
                 val size = file.size()
                 if (size > MAX_FILE_SIZE) {
-                    throw IOException("File size $size is too large")
+                    throw TextFileTooLargeException(size)
                 }
                 file.readAllBytes()
             }
@@ -179,6 +179,9 @@ class TextEditorViewModel(file: Path) : ViewModel() {
     }
 
     companion object {
+        // The size is also in R.string.text_editor_file_too_large.
         private const val MAX_FILE_SIZE = 1024 * 1024.toLong()
     }
 }
+
+class TextFileTooLargeException(size: Long) : IOException("File size $size is too large")

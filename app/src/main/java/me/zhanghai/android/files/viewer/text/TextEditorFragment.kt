@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.settings.Encodings
@@ -226,7 +227,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 log.w(state.throwable) { "Файл ${viewModel.file.value.toLogString()} не открыт" }
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeInUnsafe()
-                binding.errorText.text = state.throwable.toString()
+                binding.errorText.text = if (state.throwable is TextFileTooLargeException) {
+                    getString(R.string.text_editor_file_too_large)
+                } else {
+                    state.throwable.errorText(requireContext())
+                }
                 binding.textEdit.fadeOutUnsafe()
             }
         }

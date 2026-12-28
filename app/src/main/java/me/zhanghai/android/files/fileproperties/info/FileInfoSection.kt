@@ -17,6 +17,7 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.format
 import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.file.readFileContent
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyAction
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
@@ -33,7 +34,9 @@ import java.time.format.FormatStyle
 // весь файл), прочитанное хранится до закрытия «Свойств»; файл изменился — читается заново
 @Composable
 internal fun FileInfoSection(file: FileItem, format: FileInfoFormat) {
-    val stateful = rememberMftlrsLoad("fileInfo:${format.name}", file.contentVersion) { format.reader.read(file) }
+    val stateful = rememberMftlrsLoad("fileInfo:${format.name}", file.contentVersion) {
+        readFileContent(file.path) { format.reader.read(file) }
+    }
 
     FilePropertiesStatefulItems(stateful) { fields ->
         fields.forEach { InfoFieldItem(it, file) }

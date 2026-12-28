@@ -245,6 +245,7 @@
     <string name="file_error_invalid_name">The name isn\'t allowed on this storage</string>
     <string name="file_error_not_empty">The folder isn\'t empty</string>
     <string name="file_error_archive">The archive is damaged or not supported</string>
+    <string name="file_error_damaged">The file is damaged or not supported</string>
     <string name="file_error_unsupported">Not supported by this storage</string>
     <string name="file_error_io">Read or write error on the storage device</string>
     <string name="file_error_unexpected">Unexpected error</string>
@@ -1061,6 +1062,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Saved</string>
+    <string name="text_editor_file_too_large">The file is larger than 1 MB, the editor can\'t open it</string>
     <string name="text_editor_reload_message">Are you sure you want to reload? Unsaved changes to this document will be lost.</string>
     <string name="text_editor_encoding">Encoding</string>
     <string name="text_editor_close_message">Are you sure you want to discard unsaved changes to this document?</string>

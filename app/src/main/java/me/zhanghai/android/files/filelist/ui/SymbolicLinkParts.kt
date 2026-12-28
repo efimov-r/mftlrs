@@ -9,9 +9,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.filelist.CreateSymbolicLinksError
 import me.zhanghai.android.files.ui.compose.MftlrsErrorText
 import me.zhanghai.android.files.ui.compose.MftlrsSegmentedRow
@@ -49,7 +51,7 @@ internal fun SymbolicLinkTargetLine(targetString: String, modifier: Modifier = M
     )
 }
 
-// Что не вышло — крупно, цветом ошибки; ниже мелко причина от системы
+// Что не вышло — крупно, цветом ошибки; ниже мелко причина (errorText)
 @Composable
 internal fun CreateLinksErrorText(error: CreateSymbolicLinksError) {
     val message = when {
@@ -60,5 +62,5 @@ internal fun CreateLinksErrorText(error: CreateSymbolicLinksError) {
             error.failedNames.joinToString(", "),
         )
     }
-    MftlrsErrorText(message = message, reason = error.reason)
+    MftlrsErrorText(message = message, reason = error.exception?.errorText(LocalContext.current))
 }

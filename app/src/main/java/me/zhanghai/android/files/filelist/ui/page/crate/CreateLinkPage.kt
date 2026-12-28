@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.Path
 import kotlinx.coroutines.flow.drop
 import kotlinx.parcelize.Parcelize
@@ -259,7 +260,7 @@ private fun CreateLinkPageCreationErrorPreview() {
         error = CreateSymbolicLinksError(
             failedNames = listOf("target.txt"),
             totalCount = 1,
-            reason = "/data/local/tmp/target.txt: Permission denied",
+            exception = AccessDeniedException("/data/local/tmp/target.txt"),
         ),
     )
 }

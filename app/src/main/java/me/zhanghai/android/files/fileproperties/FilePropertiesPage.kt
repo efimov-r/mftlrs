@@ -29,22 +29,27 @@ import java8.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.FileErrorReason
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.observeChanges
+import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.filelist.ui.LocalFileListViewModel
 import me.zhanghai.android.files.fileproperties.apk.FilePropertiesApkSection
 import me.zhanghai.android.files.fileproperties.apk.isApkSectionAvailable
@@ -82,6 +87,9 @@ private val log = Logger("Properties")
 
 // Шире обычного диалога: пути и контрольные суммы длинные
 private val FILE_PROPERTIES_DIALOG_WIDTH = 720.dp
+
+// Общая память ещё 10–20 мс после события об удалении отдаёт атрибуты удалённого файла, а других событий уже не будет
+private const val CHANGE_READ_DELAY_MILLIS = 200L
 
 // «Свойства» в меню файла и крошки: общие поля, под ними разделы по типу файла, права и контрольные суммы — свёрнуты,
 // пока их не раскрыли. Узкое окно — панель снизу на весь экран (FULL); широкое — диалог по содержимому, не выше места
@@ -123,10 +131,10 @@ internal data class FilePropertiesPage(
 // Набор разделов — по прочитанному файлу; раскрытые и прокрутка — в хранилище записи (переживают переезд панель ↔
 // диалог). ViewModel разделов — тоже там: раз загруженное при сворачивании остаётся. Данные разделов и суммы
 // перечитываются, когда меняется версия файла (contentVersion); счёт сумм начинается при раскрытии их раздела и
-// отменяется при сворачивании. Файла ещё нет — имя и место из пути, значения заготовками, разделов нет; не прочитался —
-// ошибка текстом на месте значений; ошибка перечитывания при файле на экране — тостом. bottomPadding — место под
-// панелью навигации, куда уходит прокрутка. openPage — страница поверх (права, цель ссылки, разрешения APK); вернулись
-// с неё — файл перечитывается: страница могла его изменить
+// отменяется при сворачивании. Файла ещё нет — имя и место из пути, значения заготовками, разделов нет; не прочитался
+// или его больше нет — причина текстом на месте значений; перечитать не вышло (нет связи, доступа) — значения остаются,
+// причина тостом. bottomPadding — место под панелью навигации, куда уходит прокрутка. openPage — страница поверх (права,
+// цель ссылки, разрешения APK); вернулись с неё — файл перечитывается: страница могла его изменить
 @Composable
 private fun FilePropertiesContent(
     path: Path,
@@ -152,7 +160,7 @@ private fun FilePropertiesContent(
     LaunchedEffect(stateful) {
         val currentStateful = stateful
         if (currentStateful is Failure && currentStateful.value != null) {
-            context.showToast(currentStateful.throwable.toString())
+            context.showToast(currentStateful.throwable.errorText(context))
         }
     }
 
@@ -238,8 +246,8 @@ private fun filePropertiesSections(file: FileItem, format: FileInfoFormat?): Lis
 // Файл «Свойств»: пока запись в стеке, следит за ним (одно слежение на страницу) и перечитывает при изменении;
 // reload() — вернулись со страницы поверх. Строки файла нет или она не свежая (isFileFresh) — читается сразу. Новое
 // изменение прерывает недочитанное. Ошибка чтения: файл на экране уже прочитан (или свежий) — остаётся, ошибка —
-// тостом; строка из кэша ещё не подтверждена (крошка удалённой папки) — уходит, ошибка — текстом в окне. Был
-// FilePropertiesFileViewModel с FileLiveData из upstream (Hai Zhang, 2019)
+// тостом; файла больше нет (владелец, 2026-12-29) или строка из кэша ещё не подтверждена — уходит, ошибка — текстом в
+// окне. Был FilePropertiesFileViewModel с FileLiveData из upstream (Hai Zhang, 2019)
 private class FilePropertiesFileViewModel(path: Path, file: FileItem?, isFileFresh: Boolean) : ViewModel() {
     private val _state = MutableStateFlow<Stateful<FileItem>>(if (file != null) Success(file) else Loading(null))
     val state: StateFlow<Stateful<FileItem>> = _state.asStateFlow()
@@ -249,7 +257,7 @@ private class FilePropertiesFileViewModel(path: Path, file: FileItem?, isFileFre
 
     init {
         viewModelScope.launch {
-            merge(path.observeChanges(), reloads)
+            merge(path.observeChanges().onEach { delay(CHANGE_READ_DELAY_MILLIS) }, reloads)
                 .onStart { if (file == null || !isFileFresh) emit(Unit) }
                 .collectLatest {
                     val oldFile = _state.value.value
@@ -264,7 +272,8 @@ private class FilePropertiesFileViewModel(path: Path, file: FileItem?, isFileFre
                         throw e
                     } catch (e: Exception) {
                         log.w(e) { "Файл не прочитан: ${path.toLogString()}" }
-                        Failure(if (isFileConfirmed) oldFile else null, e)
+                        val isGone = e.toFileError().reason == FileErrorReason.NOT_FOUND
+                        Failure(if (isFileConfirmed && !isGone) oldFile else null, e)
                     }
                 }
         }

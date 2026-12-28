@@ -19,6 +19,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.readFileContent
 import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
@@ -53,7 +54,11 @@ internal data class PermissionListPage(
     override fun MftlrsPageScope.Content() {
         val isListShown = rememberIsMftlrsPageTransitionFinished()
         val stateful = if (isListShown) {
-            rememberMftlrsLoad("permissions", Unit) { runInterruptible { readRequestedPermissions(apkPath) } }
+            rememberMftlrsLoad("permissions", Unit) {
+                readFileContent(apkPath, isOpenedBySystem = true) {
+                    runInterruptible { readRequestedPermissions(apkPath) }
+                }
+            }
         } else {
             null
         }

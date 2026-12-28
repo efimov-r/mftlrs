@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filelist
 
-import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
 import java8.nio.file.Path
@@ -13,14 +12,12 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.getText
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isSymbolicLinkTargetUnreadable
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.parseSymbolicLinkTargetInput
 import me.zhanghai.android.files.file.supportsSymbolicLinks
 import me.zhanghai.android.files.file.symbolicLinkTargetPath
-import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.filelist.data.FileItemSet
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
@@ -32,8 +29,6 @@ import me.zhanghai.android.files.filelist.ui.isFileSelectable
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CopyPathPage
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.archive.isArchivePath
-import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
-import me.zhanghai.android.files.provider.sftp.client.hostKeyChangedMessage
 import me.zhanghai.android.files.settings.FileSortOptions
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.storage.createOrLog
@@ -83,13 +78,6 @@ internal fun FileListUiState.Content.withStatus(
         isEmpty = files?.isEmpty() == true && (stateful is Success || !isSearching),
     )
 }
-
-// Текст ошибки чтения папки или поиска, без имени: оно — открытой папки. Смена ключа сервера SFTP и неподтверждённый
-// сертификат FTPS — свой текст: в нём сказано, что делать, у FileError для них только «Не удалось соединиться с сервером»
-internal fun Throwable.errorText(context: Context): String =
-    hostKeyChangedMessage()
-        ?: certificateRejectedException()?.userMessage
-        ?: toFileError().copy(fileName = null).getText(context)
 
 // Результаты поиска не сортируются: остаются в порядке нахождения, «Папки первые» поиска только поднимает папки наверх.
 // Файлы папки — FolderSorter

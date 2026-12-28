@@ -27,13 +27,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 import me.zhanghai.android.files.util.Failure
@@ -44,16 +46,19 @@ private val log = Logger("Load")
 private val MESSAGE_MIN_HEIGHT = 64.dp
 private const val SPINNER_FADE_MILLIS = 150 // как у крутилки «потянуть вниз»
 
-// Данные из Stateful (читать — rememberMftlrsLoad): есть данные — content (и при повторной загрузке или ошибке, старые
-// остаются), иначе блок с текстом ошибки или «Пусто», если isEmpty. Пока данных нет — пустой блок, ждём дольше 200 мс
-// — крутилка; она держится не меньше 0,5 с и гаснет, данные под ней проявляются (LoadSpinnerTiming). isDeferred — блок
-// пуст и не ждёт: страница строит тяжёлый список после своего сдвига, крутилка посреди сдвига задержала бы готовый
+// Данные из Stateful (читать — rememberMftlrsLoad): есть данные — content (и при повторной загрузке, старые остаются),
+// иначе блок: «Пусто» по центру, если isEmpty, или причина ошибки (errorText) — слева цветом ошибки, на месте данных
+// (владелец, 2026-12-29). Пока данных нет — пустой блок, ждём дольше 200 мс — крутилка; она держится не меньше 0,5 с и
+// гаснет, данные под ней проявляются (LoadSpinnerTiming). isDeferred — блок пуст и не ждёт: страница строит тяжёлый
+// список после своего сдвига, крутилка посреди сдвига задержала бы готовый. horizontalPadding = 0 — где отступ окна уже
+// есть (MftlrsChoice)
 @Composable
 fun <T> MftlrsStatefulContent(
     stateful: Stateful<T>?,
     modifier: Modifier = Modifier,
     isEmpty: (T) -> Boolean = { false },
     isDeferred: Boolean = false,
+    horizontalPadding: Dp = MFTLRS_SIDE_PADDING,
     content: @Composable (T) -> Unit,
 ) {
     val value = stateful?.value
@@ -72,22 +77,24 @@ fun <T> MftlrsStatefulContent(
         if (isShown && value != null && !isEmpty(value)) {
             Box(underSpinner, propagateMinConstraints = true) { content(value) }
         } else {
-            MessageBox(underSpinner) {
+            MessageBox(horizontalPadding, underSpinner) {
                 when {
                     !isShown -> Unit
                     value != null -> Text(stringResource(R.string.empty), style = MaterialTheme.typography.bodyLarge)
                     stateful is Failure ->
                         Text(
-                            text = stateful.throwable.toString(),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodyLarge,
+                            text = stateful.throwable.errorText(LocalContext.current),
+                            modifier = Modifier.align(Alignment.CenterStart),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                 }
             }
         }
         if (isSpinnerShown || isSpinnerDrawn) { // показана — сразу, без кадра на анимацию прозрачности
             val description = stringResource(R.string.loading)
-            MessageBox(Modifier.graphicsLayer { alpha = if (isSpinnerShown) 1f else spinnerAlpha.value }) {
+            val fade = Modifier.graphicsLayer { alpha = if (isSpinnerShown) 1f else spinnerAlpha.value }
+            MessageBox(horizontalPadding, fade) {
                 CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = description })
             }
         }
@@ -96,12 +103,12 @@ fun <T> MftlrsStatefulContent(
 
 // Блок без данных: крутилка, ошибка, «Пусто»; у крутилки свой блок поверх — тот же экземпляр, пока она гаснет
 @Composable
-private fun MessageBox(modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
+private fun MessageBox(horizontalPadding: Dp, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = MESSAGE_MIN_HEIGHT)
-            .padding(horizontal = MFTLRS_SIDE_PADDING),
+            .padding(horizontal = horizontalPadding),
         contentAlignment = Alignment.Center,
         content = content,
     )

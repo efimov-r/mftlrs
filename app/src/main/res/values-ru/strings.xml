@@ -257,6 +257,7 @@
     <string name="file_error_invalid_name">Имя не подходит для этого хранилища</string>
     <string name="file_error_not_empty">Папка не пуста</string>
     <string name="file_error_archive">Архив повреждён или не поддерживается</string>
+    <string name="file_error_damaged">Файл повреждён или не поддерживается</string>
     <string name="file_error_unsupported">Не поддерживается этим хранилищем</string>
     <string name="file_error_io">Ошибка чтения или записи на накопителе</string>
     <string name="file_error_unexpected">Неожиданная ошибка</string>
@@ -982,6 +983,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Сохранено</string>
+    <string name="text_editor_file_too_large">Файл больше 1 МБ, редактор такой не откроет</string>
     <string name="text_editor_reload_message">Вы уверены что хотите перезагрузить? Несохраненные изменения в  документе будут потеряны.</string>
     <string name="text_editor_encoding">Кодировка</string>
     <string name="text_editor_close_message">Вы уверены что хотите отказаться от несохраненных изменений в документе?</string>

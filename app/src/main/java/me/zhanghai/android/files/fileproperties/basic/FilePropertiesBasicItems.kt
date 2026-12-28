@@ -38,6 +38,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.contentPath
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatLong
@@ -75,8 +76,9 @@ private val ENTRY_SKELETON_WIDTH = 112.dp
 // папок и файлов и размер, обновляются по ходу обхода. У рабочей ссылки тип, размер, содержимое и дата — цели, с подписью об
 // этом. Тип — по расширению; если первые байты говорят другое — по содержимому, с пометкой. file null — файл ещё
 // читается (окно открыто по пути — «Свойства» крошки без строки в кэше): имя и место — из пути, остальное — заготовками
-// строк папки (крошка — папка); не прочитался (error) — текст ошибки на их месте. Строки по пути и по файлу — одни и те
-// же: пришёл файл — заготовка содержимого остаётся на месте, пока идёт обход, а не появляется заново
+// строк папки (крошка — папка); не прочитался или его больше нет (error) — причина на их месте, как в разделах
+// (MftlrsStatefulContent). Строки по пути и по файлу — одни и те же: пришёл файл — заготовка содержимого остаётся на
+// месте, пока идёт обход, а не появляется заново
 @Composable
 internal fun FilePropertiesBasicItems(
     path: Path,
@@ -95,10 +97,10 @@ internal fun FilePropertiesBasicItems(
         )
         if (file == null && error != null) {
             Text(
-                text = error.toString(),
+                text = error.errorText(context),
                 modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING, vertical = MFTLRS_ROW_VERTICAL_PADDING),
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
             )
             return@Column
         }

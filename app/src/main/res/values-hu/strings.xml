@@ -237,6 +237,7 @@
     <string name="file_error_invalid_name">A név nem engedélyezett ezen a tárhelyen</string>
     <string name="file_error_not_empty">A mappa nem üres</string>
     <string name="file_error_archive">Az archívum sérült vagy nem támogatott</string>
+    <string name="file_error_damaged">A fájl sérült vagy nem támogatott</string>
     <string name="file_error_unsupported">Ez a tárhely nem támogatja</string>
     <string name="file_error_io">Olvasási vagy írási hiba a tárolóeszközön</string>
     <string name="file_error_unexpected">Váratlan hiba</string>
@@ -922,6 +923,7 @@
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Mentve</string>
+    <string name="text_editor_file_too_large">A fájl nagyobb 1 MB-nál, a szerkesztő nem tudja megnyitni</string>
     <string name="text_editor_reload_message">Biztos, hogy újratölti? A dokumentum összes mentetlen módosítása elvész.</string>
     <string name="text_editor_encoding">Kódolás</string>
     <string name="text_editor_close_message">Biztos, hogy elveti a dokumentum mentetlen módosításait?</string>

@@ -21,7 +21,9 @@ import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView.DefaultOnImageEventListener
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.coil.fadeIn
@@ -29,6 +31,8 @@ import me.zhanghai.android.files.databinding.ImageViewerItemBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
+import me.zhanghai.android.files.file.contentError
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
@@ -61,31 +65,35 @@ class ImageViewerAdapter(
         val binding = holder.binding
         binding.image.setOnPhotoTapListener { view, _, _ -> listener(view) }
         binding.largeImage.setOnClickListener(listener)
-        loadImage(binding, path)
+        loadImage(holder, path)
     }
 
     override fun onViewRecycled(holder: ViewHolder) {
         super.onViewRecycled(holder)
 
+        holder.job?.cancel()
         val binding = holder.binding
         binding.image.dispose()
         binding.largeImage.recycle()
     }
 
-    private fun loadImage(binding: ImageViewerItemBinding, path: Path) {
+    private fun loadImage(holder: ViewHolder, path: Path) {
+        val binding = holder.binding
         binding.progress.fadeInUnsafe(true)
         binding.errorText.fadeOutUnsafe()
         binding.image.isVisible = false
         binding.largeImage.isVisible = false
-        lifecycleOwner.lifecycleScope.launch {
+        holder.job?.cancel()
+        holder.job = lifecycleOwner.lifecycleScope.launch {
             val imageInfo = try {
                 withContext(Dispatchers.IO) { path.loadImageInfo() }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                log.w(e) { "Картинка ${path.toLogString()} не загружена" }
-                showError(binding, e)
+                showError(binding, path, e)
                 return@launch
             }
-            loadImageWithInfo(binding, path, imageInfo)
+            loadImageWithInfo(holder, path, imageInfo)
         }
     }
 
@@ -100,11 +108,8 @@ class ImageViewerAdapter(
         )
     }
 
-    private fun loadImageWithInfo(
-        binding: ImageViewerItemBinding,
-        path: Path,
-        imageInfo: ImageInfo
-    ) {
+    private fun loadImageWithInfo(holder: ViewHolder, path: Path, imageInfo: ImageInfo) {
+        val binding = holder.binding
         if (!imageInfo.shouldUseLargeImageView) {
             binding.image.apply {
                 isVisible = true
@@ -113,7 +118,7 @@ class ImageViewerAdapter(
                     fadeIn(context.shortAnimTime)
                     listener(
                         onSuccess = { _, _ -> binding.progress.fadeOutUnsafe() },
-                        onError = { _, result -> showError(binding, result.throwable) }
+                        onError = { _, result -> onDecodeError(holder, path, result.throwable) }
                     )
                 }
             }
@@ -132,8 +137,7 @@ class ImageViewerAdapter(
                     }
 
                     override fun onImageLoadError(e: Exception) {
-                        log.w(e) { "Большая картинка ${path.toLogString()} не загружена" }
-                        showError(binding, e)
+                        onDecodeError(holder, path, e)
                     }
                 })
                 setImageRestoringSavedState(ImageSource.uri(path.fileProviderUri))
@@ -175,9 +179,21 @@ class ImageViewerAdapter(
             return max(viewWidth.toFloat() / imageWidth, viewHeight.toFloat() / imageHeight)
         }
 
-    private fun showError(binding: ImageViewerItemBinding, throwable: Throwable) {
+    private fun onDecodeError(holder: ViewHolder, path: Path, throwable: Throwable) {
+        holder.job = lifecycleOwner.lifecycleScope.launch {
+            showError(holder.binding, path, throwable)
+        }
+    }
+
+    private suspend fun showError(
+        binding: ImageViewerItemBinding,
+        path: Path,
+        throwable: Throwable
+    ) {
+        val error = contentError(path, throwable)
+        log.w(error) { "Картинка ${path.toLogString()} не загружена" }
         binding.progress.fadeOutUnsafe()
-        binding.errorText.text = throwable.toString()
+        binding.errorText.text = error.errorText(binding.errorText.context)
         binding.errorText.fadeInUnsafe(true)
         binding.image.isVisible = false
         binding.largeImage.isVisible = false
@@ -188,7 +204,10 @@ class ImageViewerAdapter(
         private const val MAX_BITMAP_SIZE = 100 * 1024 * 1024
     }
 
-    class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root)
+    class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root) {
+        // Loading, or finding out why it failed: must not touch the view once it shows another image.
+        var job: Job? = null
+    }
 
     private class ImageInfo(
         val attributes: BasicFileAttributes,

@@ -15,6 +15,7 @@ import kotlinx.coroutines.runInterruptible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.readFileContent
 import me.zhanghai.android.files.fileproperties.FilePropertiesStatefulItems
 import me.zhanghai.android.files.fileproperties.FilePropertyItem
 import me.zhanghai.android.files.fileproperties.contentVersion
@@ -30,7 +31,9 @@ fun isApkSectionAvailable(file: FileItem): Boolean = file.mimeType.isApk && file
 // «Сборка» — только у отладочной или тестовой
 @Composable
 internal fun FilePropertiesApkSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
-    val stateful = rememberMftlrsLoad("apk", file.contentVersion) { runInterruptible { readApkInfo(file.path) } }
+    val stateful = rememberMftlrsLoad("apk", file.contentVersion) {
+        readFileContent(file.path, isOpenedBySystem = true) { runInterruptible { readApkInfo(file.path) } }
+    }
 
     FilePropertiesStatefulItems(stateful) { apkInfo ->
         val packageInfo = apkInfo.packageInfo

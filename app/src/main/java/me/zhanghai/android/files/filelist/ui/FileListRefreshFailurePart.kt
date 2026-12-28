@@ -31,9 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.file.formatShortTime
 import me.zhanghai.android.files.filelist.FileListUiState
-import me.zhanghai.android.files.filelist.errorText
 import me.zhanghai.android.files.ui.compose.MftlrsRefreshButton
 import java.time.Instant
 
