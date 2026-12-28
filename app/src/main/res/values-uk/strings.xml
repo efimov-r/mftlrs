@@ -511,6 +511,11 @@
     <string name="file_list_paste_extract_title_format">Видобування %1$,d</string>
     <string name="file_list_paste_action_extract_here">Видобути тут</string>
     <string name="file_list_empty">Нема файлів</string>
+    <string name="file_list_refresh_failed">Список не оновлено</string>
+    <string name="file_list_refresh_failed_time_format">від %1$s</string>
+    <string name="file_list_directory_not_found">Папку не знайдено</string>
+    <string name="file_list_archive_not_found">Архів не знайдено</string>
+    <string name="file_list_open_directory_format">Відкрити «%1$s»</string>
     <string name="file_list_action_create">Створити</string>
     <string name="file_list_action_create_file">Файл</string>
     <string name="file_list_action_create_directory">Тека</string>

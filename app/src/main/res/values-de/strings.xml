@@ -457,6 +457,11 @@
     <string name="file_list_paste_extract_title_format">Extrahiere %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extrahiere hier</string>
     <string name="file_list_empty">Keine Dateien</string>
+    <string name="file_list_refresh_failed">Liste nicht aktualisiert</string>
+    <string name="file_list_refresh_failed_time_format">Stand: %1$s</string>
+    <string name="file_list_directory_not_found">Ordner nicht gefunden</string>
+    <string name="file_list_archive_not_found">Archiv nicht gefunden</string>
+    <string name="file_list_open_directory_format">\"%1$s\" öffnen</string>
     <string name="file_list_action_create">Erstellen</string>
     <string name="file_list_action_create_file">Datei</string>
     <string name="file_list_action_create_directory">Ordner</string>

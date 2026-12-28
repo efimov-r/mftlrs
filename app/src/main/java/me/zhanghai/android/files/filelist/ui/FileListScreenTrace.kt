@@ -45,7 +45,7 @@ internal fun FileListScreenTrace(
         fileCount = content.files.size,
         isLoading = content.isLoading,
         isRefreshing = content.isRefreshing,
-        hasError = content.errorText != null,
+        hasError = content.error != null,
         viewType = content.viewType,
         transition = transition.kind,
         isTransitionHolding = transition.isHolding,

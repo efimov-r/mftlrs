@@ -114,8 +114,27 @@ class FileListUiLogicTest {
         val withoutFiles = FileListUiState.Content().withStatus(Failure(null, error), false)
         val withFiles = FileListUiState.Content().withStatus(Failure(files, error), false)
 
-        assertEquals(error.toString(), withoutFiles.errorText)
-        assertNull(withFiles.errorText)
+        assertEquals(error, withoutFiles.error)
+        assertNull(withFiles.error)
+    }
+
+    @Test
+    fun status_errorOverEmptyFolder_staysEmpty() {
+        // Прежний список пуст: «Нет файлов» и отметка на островке, а не ошибка вместо списка
+        val failed = FileListUiState.Content().withStatus(Failure(emptyList(), error), false)
+
+        assertNull(failed.error)
+        assertTrue(failed.isEmpty)
+    }
+
+    @Test
+    fun status_searchError_onScreenWhenNothingFound() {
+        val nothingFound = FileListUiState.Content().withStatus(Failure(emptyList(), error), true)
+        val found = FileListUiState.Content().withStatus(Failure(files, error), true)
+
+        assertEquals(error, nothingFound.error)
+        assertFalse(nothingFound.isEmpty)
+        assertNull(found.error)
     }
 
     @Test
@@ -124,12 +143,13 @@ class FileListUiLogicTest {
 
         val retrying = failed.withStatus(Loading(null), false, isRefreshShown = true, isRereading = true)
         val loaded = retrying.withStatus(Success(files), false)
-        val failedAgain = retrying.withStatus(Failure(null, IOException("again")), false)
+        val secondError = IOException("again")
+        val failedAgain = retrying.withStatus(Failure(null, secondError), false)
 
-        assertEquals(error.toString(), retrying.errorText)
+        assertEquals(error, retrying.error)
         assertTrue(!retrying.isLoading && retrying.isRefreshing)
-        assertTrue(loaded.errorText == null && !loaded.isLoading)
-        assertEquals(IOException("again").toString(), failedAgain.errorText)
+        assertTrue(loaded.error == null && !loaded.isLoading)
+        assertEquals(secondError, failedAgain.error)
     }
 
     @Test
@@ -141,7 +161,7 @@ class FileListUiLogicTest {
         // Перечитывание без ошибки на экране (такого не бывает, но) — загрузка, а не пустой экран
         val rereadingWithoutError = FileListUiState.Content().withStatus(Loading(null), false, isRereading = true)
 
-        assertTrue(otherFolder.isLoading && otherFolder.errorText == null)
+        assertTrue(otherFolder.isLoading && otherFolder.error == null)
         assertTrue(rereadingWithoutError.isLoading)
     }
 

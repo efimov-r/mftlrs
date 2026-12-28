@@ -431,6 +431,11 @@
     <string name="file_list_paste_extract_title_format">解開 %1$,d</string>
     <string name="file_list_paste_action_extract_here">在這裡解開</string>
     <string name="file_list_empty">無檔案</string>
+    <string name="file_list_refresh_failed">清單未更新</string>
+    <string name="file_list_refresh_failed_time_format">讀取於 %1$s</string>
+    <string name="file_list_directory_not_found">找不到資料夾</string>
+    <string name="file_list_archive_not_found">找不到壓縮檔</string>
+    <string name="file_list_open_directory_format">開啟「%1$s」</string>
     <string name="file_list_action_create">新增</string>
     <string name="file_list_action_create_file">檔案</string>
     <string name="file_list_action_create_directory">資料夾</string>

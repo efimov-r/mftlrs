@@ -5,18 +5,21 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.getText
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isSymbolicLinkTargetUnreadable
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.parseSymbolicLinkTargetInput
 import me.zhanghai.android.files.file.supportsSymbolicLinks
 import me.zhanghai.android.files.file.symbolicLinkTargetPath
+import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.filelist.data.FileItemSet
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
@@ -51,11 +54,12 @@ private val log = Logger("FileList")
 internal fun FileListUiState.Content.withRefreshOverlay(isShown: Boolean): FileListUiState.Content =
     copy(isRefreshing = isShown && !isLoading && !isSearch)
 
-// Ошибка на месте списка — только если файлов нет; иначе её показывает тост. Заготовки строк (isLoading) — только
-// чтение папки с нуля. Готовый список папки (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и
-// сколько он виден — isRefreshShown (RefreshIndicator, кружок поверх — если «Обновить» не на панели). Повтор после
-// ошибки (isRereading без файлов: жест, «Обновить», папка изменилась) — так же: ошибка на экране до ответа, без
-// заготовок (владелец, 2026-12-17). Идущий поиск показывает крутящееся «Обновить» на панели, не список
+// Ошибка на месте списка — только если показать нечего: у папки нет прежнего списка (есть, пусть и пустой, — отметка на
+// островке, RefreshFailure), поиск ничего не нашёл. Заготовки строк (isLoading) — только чтение папки с нуля. Готовый
+// список папки (и пустой — «Пусто» остаётся) перечитывается под кружком обновления, когда и сколько он виден —
+// isRefreshShown (RefreshIndicator, кружок поверх — если работу не показывает «Обновить» на панели или на отметке).
+// Повтор после ошибки (isRereading без файлов: жест, «Повторить», папка изменилась) — так же: ошибка на экране до
+// ответа, без заготовок (владелец, 2026-12-17). Идущий поиск показывает крутящееся «Обновить» на панели, не список
 internal fun FileListUiState.Content.withStatus(
     stateful: Stateful<List<FileItem>>,
     isSearching: Boolean,
@@ -63,26 +67,27 @@ internal fun FileListUiState.Content.withStatus(
     isRereading: Boolean = false,
 ): FileListUiState.Content {
     val files = stateful.value
-    val hasFiles = !files.isNullOrEmpty()
-    val throwable = (stateful as? Failure)?.throwable
-    val isRetrying = isRereading && stateful is Loading && files == null && !isSearching && errorText != null
+    val hasList = if (isSearching) !files.isNullOrEmpty() else files != null
+    val isRetrying = isRereading && stateful is Loading && files == null && !isSearching && error != null
     val isLoading = stateful is Loading && files == null && !isSearching && !isRetrying
     return copy(
         isRefreshing = !isLoading && !isSearching && isRefreshShown,
         isLoading = isLoading,
-        errorText = when {
-            isRetrying -> errorText
-            hasFiles -> null
-            else -> throwable?.errorText()
+        error = when {
+            isRetrying -> error
+            hasList -> null
+            else -> (stateful as? Failure)?.throwable
         },
-        isEmpty = files?.isEmpty() == true && (stateful is Success || stateful is Loading && !isSearching),
+        isEmpty = files?.isEmpty() == true && (stateful is Success || !isSearching),
     )
 }
 
-// Текст ошибки чтения папки: смена ключа сервера SFTP и неподтверждённый сертификат FTPS — понятным текстом, остальное —
-// пока как есть (экран ошибки списка ещё не сделан — todo)
-internal fun Throwable.errorText(): String =
-    hostKeyChangedMessage() ?: certificateRejectedException()?.userMessage ?: toString()
+// Текст ошибки чтения папки или поиска, без имени: оно — открытой папки. Смена ключа сервера SFTP и неподтверждённый
+// сертификат FTPS — свой текст: в нём сказано, что делать, у FileError для них только «Не удалось соединиться с сервером»
+internal fun Throwable.errorText(context: Context): String =
+    hostKeyChangedMessage()
+        ?: certificateRejectedException()?.userMessage
+        ?: toFileError().copy(fileName = null).getText(context)
 
 // Результаты поиска не сортируются: остаются в порядке нахождения, «Папки первые» поиска только поднимает папки наверх.
 // Файлы папки — FolderSorter

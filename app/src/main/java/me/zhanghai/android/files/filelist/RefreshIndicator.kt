@@ -21,12 +21,16 @@ private const val REREAD_SHOW_DELAY_MILLIS = 500L
 // в 1,5 с кружок уходит, отработав один рывок и спокойное вращение после него
 private const val MIN_SHOWN_MILLIS = 1_500L
 
+// Крутящийся «Обновить» докручивает оборот сам, но начало работы должно попасть хотя бы в один кадр: сервер, который
+// отказывает сразу, отвечает за несколько мс — тап остался бы без ответа
+private const val MIN_SPINNING_MILLIS = 100L
+
 /**
  * Показ обновления готового списка: по просьбе пользователя ([showNow] — жест, «Обновить», Ctrl+R) — сразу; сам, пока
  * готовый список перечитывается ([setRereading] — изменение папки, тихое чтение после перехода из кэша), — если чтение
  * идёт дольше [REREAD_SHOW_DELAY_MILLIS]. Появился — виден, пока идёт чтение, и, если [hasMinShown] (кружок поверх
- * списка), не меньше [MIN_SHOWN_MILLIS] с появления (повторная просьба — отсчёт заново); крутящемуся «Обновить» минимум
- * не нужен — он сам докручивает оборот. [onChange] — при появлении и уходе
+ * списка), не меньше [MIN_SHOWN_MILLIS] с появления (повторная просьба — отсчёт заново); крутящемуся «Обновить» — на
+ * панели или на отметке «Список не обновлён» — хватает [MIN_SPINNING_MILLIS]. [onChange] — при появлении и уходе
  */
 internal class RefreshIndicator(
     private val scope: CoroutineScope,
@@ -53,7 +57,8 @@ internal class RefreshIndicator(
         update()
     }
 
-    // Другая папка или поиск: прежнее чтение уже ни при чём
+    // Скрыть сразу: другая папка или поиск — прежнее чтение уже ни при чём; отметка «Список не обновлён» появилась или
+    // ушла — работу показывал другой значок
     fun reset() {
         isRereading = false
         isAwaitingRead = false
@@ -66,7 +71,7 @@ internal class RefreshIndicator(
         timer = when {
             isShown && !isRereading -> {
                 // Чтение так и не началось (папка читается с нуля) — уйти не позже минимума
-                val minShownMillis = if (hasMinShown() || isAwaitingRead) MIN_SHOWN_MILLIS else 0L
+                val minShownMillis = if (hasMinShown() || isAwaitingRead) MIN_SHOWN_MILLIS else MIN_SPINNING_MILLIS
                 after(shownMillis + minShownMillis - SystemClock.uptimeMillis()) { setShown(false) }
             }
             !isShown && isRereading -> after(REREAD_SHOW_DELAY_MILLIS) { setShown(true) }

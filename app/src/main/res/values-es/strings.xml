@@ -482,6 +482,11 @@
     <string name="file_list_paste_extract_title_format">Extrayendo %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extraer aquí</string>
     <string name="file_list_empty">Sin archivos</string>
+    <string name="file_list_refresh_failed">Lista sin actualizar</string>
+    <string name="file_list_refresh_failed_time_format">leída: %1$s</string>
+    <string name="file_list_directory_not_found">Carpeta no encontrada</string>
+    <string name="file_list_archive_not_found">Archivo comprimido no encontrado</string>
+    <string name="file_list_open_directory_format">Abrir “%1$s”</string>
     <string name="file_list_action_create">Crear</string>
     <string name="file_list_action_create_file">Archivo</string>
     <string name="file_list_action_create_directory">Carpeta</string>

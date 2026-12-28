@@ -509,6 +509,11 @@
     <string name="file_list_paste_extract_title_format">Rozpakowywanie %1$,d</string>
     <string name="file_list_paste_action_extract_here">Wypakuj tutaj</string>
     <string name="file_list_empty">Brak plików</string>
+    <string name="file_list_refresh_failed">Lista nie została odświeżona</string>
+    <string name="file_list_refresh_failed_time_format">stan: %1$s</string>
+    <string name="file_list_directory_not_found">Nie znaleziono folderu</string>
+    <string name="file_list_archive_not_found">Nie znaleziono archiwum</string>
+    <string name="file_list_open_directory_format">Otwórz „%1$s”</string>
     <string name="file_list_action_create">Utwórz</string>
     <string name="file_list_action_create_file">Plik</string>
     <string name="file_list_action_create_directory">Katalog</string>

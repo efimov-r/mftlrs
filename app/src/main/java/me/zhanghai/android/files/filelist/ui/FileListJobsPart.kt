@@ -91,15 +91,16 @@ import kotlin.math.floor
 // появляются и уходят по высоте; ушедшая операция держит место, пока не уедет. Ширина — вся, что даёт плашка: цифры
 // меняются каждую секунду, по тексту плашка дёргалась бы
 
-private val ROW_START_PADDING = 20.dp
-private val ROW_END_PADDING = 4.dp // ✕ — кнопка 48 dp: значок на 16 dp от края, как стрелка заголовка
-private val ROW_VERTICAL_PADDING = 8.dp
+// internal — общие с отметкой «Список не обновлён» (FileListRefreshFailurePart): её текст и ↻ — на тех же линиях
+internal val ROW_START_PADDING = 20.dp
+internal val ROW_END_PADDING = 4.dp // ✕ — кнопка 48 dp: значок на 16 dp от края, как стрелка заголовка
+internal val ROW_VERTICAL_PADDING = 8.dp
 private val ROW_LINE_GAP = 6.dp // между заголовком, полосой и цифрами
-private val TRAILING_SIZE = 48.dp
+internal val TRAILING_SIZE = 48.dp
 private val HEADER_HEIGHT = 40.dp
 private val HEADER_ARROW_SIZE = 20.dp
 private val HEADER_ARROW_GAP = 4.dp
-private val PART_VERTICAL_PADDING = 4.dp
+internal val PART_VERTICAL_PADDING = 4.dp
 private const val COLLAPSED_ROW_COUNT = 2 // как без заголовка: две строки видны всегда
 private val SCROLLBAR_WIDTH = 3.dp
 private val SCROLLBAR_END = 4.dp // от края плашки; ✕ начинается на 16 dp

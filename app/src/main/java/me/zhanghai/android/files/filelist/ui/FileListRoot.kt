@@ -41,6 +41,7 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isListable
+import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.settings.Settings
@@ -205,6 +206,23 @@ private fun FileListRootContent(
         }
     }
 
+    // Папка из крошек — по крошке или кнопкой «Открыть “…”», когда текущей больше нет. Список в кэше — полный сдвиг, правее
+    // текущей — справа; нет в кэше — прыжок
+    val navigateToCrumb = { path: Path ->
+        val index = breadcrumbData?.paths?.indexOf(path) ?: -1
+        if (isFolderSwipe && breadcrumbData != null && index != -1 && index != breadcrumbData.selectedIndex &&
+            viewModel.hasCachedFileList(path)) {
+            val direction = if (index > breadcrumbData.selectedIndex) 1 else -1
+            val outgoing = FolderTransitionOutgoing(state.content, gridState.scrollPosition)
+            folderTransition.slide(direction, outgoing) {
+                viewModel.expectAnimatedTransition()
+                viewModel.navigateTo(path)
+            }
+        } else {
+            viewModel.navigateTo(path)
+        }
+    }
+
     // Слой контекстного меню файла (долгое нажатие) — над экраном и постоянной панелью мест, под окнами
     MftlrsContextMenuHost(windowInsets = windowInsets, imeInset = imeInset) {
         FileListNavigation(
@@ -237,22 +255,7 @@ private fun FileListRootContent(
                         swipeProgress = { folderTransition.progress },
                         swipeArrival = { folderTransition.swipeArrival },
                         onSwipeArrivalShown = { folderTransition.consumeSwipeArrival() },
-                        // Крошка со списком в кэше — полный сдвиг, правее текущей — справа; нет в кэше — прыжок
-                        onNavigate = { path ->
-                            val data = breadcrumbData
-                            val index = data?.paths?.indexOf(path) ?: -1
-                            if (isFolderSwipe && data != null && index != -1 && index != data.selectedIndex &&
-                                viewModel.hasCachedFileList(path)) {
-                                val direction = if (index > data.selectedIndex) 1 else -1
-                                val outgoing = FolderTransitionOutgoing(state.content, gridState.scrollPosition)
-                                folderTransition.slide(direction, outgoing) {
-                                    viewModel.expectAnimatedTransition()
-                                    viewModel.navigateTo(path)
-                                }
-                            } else {
-                                viewModel.navigateTo(path)
-                            }
-                        },
+                        onNavigate = navigateToCrumb,
                         onCopyPath = { viewModel.copyPathToClipboard(it) },
                         onOpenInNewTask = onOpenInNewTask,
                         onShowProperties = { viewModel.showPropertiesDialog(it) },
@@ -288,12 +291,17 @@ private fun FileListRootContent(
                                 gridState = listGridState,
                                 listener = fileItemListener,
                                 bottomInset = bottomInset,
-                                isRefreshInTopBar = state.topBar.isRefreshInTopBar,
+                                isRefreshOnButton = state.topBar.isRefreshInTopBar || state.refreshFailure != null,
                                 onRefresh = { viewModel.refresh() },
                                 onRequestStorageAccess = { viewModel.requestAllFilesAccess() },
                                 isScrollbarSuppressed = !folderTransition.isIdle,
                                 isSkeletonFadeIn = !isOnScreen,
                                 islandSpace = settledIslandSpace.value,
+                                directoryName = { path ->
+                                    val index = breadcrumbData?.paths?.indexOf(path) ?: -1
+                                    breadcrumbData?.nameProducers?.getOrNull(index)?.invoke(context) ?: path.name
+                                },
+                                onOpenDirectory = navigateToCrumb,
                             )
                         }
                         // Прежний список держится, пока читается новая папка (переход без сдвига): касания не доходят
@@ -314,11 +322,14 @@ private fun FileListRootContent(
                 island = { bottomPadding, startPadding, endPadding ->
                     FileListIsland(
                         selection = state.selectionBar,
+                        refreshFailure = state.refreshFailure,
                         bottomPadding = bottomPadding,
                         startPadding = startPadding,
                         endPadding = endPadding,
                         onSelectionAction = { viewModel.onSelectionAction(it) },
                         onJobClose = { viewModel.onJobClose(it) },
+                        onRetryRefresh = { viewModel.refresh() },
+                        onStopRefresh = { viewModel.stopRefresh() },
                         onSpaceChange = { islandSpace.value = it },
                     )
                 },

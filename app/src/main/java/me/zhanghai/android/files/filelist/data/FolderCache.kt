@@ -72,8 +72,10 @@ internal class FolderCache(
     private val isShown: StateFlow<Boolean>,
     private val isEnabled: () -> Boolean,
 ) {
-    // isWatched — с чтения копии за папкой надёжно следили; isChanged — изменилась после чтения
-    private class Entry(val files: List<FileItem>, val readMillis: Long, var isWatched: Boolean) {
+    // readMillis — с включения телефона: возраст копии не зависит от перевода часов; время по часам — в copy, для
+    // отметки «Список не обновлён». isWatched — с чтения копии за папкой надёжно следили; isChanged — изменилась после
+    // чтения
+    private class Entry(val copy: DirectoryCopy<FileItem>, val readMillis: Long, var isWatched: Boolean) {
         var isChanged = false
     }
 
@@ -103,7 +105,14 @@ internal class FolderCache(
         scope.launch { isShown.collect { if (it) onShown() } }
     }
 
-    fun get(path: Path): List<FileItem>? = if (isEnabled()) entries[path]?.files else null
+    fun getCopy(path: Path): DirectoryCopy<FileItem>? = if (isEnabled()) entries[path]?.copy else null
+
+    fun get(path: Path): List<FileItem>? = getCopy(path)?.files
+
+    // Папки больше нет: её копию и копии папок внутри забыть, иначе они открывались бы как живые
+    fun forget(path: Path) {
+        if (entries.keys.removeAll { it == path || it.startsWith(path) }) log.d { "Копия забыта: ${path.toLogString()}" }
+    }
 
     // Переход или новая цепочка: кэш — только папки цепочки, слежение — только за соседями
     fun setPosition(trail: List<Path>, current: Path, neighbors: List<Path>) {
@@ -138,9 +147,9 @@ internal class FolderCache(
     }
 
     // Текущая папка прочитана (не копия из кэша): копия обновлена; первое чтение после перехода — проверить соседей
-    fun onCurrentRead(path: Path, files: List<FileItem>) {
+    fun onCurrentRead(path: Path, copy: DirectoryCopy<FileItem>) {
         if (!isEnabled() || path !in trail) return
-        entries[path] = Entry(files, now(), isWatched = path.isLinuxPath)
+        entries[path] = Entry(copy, now(), isWatched = path.isLinuxPath)
         if (path == current && isRefreshPending) {
             isRefreshPending = false
             neighbors.forEach { checkNeighbor(it) }
@@ -282,7 +291,8 @@ internal class FolderCache(
         if (!isEnabled() || path !in trail) return
         val watch = watches[path]
         val isChangedSinceStart = watch != null && watch.changeCount != changeCount
-        entries[path] = Entry(files, now(), isWatched = watch?.isReliable == true).apply {
+        val copy = DirectoryCopy(files, System.currentTimeMillis())
+        entries[path] = Entry(copy, now(), isWatched = watch?.isReliable == true).apply {
             isChanged = isChangedSinceStart
         }
         log.d { "Сосед прочитан: ${path.toLogString()}, ${files.size} шт. за ${now() - startMillis} мс" }

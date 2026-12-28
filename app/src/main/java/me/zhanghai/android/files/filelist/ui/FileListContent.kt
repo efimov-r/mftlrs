@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -40,21 +41,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListUiState
+import me.zhanghai.android.files.filelist.data.DirectoryNotFoundException
+import me.zhanghai.android.files.filelist.errorText
 import me.zhanghai.android.files.filelist.selectionCounts
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsButton
 import me.zhanghai.android.files.ui.compose.MftlrsFastScrollbar
 
 private val GRID_COLUMN_WIDTH = 180.dp // как FileListFragment.updateSpanCount: ширина / 180 dp, не меньше 2
+private val STATUS_MAX_WIDTH = 480.dp // сообщение вместо списка: в широком окне строка и кнопка не во весь экран
 private const val HIGHLIGHT_ALPHA = 0.24f
 private const val HIGHLIGHT_ANIMATION_MILLIS = 400
 private const val COUNTS_ITEM_KEY = "mftlrs:counts" // ключи файлов — пути
@@ -76,13 +83,15 @@ internal fun FileListContent(
     gridState: LazyGridState, // во фрагменте: позиция прокрутки уходит в TrailData и Bundle
     listener: FileItemListener,
     bottomInset: Dp, // под панелью навигации: список уходит под неё, последний элемент — над ней
-    isRefreshInTopBar: Boolean, // «Обновить» на панели (TopBar.isRefreshInTopBar): работу показывает она, жест не ждёт
+    isRefreshOnButton: Boolean, // работу показывает «Обновить» на панели или на отметке островка: жест не ждёт
     onRefresh: () -> Unit,
     onRequestStorageAccess: () -> Unit, // «Разрешить» на «Нет доступа к файлам»
     isScrollbarSuppressed: Boolean = false, // список уезжает (сдвиг папок) — полоса прокрутки гаснет сразу
     // Заготовки строк проявляются медленно; уже были на экране (сосед свайпа, он же после перехода) — сразу
     isSkeletonFadeIn: Boolean = true,
     islandSpace: Dp = 0.dp, // высота островка на экране (FileListIsland), 0 — его нет
+    directoryName: (Path) -> String, // как на крошках: корень хранилища — его имя
+    onOpenDirectory: (Path) -> Unit, // папки больше нет — перейти в ту, что выше
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Без «Доступа ко всем файлам» Android показывает в общей памяти лишь часть файлов — вместо списка сообщение
@@ -101,7 +110,7 @@ internal fun FileListContent(
         // «Пусто» и ошибка уезжают вниз вместе со списком: тянут всю область
         FileListPullRefresh(
             isRefreshing = state.isRefreshing,
-            isRefreshInTopBar = isRefreshInTopBar,
+            isRefreshOnButton = isRefreshOnButton,
             onRefresh = onRefresh,
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -153,9 +162,9 @@ internal fun FileListContent(
             val statusModifier = Modifier
                 .align(Alignment.Center)
                 .padding(bottom = bottomInset)
-            val errorText = state.errorText
+            val error = state.error
             when {
-                errorText != null -> StatusMessage(R.drawable.error_icon_240dp, errorText, statusModifier)
+                error != null -> ErrorMessage(error, directoryName, onOpenDirectory, onRefresh, statusModifier)
                 state.isEmpty -> StatusMessage(
                     R.drawable.file_icon_240dp,
                     stringResource(R.string.file_list_empty),
@@ -251,7 +260,38 @@ private fun FileGrid(
     }
 }
 
-// Ошибка, «Пусто» или «Нет доступа к файлам»: значок 240 dp, текст под ним, ниже — кнопка (action)
+// Показать нечего. Папки (или архива) больше нет — кнопка в ближайшую папку выше, которая есть; некуда (нет и корня
+// хранилища: вынули карту) или любая другая ошибка — «Повторить»
+@Composable
+private fun ErrorMessage(
+    error: Throwable,
+    directoryName: (Path) -> String,
+    onOpenDirectory: (Path) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier,
+) {
+    val notFound = error as? DirectoryNotFoundException
+    val directory = notFound?.existingDirectory
+    val text = when {
+        notFound == null -> error.errorText(LocalContext.current)
+        notFound.isArchive -> stringResource(R.string.file_list_archive_not_found)
+        else -> stringResource(R.string.file_list_directory_not_found)
+    }
+    val buttonText = if (directory != null) {
+        stringResource(R.string.file_list_open_directory_format, directoryName(directory))
+    } else {
+        stringResource(R.string.retry)
+    }
+
+    StatusMessage(R.drawable.error_icon_240dp, text, modifier) {
+        MftlrsButton(onClick = { if (directory != null) onOpenDirectory(directory) else onRetry() }) {
+            Text(text = buttonText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+// Ошибка, «Пусто» или «Нет доступа к файлам»: значок 240 dp, текст под ним, ниже — кнопка (action). Не хватает высоты
+// (альбомная ориентация телефона) — уменьшается значок, текст и кнопка видны всегда
 @Composable
 private fun StatusMessage(
     @DrawableRes iconRes: Int,
@@ -260,11 +300,18 @@ private fun StatusMessage(
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier.padding(top = 12.dp, bottom = 32.dp),
+        modifier = modifier
+            .padding(top = 12.dp, bottom = 32.dp)
+            .padding(horizontal = dimensionResource(R.dimen.screen_edge_margin))
+            .widthIn(max = STATUS_MAX_WIDTH),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(painter = painterResource(iconRes), contentDescription = null)
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.weight(1f, fill = false),
+        )
         Text(
             text = text,
             textAlign = TextAlign.Center,

@@ -58,6 +58,15 @@ fun Instant.formatShort(context: Context): String {
     return shortFormatCache[key] ?: DateUtils.formatDateTime(context, time, flags).also { shortFormatCache.put(key, it) }
 }
 
+// Время с точностью до минуты: «14:32», не сегодня — «26 дек., 14:32»
+fun Instant.formatShortTime(context: Context): String {
+    val time = toEpochMilli()
+    val dateFlags = if (DateUtils.isToday(time)) 0 else DateUtils.FORMAT_SHOW_DATE
+    val flags = DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_NO_NOON or DateUtils.FORMAT_NO_MIDNIGHT or
+        DateUtils.FORMAT_ABBREV_ALL or dateFlags
+    return DateUtils.formatDateTime(context, time, flags)
+}
+
 fun Instant.formatLong(): String =
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
         .withZone(ZoneId.systemDefault())

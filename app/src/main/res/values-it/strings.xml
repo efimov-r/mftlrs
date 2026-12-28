@@ -482,6 +482,11 @@
     <string name="file_list_paste_extract_title_format">Estrazione di %1$,d</string>
     <string name="file_list_paste_action_extract_here">Estrai qui</string>
     <string name="file_list_empty">Nessun file</string>
+    <string name="file_list_refresh_failed">Elenco non aggiornato</string>
+    <string name="file_list_refresh_failed_time_format">letto: %1$s</string>
+    <string name="file_list_directory_not_found">Cartella non trovata</string>
+    <string name="file_list_archive_not_found">Archivio non trovato</string>
+    <string name="file_list_open_directory_format">Apri “%1$s”</string>
     <string name="file_list_action_create">Crea</string>
     <string name="file_list_action_create_file">File</string>
     <string name="file_list_action_create_directory">Cartella</string>

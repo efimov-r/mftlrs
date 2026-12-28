@@ -476,6 +476,12 @@
     <string name="file_list_paste_extract_title_format">Extracting %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extract here</string>
     <string name="file_list_empty">No files</string>
+    <string name="file_list_refresh_failed">List not refreshed</string>
+    <!-- When the list on the screen was read: "as of 14:32", "as of Dec 26, 14:32". Comes after the reason -->
+    <string name="file_list_refresh_failed_time_format">as of %1$s</string>
+    <string name="file_list_directory_not_found">Folder not found</string>
+    <string name="file_list_archive_not_found">Archive not found</string>
+    <string name="file_list_open_directory_format">Open “%1$s”</string>
     <string name="file_list_action_create">Create</string>
     <string name="file_list_action_create_file">File</string>
     <string name="file_list_action_create_directory">Folder</string>

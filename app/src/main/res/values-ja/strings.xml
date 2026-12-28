@@ -431,6 +431,11 @@
     <string name="file_list_paste_extract_title_format">%1$,d 件を展開中</string>
     <string name="file_list_paste_action_extract_here">ここに展開</string>
     <string name="file_list_empty">ファイルがありません</string>
+    <string name="file_list_refresh_failed">リストは更新されていません</string>
+    <string name="file_list_refresh_failed_time_format">%1$s 時点</string>
+    <string name="file_list_directory_not_found">フォルダが見つかりません</string>
+    <string name="file_list_archive_not_found">アーカイブが見つかりません</string>
+    <string name="file_list_open_directory_format">「%1$s」を開く</string>
     <string name="file_list_action_create">作成</string>
     <string name="file_list_action_create_file">ファイル</string>
     <string name="file_list_action_create_directory">フォルダ</string>

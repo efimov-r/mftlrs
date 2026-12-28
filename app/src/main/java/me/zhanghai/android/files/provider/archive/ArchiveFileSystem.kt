@@ -17,6 +17,8 @@ import java8.nio.file.NotLinkException
 import java8.nio.file.Path
 import java8.nio.file.PathMatcher
 import java8.nio.file.WatchService
+import java8.nio.file.attribute.BasicFileAttributes
+import java8.nio.file.attribute.FileTime
 import java8.nio.file.attribute.UserPrincipalLookupService
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveReader
@@ -25,7 +27,9 @@ import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.ByteStringListPathCreator
 import me.zhanghai.android.files.provider.common.IsDirectoryException
+import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.libarchive.ArchiveException
 import java.io.IOException
 import java.io.InputStream
@@ -50,11 +54,17 @@ internal class ArchiveFileSystem(
 
     private val lock = Any()
 
+    // Volatile: refresh() зовут с главного потока, а lock держит чтение оглавления — с молчащего сервера до таймаута
+    @Volatile
     private var isOpen = true
 
     private var passwords = listOf<String>()
 
+    @Volatile
     private var isRefreshNeeded = true
+
+    // Каким был файл архива, когда прочитано оглавление
+    private var archiveFileVersion: ArchiveFileVersion? = null
 
     private var entries: Map<Path, ReadArchive.Entry>? = null
 
@@ -98,8 +108,9 @@ internal class ArchiveFileSystem(
         }
 
     @Throws(IOException::class)
-    fun getDirectoryChildren(directory: Path): List<Path> =
-        synchronized(lock) {
+    fun getDirectoryChildren(directory: Path): List<Path> {
+        checkArchiveFile()
+        return synchronized(lock) {
             ensureEntriesLocked(directory)
             val entryPath = resolveEntryPathLocked(directory, true)
             val entry = entries!![entryPath] ?: throw NoSuchFileException(directory.toString())
@@ -110,6 +121,38 @@ internal class ArchiveFileSystem(
             // Папка через ссылку: дети — по пути ссылки, а не цели, чтобы крошки и «Назад» остались на нём
             if (entryPath == directory) children else children.map { directory.resolve(it.fileName) }
         }
+    }
+
+    // Оглавление живёт, пока путь архива есть в крошках, а файл архива за это время могли заменить или удалить: при
+    // чтении папки (не каждого файла в ней) сверяем его размер и дату, другие — оглавление прочитается заново. Не под
+    // lock: сервер может молчать до таймаута, и остальные чтения архива ждали бы вместе с этим
+    @Throws(IOException::class)
+    private fun checkArchiveFile() {
+        (archiveFile as? ArchivePath)?.fileSystem?.checkArchiveFile()
+        if (isRefreshNeeded) return // оглавление всё равно прочитается
+        val version = try {
+            readArchiveFileVersion()
+        } catch (e: ArchiveFileNotFoundException) {
+            isRefreshNeeded = true
+            throw e
+        }
+        synchronized(lock) {
+            if (version != archiveFileVersion) isRefreshNeeded = true
+        }
+    }
+
+    // null — не сверяем: файл из другого приложения по ссылке content:// — даты у него нет, а атрибуты источник может и
+    // не отдать
+    @Throws(IOException::class)
+    private fun readArchiveFileVersion(): ArchiveFileVersion? {
+        if (archiveFile.isContentPath) return null
+        val attributes = try {
+            archiveFile.readAttributes(BasicFileAttributes::class.java)
+        } catch (e: NoSuchFileException) {
+            throw e as? ArchiveFileNotFoundException ?: ArchiveFileNotFoundException(archiveFile, e)
+        }
+        return ArchiveFileVersion(attributes.size(), attributes.lastModifiedTime())
+    }
 
     @Throws(IOException::class)
     fun readSymbolicLink(link: Path): String =
@@ -146,13 +189,12 @@ internal class ArchiveFileSystem(
         }
     }
 
+    // Без lock: зовут с главного потока
     fun refresh() {
-        synchronized(lock) {
-            if (!isOpen) {
-                throw ClosedFileSystemException()
-            }
-            isRefreshNeeded = true
+        if (!isOpen) {
+            throw ClosedFileSystemException()
         }
+        isRefreshNeeded = true
     }
 
     @Throws(IOException::class)
@@ -161,14 +203,22 @@ internal class ArchiveFileSystem(
             throw ClosedFileSystemException()
         }
         if (isRefreshNeeded) {
-            val entriesAndTree = try {
-                ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
-            } catch (e: ArchiveException) {
-                throw e.toFileSystemOrInterruptedIOException(file)
+            isRefreshNeeded = false // до чтения: refresh() посреди него — прочитать ещё раз
+            var isRead = false
+            try {
+                val version = readArchiveFileVersion() // до оглавления: заменят посреди чтения — увидит следующая сверка
+                val entriesAndTree = try {
+                    ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
+                } catch (e: ArchiveException) {
+                    throw e.toFileSystemOrInterruptedIOException(file)
+                }
+                entries = entriesAndTree.first
+                tree = entriesAndTree.second
+                archiveFileVersion = version
+                isRead = true
+            } finally {
+                if (!isRead) isRefreshNeeded = true
             }
-            entries = entriesAndTree.first
-            tree = entriesAndTree.second
-            isRefreshNeeded = false
         }
     }
 
@@ -249,6 +299,9 @@ internal class ArchiveFileSystem(
     override fun writeToParcel(dest: Parcel, flags: Int) {
         dest.writeParcelable(archiveFile as Parcelable, flags)
     }
+
+    // По чему видно, что файл архива — другой
+    private data class ArchiveFileVersion(val size: Long, val lastModifiedTime: FileTime)
 
     companion object {
         const val SEPARATOR = '/'.code.toByte()

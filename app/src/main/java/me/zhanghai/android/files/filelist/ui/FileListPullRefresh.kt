@@ -63,14 +63,15 @@ private enum class PullMode { IDLE, GESTURE, HANDOFF, OVERLAY }
  * «Потянуть вниз» (decisions.md): список уезжает за пальцем, в зазоре над ним — стрелка; отпустил за порогом —
  * вибрация уже была на пороге, в зазоре крутилка; обновление кончилось — крутилка растворяется, потом список
  * поднимается. Обновление кнопкой, с клавиатуры и само (перечитывание) — кружок поверх списка, как у PullToRefreshBox.
- * isRefreshInTopBar («Обновить» на панели: поиск, режим выбора, выбор для другого приложения): жест тот же, но после
- * отпускания не ждёт — стрелка растворяется, список поднимается, работу показывает крутящееся «Обновить»
+ * isRefreshOnButton («Обновить» на панели: поиск, режим выбора, выбор для другого приложения; ↻ на отметке «Список не
+ * обновлён»): жест тот же, но после отпускания не ждёт — стрелка растворяется, список поднимается, работу показывает
+ * крутящееся «Обновить»
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FileListPullRefresh(
     isRefreshing: Boolean,
-    isRefreshInTopBar: Boolean,
+    isRefreshOnButton: Boolean,
     onRefresh: () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -125,7 +126,7 @@ internal fun FileListPullRefresh(
                 state = state,
                 threshold = GAP_HEIGHT,
                 onRefresh = {
-                    if (isRefreshInTopBar) {
+                    if (isRefreshOnButton) {
                         mode = PullMode.HANDOFF
                         isFading = true // сразу: список встаёт на порог, а не начинает подниматься
                     } else {

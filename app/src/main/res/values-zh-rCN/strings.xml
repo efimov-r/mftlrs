@@ -431,6 +431,11 @@
     <string name="file_list_paste_extract_title_format">提取 %1$,d</string>
     <string name="file_list_paste_action_extract_here">提取到此处</string>
     <string name="file_list_empty">无文件</string>
+    <string name="file_list_refresh_failed">列表未刷新</string>
+    <string name="file_list_refresh_failed_time_format">读取于 %1$s</string>
+    <string name="file_list_directory_not_found">找不到文件夹</string>
+    <string name="file_list_archive_not_found">找不到压缩文件</string>
+    <string name="file_list_open_directory_format">打开“%1$s”</string>
     <string name="file_list_action_create">新建</string>
     <string name="file_list_action_create_file">文件</string>
     <string name="file_list_action_create_directory">文件夹</string>
