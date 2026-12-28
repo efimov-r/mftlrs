@@ -22,6 +22,9 @@ internal data class FtpEncodingPage(private val selected: String) : MftlrsPage {
 
     override fun height(isWide: Boolean): MftlrsPageHeight = MftlrsPageHeight.FULL
 
+    override val isSheetDraggedByContent: Boolean
+        get() = false // под списком — форма с введённым
+
     @Composable
     override fun MftlrsPageScope.Content() {
         EncodingList(selected = selected) { backWithResult(it) }
