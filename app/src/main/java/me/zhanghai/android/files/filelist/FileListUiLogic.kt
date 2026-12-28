@@ -12,6 +12,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.getText
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isSymbolicLinkTargetUnreadable
@@ -216,7 +217,9 @@ internal fun fileItemMenuActions(
             if (isFileSelectable(file, pickOptions)) add(FileItemMenuAction.SELECT)
         },
         buildList {
-            if (canOpen) add(FileItemMenuAction.OPEN_WITH)
+            // Тип неизвестен — в системном выборе были бы почти все приложения подряд: остаётся «Открыть как…»
+            if (canOpen && file.mimeType != MimeType.GENERIC) add(FileItemMenuAction.OPEN_WITH)
+            if (canOpen) add(FileItemMenuAction.OPEN_AS)
             if (canOpen && !isPicking) add(FileItemMenuAction.SHARE)
         },
         buildList {

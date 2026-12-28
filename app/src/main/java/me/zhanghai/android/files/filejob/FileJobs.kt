@@ -44,8 +44,6 @@ import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.file.toUserFriendlyString
-import me.zhanghai.android.files.fileaction.OpenFileAsDialogActivity
-import me.zhanghai.android.files.fileaction.OpenFileAsDialogFragment
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.ArchivePasswordRequiredException
@@ -91,11 +89,9 @@ import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
-import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getQuantityString
-import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.toEnumSet
 import me.zhanghai.android.files.util.withChooser
@@ -2042,20 +2038,10 @@ class OpenFileJob(
             file, islandTitle, R.string.file_open_from_background_title_format,
             R.string.file_open_from_background_text
         ) { file ->
-            val uri = file.fileProviderUri
-            uri.createViewIntent(mimeType)
+            file.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply { extraPath = file }
-                .let {
-                    if (withChooser) {
-                        it.withChooser(
-                            OpenFileAsDialogActivity::class.createIntent()
-                                .putArgs(OpenFileAsDialogFragment.Args(file, uri))
-                        )
-                    } else {
-                        it
-                    }
-                }
+                .let { if (withChooser) it.withChooser() else it }
         }
     }
 }

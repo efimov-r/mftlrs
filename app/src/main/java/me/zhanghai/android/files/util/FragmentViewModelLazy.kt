@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
@@ -29,8 +30,3 @@ inline fun <reified VM : ViewModel> Fragment.viewModels(
         }
     }
 )
-
-inline fun <reified VM : ViewModel> Fragment.activityViewModels(
-    noinline extrasProducer: (() -> CreationExtras)? = null,
-    noinline factoryProducer: (() -> () -> VM)? = null
-) = viewModels(::requireActivity, extrasProducer, factoryProducer)

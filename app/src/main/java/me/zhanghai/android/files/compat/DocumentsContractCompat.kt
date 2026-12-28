@@ -15,7 +15,6 @@ object DocumentsContractCompat {
     const val EXTRA_INITIAL_URI = "android.provider.extra.INITIAL_URI"
 
     const val EXTERNAL_STORAGE_PROVIDER_AUTHORITY = "com.android.externalstorage.documents"
-    const val EXTERNAL_STORAGE_PRIMARY_EMULATED_ROOT_ID = "primary"
 
     private const val PATH_DOCUMENT = "document"
     private const val PATH_CHILDREN = "children"

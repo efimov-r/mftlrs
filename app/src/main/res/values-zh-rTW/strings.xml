@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">連結「%1$s」指向 %2$s，但那裡的連結形成了循環。</string>
     <string name="file_list_link_access_denied_title">沒有存取權</string>
     <string name="file_list_link_access_denied_message_format">連結「%1$s」指向 %2$s，但 mftlrs 沒有存取權。</string>
-    <string name="file_list_no_app_title">沒有合適的程式</string>
-    <string name="file_list_no_app_message_format">裝置上沒有可以開啟「%1$s」的程式。</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">目標在壓縮檔之外 → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">連結循環 → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">無法存取目標 → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">關閉</string>
     <string name="copy">複製</string>
     <string name="cut">剪下</string>
-    <string name="default_">預設</string>
     <string name="delete">刪除</string>
     <string name="discard">捨棄</string>
     <string name="edit">編輯</string>
     <string name="empty">空</string>
     <string name="empty_placeholder">（空）</string>
-    <string name="error">錯誤</string>
-    <string name="hide">隱藏</string>
     <string name="install">安裝</string>
     <string name="keep_editing">繼續編輯</string>
     <string name="loading">正在載入…</string>
     <string name="maybe_later">稍後再說</string>
     <string name="merge">合併</string>
-    <string name="none">無</string>
     <string name="places_panel">位置面板</string>
     <string name="settings_folder_swipe_title">滑動切換資料夾</string>
     <string name="settings_folder_swipe_summary">在清單上橫向滑動可沿路徑移動；切換資料夾時畫面會滑動</string>
@@ -87,14 +81,12 @@
     <string name="remove">移除</string>
     <string name="rename">重新命名</string>
     <string name="replace">取代</string>
-    <string name="reset">重設</string>
     <string name="retry">重試</string>
     <string name="save">儲存</string>
     <string name="search">搜尋</string>
     <string name="select">選取</string>
     <string name="select_all">全選</string>
     <string name="share">分享</string>
-    <string name="show">顯示</string>
     <string name="skip">跳過</string>
     <string name="stop">停止</string>
     <string name="system_default">系統預設</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">未找到可處理此操作的程式</string>
     <string name="open_settings">開啟設定</string>
-    <string name="shortcut_created">已建立捷徑</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="other">%1$,d 位元組</item>
@@ -340,14 +331,15 @@
     <string name="file_job_stop_continue">繼續</string>
 
     <string name="file_open_apk_message">這個檔案是一個 Android 套件。您想要安裝它，還是查看它的內容？</string>
-    <string name="file_open_as_title">開啟為…</string>
-    <string name="file_open_as_title_format">將「%1$s」開啟為</string>
+    <string name="file_open_as_action">開啟為…</string>
+    <string name="file_open_as_title">開啟為</string>
+    <string name="file_open_as_no_app">沒有可以開啟此檔案的程式</string>
     <string name="file_open_as_type_text">文字</string>
     <string name="file_open_as_type_image">圖片</string>
     <string name="file_open_as_type_audio">音訊</string>
     <string name="file_open_as_type_video">影片</string>
-    <string name="file_open_as_type_directory">資料夾</string>
-    <string name="file_open_as_type_any">其他</string>
+    <string name="file_open_as_type_archive">壓縮檔</string>
+    <string name="file_open_as_type_any">任意檔案</string>
     <string name="file_install_apk_from_background_title_format">「%1$s」已可供安裝</string>
     <string name="file_install_apk_from_background_text">輕觸即可安裝</string>
     <string name="file_open_from_background_title_format">「%1$s」已可供開啟</string>
@@ -426,9 +418,6 @@
     <string name="file_list_select_nothing">未選取任何項目</string>
     <string name="file_list_create_file_name_hint">檔案名稱</string>
     <string name="file_list_open_current_directory_format">選取「%1$s」</string>
-    <string name="file_list_paste_move_title_format">移動 %1$,d</string>
-    <string name="file_list_paste_copy_title_format">複製 %1$,d</string>
-    <string name="file_list_paste_extract_title_format">解開 %1$,d</string>
     <string name="file_list_paste_action_extract_here">在這裡解開</string>
     <string name="file_list_empty">無檔案</string>
     <string name="file_list_refresh_failed">清單未更新</string>
@@ -617,7 +606,6 @@
     <string name="file_properties_basic_parent_directory">父資料夾</string>
     <string name="file_properties_basic_archive_file">封存檔</string>
     <string name="file_properties_basic_archive_entry">封存條目</string>
-    <string name="file_properties_basic_free_space">可用空間</string>
     <string name="file_properties_permission">權限</string>
     <string name="file_properties_permission_owner">擁有者</string>
     <string name="file_properties_permission_group">群組</string>
@@ -982,9 +970,6 @@
     <string name="about_github_title">在 GitHub 上查看</string>
     <string name="about_licenses_title">許可證</string>
     <string name="about_privacy_policy_title">隱私權政策</string>
-    <string name="about_author_title">作者</string>
     <string name="about_author_name_title">張海</string>
-    <string name="about_author_github_title">在 GitHub 上關注</string>
-    <string name="about_author_twitter_title">在 Twitter 上關注</string>
     <string name="about_based_on_title">基於</string>
 </resources>

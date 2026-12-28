@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
@@ -46,14 +47,9 @@ fun <Args : ParcelableArgs> Intent.putArgs(args: Args, argsClass: KClass<Args>):
 inline fun <reified Args : ParcelableArgs> Intent.putArgs(args: Args) = putArgs(args, Args::class)
 
 fun <Args : ParcelableArgs> Bundle.getArgs(argsClass: KClass<Args>): Args =
-    getArgsOrNull(argsClass)!!
+    getParcelableSafe(argsClass.java.name)!!
 
 inline fun <reified Args : ParcelableArgs> Bundle.getArgs() = getArgs(Args::class)
-
-fun <Args : ParcelableArgs> Bundle.getArgsOrNull(argsClass: KClass<Args>): Args? =
-    getParcelableSafe(argsClass.java.name)
-
-inline fun <reified Args : ParcelableArgs> Bundle.getArgsOrNull() = getArgsOrNull(Args::class)
 
 @MainThread
 inline fun <reified Args : ParcelableArgs> Activity.args() = BundleArgsLazy(Args::class) {

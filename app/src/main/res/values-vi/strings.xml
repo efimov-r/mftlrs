@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng các liên kết ở đó tạo thành vòng lặp.</string>
     <string name="file_list_link_access_denied_title">Không có quyền truy cập</string>
     <string name="file_list_link_access_denied_message_format">Liên kết “%1$s” trỏ tới %2$s, nhưng mftlrs không có quyền truy cập.</string>
-    <string name="file_list_no_app_title">Không có ứng dụng phù hợp</string>
-    <string name="file_list_no_app_message_format">Thiết bị không có ứng dụng nào mở được “%1$s”.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Đích nằm ngoài tệp nén → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Vòng lặp liên kết → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Không có quyền truy cập đích → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">Đóng</string>
     <string name="copy">Sao chép</string>
     <string name="cut">Cắt</string>
-    <string name="default_">Mặc định</string>
     <string name="delete">Xoá</string>
     <string name="discard">Bỏ</string>
     <string name="edit">Chỉnh sửa</string>
     <string name="empty">Trống</string>
     <string name="empty_placeholder">(trống)</string>
-    <string name="error">Lỗi</string>
-    <string name="hide">Ẩn</string>
     <string name="install">Cài đặt</string>
     <string name="keep_editing">Tiếp tục chỉnh sửa</string>
     <string name="loading">Đang tải…</string>
     <string name="maybe_later">Có lẽ để sau</string>
     <string name="merge">Hợp nhất</string>
-    <string name="none">Không có</string>
     <string name="places_panel">Bảng vị trí</string>
     <string name="settings_folder_swipe_title">Vuốt để chuyển thư mục</string>
     <string name="settings_folder_swipe_summary">Vuốt ngang trên danh sách để di chuyển theo đường dẫn; khi đổi thư mục, màn hình sẽ trượt</string>
@@ -87,14 +81,12 @@
     <string name="remove">Gỡ bỏ</string>
     <string name="rename">Đổi tên</string>
     <string name="replace">Thay thế</string>
-    <string name="reset">Đặt lại</string>
     <string name="retry">Thử lại</string>
     <string name="save">Lưu</string>
     <string name="search">Tìm kiếm</string>
     <string name="select">Chọn</string>
     <string name="select_all">Chọn tất cả</string>
     <string name="share">Chia sẻ</string>
-    <string name="show">Hiển thị</string>
     <string name="skip">Bỏ qua</string>
     <string name="stop">Dừng</string>
     <string name="system_default">Mặc định hệ thống</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Không tìm thấy ứng dụng nào để xử lý hành động này</string>
     <string name="open_settings">Mở cài đặt</string>
-    <string name="shortcut_created">Đã tạo lối tắt</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="other">%1$,d byte</item>
@@ -340,14 +331,15 @@
     <string name="file_job_stop_continue">Tiếp tục</string>
 
     <string name="file_open_apk_message">Tệp này là một gói cài đặt Android. Bạn muốn cài đặt hay xem nội dung của nó?</string>
-    <string name="file_open_as_title">Mở dưới dạng…</string>
-    <string name="file_open_as_title_format">Mở “%1$s” dưới dạng</string>
+    <string name="file_open_as_action">Mở dưới dạng…</string>
+    <string name="file_open_as_title">Mở dưới dạng</string>
+    <string name="file_open_as_no_app">Không có ứng dụng cho tệp này</string>
     <string name="file_open_as_type_text">Văn bản</string>
     <string name="file_open_as_type_image">Hình ảnh</string>
     <string name="file_open_as_type_audio">Âm thanh</string>
     <string name="file_open_as_type_video">Video</string>
-    <string name="file_open_as_type_directory">Thư mục</string>
-    <string name="file_open_as_type_any">Khác</string>
+    <string name="file_open_as_type_archive">Tệp nén</string>
+    <string name="file_open_as_type_any">Tệp bất kỳ</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” đã sẵn sàng cài đặt</string>
     <string name="file_install_apk_from_background_text">Nhấn để cài đặt</string>
     <string name="file_open_from_background_title_format">“%1$s” đã sẵn sàng để mở</string>
@@ -406,9 +398,6 @@
     <!-- The card of a window opened by another app in Recents: app name · from the other app -->
     <string name="file_list_task_from_app_format">%1$s · từ %2$s</string>
     <string name="file_list_task_from_other_app_format">%1$s · từ ứng dụng khác</string>
-    <string name="file_list_paste_move_title_format">Đang di chuyển %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Đang sao chép %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Đang giải nén %1$,d</string>
     <string name="file_list_paste_action_extract_here">Giải nén vào đây</string>
     <string name="file_list_empty">Không có tệp</string>
     <string name="file_list_refresh_failed">Danh sách chưa được làm mới</string>
@@ -597,7 +586,6 @@
     <string name="file_properties_basic_parent_directory">Thư mục mẹ</string>
     <string name="file_properties_basic_archive_file">Tệp nén</string>
     <string name="file_properties_basic_archive_entry">Mục lưu trữ nén</string>
-    <string name="file_properties_basic_free_space">Không gian trống</string>
     <string name="file_properties_image">Hình ảnh</string>
     <string name="file_properties_media_dimensions">Kích thước</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -903,10 +891,7 @@
     <string name="about_github_title">Xem trên GitHub</string>
     <string name="about_licenses_title">Giấy phép</string>
     <string name="about_privacy_policy_title">Chính sách riêng tư</string>
-    <string name="about_author_title">Tác giả</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Theo dõi trên GitHub</string>
-    <string name="about_author_twitter_title">Theo dõi trên Twitter</string>
     <string name="about_based_on_title">Dựa trên</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="other">%1$,d liên kết</item>

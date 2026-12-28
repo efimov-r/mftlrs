@@ -222,6 +222,8 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
                 startActivitySafe(createOpenInNewTaskIntent(event.path))
             is FileListEvent.ViewFile ->
                 openInOtherWindow(createViewFileIntent(event.file, event.withChooser, event.files))
+            is FileListEvent.ViewFileAs ->
+                openInOtherWindow(createViewFileAsIntent(event.path, event.uri, event.mimeType, event.withChooser))
             is FileListEvent.InstallApk -> openInOtherWindow(event.uri.createInstallPackageIntent())
             is FileListEvent.Share ->
                 startActivitySafe(createShareIntent(event.paths, event.mimeTypes))
@@ -245,7 +247,8 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
         openWait.onLaunchFailed()
         val path = if (intent.action == Intent.ACTION_VIEW) intent.extraPath else null // установщик — не VIEW
         val uri = intent.data
-        if (path == null || uri == null || !viewModel.showNoApp(path, uri)) showToast(R.string.activity_not_found)
+        val isAsked = path != null && uri != null && viewModel.askTypeWithoutApp(path, uri)
+        if (!isAsked) showToast(R.string.activity_not_found)
     }
 
     // The bottom sheet of places; the persistent panel in a wide window is always shown.

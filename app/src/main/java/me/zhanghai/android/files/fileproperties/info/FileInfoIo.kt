@@ -84,20 +84,6 @@ internal fun <T> Path.useZipEntry(predicate: (String) -> Boolean, block: (InputS
     }
 }
 
-// Имена всех записей ZIP — для подсчётов без распаковки
-internal fun Path.zipEntryNames(): List<String> {
-    if (isLinuxPath) {
-        try {
-            return ZipFile(toFile()).use { zipFile -> zipFile.entries().asSequence().map { it.name }.toList() }
-        } catch (e: IOException) {
-            // Нет доступа к файлу напрямую — потоком ниже
-        }
-    }
-    return ZipInputStream(newInputStream().buffered()).use { input ->
-        generateSequence { input.nextEntry }.map { it.name }.toList()
-    }
-}
-
 // XML потоком: внешние сущности выключены. Кодировку из объявления, которую парсер может не знать (windows-1251 у FB2),
 // читаем сами
 internal fun parseXml(input: InputStream, handler: XmlHandler) {

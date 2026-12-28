@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, αλλά οι σύνδεσμοι εκεί κάνουν κύκλο.</string>
     <string name="file_list_link_access_denied_title">Χωρίς πρόσβαση</string>
     <string name="file_list_link_access_denied_message_format">Ο σύνδεσμος «%1$s» δείχνει στο %2$s, αλλά το mftlrs δεν έχει πρόσβαση σε αυτό.</string>
-    <string name="file_list_no_app_title">Καμία κατάλληλη εφαρμογή</string>
-    <string name="file_list_no_app_message_format">Στη συσκευή δεν υπάρχει εφαρμογή που να μπορεί να ανοίξει το «%1$s».</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Προορισμός εκτός αρχείου συμπίεσης → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Βρόχος συνδέσμων → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Χωρίς πρόσβαση στον προορισμό → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">Κλείσιμο</string>
     <string name="copy">Αντιγραφή</string>
     <string name="cut">Αποκοπή</string>
-    <string name="default_">Προεπιλογή</string>
     <string name="delete">Διαγραφή</string>
     <string name="discard">Απόρριψη</string>
     <string name="edit">Επεξεργασία</string>
     <string name="empty">Κενό</string>
     <string name="empty_placeholder">(Κενό)</string>
-    <string name="error">Σφάλμα</string>
-    <string name="hide">Απόκρυψη</string>
     <string name="install">Εγκατάσταση</string>
     <string name="keep_editing">Συνέχεια επεξεργασίας</string>
     <string name="loading">Φόρτωση…</string>
     <string name="maybe_later">Ίσως αργότερα</string>
     <string name="merge">Συγχώνευση</string>
-    <string name="none">Χωρίς</string>
     <string name="places_panel">Πλαίσιο τοποθεσιών</string>
     <string name="settings_folder_swipe_title">Εναλλαγή φακέλων με σάρωση</string>
     <string name="settings_folder_swipe_summary">Σαρώστε πλάγια στη λίστα για να κινηθείτε στη διαδρομή· με την αλλαγή φακέλου η οθόνη ολισθαίνει</string>
@@ -87,14 +81,12 @@
     <string name="remove">Αφαίρεση</string>
     <string name="rename">Μετονομασία</string>
     <string name="replace">Αντικατάσταση</string>
-    <string name="reset">Επαναφορά</string>
     <string name="retry">Επανάληψη</string>
     <string name="save">Αποθήκευση</string>
     <string name="search">Αναζήτηση</string>
     <string name="select">Επιλογή</string>
     <string name="select_all">Επιλογή όλων</string>
     <string name="share">Κοινή χρήση</string>
-    <string name="show">Εμφάνιση</string>
     <string name="skip">Παράλειψη</string>
     <string name="stop">Να σταματήσει</string>
     <string name="system_default">Προεπιλογή συστήματος</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Δεν βρέθηκε εφαρμογή για να χειριστεί αυτή την ενέργεια</string>
     <string name="open_settings">Άνοιγμα ρυθμίσεων</string>
-    <string name="shortcut_created">Δημιουργήθηκε συντόμευση</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d byte</item>
@@ -361,14 +352,15 @@
     <string name="file_job_stop_continue">Συνέχεια</string>
 
     <string name="file_open_apk_message">Αυτό το αρχείο είναι ένα πακέτο Android. Θέλετε να το εγκαταστήσετε ή να προβάλετε τα περιεχόμενά του;</string>
-    <string name="file_open_as_title">Άνοιγμα ως…</string>
-    <string name="file_open_as_title_format">Άνοιγμα “%1$s” ως</string>
+    <string name="file_open_as_action">Άνοιγμα ως…</string>
+    <string name="file_open_as_title">Άνοιγμα ως</string>
+    <string name="file_open_as_no_app">Δεν υπάρχει εφαρμογή για αυτό το αρχείο</string>
     <string name="file_open_as_type_text">Κείμενο</string>
     <string name="file_open_as_type_image">Εικόνα</string>
     <string name="file_open_as_type_audio">Ήχος</string>
     <string name="file_open_as_type_video">Βίντεο</string>
-    <string name="file_open_as_type_directory">Φάκελος</string>
-    <string name="file_open_as_type_any">Άλλο</string>
+    <string name="file_open_as_type_archive">Αρχείο συμπίεσης</string>
+    <string name="file_open_as_type_any">Οποιοδήποτε αρχείο</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” είναι έτοιμο για εγκατάσταση</string>
     <string name="file_install_apk_from_background_text">Πατήστε για εγκατάσταση</string>
     <string name="file_open_from_background_title_format">“%1$s” είναι έτοιμο για άνοιγμα</string>
@@ -452,9 +444,6 @@
     <string name="file_list_select_nothing">Δεν επιλέχθηκε τίποτα</string>
     <string name="file_list_create_file_name_hint">Όνομα αρχείου</string>
     <string name="file_list_open_current_directory_format">Επιλογή “%1$s”</string>
-    <string name="file_list_paste_move_title_format">Μετακίνηση %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Αντιγραφή %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Εξαγωγή %1$,d</string>
     <string name="file_list_paste_action_extract_here">Εξαγωγή εδώ</string>
     <string name="file_list_empty">Χωρίς αρχεία</string>
     <string name="file_list_refresh_failed">Η λίστα δεν ανανεώθηκε</string>
@@ -645,7 +634,6 @@
     <string name="file_properties_basic_parent_directory">Γονικός Φάκελος</string>
     <string name="file_properties_basic_archive_file">Αρχειοθέτηση Αρχείου</string>
     <string name="file_properties_basic_archive_entry">Καταχώρηση Αρχειοθήκης</string>
-    <string name="file_properties_basic_free_space">Ελεύθερος Χώρος</string>
     <string name="file_properties_permission">Δικαιώματα</string>
     <string name="file_properties_permission_owner">Κάτοχος</string>
     <string name="file_properties_permission_group">Ομάδα</string>
@@ -1009,9 +997,6 @@
     <string name="about_github_title">Προβολή στο GitHub</string>
     <string name="about_licenses_title">Άδειες</string>
     <string name="about_privacy_policy_title">Πολιτική απορρήτου</string>
-    <string name="about_author_title">Συντάκτης</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Ακολουθήστε στο GitHub</string>
-    <string name="about_author_twitter_title">Ακολουθήστε στο Twitter</string>
     <string name="about_based_on_title">Βασίζεται στο</string>
 </resources>

@@ -241,6 +241,7 @@ internal enum class FileItemMenuAction(
 ) {
     SELECT(R.string.select, R.drawable.check_box_icon_control_normal_24dp),
     OPEN_WITH(R.string.file_item_action_open_with, R.drawable.apps_icon_control_normal_24dp), // выбор приложения
+    OPEN_AS(R.string.file_open_as_action, R.drawable.file_open_icon_control_normal_24dp), // выбор типа, потом приложения
     SHARE(R.string.share, R.drawable.share_icon_control_normal_24dp),
     CUT(R.string.cut, R.drawable.cut_icon_control_normal_24dp),
     COPY(R.string.copy, R.drawable.copy_icon_control_normal_24dp),
@@ -398,6 +399,7 @@ private fun onFileItemMenuAction(
     when (action) {
         FileItemMenuAction.SELECT -> select()
         FileItemMenuAction.OPEN_WITH -> listener.openFileWith(file)
+        FileItemMenuAction.OPEN_AS -> listener.openFileAs(file)
         FileItemMenuAction.SHARE -> listener.shareFile(file)
         FileItemMenuAction.CUT -> listener.cutFile(file)
         FileItemMenuAction.COPY -> listener.copyFile(file)
@@ -883,7 +885,7 @@ private fun FileItemIcon(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .size(dimensionResource(R.dimen.badge_size))
-                    .background(MaterialTheme.colorScheme.surface, CircleShape), // badge_background_18dp
+                    .background(MaterialTheme.colorScheme.surface, CircleShape),
             )
         }
     }
@@ -961,7 +963,7 @@ private val previewMenu = FileItemMenu(
     ).map { FileItemMenuItem(it) {} },
     groups = listOf(
         listOf(FileItemMenuAction.SELECT),
-        listOf(FileItemMenuAction.OPEN_WITH),
+        listOf(FileItemMenuAction.OPEN_WITH, FileItemMenuAction.OPEN_AS),
         listOf(FileItemMenuAction.CREATE_LINK),
         listOf(FileItemMenuAction.ARCHIVE),
         listOf(

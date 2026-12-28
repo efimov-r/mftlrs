@@ -6,13 +6,13 @@
 
 | Группа | Кол-во |
 |---|---|
-| Activity | 14 + база `AppActivity` |
+| Activity | 12 + база `AppActivity` |
 | Fragment полноэкранные | 5 |
 | PreferenceFragment | 2 + база |
-| DialogFragment | 6 + 1 база |
+| DialogFragment | 4 |
 | Свои Preference | 8 |
-| Адаптеры | 2 + 4 базы в `ui/view/` (3 не используются) |
-| Свои View и помощники в `ui/view/` | 17 файлов (7 не используются) |
+| Адаптеры | 2 + база в `ui/view/` |
+| Свои View и помощники в `ui/view/` | 10 файлов |
 | Разметка `res/` | layout 9, menu 2, xml 3 (из них настроек 1) |
 
 ## Activity
@@ -34,24 +34,22 @@
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
 | `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | панель мест; долгое нажатие на плитку в шторке |
 
-### Хосты диалогов (3)
+### Хосты диалогов (2)
 
 Прозрачная тема `.Translucent`: Activity только показывает диалог — чтобы его можно было открыть из уведомления, фонового сервиса или другой Activity.
 
 | Activity | Пакет | Диалог |
 |---|---|---|
 | `FileJobQuestionActivity` | `filejob` | Compose: вопросы операций по очереди — страницы `FileJobErrorPage`, `FileJobConflictPage`, `FileJobPasswordPage` |
-| `OpenFileAsDialogActivity` | `fileaction` | `OpenFileAsDialogFragment` |
 | `EditBookmarkDirectoryDialogActivity` | `settings` | `EditBookmarkDirectoryDialogFragment` |
 
-### Без UI (3)
+### Без UI (2)
 
 Тема `.Translucent`: сделать действие и сразу `finish()`.
 
 | Activity | Пакет | Что делает |
 |---|---|---|
 | `OpenFileActivity` | `fileaction` | открывает файл из ярлыка (`intent.action.OPEN_FILE`); файл SAF ищется дольше 0,2 с — затемнение с крутилкой (Compose) |
-| `EditFileActivity` | `fileaction` | передаёт файл внешнему редактору (`createEditIntent`) |
 | `SaveAsActivity` | `viewer.saveas` | «Сохранить как» для `SEND` («Поделиться») от других приложений: выбор места через `FileListActivity.CreateFileContract` |
 
 ## Fragment
@@ -70,22 +68,16 @@
 
 ### Настройки — PreferenceFragment (2)
 
-Наследуют `ui/view/PreferenceFragmentCompat` (над `preferencex` от takisoft).
+Наследуют `ui/view/PreferenceFragmentCompat` (абстрактная база над `preferencex` от takisoft).
 
 | Fragment | Пакет | XML |
 |---|---|---|
 | `FtpServerPreferenceFragment` | `ftpserver` | `xml/ftp_server.xml` |
 | `StandardDirectoryListPreferenceFragment` | `settings` | строится в коде |
 
-## Диалоги — DialogFragment (6)
+## Диалоги — DialogFragment (4)
 
 Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`.
-
-### Файлы — `fileaction` (1)
-
-| Диалог | Что делает | Layout |
-|---|---|---|
-| `OpenFileAsDialogFragment` | открыть как: текст, картинка и т. д.; через свою Activity | — |
 
 ### Закладки (1)
 
@@ -103,19 +95,6 @@
 | `ConfirmReloadDialogFragment` | `viewer.text` | `TextEditorFragment`: перечитать с потерей правок |
 | `ConfirmDeleteDialogFragment` | `viewer.image` | `ImageViewerFragment`: удалить картинку |
 
-### Настройки (1)
-
-| Диалог | Пакет | Где |
-|---|---|---|
-| `MaterialListPreferenceDialogFragmentCompat` | `ui.view` | диалог выбора у `ListPreference` (из `PreferenceFragmentCompat`); `ListPreference` нет ни на одном экране — не используется |
-
-### Абстрактные базы (2)
-
-| Класс | Пакет | Наследники |
-|---|---|---|
-| `MaterialPreferenceDialogFragmentCompat` | `ui.view` | `MaterialListPreferenceDialogFragmentCompat` |
-| `PreferenceFragmentCompat` | `ui.view` | 2 PreferenceFragment |
-
 ## Свои Preference (8)
 
 Наследуют `androidx.preference.Preference` и его подклассы; все — на экране FTP-сервера (`xml/ftp_server.xml`).
@@ -125,32 +104,25 @@
 | `settings` (4) | `PathPreference` (база `FtpServerHomeDirectoryPreference`), `PasswordPreference`, `NonNegativeIntegerPreference`, `DefaultIfEmptyEditTextPreference` |
 | `ftpserver` (4) | `FtpServerStatePreference`, `FtpServerUrlPreference`, `FtpServerHomeDirectoryPreference`, `FtpServerAddTilePreference` |
 
-`simplemenu-preference` (rikka) в коде не используется — осталась только зависимость в `app/build.gradle`.
-
-## Адаптеры
-
-### Экранные (2)
+## Адаптеры (2)
 
 | Адаптер | Пакет | База | Где |
 |---|---|---|---|
 | `BookmarkDirectoryListAdapter` | `settings` | `SimpleAdapter` + `DraggableItemAdapter` | список закладок |
 | `ImageViewerAdapter` | `viewer.image` | `SimpleAdapter` | страницы просмотра картинок |
 
-### Базы в `ui/view/` (4)
-
-`SimpleAdapter` — база обоих адаптеров. Не используются: `ListAdapter` (с `ListDiffer`), `StaticAdapter`, `ViewPagerAdapter`.
+`SimpleAdapter` (`ui/view/`) — база обоих.
 
 ## Свои View и помощники UI
 
 Все — в `ui/view/`.
 
-| Назначение | Используются | Не используются |
-|---|---|---|
-| Панели и прокрутка | `CoordinatorAppBarLayout` (на базе `FitsSystemWindowsAppBarLayout`), `CoordinatorScrollingFrameLayout` — разметка закладок, стандартных папок, FTP, текстового редактора; `ScrollingViewOnApplyWindowInsetsListener` — закладки | `CoordinatorScrollingLinearLayout` |
-| Fast scroll | `ThemedFastScroller` — текстовый редактор | |
-| Элементы списка | | `CheckableFrameLayout`, `CheckableForegroundLinearLayout`, `AutoGoneTextView`, `DisabledAlphaImageView` (на базе `AspectRatioImageView`) |
-| Поля ввода и поиск | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` — диалог закладки; `ScrollingChildEditText` — текстовый редактор | `FixLayoutSearchView` |
-| Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `DepthPageTransformer` (`ViewPagerTransformers.kt`) — просмотр картинок | `ZoomOutPageTransformer` |
+| Назначение | Что и где |
+|---|---|
+| Панели и прокрутка | `CoordinatorAppBarLayout` (на базе `FitsSystemWindowsAppBarLayout`), `CoordinatorScrollingFrameLayout` — разметка закладок, стандартных папок, FTP, текстового редактора; `ScrollingViewOnApplyWindowInsetsListener` — закладки |
+| Fast scroll | `ThemedFastScroller` — текстовый редактор |
+| Поля ввода | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` — диалог закладки; `ScrollingChildEditText` — текстовый редактор |
+| Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `DepthPageTransformer` (`ViewPagerTransformers.kt`) — просмотр картинок |
 
 Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание в закладках), `subsampling-scale-image-view` и PhotoView (картинки), `systemuihelper`, `insetter`, `preferencex`. `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
 

@@ -122,6 +122,12 @@
 - **Где:** `LanSmbServerSearchViewModel`
 - **Статус:** не воспроизвелось. Из такого состояния выводит «Остановить», но «Обновить» в той же ViewModel поиск не запустит
 
+### Поиск SMB может уронить приложение на части телефонов с Android 15 (по lint, не проверено)
+- **Симптом (ожидаемый):** «Добавить SMB сервер», в сети есть сервер, объявленный через mDNS, — `NoSuchMethodError`
+- **Причина:** `NsdServiceInfo.hostname` появился с T Extensions 17 (обновление через Google Play), а код проверяет только версию Android (`SDK_INT >= VANILLA_ICE_CREAM`); телефон с Android 15 и старым расширением метода может не иметь
+- **Где:** `storage/LanSmbMdnsSearch.kt`, `toServer`; lint `NewApi` в `:app:lintDebug` (CI гоняет `lintVitalRelease`, он проходит)
+- **Статус:** открыт, не воспроизводили, не обсуждали. Вариант (агент): вместе с версией Android проверять `SdkExtensions.getExtensionVersion(TIRAMISU) >= 17`; без имени сервер и так добавляется по адресу
+
 ### WebDAV с токеном: текст ошибки входа — про имя и пароль
 - **Симптом:** неверный токен WebDAV, «Проверить соединение» — «Сервер не принял вход», дальше текст про имя и пароль
 - **Где:** `storage/ServerConnectionProblem.kt`

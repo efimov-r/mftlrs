@@ -16,6 +16,7 @@ interface FileItemListener {
     fun selectFiles(files: FileItemSet, selected: Boolean)
     fun openFile(file: FileItem)
     fun openFileWith(file: FileItem)
+    fun openFileAs(file: FileItem)
     fun navigateToSymbolicLinkTarget(file: FileItem)
     fun cutFile(file: FileItem)
     fun copyFile(file: FileItem)

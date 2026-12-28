@@ -446,6 +446,11 @@
 - **Что случится:** после «обновить всё» ломаются анонимный вход SMB, FTP-сервер, диалог лицензий, полноэкранный просмотр
 - **Как правильно:** причины — в комментариях `app/build.gradle`, таблица — [features.md](features.md), «Зафиксированные версии»; обновлять по одной и проверять
 
+## «Неиспользуемые» ресурсы, которые подменяют библиотечные
+- **Что случится:** lint `UnusedResources` и поиск по коду показывают, что ресурс никому не нужен; удалили — сборка проходит, а меню, цвета или быстрая прокрутка выглядят иначе
+- **Причина:** ресурс с тем же именем есть в библиотеке, наш его перекрывает: `m3_ref_palette_*`, `mtrl_popupmenu_background`, `mtrl_popupmenu_background_overlay`, `m3_popupmenu_background_overlay`, `m3_default_color_secondary_text`, `m3_dark_default_color_secondary_text` (Material), `afs_min_touch_target_size` (fastscroll), `config_materialPreferenceIconSpaceReserved` (preference)
+- **Как правильно:** перед удалением искать имя в библиотеках. Мёртвый код — `app/build/outputs/mapping/release/usage.txt` после `assembleRelease` (что выбросил R8), но туда попадает и встроенное: `inline`-функции, константы, `@Preview`, код только для debug и для `src/test`. Каждое имя проверять `git grep`
+
 ## Java-классы в пакетах библиотек
 - **Что случится:** после обновления smbj, sshj, dav4jvm или Material сборка падает в `app/src/main/java/{at,com,net}/`
 - **Как правильно:** эти классы достают package-private API библиотек — при обновлении такой библиотеки проверять её класс

@@ -1,6 +1,5 @@
 package me.zhanghai.android.files.util
 
-import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 
@@ -23,28 +22,6 @@ fun lazyReflectedField(declaringClassName: String, fieldName: String): Lazy<Fiel
 @Throws(ReflectiveOperationException::class)
 private fun getReflectedField(declaringClass: Class<*>, fieldName: String) =
     declaringClass.getDeclaredField(fieldName).also { it.isAccessible = true }
-
-@Throws(ReflectiveOperationException::class)
-fun <T> lazyReflectedConstructor(
-    declaringClass: Class<T>,
-    vararg parameterTypes: Any
-): Lazy<Constructor<T>> = lazy {
-    getReflectedConstructor(declaringClass, *getParameterTypes(parameterTypes))
-}
-
-@Throws(ReflectiveOperationException::class)
-fun lazyReflectedConstructor(
-    declaringClassName: String,
-    vararg parameterTypes: Any
-): Lazy<Constructor<*>> = lazy {
-    getReflectedConstructor(
-        getReflectedClass(declaringClassName), *getParameterTypes(parameterTypes)
-    )
-}
-
-@Throws(ReflectiveOperationException::class)
-private fun <T> getReflectedConstructor(declaringClass: Class<T>, vararg parameterTypes: Class<*>) =
-    declaringClass.getDeclaredConstructor(*parameterTypes).also { it.isAccessible = true }
 
 @Throws(ReflectiveOperationException::class)
 fun lazyReflectedMethod(

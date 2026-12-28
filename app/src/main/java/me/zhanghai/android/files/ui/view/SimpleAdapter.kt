@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.ui.view
@@ -54,32 +55,6 @@ abstract class SimpleAdapter<T, VH : RecyclerView.ViewHolder> : RecyclerView.Ada
         val oldSize = _list.size
         _list.clear()
         notifyItemRangeRemoved(0, oldSize)
-    }
-
-    fun findPositionById(id: Long): Int {
-        val count = itemCount
-        for (index in 0..<count) {
-            if (getItemId(index) == id) {
-                return index
-            }
-        }
-        return RecyclerView.NO_POSITION
-    }
-
-    fun notifyItemChangedById(id: Long) {
-        val position = findPositionById(id)
-        if (position != RecyclerView.NO_POSITION) {
-            notifyItemChanged(position)
-        }
-    }
-
-    fun removeById(id: Long): T? {
-        val position = findPositionById(id)
-        return if (position != RecyclerView.NO_POSITION) {
-            remove(position)
-        } else {
-            null
-        }
     }
 
     fun getItem(position: Int): T {

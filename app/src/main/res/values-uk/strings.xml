@@ -17,8 +17,6 @@
     <string name="file_list_broken_link_loop_message_format">Посилання «%1$s» веде на %2$s, але посилання там ідуть по колу.</string>
     <string name="file_list_link_access_denied_title">Немає доступу</string>
     <string name="file_list_link_access_denied_message_format">Посилання «%1$s» веде на %2$s, але mftlrs не має до нього доступу.</string>
-    <string name="file_list_no_app_title">Немає чим відкрити</string>
-    <string name="file_list_no_app_message_format">Для «%1$s» на пристрої немає відповідної програми.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Ціль поза архівом → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Петля посилань → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Немає доступу до цілі → %1$s</string>
@@ -61,20 +59,16 @@
     <string name="close">Закрити</string>
     <string name="copy">Копіювати</string>
     <string name="cut">Вирізати</string>
-    <string name="default_">За замовченням</string>
     <string name="delete">Видалити</string>
     <string name="discard">Відхилити</string>
     <string name="edit">Змінити</string>
     <string name="empty">Порожньо</string>
     <string name="empty_placeholder">(Порожньо)</string>
-    <string name="error">Помилка</string>
-    <string name="hide">Сховати</string>
     <string name="install">Встановити</string>
     <string name="keep_editing">Продовжити редагувати</string>
     <string name="loading">Завантаження…</string>
     <string name="maybe_later">Може пізніше</string>
     <string name="merge">Об\'єднати</string>
-    <string name="none">Жодного</string>
     <string name="places_panel">Панель місць</string>
     <string name="settings_folder_swipe_title">Гортання папок свайпом</string>
     <string name="settings_folder_swipe_summary">Свайп убік по списку — до сусідньої частини шляху; під час зміни папки екран зсувається</string>
@@ -89,14 +83,12 @@
     <string name="remove">Вилучити</string>
     <string name="rename">Перейменувати</string>
     <string name="replace">Замінити</string>
-    <string name="reset">Скинути</string>
     <string name="retry">Повторити</string>
     <string name="save">Зберегти</string>
     <string name="search">Пошук</string>
     <string name="select">Вибрати</string>
     <string name="select_all">Вибрати все</string>
     <string name="share">Поширити</string>
-    <string name="show">Показати</string>
     <string name="skip">Пропустити</string>
     <string name="stop">Зупинити</string>
     <string name="system_default">Системна за замовчуванням</string>
@@ -106,7 +98,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Для обробки цієї дії не знайдено програми</string>
     <string name="open_settings">Відкрити налаштування</string>
-    <string name="shortcut_created">Скорочення створено</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d байт</item>
@@ -405,14 +396,15 @@
     <string name="file_job_stop_continue">Продовжити</string>
 
     <string name="file_open_apk_message">Цей файл є пакетом Android. Бажаєте встановити його чи переглянути його вміст?</string>
-    <string name="file_open_as_title">Відкрити як…</string>
-    <string name="file_open_as_title_format">Відкрити «%1$s» як</string>
+    <string name="file_open_as_action">Відкрити як…</string>
+    <string name="file_open_as_title">Відкрити як</string>
+    <string name="file_open_as_no_app">Для цього файлу немає програми</string>
     <string name="file_open_as_type_text">Текст</string>
     <string name="file_open_as_type_image">Зображення</string>
     <string name="file_open_as_type_audio">Звук</string>
     <string name="file_open_as_type_video">Відео</string>
-    <string name="file_open_as_type_directory">Тека</string>
-    <string name="file_open_as_type_any">Інше</string>
+    <string name="file_open_as_type_archive">Архів</string>
+    <string name="file_open_as_type_any">Будь-який файл</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” готовий до встановлення</string>
     <string name="file_install_apk_from_background_text">Торкніться, щоб встановити</string>
     <string name="file_open_from_background_title_format">“%1$s” готовий до відкриття</string>
@@ -506,9 +498,6 @@
     <string name="file_list_select_nothing">Нічого не вибрано</string>
     <string name="file_list_create_file_name_hint">Назва файлу</string>
     <string name="file_list_open_current_directory_format">Вибрати “%1$s”</string>
-    <string name="file_list_paste_move_title_format">Переміщення %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Копіювання %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Видобування %1$,d</string>
     <string name="file_list_paste_action_extract_here">Видобути тут</string>
     <string name="file_list_empty">Нема файлів</string>
     <string name="file_list_refresh_failed">Список не оновлено</string>
@@ -703,7 +692,6 @@
     <string name="file_properties_basic_parent_directory">Батьківська тека</string>
     <string name="file_properties_basic_archive_file">Файл архіву</string>
     <string name="file_properties_basic_archive_entry">Точка входу в архіві</string>
-    <string name="file_properties_basic_free_space">Вільний простір</string>
     <string name="file_properties_permission">Дозволи</string>
     <string name="file_properties_permission_owner">Власник</string>
     <string name="file_properties_permission_group">Група</string>
@@ -1071,9 +1059,6 @@
     <string name="about_github_title">Переглянути на GitHub</string>
     <string name="about_licenses_title">Ліцензії</string>
     <string name="about_privacy_policy_title">Політика приватності</string>
-    <string name="about_author_title">Автор</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Стежити на GitHub</string>
-    <string name="about_author_twitter_title">Стежити у Twitter</string>
     <string name="about_based_on_title">Засновано на</string>
 </resources>

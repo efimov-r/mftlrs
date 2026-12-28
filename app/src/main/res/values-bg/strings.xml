@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">Връзката „%1$s“ сочи към %2$s, но връзките там водят в кръг.</string>
     <string name="file_list_link_access_denied_title">Няма достъп</string>
     <string name="file_list_link_access_denied_message_format">Връзката „%1$s“ сочи към %2$s, но mftlrs няма достъп до него.</string>
-    <string name="file_list_no_app_title">Няма подходящо приложение</string>
-    <string name="file_list_no_app_message_format">На устройството няма приложение, което може да отвори „%1$s“.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Целта е извън архива → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Цикъл от връзки → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Няма достъп до целта → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">Затваряне</string>
     <string name="copy">Копиране</string>
     <string name="cut">Изрязване</string>
-    <string name="default_">По подразбиране</string>
     <string name="delete">Изтриване</string>
     <string name="discard">Отказ</string>
     <string name="edit">Редактиране</string>
     <string name="empty">Празно</string>
     <string name="empty_placeholder">(Празно)</string>
-    <string name="error">Грешка</string>
-    <string name="hide">Скриване</string>
     <string name="install">Инсталиране</string>
     <string name="keep_editing">Продължаване редактирането</string>
     <string name="loading">Зареждане…</string>
     <string name="maybe_later">По-късно</string>
     <string name="merge">Обединаване</string>
-    <string name="none">Няма</string>
     <string name="places_panel">Панел с места</string>
     <string name="settings_folder_swipe_title">Прелистване на папки с плъзгане</string>
     <string name="settings_folder_swipe_summary">Плъзгане встрани по списъка — преход по пътеката; при смяна на папка екранът се измества</string>
@@ -87,14 +81,12 @@
     <string name="remove">Премахване</string>
     <string name="rename">Преименуване</string>
     <string name="replace">Замяна</string>
-    <string name="reset">Нулиране</string>
     <string name="retry">Повтаряне</string>
     <string name="save">Запазване</string>
     <string name="search">Търсене</string>
     <string name="select">Избиране</string>
     <string name="select_all">Избиране на всички</string>
     <string name="share">Споделяне</string>
-    <string name="show">Показване</string>
     <string name="skip">Пропускане</string>
     <string name="stop">Спиране</string>
     <string name="system_default">Според системата</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Не е намерено приложение, което да извърши действието</string>
     <string name="open_settings">Настройки</string>
-    <string name="shortcut_created">Прекият път е създаден</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d байт</item>
@@ -361,14 +352,15 @@
     <string name="file_job_stop_continue">Продължаване</string>
 
     <string name="file_open_apk_message">Този файл е пакет на Андроид. Искате да го инсталирате или да видите съдържанието му?</string>
-    <string name="file_open_as_title">Отваряне като…</string>
-    <string name="file_open_as_title_format">Отваряне на “%1$s” като</string>
+    <string name="file_open_as_action">Отваряне като…</string>
+    <string name="file_open_as_title">Отваряне като</string>
+    <string name="file_open_as_no_app">Няма приложение за този файл</string>
     <string name="file_open_as_type_text">Текст</string>
     <string name="file_open_as_type_image">Изображение</string>
     <string name="file_open_as_type_audio">Аудио</string>
     <string name="file_open_as_type_video">Видео</string>
-    <string name="file_open_as_type_directory">Папка</string>
-    <string name="file_open_as_type_any">Друго</string>
+    <string name="file_open_as_type_archive">Архив</string>
+    <string name="file_open_as_type_any">Произволен файл</string>
     <string name="file_install_apk_from_background_title_format">Приложението „%1$s” е готово да бъде инсталирано</string>
     <string name="file_install_apk_from_background_text">Натиснете за инсталиране</string>
     <string name="file_open_from_background_title_format">Файлът „%1$s“ е готов да бъде отворен</string>
@@ -452,9 +444,6 @@
     <string name="file_list_select_nothing">Нищо не е избрано</string>
     <string name="file_list_create_file_name_hint">Име на файл</string>
     <string name="file_list_open_current_directory_format">Избиране на „%1$s”</string>
-    <string name="file_list_paste_move_title_format">Преместване на %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Копиране на %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Извличане на %1$,d</string>
     <string name="file_list_paste_action_extract_here">Извличане тук</string>
     <string name="file_list_empty">Няма файлове</string>
     <string name="file_list_refresh_failed">Списъкът не е обновен</string>
@@ -645,7 +634,6 @@
     <string name="file_properties_basic_parent_directory">Предишна папка</string>
     <string name="file_properties_basic_archive_file">Архивен файл</string>
     <string name="file_properties_basic_archive_entry">Запис в архива</string>
-    <string name="file_properties_basic_free_space">Свободно пространство</string>
     <string name="file_properties_permission">Права</string>
     <string name="file_properties_permission_owner">Собственик</string>
     <string name="file_properties_permission_group">Група</string>
@@ -1009,9 +997,6 @@
     <string name="about_github_title">Преглед в GitHub</string>
     <string name="about_licenses_title">Лицензи</string>
     <string name="about_privacy_policy_title">Политика за поверителност</string>
-    <string name="about_author_title">Автор</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Следване в GitHub</string>
-    <string name="about_author_twitter_title">Следване в Twitter</string>
     <string name="about_based_on_title">Базирано на</string>
 </resources>

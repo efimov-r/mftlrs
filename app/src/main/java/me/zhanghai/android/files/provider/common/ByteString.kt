@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -36,8 +37,6 @@ class ByteString internal constructor(
     fun isNotEmpty(): Boolean = bytes.isNotEmpty()
 
     fun borrowBytes(): ByteArray = bytes
-
-    fun toBytes(): ByteArray = bytes.copyOf()
 
     fun startsWith(prefix: ByteString, startIndex: Int = 0): Boolean {
         if (startIndex !in 0..length - prefix.length) {
@@ -205,8 +204,6 @@ fun ByteString?.isNullOrEmpty(): Boolean {
     return this == null || this.isEmpty()
 }
 
-fun ByteString.takeIfNotEmpty(): ByteString? = if (isNotEmpty()) this else null
-
 fun ByteString.drop(n: Int): ByteString {
     require(n >= 0)
     return substring(n.coerceAtMost(length))
@@ -215,22 +212,6 @@ fun ByteString.drop(n: Int): ByteString {
 fun ByteString.dropLast(n: Int): ByteString {
     require(n >= 0)
     return take((length - n).coerceAtLeast(0))
-}
-
-inline fun ByteString.dropLastWhile(predicate: (Byte) -> Boolean): ByteString {
-    for (index in lastIndex downTo 0) {
-        if (!predicate(this[index]))
-            return substring(0, index + 1)
-    }
-    return ByteString.EMPTY
-}
-
-inline fun ByteString.dropWhile(predicate: (Byte) -> Boolean): ByteString {
-    for (index in indices) {
-        if (!predicate(this[index]))
-            return substring(index)
-    }
-    return ByteString.EMPTY
 }
 
 fun ByteString.take(n: Int): ByteString {
@@ -242,24 +223,6 @@ fun ByteString.takeLast(n: Int): ByteString {
     require(n >= 0)
     val length = length
     return substring(length - n.coerceAtMost(length))
-}
-
-inline fun ByteString.takeLastWhile(predicate: (Byte) -> Boolean): ByteString {
-    for (index in lastIndex downTo 0) {
-        if (!predicate(this[index])) {
-            return substring(index + 1)
-        }
-    }
-    return this
-}
-
-inline fun ByteString.takeWhile(predicate: (Byte) -> Boolean): ByteString {
-    for (index in indices) {
-        if (!predicate(get(index))) {
-            return substring(0, index)
-        }
-    }
-    return this
 }
 
 fun ByteString.substringBefore(

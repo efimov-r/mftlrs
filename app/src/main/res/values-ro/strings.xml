@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">Linkul „%1$s” indică spre %2$s, dar linkurile de acolo se învârt în cerc.</string>
     <string name="file_list_link_access_denied_title">Fără acces</string>
     <string name="file_list_link_access_denied_message_format">Linkul „%1$s” indică spre %2$s, dar mftlrs nu are acces la el.</string>
-    <string name="file_list_no_app_title">Nicio aplicație potrivită</string>
-    <string name="file_list_no_app_message_format">Pe dispozitiv nu există nicio aplicație care poate deschide „%1$s”.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Ținta este în afara arhivei → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Buclă de linkuri → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Fără acces la țintă → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">Închide</string>
     <string name="copy">Copiază</string>
     <string name="cut">Decupează</string>
-    <string name="default_">Implicit</string>
     <string name="delete">Șterge</string>
     <string name="discard">Aruncă</string>
     <string name="edit">Editează</string>
     <string name="empty">Gol</string>
     <string name="empty_placeholder">(Gol)</string>
-    <string name="error">Eroare</string>
-    <string name="hide">Ascunde</string>
     <string name="install">Instalează</string>
     <string name="keep_editing">Contină editarea</string>
     <string name="loading">Se încarcă…</string>
     <string name="maybe_later">Poate mai târziu</string>
     <string name="merge">Îmbinare</string>
-    <string name="none">Niciunul</string>
     <string name="places_panel">Panoul de locații</string>
     <string name="settings_folder_swipe_title">Schimbarea folderului prin glisare</string>
     <string name="settings_folder_swipe_summary">Glisați lateral pe listă pentru a vă deplasa pe cale; la schimbarea folderului ecranul alunecă</string>
@@ -87,14 +81,12 @@
     <string name="remove">Elimină</string>
     <string name="rename">Redenumește</string>
     <string name="replace">Înlocuiește</string>
-    <string name="reset">Resetare</string>
     <string name="retry">Reîncearcă</string>
     <string name="save">Salvează</string>
     <string name="search">Caută</string>
     <string name="select">Seleactează</string>
     <string name="select_all">Selectează tot</string>
     <string name="share">Partajează</string>
-    <string name="show">Arată</string>
     <string name="skip">Omite</string>
     <string name="stop">Oprire</string>
     <string name="system_default">Prestabilit de sistem</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Nu a fost găsită o aplicație pentru a gestiona această acțiune</string>
     <string name="open_settings">Deschide setările</string>
-    <string name="shortcut_created">Scurtătură creată</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d octet</item>
@@ -382,14 +373,15 @@
     <string name="file_job_stop_continue">Continuă</string>
 
     <string name="file_open_apk_message">Acest fișier este un pachet Android. Dorești să-l instalezi sau să vizualizezi conținutul?</string>
-    <string name="file_open_as_title">Deschide ca…</string>
-    <string name="file_open_as_title_format">Deschide \"%1$s\" ca</string>
+    <string name="file_open_as_action">Deschide ca…</string>
+    <string name="file_open_as_title">Deschide ca</string>
+    <string name="file_open_as_no_app">Nu există nicio aplicație pentru acest fișier</string>
     <string name="file_open_as_type_text">Text</string>
     <string name="file_open_as_type_image">Imagine</string>
     <string name="file_open_as_type_audio">Audio</string>
     <string name="file_open_as_type_video">Video</string>
-    <string name="file_open_as_type_directory">Dosar</string>
-    <string name="file_open_as_type_any">Altele</string>
+    <string name="file_open_as_type_archive">Arhivă</string>
+    <string name="file_open_as_type_any">Orice fișier</string>
     <string name="file_install_apk_from_background_title_format">\"%1$s\" este gata de instalare</string>
     <string name="file_install_apk_from_background_text">Apasă pentru a instala</string>
     <string name="file_open_from_background_title_format">\"%1$s\" este gata de deschidere</string>
@@ -464,9 +456,6 @@
     </plurals>
     <string name="file_list_select_description_format">Selectat: %1$s</string>
     <string name="file_list_select_nothing">Nimic selectat</string>
-    <string name="file_list_paste_move_title_format">Se mută %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Se copiază %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Se extrag %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extrage aici</string>
     <string name="file_list_empty">Fără fișiere</string>
     <string name="file_list_refresh_failed">Lista nu a fost reîmprospătată</string>
@@ -659,7 +648,6 @@
     <string name="file_properties_basic_parent_directory">Dosar părinte</string>
     <string name="file_properties_basic_archive_file">Arhivează fișierul</string>
     <string name="file_properties_basic_archive_entry">Articol din arhivă</string>
-    <string name="file_properties_basic_free_space">Spațiu liber</string>
     <string name="file_properties_image">Imagine</string>
     <string name="file_properties_media_dimensions">Dimensiuni</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -972,10 +960,7 @@
     <string name="about_github_title">Vizualizează pe GitHub</string>
     <string name="about_licenses_title">Licențe</string>
     <string name="about_privacy_policy_title">Politică de Confidențialitate</string>
-    <string name="about_author_title">Autor</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Urmărește pe GitHub</string>
-    <string name="about_author_twitter_title">Urmărește pe Twitter</string>
     <string name="about_based_on_title">Bazat pe</string>
     <string name="file_properties_checksum_calculate_format">Calculează %1$s</string>
     <string name="file_properties_permission_set_principal_installed_apps">Aplicații instalate</string>

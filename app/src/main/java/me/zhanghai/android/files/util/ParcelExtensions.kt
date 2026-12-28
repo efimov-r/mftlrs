@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
@@ -36,19 +37,5 @@ inline fun <R> Parcel.use(block: (Parcel) -> R): R {
         block(this)
     } finally {
         recycle()
-    }
-}
-
-@OptIn(ExperimentalContracts::class)
-inline fun <R> Parcel.withPosition(position: Int, block: Parcel.() -> R): R {
-    contract {
-        callsInPlace(block, InvocationKind.EXACTLY_ONCE)
-    }
-    val savedPosition = dataPosition()
-    setDataPosition(position)
-    return try {
-        block(this)
-    } finally {
-        setDataPosition(savedPosition)
     }
 }

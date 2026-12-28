@@ -58,6 +58,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.createDummyArchiveRoot
 import me.zhanghai.android.files.file.extension
+import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isArchiveFile
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
@@ -113,7 +114,7 @@ import me.zhanghai.android.files.filelist.ui.page.DeletePage
 import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
 import me.zhanghai.android.files.filelist.ui.page.CreateShortcutPage
 import me.zhanghai.android.files.filelist.ui.page.NavigationPage
-import me.zhanghai.android.files.filelist.ui.page.NoAppPage
+import me.zhanghai.android.files.filelist.ui.page.OpenAsPage
 import me.zhanghai.android.files.filelist.ui.page.OpenApkPage
 import me.zhanghai.android.files.filelist.ui.page.RenamePage
 import me.zhanghai.android.files.filelist.ui.page.ReplacePage
@@ -157,6 +158,7 @@ import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.asFileNameOrNull
+import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.flatMapLatestWithoutJoin
 import me.zhanghai.android.files.util.getParcelableExtraSafe
@@ -1800,7 +1802,30 @@ class FileListViewModel : ViewModel(), FileItemListener {
             openDirectory(file.listablePath)
             return
         }
+        if (file.mimeType == MimeType.GENERIC) {
+            openUnknownFile(file)
+            return
+        }
         openFileWithIntent(file, false)
+    }
+
+    // Тип неизвестен: вместо системного выбора из почти всех приложений — «Открыть как…». Приложение для таких файлов уже
+    // выбрано («Всегда») или оно одно — сразу в нём (владелец)
+    private fun openUnknownFile(file: FileItem) {
+        val path = file.path
+        val uri = path.fileProviderUri
+        if (opensWithoutAsking(uri, file.mimeType)) {
+            openFileAs(path, uri, file.mimeType, withChooser = false)
+        } else {
+            windowStack.reset(OpenAsPage(path, uri))
+        }
+    }
+
+    private fun opensWithoutAsking(uri: Uri, mimeType: MimeType): Boolean {
+        val startMillis = SystemClock.uptimeMillis()
+        val result = application.opensWithoutAsking(uri.createViewIntent(mimeType))
+        log.d { "Приложение для ${mimeType.value} выбрано: $result, ${SystemClock.uptimeMillis() - startMillis} мс" }
+        return result
     }
 
     private fun openApk(file: FileItem) {
@@ -1843,11 +1868,32 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
     }
 
-    // Файл нечем открыть. false — на экране уже другое окно (файл из архива распаковался, пока оно открыто): не трогаем
-    fun showNoApp(path: Path, uri: Uri): Boolean {
+    override fun openFileAs(file: FileItem) {
+        windowStack.reset(OpenAsPage(file.path, uri = null))
+    }
+
+    // Тип выбран на OpenAsPage: дальше — системный список приложений. «Любой файл» — без createChooser: только в обычном
+    // выборе Android есть «Всегда». Уже выбрано — всё равно со списком: за другим приложением сюда и пришли
+    fun openFileAs(path: Path, uri: Uri?, mimeType: MimeType) {
+        val viewUri = uri ?: path.fileProviderUri
+        val withChooser = mimeType != MimeType.ANY || opensWithoutAsking(viewUri, mimeType)
+        openFileAs(path, viewUri, mimeType, withChooser)
+    }
+
+    private fun openFileAs(path: Path, uri: Uri, mimeType: MimeType, withChooser: Boolean) {
+        if (path.isArchivePath) {
+            FileJobService.open(path, mimeType, withChooser, application, windowTaskId)
+        } else {
+            sendEvent(FileListEvent.ViewFileAs(path, uri, mimeType, withChooser))
+        }
+    }
+
+    // Файл открыть нечем — «Открыть как…» с этой причиной. false — на экране уже другое окно (файл из архива
+    // распаковался, пока оно открыто): не трогаем
+    fun askTypeWithoutApp(path: Path, uri: Uri): Boolean {
         log.d { "Нечем открыть ${path.toLogString()}" }
         if (windowStack.isOpen) return false
-        windowStack.reset(NoAppPage(path, uri))
+        windowStack.reset(OpenAsPage(path, uri, hasApp = false))
         return true
     }
 
@@ -2350,6 +2396,14 @@ internal sealed interface FileListEvent {
         val file: FileItem,
         val withChooser: Boolean,
         val files: List<FileItem>, // the list on the screen, for the image viewer
+    ) : FileListEvent
+
+    // The type is chosen by the user, not known from the name.
+    data class ViewFileAs(
+        val path: Path,
+        val uri: Uri,
+        val mimeType: MimeType,
+        val withChooser: Boolean,
     ) : FileListEvent
 
     data class InstallApk(val uri: Uri) : FileListEvent

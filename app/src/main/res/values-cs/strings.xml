@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">Odkaz „%1$s“ vede na %2$s, ale odkazy tam vedou v kruhu.</string>
     <string name="file_list_link_access_denied_title">Bez přístupu</string>
     <string name="file_list_link_access_denied_message_format">Odkaz „%1$s“ vede na %2$s, ale mftlrs k němu nemá přístup.</string>
-    <string name="file_list_no_app_title">Žádná vhodná aplikace</string>
-    <string name="file_list_no_app_message_format">V zařízení není aplikace, která dokáže otevřít „%1$s“.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Cíl mimo archiv → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Smyčka odkazů → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Bez přístupu k cíli → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">Zavřít</string>
     <string name="copy">Kopírovat</string>
     <string name="cut">Vyjmout</string>
-    <string name="default_">Výchozí</string>
     <string name="delete">Smazat</string>
     <string name="discard">Zrušit</string>
     <string name="edit">Upravit</string>
     <string name="empty">Prázdný</string>
     <string name="empty_placeholder">(Prázdný)</string>
-    <string name="error">Chyba</string>
-    <string name="hide">Skrýt</string>
     <string name="install">Nainstalovat</string>
     <string name="keep_editing">Pokračovat v úpravách</string>
     <string name="loading">Načítání…</string>
     <string name="maybe_later">Možná později</string>
     <string name="merge">Sloučit</string>
-    <string name="none">Nic</string>
     <string name="places_panel">Panel míst</string>
     <string name="settings_folder_swipe_title">Listování složkami přejetím</string>
     <string name="settings_folder_swipe_summary">Přejetím do strany po seznamu se přesunete po cestě; při změně složky se obrazovka posune</string>
@@ -87,14 +81,12 @@
     <string name="remove">Odstranit</string>
     <string name="rename">Přejmenovat</string>
     <string name="replace">Nahradit</string>
-    <string name="reset">Resetovat</string>
     <string name="retry">Zkusit znovu</string>
     <string name="save">Uložit</string>
     <string name="search">Hledat</string>
     <string name="select">Vybrat</string>
     <string name="select_all">Vybrat vše</string>
     <string name="share">Sdílet</string>
-    <string name="show">Ukázat</string>
     <string name="skip">Přeskočit</string>
     <string name="stop">Zastavit</string>
     <string name="system_default">Výchozí systému</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Nebyla nalezena vhodná aplikace pro tuto akci</string>
     <string name="open_settings">Otevřít nastavení</string>
-    <string name="shortcut_created">Zkratka byla vytvořena</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d byte</item>
@@ -403,14 +394,15 @@
     <string name="file_job_stop_continue">Pokračovat</string>
 
     <string name="file_open_apk_message">Tento soubor je balíčkem pro systém Android. Chcete jej nainstalovat nebo zobrazit jeho obsah?</string>
-    <string name="file_open_as_title">Otevřít jako…</string>
-    <string name="file_open_as_title_format">Otevřít \"%1$s\" jako</string>
+    <string name="file_open_as_action">Otevřít jako…</string>
+    <string name="file_open_as_title">Otevřít jako</string>
+    <string name="file_open_as_no_app">Pro tento soubor není žádná aplikace</string>
     <string name="file_open_as_type_text">Text</string>
     <string name="file_open_as_type_image">Obrázek</string>
     <string name="file_open_as_type_audio">Zvuk</string>
     <string name="file_open_as_type_video">Video</string>
-    <string name="file_open_as_type_directory">Složka</string>
-    <string name="file_open_as_type_any">Jiné</string>
+    <string name="file_open_as_type_archive">Archiv</string>
+    <string name="file_open_as_type_any">Jakýkoli soubor</string>
     <string name="file_install_apk_from_background_title_format">\"%1$s\" je připraveno na instalaci</string>
     <string name="file_install_apk_from_background_text">Klepněte pro instalaci</string>
     <string name="file_open_from_background_title_format">\"%1$s\" je připraveno na otevření</string>
@@ -504,9 +496,6 @@
     <string name="file_list_select_nothing">Nic není vybráno</string>
     <string name="file_list_create_file_name_hint">Název souboru</string>
     <string name="file_list_open_current_directory_format">Vybrat “%1$s”</string>
-    <string name="file_list_paste_move_title_format">Přesouvání %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Kopírování %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Rozbalování %1$,d</string>
     <string name="file_list_paste_action_extract_here">Rozbalit zde</string>
     <string name="file_list_empty">Žádné soubory</string>
     <string name="file_list_refresh_failed">Seznam není aktuální</string>
@@ -701,7 +690,6 @@
     <string name="file_properties_basic_parent_directory">Mateřská složka</string>
     <string name="file_properties_basic_archive_file">Archivovaný soubor</string>
     <string name="file_properties_basic_archive_entry">Archivovaná položka</string>
-    <string name="file_properties_basic_free_space">Volné místo</string>
     <string name="file_properties_permission">Oprávnění</string>
     <string name="file_properties_permission_owner">Vlastník</string>
     <string name="file_properties_permission_group">Skupina</string>
@@ -1065,9 +1053,6 @@
     <string name="about_github_title">Podívat se na GitHubu</string>
     <string name="about_licenses_title">Licence</string>
     <string name="about_privacy_policy_title">Zásady ochrany soukromí</string>
-    <string name="about_author_title">Autor</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Sledovat na GitHubu</string>
-    <string name="about_author_twitter_title">Sledovat na Twitteru</string>
     <string name="about_based_on_title">Založeno na</string>
 </resources>

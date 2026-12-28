@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, maar de koppelingen daar gaan in een kringetje rond.</string>
     <string name="file_list_link_access_denied_title">Geen toegang</string>
     <string name="file_list_link_access_denied_message_format">De koppeling ‘%1$s’ verwijst naar %2$s, maar mftlrs heeft er geen toegang toe.</string>
-    <string name="file_list_no_app_title">Geen geschikte app</string>
-    <string name="file_list_no_app_message_format">Er is geen app op dit apparaat die ‘%1$s’ kan openen.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Doel buiten het archief → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Koppelingslus → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Geen toegang tot doel → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">Sluiten</string>
     <string name="copy">Kopiëren</string>
     <string name="cut">Knippen</string>
-    <string name="default_">Standaard</string>
     <string name="delete">Verwijderen</string>
     <string name="discard">Verwerpen</string>
     <string name="edit">Bewerken</string>
     <string name="empty">Leeg</string>
     <string name="empty_placeholder">(leeg)</string>
-    <string name="error">Fout</string>
-    <string name="hide">Verbergen</string>
     <string name="install">Installeren</string>
     <string name="keep_editing">Doorgaan met bewerken</string>
     <string name="loading">Bezig met laden…</string>
     <string name="maybe_later">Misschien later</string>
     <string name="merge">Samenvoegen</string>
-    <string name="none">Geen</string>
     <string name="places_panel">Plaatsenpaneel</string>
     <string name="settings_folder_swipe_title">Van map wisselen met vegen</string>
     <string name="settings_folder_swipe_summary">Veeg opzij over de lijst om langs het pad te gaan; bij het wisselen van map schuift het scherm</string>
@@ -87,14 +81,12 @@
     <string name="remove">Verwijderen</string>
     <string name="rename">Naam wijzigen</string>
     <string name="replace">Vervangen</string>
-    <string name="reset">Standaardwaarden</string>
     <string name="retry">Opnieuw</string>
     <string name="save">Opslaan</string>
     <string name="search">Zoeken</string>
     <string name="select">Selecteren</string>
     <string name="select_all">Alles selecteren</string>
     <string name="share">Delen</string>
-    <string name="show">Tonen</string>
     <string name="skip">Overslaan</string>
     <string name="stop">Stoppen</string>
     <string name="system_default">Systeemstandaard</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Er is geen app die deze actie kan uitvoeren</string>
     <string name="open_settings">Instellingen openen</string>
-    <string name="shortcut_created">De snelkoppeling is gemaakt</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d byte</item>
@@ -361,14 +352,15 @@
     <string name="file_job_stop_continue">Doorgaan</string>
 
     <string name="file_open_apk_message">Dit bestand is een Android-pakket. Wil je het installeren of de inhoud ervan bekijken?</string>
-    <string name="file_open_as_title">Openen als…</string>
-    <string name="file_open_as_title_format">‘%1$s’ openen als</string>
+    <string name="file_open_as_action">Openen als…</string>
+    <string name="file_open_as_title">Openen als</string>
+    <string name="file_open_as_no_app">Er is geen app voor dit bestand</string>
     <string name="file_open_as_type_text">Tekst</string>
     <string name="file_open_as_type_image">Afbeelding</string>
     <string name="file_open_as_type_audio">Audio</string>
     <string name="file_open_as_type_video">Video</string>
-    <string name="file_open_as_type_directory">Map</string>
-    <string name="file_open_as_type_any">Anders</string>
+    <string name="file_open_as_type_archive">Archief</string>
+    <string name="file_open_as_type_any">Elk bestand</string>
     <string name="file_install_apk_from_background_title_format">‘%1$s’ kan nu worden geïnstalleerd</string>
     <string name="file_install_apk_from_background_text">Druk om te installeren</string>
     <string name="file_open_from_background_title_format">‘%1$s’ kan nu worden geopend</string>
@@ -452,9 +444,6 @@
     <string name="file_list_select_nothing">Niets geselecteerd</string>
     <string name="file_list_create_file_name_hint">Bestandsnaam</string>
     <string name="file_list_open_current_directory_format">‘%1$s’ selecteren</string>
-    <string name="file_list_paste_move_title_format">Bezig met verplaatsen van %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Bezig met kopiëren van %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Bezig met uitpakken van %1$,d</string>
     <string name="file_list_paste_action_extract_here">Hier uitpakken</string>
     <string name="file_list_empty">Geen bestanden</string>
     <string name="file_list_refresh_failed">Lijst niet ververst</string>
@@ -645,7 +634,6 @@
     <string name="file_properties_basic_parent_directory">Bovenliggende map</string>
     <string name="file_properties_basic_archive_file">Archiefbestand</string>
     <string name="file_properties_basic_archive_entry">Archiefitem</string>
-    <string name="file_properties_basic_free_space">Vrije ruimte</string>
     <string name="file_properties_permission">Rechten</string>
     <string name="file_properties_permission_owner">Eigenaar</string>
     <string name="file_properties_permission_group">Groep</string>
@@ -1009,9 +997,6 @@
     <string name="about_github_title">Bekijken op GitHub</string>
     <string name="about_licenses_title">Licenties</string>
     <string name="about_privacy_policy_title">Privacybeleid</string>
-    <string name="about_author_title">Maker</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Volgen op GitHub</string>
-    <string name="about_author_twitter_title">Volgen op Twitter</string>
     <string name="about_based_on_title">Gebaseerd op</string>
 </resources>

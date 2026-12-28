@@ -16,7 +16,6 @@ import android.net.nsd.NsdManager
 import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.storage.StorageManager
-import android.view.inputmethod.InputMethodManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.preference.PreferenceManager
 import java.util.concurrent.Executor
@@ -45,10 +44,6 @@ val defaultSharedPreferences: SharedPreferences by lazy {
 }
 
 val okHttpClient: OkHttpClient by lazy { OkHttpClient() }
-
-val inputMethodManager: InputMethodManager by lazy {
-    application.getSystemServiceCompat(InputMethodManager::class.java)
-}
 
 val mainExecutor: Executor by lazy { application.mainExecutorCompat }
 

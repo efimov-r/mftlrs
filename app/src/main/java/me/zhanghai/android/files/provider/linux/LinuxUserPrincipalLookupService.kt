@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.linux
@@ -30,14 +31,6 @@ internal object LinuxUserPrincipalLookupService : UserPrincipalLookupService() {
         return PosixUser(passwd.pw_uid, passwd.pw_name)
     }
 
-    @Throws(IOException::class)
-    fun lookupPrincipalById(id: Int): PosixUser =
-        try {
-            getUserById(id)
-        } catch (e: SyscallException) {
-            throw e.toFileSystemException(null)
-        }
-
     @Throws(SyscallException::class)
     fun getUserById(uid: Int): PosixUser {
         val passwd = Syscall.getpwuid(uid)
@@ -57,14 +50,6 @@ internal object LinuxUserPrincipalLookupService : UserPrincipalLookupService() {
         } ?: throw UserPrincipalNotFoundException(group.toString())
         return PosixGroup(groupStruct.gr_gid, groupStruct.gr_name)
     }
-
-    @Throws(IOException::class)
-    fun lookupPrincipalByGroupId(groupId: Int): PosixGroup =
-        try {
-            getGroupById(groupId)
-        } catch (e: SyscallException) {
-            throw e.toFileSystemException(null)
-        }
 
     @Throws(SyscallException::class)
     fun getGroupById(gid: Int): PosixGroup {

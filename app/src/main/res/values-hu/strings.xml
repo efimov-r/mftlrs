@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">A(z) „%1$s” hivatkozás ide mutat: %2$s, de az ottani hivatkozások körbe vezetnek.</string>
     <string name="file_list_link_access_denied_title">Nincs hozzáférés</string>
     <string name="file_list_link_access_denied_message_format">A(z) „%1$s” hivatkozás ide mutat: %2$s, de az mftlrs nem fér hozzá.</string>
-    <string name="file_list_no_app_title">Nincs megfelelő alkalmazás</string>
-    <string name="file_list_no_app_message_format">Az eszközön nincs olyan alkalmazás, amely meg tudná nyitni ezt: „%1$s”.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">A cél az archívumon kívül van → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Hivatkozási hurok → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Nincs hozzáférés a célhoz → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">Bezárás</string>
     <string name="copy">Másolás</string>
     <string name="cut">Kivágás</string>
-    <string name="default_">Alapértelmezett</string>
     <string name="delete">Törlés</string>
     <string name="discard">Elvetés</string>
     <string name="edit">Szerkesztés</string>
     <string name="empty">Ürítés</string>
     <string name="empty_placeholder">(Üres)</string>
-    <string name="error">Hiba</string>
-    <string name="hide">Elrejtés</string>
     <string name="install">Telepítés</string>
     <string name="keep_editing">Szerkesztés folytatása</string>
     <string name="loading">Betöltés…</string>
     <string name="maybe_later">Talán később</string>
     <string name="merge">Egyesítés</string>
-    <string name="none">Nincs</string>
     <string name="places_panel">Helyek panel</string>
     <string name="settings_folder_swipe_title">Mappaváltás húzással</string>
     <string name="settings_folder_swipe_summary">Oldalirányú húzás a listán: mozgás az útvonalon; mappaváltáskor a képernyő elcsúszik</string>
@@ -87,14 +81,12 @@
     <string name="remove">Eltávolítás</string>
     <string name="rename">Átnevezés</string>
     <string name="replace">Csere</string>
-    <string name="reset">Visszaállítás</string>
     <string name="retry">Újra</string>
     <string name="save">Mentés</string>
     <string name="search">Keresés</string>
     <string name="select">Kiválasztás</string>
     <string name="select_all">Összes kiválasztása</string>
     <string name="share">Megosztás</string>
-    <string name="show">Megjelenítés</string>
     <string name="skip">Kihagyás</string>
     <string name="stop">Leállítás</string>
     <string name="system_default">Rendszer alapértelmezése</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Nincs olyan alkalmazás, amely kezelné ezt a műveletet</string>
     <string name="open_settings">Beállítások megnyitása</string>
-    <string name="shortcut_created">Parancsikon létrehozva</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d bájt</item>
@@ -361,14 +352,15 @@
     <string name="file_job_stop_continue">Folytatás</string>
 
     <string name="file_open_apk_message">Ez a fájl egy androidos csomag. Telepíteni szeretné, vagy megtekinti a tartalmát?</string>
-    <string name="file_open_as_title">Megnyitás másként…</string>
-    <string name="file_open_as_title_format">A(z) „%1$s” megnyitása másként</string>
+    <string name="file_open_as_action">Megnyitás másként…</string>
+    <string name="file_open_as_title">Megnyitás másként</string>
+    <string name="file_open_as_no_app">Ehhez a fájlhoz nincs alkalmazás</string>
     <string name="file_open_as_type_text">Szöveg</string>
-    <string name="file_open_as_type_image">Ké</string>
+    <string name="file_open_as_type_image">Kép</string>
     <string name="file_open_as_type_audio">Hang</string>
     <string name="file_open_as_type_video">Videó</string>
-    <string name="file_open_as_type_directory">Mappa</string>
-    <string name="file_open_as_type_any">Egyéb</string>
+    <string name="file_open_as_type_archive">Archívum</string>
+    <string name="file_open_as_type_any">Bármilyen fájl</string>
     <string name="file_install_apk_from_background_title_format">A(z) „%1$s” telepítésre kész</string>
     <string name="file_install_apk_from_background_text">Koppintson a telepítéshez</string>
     <string name="file_open_from_background_title_format">A(z) „%1$s” megnyitásra kész</string>
@@ -452,9 +444,6 @@
     <string name="file_list_select_nothing">Nincs kijelölés</string>
     <string name="file_list_create_file_name_hint">Fájlnév</string>
     <string name="file_list_open_current_directory_format">“%1$s” kiválasztása</string>
-    <string name="file_list_paste_move_title_format">%1$,d áthelyezése</string>
-    <string name="file_list_paste_copy_title_format">%1$,d másolása</string>
-    <string name="file_list_paste_extract_title_format">%1$,d fájl kibontása</string>
     <string name="file_list_paste_action_extract_here">Kibontás ide</string>
     <string name="file_list_empty">Nincsenek fájlok</string>
     <string name="file_list_refresh_failed">A lista nem frissült</string>
@@ -645,7 +634,6 @@
     <string name="file_properties_basic_parent_directory"> Szülőmappa</string>
     <string name="file_properties_basic_archive_file">Fájl archiválása</string>
     <string name="file_properties_basic_archive_entry">Bejegyzés archiválása</string>
-    <string name="file_properties_basic_free_space">Szabad hely</string>
     <string name="file_properties_permission">Engedélyek</string>
     <string name="file_properties_permission_owner">Tulajdonos</string>
     <string name="file_properties_permission_group">Csoport</string>
@@ -1009,9 +997,6 @@
     <string name="about_github_title">Megtekintés a GitHubon</string>
     <string name="about_licenses_title">Licencek</string>
     <string name="about_privacy_policy_title">Adatvédelmi nyilatkozat</string>
-    <string name="about_author_title">Szerző</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Követés a GitHubon</string>
-    <string name="about_author_twitter_title">Követés Twitteren</string>
     <string name="about_based_on_title">Alapja</string>
 </resources>

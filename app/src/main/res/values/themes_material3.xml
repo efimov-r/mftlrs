@@ -39,7 +39,6 @@
         <item name="android:textAppearanceListItemSmall">?textAppearanceListItemSmall</item>
         <item name="floatingActionButtonStyle">?floatingActionButtonSecondaryStyle</item>
         <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
-        <item name="simpleMenuPreferenceStyle">@style/Preference.MaterialFiles.Material3.SimpleMenuPreference</item>
         <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.Material3.SwitchPreferenceCompat</item>
         <item name="textInputStyle">?textInputOutlinedStyle</item>
         <item name="toolbarStyle">@style/Widget.MaterialFiles.Material3.Toolbar</item>
@@ -93,7 +92,6 @@
         <item name="android:textAppearanceListItemSmall">?textAppearanceListItemSmall</item>
         <item name="floatingActionButtonStyle">?floatingActionButtonSecondaryStyle</item>
         <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
-        <item name="simpleMenuPreferenceStyle">@style/Preference.MaterialFiles.Material3.SimpleMenuPreference</item>
         <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.Material3.SwitchPreferenceCompat</item>
         <item name="textInputStyle">?textInputOutlinedStyle</item>
         <item name="toolbarStyle">@style/Widget.MaterialFiles.Material3.Toolbar</item>

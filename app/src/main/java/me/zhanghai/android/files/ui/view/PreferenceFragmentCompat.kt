@@ -1,14 +1,13 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.ui.view
 
 import android.os.Bundle
 import android.view.View
-import androidx.preference.ListPreference
-import androidx.preference.Preference
 import com.takisoft.preferencex.PreferenceFragmentCompat as TakisoftPreferenceFragmentCompat
 
 abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
@@ -20,19 +19,5 @@ abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
         }
 
         super.onViewCreated(view, savedInstanceState)
-    }
-
-    override fun onDisplayPreferenceDialog(preference: Preference) {
-        if (parentFragmentManager.findFragmentByTag(DIALOG_FRAGMENT_TAG) == null
-            && preference is ListPreference) {
-            displayPreferenceDialog(MaterialListPreferenceDialogFragmentCompat(), preference.key)
-        } else {
-            super.onDisplayPreferenceDialog(preference)
-        }
-    }
-
-    companion object {
-        // @see PreferenceFragmentCompat.DIALOG_FRAGMENT_TAG
-        private const val DIALOG_FRAGMENT_TAG = "androidx.preference.PreferenceFragment.DIALOG"
     }
 }

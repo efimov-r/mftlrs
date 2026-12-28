@@ -10,7 +10,7 @@
 
 | Функция | Строк (доля) | Либ | Где в коде | Убрать? |
 |---|---|---|---|---|
-| Инфраструктура | 11320 (20,8%) | 15 | `app/`, `file/`, `util/`, `compat/`, `ui/` | **Оставить** |
+| Инфраструктура | 11320 (20,8%) | 13 | `app/`, `file/`, `util/`, `compat/`, `ui/` | **Оставить** |
 | Ядро ФС (NIO2) | 4300 (7,9%) | 2 | `provider/common/`, `provider/FileSystemProviders.kt` | **Оставить** — на нём всё |
 | Главный экран | 4270 (7,8%) | 0 | `filelist/` | **Оставить** — переделывается при редизайне |
 | Локальные файлы | 4140 (7,6%) | 1 | `provider/linux/`, `jni/syscall.c` | **Оставить** — основа |
@@ -21,10 +21,10 @@
 | FTP-клиент | 2520 (4,6%) | 1 | `provider/ftp/`, `storage/*FtpServer*` | **Оставить** (владелец, 2026-12-05) — нужен обмену между профилями ([decisions.md](decisions.md)); изолирован, убирается вместе с `commons-net` |
 | WebDAV | 2210 (4,1%) | 1 | `provider/webdav/`, `storage/*WebDavServer*`, `java/at/bitfire/` | **Оставить** — Nextcloud и облака без закрытых SDK; минус — JitPack |
 | Архивы | 1870 (3,4%) | 1 | `provider/archive/`, `fileaction/`, `filelist/data/CreateArchiveType.kt` | **Оставить** |
-| Настройки | 1660 (3,1%) | 3 | `settings/` | **Оставить**; при редизайне проверить библиотеки настроек |
+| Настройки | 1660 (3,1%) | 2 | `settings/` | **Оставить**; при редизайне проверить библиотеки настроек |
 | Боковая панель | 1660 (3,0%) | 0 | `navigation/`, `filelist/ui/FileListNavigation.kt` | **Убрать** по цели проекта; пункты перенести в новый интерфейс |
 | SFTP | 1580 (2,9%) | 3 | `provider/sftp/`, `storage/*SftpServer*`, `java/net/schmizz/` | **Оставить** — доступ к серверам по SSH |
-| FTP-сервер | 930 (1,7%) | 3 | `ftpserver/`, `res/xml/ftp_server.xml` | **По желанию** — если не нужен: минус 3 либы, сервис `specialUse` и плитка |
+| FTP-сервер | 930 (1,7%) | 3 | `ftpserver/`, `res/xml/ftp_server.xml` | **Оставить** как есть, переработать вместе со связью профилей (владелец, 2026-12-28; [ideas.md](ideas.md), «Обмен между профилями…») |
 | Права и SELinux | 910 (1,7%) | 0 | `fileproperties/permission/` | **Оставить** — ниша, но уникально |
 | EXIF, аудио, видео | 850 (1,6%) | 2 | `fileproperties/image/`, `audio/`, `video/` | **Оставить** |
 | Хранилища | 800 (1,5%) | 2 | остальное в `storage/` | **Оставить** — может переехать на главный экран |
@@ -46,7 +46,7 @@
 
 `bcprov`, `slf4j-api` и `material` нужны двум функциям и посчитаны в обеих (`slf4j-api` с 2026-12-14 вместо `slf4j-android`: логи библиотек — в журнал, [logging.md](logging.md)). Compose (BOM, Material 3, `activity-compose`, `lifecycle-*-compose`, `coil-compose`) в подсчёт 2026-11-15 не входит.
 
-- **Инфраструктура (15):** `kotlin-stdlib-jdk8`, `kotlinx-coroutines-android`, `kotlinx-coroutines-core`, `activity-ktx`, `appcompat`, `core-ktx`, `fragment-ktx`, `lifecycle-common-java8`, `lifecycle-livedata-ktx`, `lifecycle-process`, `lifecycle-runtime-ktx`, `lifecycle-viewmodel-ktx`, `recyclerview`, `material`, `foregroundcompat`.
+- **Инфраструктура (13):** `kotlinx-coroutines-android`, `kotlinx-coroutines-core`, `activity-ktx`, `appcompat`, `core-ktx`, `fragment-ktx`, `lifecycle-livedata-ktx`, `lifecycle-process`, `lifecycle-runtime-ktx`, `lifecycle-viewmodel-ktx`, `recyclerview`, `material`, `foregroundcompat`.
 - **Ядро ФС (2):** `retrofile` (бэкпорт `java.nio.file`), `desugar_jdk_libs`.
 - **Другие экраны на Views (1):** `fastscroll` (текстовый редактор).
 - **Локальные файлы (1):** `libselinux`.
@@ -55,7 +55,7 @@
 - **FTP-клиент (1):** `commons-net`.
 - **WebDAV (1):** `dav4jvm` (коммит через JitPack); транзитивно — OkHttp, общий клиент в `app/SystemServices.kt`.
 - **Архивы (1):** `libarchive` (нативная).
-- **Настройки (3):** `preference-ktx`, `preferencex` (takisoft), `simplemenu-preference` (rikka).
+- **Настройки (2):** `preference-ktx`, `preferencex` (takisoft).
 - **SFTP (3):** `sshj`, BouncyCastle `bcprov`, `bcpkix`.
 - **FTP-сервер (3):** `ftpserver-core`, `mina-core` 2.1.3, `slf4j-api`.
 - **EXIF, аудио, видео (2):** `exifinterface`, `androidsvg`.

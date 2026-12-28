@@ -13,7 +13,6 @@ import android.os.storage.StorageVolume
 import android.provider.DocumentsContract
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
-import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.StableUriParceler
@@ -27,15 +26,6 @@ import me.zhanghai.android.files.util.valueCompat
 value class DocumentTreeUri(val value: @WriteWith<StableUriParceler> Uri) : Parcelable {
     val documentId: String
         get() = DocumentsContract.getTreeDocumentId(value)
-
-    companion object {
-        val persistedUris: List<DocumentTreeUri>
-            get() =
-                contentResolver.persistedUriPermissions
-                    .filter { it.uri.isDocumentTreeUri }
-                    .sortedBy { it.persistedTime }
-                    .map { it.uri.asDocumentTreeUri() }
-    }
 }
 
 fun Uri.asDocumentTreeUriOrNull(): DocumentTreeUri? =

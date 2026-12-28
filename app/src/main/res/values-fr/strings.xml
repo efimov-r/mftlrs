@@ -17,8 +17,6 @@
     <string name="file_list_broken_link_loop_message_format">Le lien « %1$s » pointe vers %2$s, mais les liens y tournent en boucle.</string>
     <string name="file_list_link_access_denied_title">Aucun accès</string>
     <string name="file_list_link_access_denied_message_format">Le lien « %1$s » pointe vers %2$s, mais mftlrs n\'y a pas accès.</string>
-    <string name="file_list_no_app_title">Aucune application adaptée</string>
-    <string name="file_list_no_app_message_format">Aucune application de l\'appareil ne peut ouvrir « %1$s ».</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Cible hors de l\'archive → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Boucle de liens → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Aucun accès à la cible → %1$s</string>
@@ -61,20 +59,16 @@
     <string name="close">Fermer</string>
     <string name="copy">Copier</string>
     <string name="cut">Couper</string>
-    <string name="default_">Par défaut</string>
     <string name="delete">Supprimer</string>
     <string name="discard">Jeter</string>
     <string name="edit">Modifier</string>
     <string name="empty">Vide</string>
     <string name="empty_placeholder">(vide)</string>
-    <string name="error">Erreur</string>
-    <string name="hide">Cacher</string>
     <string name="install">Installer</string>
     <string name="keep_editing">Continuer à modifier</string>
     <string name="loading">Chargement…</string>
     <string name="maybe_later">Peut-être plus tard</string>
     <string name="merge">Fusionner</string>
-    <string name="none">Aucun</string>
     <string name="places_panel">Panneau des emplacements</string>
     <string name="settings_folder_swipe_title">Changer de dossier par balayage</string>
     <string name="settings_folder_swipe_summary">Balayez la liste sur le côté pour vous déplacer dans le chemin ; au changement de dossier, l’écran glisse</string>
@@ -89,14 +83,12 @@
     <string name="remove">Supprimer</string>
     <string name="rename">Renommer</string>
     <string name="replace">Remplacer</string>
-    <string name="reset">Remettre à zéro</string>
     <string name="retry">Ré-essayer</string>
     <string name="save">Sauvegarder</string>
     <string name="search">Recherche</string>
     <string name="select">Sélectionner</string>
     <string name="select_all">Sélectionner tout</string>
     <string name="share">Partager</string>
-    <string name="show">Montrer</string>
     <string name="skip">Passer</string>
     <string name="stop">Arrêter</string>
     <string name="system_default">Système par défaut</string>
@@ -106,7 +98,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Aucune application n’a été trouvée pour gérer cette action</string>
     <string name="open_settings">Ouvrir les réglages</string>
-    <string name="shortcut_created">Raccourci créé</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d octet</item>
@@ -384,14 +375,15 @@
     <string name="file_job_stop_continue">Continuer</string>
 
     <string name="file_open_apk_message">Ce fichier est un package Android. Voulez-vous l\'installer ou afficher son contenu?</string>
-    <string name="file_open_as_title">Ouvrir avec…</string>
-    <string name="file_open_as_title_format">Ouvrir “%1$s” comme</string>
+    <string name="file_open_as_action">Ouvrir comme…</string>
+    <string name="file_open_as_title">Ouvrir comme</string>
+    <string name="file_open_as_no_app">Aucune application pour ce fichier</string>
     <string name="file_open_as_type_text">Texte</string>
     <string name="file_open_as_type_image">Image</string>
     <string name="file_open_as_type_audio">Audio</string>
     <string name="file_open_as_type_video">Vidéo</string>
-    <string name="file_open_as_type_directory">Dossier</string>
-    <string name="file_open_as_type_any">Autre</string>
+    <string name="file_open_as_type_archive">Archive</string>
+    <string name="file_open_as_type_any">N\'importe quel fichier</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” est prêt à être installé</string>
     <string name="file_install_apk_from_background_text">Appuyer pour installer</string>
     <string name="file_open_from_background_title_format">“%1$s” est prêt à être ouvert</string>
@@ -479,9 +471,6 @@
     <string name="file_list_select_nothing">Aucune sélection</string>
     <string name="file_list_create_file_name_hint">Nom de fichier</string>
     <string name="file_list_open_current_directory_format">Sélectionner \"%1$s\"</string>
-    <string name="file_list_paste_move_title_format">Déplacer %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Copier %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Extraire %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extraire ici</string>
     <string name="file_list_empty">Pas de fichiers</string>
     <string name="file_list_refresh_failed">Liste non actualisée</string>
@@ -674,7 +663,6 @@
     <string name="file_properties_basic_parent_directory">Dossier parent</string>
     <string name="file_properties_basic_archive_file">Fichier d\'archive</string>
     <string name="file_properties_basic_archive_entry">Entrée d\'Archive</string>
-    <string name="file_properties_basic_free_space">Espace libre</string>
     <string name="file_properties_permission">Permissions</string>
     <string name="file_properties_permission_owner">Propriétaire</string>
     <string name="file_properties_permission_group">Groupe</string>
@@ -1040,9 +1028,6 @@
     <string name="about_github_title">Voir sur GitHub</string>
     <string name="about_licenses_title">Licences</string>
     <string name="about_privacy_policy_title">Politique de confidentialité</string>
-    <string name="about_author_title">Auteur</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Suivre sur GitHub</string>
-    <string name="about_author_twitter_title">Suivre sur Twitter</string>
     <string name="about_based_on_title">Basé sur</string>
 </resources>

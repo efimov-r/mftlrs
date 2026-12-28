@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2022 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -8,13 +9,6 @@ package me.zhanghai.android.files.provider.common
 import java8.nio.channels.SeekableByteChannel
 import java.io.IOException
 import java.nio.ByteBuffer
-
-fun DelegateSeekableByteChannel(channel: SeekableByteChannel): SeekableByteChannel =
-    if (channel is ForceableChannel) {
-        DelegateForceableSeekableByteChannel(channel)
-    } else {
-        DelegateNonForceableSeekableByteChannel(channel)
-    }
 
 open class DelegateNonForceableSeekableByteChannel(
     channel: SeekableByteChannel

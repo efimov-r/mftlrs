@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">“%1$s” bağlantısı %2$s konumunu gösteriyor, ancak oradaki bağlantılar döngü oluşturuyor.</string>
     <string name="file_list_link_access_denied_title">Erişim yok</string>
     <string name="file_list_link_access_denied_message_format">“%1$s” bağlantısı %2$s konumunu gösteriyor, ancak mftlrs oraya erişemiyor.</string>
-    <string name="file_list_no_app_title">Uygun uygulama yok</string>
-    <string name="file_list_no_app_message_format">Cihazda “%1$s” dosyasını açabilecek bir uygulama yok.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Hedef arşivin dışında → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Bağlantı döngüsü → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Hedefe erişim yok → %1$s</string>
@@ -59,34 +57,28 @@
     <string name="close">Kapat</string>
     <string name="copy">Kopyala</string>
     <string name="cut">Kes</string>
-    <string name="default_">Varsayılan</string>
     <string name="delete">Sil</string>
     <string name="discard">Geri al</string>
     <string name="edit">Düzenle</string>
     <string name="empty">Boş</string>
     <string name="empty_placeholder">(Boş)</string>
-    <string name="error">Hata</string>
-    <string name="hide">Gizle</string>
     <string name="install">Yükle</string>
     <string name="keep_editing">Düzenlemeye devam et</string>
     <string name="loading">Yükleniyor…</string>
     <string name="maybe_later">Belki sonra</string>
     <string name="merge">Birleştir</string>
-    <string name="none">Hiçbiri</string>
     <string name="paste">Yapıştır</string>
     <string name="refresh">Yenile</string>
     <string name="reload">Yeniden yükle</string>
     <string name="remove">Kaldır</string>
     <string name="rename">Yeniden adlandır</string>
     <string name="replace">Değiştir</string>
-    <string name="reset">Sıfırla</string>
     <string name="retry">Yeniden dene</string>
     <string name="save">Kaydet</string>
     <string name="search">Ara</string>
     <string name="select">Seç</string>
     <string name="select_all">Tümünü seç</string>
     <string name="share">Paylaş</string>
-    <string name="show">Göster</string>
     <string name="skip">Atla</string>
     <string name="stop">Durdur</string>
     <string name="unknown">Bilinmiyor</string>
@@ -95,7 +87,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Bu eylemi gerçekleştirecek uygulama bulunamadı</string>
     <string name="open_settings">Ayarları aç</string>
-    <string name="shortcut_created">Kısayol oluşturuldu</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d bayt</item>
@@ -351,14 +342,15 @@
     <string name="file_job_stop_continue">Devam</string>
 
     <string name="file_open_apk_message">Bu dosya bir Android paketidir. Yüklemek mi yoksa içeriğini görmek mi istiyorsunuz?</string>
-    <string name="file_open_as_title">Farklı aç…</string>
-    <string name="file_open_as_title_format">“%1$s” olarak aç</string>
+    <string name="file_open_as_action">Farklı aç…</string>
+    <string name="file_open_as_title">Farklı aç</string>
+    <string name="file_open_as_no_app">Bu dosya için uygulama yok</string>
     <string name="file_open_as_type_text">Metin</string>
     <string name="file_open_as_type_image">Görüntü</string>
     <string name="file_open_as_type_audio">Ses</string>
     <string name="file_open_as_type_video">Video</string>
-    <string name="file_open_as_type_directory">Klasör</string>
-    <string name="file_open_as_type_any">Diğer</string>
+    <string name="file_open_as_type_archive">Arşiv</string>
+    <string name="file_open_as_type_any">Herhangi bir dosya</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” yüklenmek için hazır</string>
     <string name="file_install_apk_from_background_text">Yüklemek için dokunun</string>
     <string name="file_open_from_background_title_format">“%1$s” açılmak için hazır</string>
@@ -416,9 +408,6 @@
     <!-- The card of a window opened by another app in Recents: app name · from the other app -->
     <string name="file_list_task_from_app_format">%1$s · %2$s uygulamasından</string>
     <string name="file_list_task_from_other_app_format">%1$s · başka bir uygulamadan</string>
-    <string name="file_list_paste_move_title_format">%1$,d taşınıyor</string>
-    <string name="file_list_paste_copy_title_format">%1$,d kopyalanıyor</string>
-    <string name="file_list_paste_extract_title_format">%1$,d çıkartılıyor</string>
     <string name="file_list_paste_action_extract_here">Buraya çıkart</string>
     <string name="file_list_empty">Dosya yok</string>
     <string name="file_list_refresh_failed">Liste yenilenmedi</string>
@@ -609,7 +598,6 @@
     <string name="file_properties_basic_parent_directory">Ana Klasör</string>
     <string name="file_properties_basic_archive_file">Arşiv dosyası</string>
     <string name="file_properties_basic_archive_entry">Arşiv Girdisi</string>
-    <string name="file_properties_basic_free_space">Boş alan</string>
     <string name="file_properties_image">Görüntü</string>
     <string name="file_properties_media_dimensions">Boyutlar</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -925,10 +913,7 @@
     <string name="about_github_title">GitHub\'da görüntüle</string>
     <string name="about_licenses_title">Lisanslar</string>
     <string name="about_privacy_policy_title">Gizlilik politikası</string>
-    <string name="about_author_title">Yazar</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">GitHub\'da takip edin</string>
-    <string name="about_author_twitter_title">Twitter\'da takip edin</string>
     <string name="about_based_on_title">Temel alınan</string>
     <plurals name="file_list_select_link_count_format">
         <item quantity="one">%1$,d bağlantı</item>

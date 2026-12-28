@@ -8,9 +8,7 @@
 
 <resources>
 
-    <color name="dark_30_percent">#4D000000</color>
     <color name="dark_50_percent">#80000000</color>
-    <color name="dark_70_percent">#B3000000</color>
 
     <!-- color_primary is the notification accent — mftlrs palette. -->
     <color name="color_primary_light">@color/mftlrs_light_primary</color>

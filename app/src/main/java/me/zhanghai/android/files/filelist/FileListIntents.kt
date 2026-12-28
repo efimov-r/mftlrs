@@ -9,6 +9,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -19,10 +20,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.name
-import me.zhanghai.android.files.fileaction.EditFileActivity
 import me.zhanghai.android.files.fileaction.OpenFileActivity
-import me.zhanghai.android.files.fileaction.OpenFileAsDialogActivity
-import me.zhanghai.android.files.fileaction.OpenFileAsDialogFragment
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.util.create
@@ -31,7 +29,6 @@ import me.zhanghai.android.files.util.createSendStreamIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
-import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.util.withShareChooser
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
@@ -81,14 +78,24 @@ internal fun createViewFileIntent(file: FileItem, withChooser: Boolean, files: L
             extraPath = path
             putImageViewerExtras(this, path, mimeType, files)
         }
-    if (!withChooser) return intent
+    return if (withChooser) intent.withChooser() else intent
+}
 
-    return intent.withChooser(
-        EditFileActivity::class.createIntent()
-            .putArgs(EditFileActivity.Args(uri, mimeType)),
-        OpenFileAsDialogActivity::class.createIntent()
-            .putArgs(OpenFileAsDialogFragment.Args(path, uri)),
-    )
+// То же, но тип выбран на OpenAsPage
+internal fun createViewFileAsIntent(path: Path, uri: Uri, mimeType: MimeType, withChooser: Boolean): Intent {
+    val intent = uri.createViewIntent(mimeType)
+        .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        .apply { extraPath = path }
+    return if (withChooser) intent.withChooser() else intent
+}
+
+// Android откроет файл, не спрашивая чем: приложение выбрано «Всегда» или оно одно. Иначе resolveActivity возвращает само
+// окно выбора; у прошивок оно разное, поэтому узнаём его не по имени, а потому что среди приложений его нет
+internal fun Context.opensWithoutAsking(viewIntent: Intent): Boolean {
+    val resolved = packageManager.resolveActivity(viewIntent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+        ?: return false
+    return packageManager.queryIntentActivities(viewIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        .any { it.activityInfo.packageName == resolved.packageName && it.activityInfo.name == resolved.name }
 }
 
 // Порядок картинок — как в списке на экране, а не при чтении папки

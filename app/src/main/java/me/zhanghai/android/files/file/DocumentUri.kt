@@ -21,15 +21,9 @@ private val log = Logger("Files")
 @Parcelize
 @JvmInline
 value class DocumentUri(val value: @WriteWith<StableUriParceler> Uri) : Parcelable {
-    val treeDocumentId: String
-        get() = DocumentsContract.getTreeDocumentId(value)
-
     val documentId: String
         get() = DocumentsContract.getDocumentId(value)
 }
-
-fun Uri.asDocumentUriOrNull(): DocumentUri? =
-    if (isDocumentUri) DocumentUri(this) else null
 
 fun Uri.asDocumentUri(): DocumentUri {
     require(isDocumentUri)

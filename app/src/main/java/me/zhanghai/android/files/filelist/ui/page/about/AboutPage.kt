@@ -152,7 +152,7 @@ private fun AboutPageContent(
 private fun AboutCard(content: @Composable ColumnScope.() -> Unit) {
     MftlrsCard(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(vertical = 8.dp), // list_vertical_padding
+            modifier = Modifier.padding(vertical = 8.dp),
             content = content,
         )
     }

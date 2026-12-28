@@ -17,8 +17,6 @@
     <string name="file_list_broken_link_loop_message_format">Ссылка «%1$s» ведёт на %2$s, но ссылки там идут по кругу.</string>
     <string name="file_list_link_access_denied_title">Нет доступа</string>
     <string name="file_list_link_access_denied_message_format">Ссылка «%1$s» ведёт на %2$s, но у mftlrs нет к нему доступа.</string>
-    <string name="file_list_no_app_title">Нечем открыть</string>
-    <string name="file_list_no_app_message_format">Для «%1$s» на устройстве нет подходящего приложения.</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">Цель вне архива → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">Петля ссылок → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">Нет доступа к цели → %1$s</string>
@@ -61,20 +59,16 @@
     <string name="close">Закрыть</string>
     <string name="copy">Копировать</string>
     <string name="cut">Вырезать</string>
-    <string name="default_">По умолчанию</string>
     <string name="delete">Удалить</string>
     <string name="discard">Отказаться</string>
     <string name="edit">Редактировать</string>
     <string name="empty">Пусто</string>
     <string name="empty_placeholder">(Пусто)</string>
-    <string name="error">Ошибка</string>
-    <string name="hide">Скрыть</string>
     <string name="install">Установить</string>
     <string name="keep_editing">Продолжить редактирование</string>
     <string name="loading">Загрузка…</string>
     <string name="maybe_later">Возможно позже</string>
     <string name="merge">Объединить</string>
-    <string name="none">Нет</string>
     <string name="places_panel">Панель мест</string>
     <string name="settings_folder_swipe_title">Листание папок свайпом</string>
     <string name="settings_folder_swipe_summary">Свайп вбок по списку — к соседней крошке; при смене папки экран сдвигается</string>
@@ -89,14 +83,12 @@
     <string name="remove">Удалить</string>
     <string name="rename">Переименовать</string>
     <string name="replace">Заменить</string>
-    <string name="reset">Сбросить</string>
     <string name="retry">Повторить</string>
     <string name="save">Сохранить</string>
     <string name="search">Поиск</string>
     <string name="select">Выбрать</string>
     <string name="select_all">Выбрать всё</string>
     <string name="share">Поделиться</string>
-    <string name="show">Показать</string>
     <string name="skip">Пропустить</string>
     <string name="stop">Остановить</string>
     <string name="system_default">Системный</string>
@@ -106,7 +98,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Нет приложений для обработки данного действия</string>
     <string name="open_settings">Открыть настройки</string>
-    <string name="shortcut_created">Ярлык создан</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d байт</item>
@@ -405,14 +396,15 @@
     <string name="file_job_stop_continue">Продолжить</string>
 
     <string name="file_open_apk_message">Этот файл представляет собой Android-пакет. Вы хотите установить его или посмотреть его содержимое?</string>
-    <string name="file_open_as_title">Открыть как…</string>
-    <string name="file_open_as_title_format">Открыть “%1$s” как</string>
+    <string name="file_open_as_action">Открыть как…</string>
+    <string name="file_open_as_title">Открыть как</string>
+    <string name="file_open_as_no_app">Для этого файла нет приложения</string>
     <string name="file_open_as_type_text">Текст</string>
     <string name="file_open_as_type_image">Изображение</string>
     <string name="file_open_as_type_audio">Аудио</string>
     <string name="file_open_as_type_video">Видео</string>
-    <string name="file_open_as_type_directory">Папка</string>
-    <string name="file_open_as_type_any">Другое</string>
+    <string name="file_open_as_type_archive">Архив</string>
+    <string name="file_open_as_type_any">Любой файл</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” готов к установке</string>
     <string name="file_install_apk_from_background_text">Нажмите, чтобы установить</string>
     <string name="file_open_from_background_title_format">“%1$s” готов к открытию</string>
@@ -506,9 +498,6 @@
     <string name="file_list_select_nothing">Ничего не выбрано</string>
     <string name="file_list_create_file_name_hint">Имя файла</string>
     <string name="file_list_open_current_directory_format">Выбрать “%1$s”</string>
-    <string name="file_list_paste_move_title_format">Перемещение %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Копирование %1$,d</string>
-    <string name="file_list_paste_extract_title_format">Извлечение %1$,d</string>
     <string name="file_list_paste_action_extract_here">Извлечь здесь</string>
     <string name="file_list_empty">Нет файлов</string>
     <string name="file_list_refresh_failed">Список не обновлён</string>
@@ -703,7 +692,6 @@
     <string name="file_properties_basic_parent_directory">Родительская папка</string>
     <string name="file_properties_basic_archive_file">Файл архива</string>
     <string name="file_properties_basic_archive_entry">Элемент архива</string>
-    <string name="file_properties_basic_free_space">Свободное место</string>
     <string name="file_properties_permission">Разрешения</string>
     <string name="file_properties_permission_owner">Владелец</string>
     <string name="file_properties_permission_group">Группа</string>
@@ -1071,9 +1059,6 @@
     <string name="about_github_title">Посмотреть на GitHub</string>
     <string name="about_licenses_title">Лицензии</string>
     <string name="about_privacy_policy_title">Политика конфиденциальности</string>
-    <string name="about_author_title">Автор</string>
     <string name="about_author_name_title">Hai Zhang</string>
-    <string name="about_author_github_title">Подписаться на GitHub</string>
-    <string name="about_author_twitter_title">Подписаться в Twitter</string>
     <string name="about_based_on_title">Основано на</string>
 </resources>

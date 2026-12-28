@@ -7,19 +7,15 @@
 package me.zhanghai.android.files.ui.view
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
 import android.util.AttributeSet
-import android.view.View
 import androidx.annotation.AttrRes
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.shape.MaterialShapeDrawable
 import me.zhanghai.android.files.util.activity
 
 class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
-    private val syncBackgroundColorViews = mutableListOf<View>()
-
     private var offset = 0
     private val tempClipBounds = Rect()
 
@@ -44,10 +40,6 @@ class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
             }
         }
 
-        addLiftOnScrollListener { _, backgroundColor ->
-            onBackgroundColorChanged(backgroundColor)
-        }
-
         addOnOffsetChangedListener { _, offset ->
             this.offset = offset
             updateFirstChildClipBounds()
@@ -61,17 +53,6 @@ class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
             it.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 updateFirstChildClipBounds()
             }
-        }
-    }
-
-    fun syncBackgroundColorTo(view: View) {
-        syncBackgroundColorViews += view
-    }
-
-    private fun onBackgroundColorChanged(backgroundColor: Int) {
-        syncBackgroundColorViews.forEach {
-            (it.background as? MaterialShapeDrawable)?.fillColor =
-                ColorStateList.valueOf(backgroundColor)
         }
     }
 

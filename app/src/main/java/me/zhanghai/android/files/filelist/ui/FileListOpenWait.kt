@@ -77,7 +77,7 @@ internal class FileListOpenWait {
         isPausedSinceStart = false
     }
 
-    // Открыть нечем — затемнение снять сразу: окно «Нечем открыть» или тост покажет FileListActivity
+    // Открыть нечем — затемнение снять сразу: «Открыть как…» (OpenAsPage) или тост покажет FileListActivity
     fun onLaunchFailed() {
         if (phase == OpenWaitPhase.IDLE) return
         log.d { "Открытие в другом окне: открыть нечем" }

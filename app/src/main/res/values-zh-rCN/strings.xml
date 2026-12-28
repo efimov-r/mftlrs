@@ -15,8 +15,6 @@
     <string name="file_list_broken_link_loop_message_format">链接“%1$s”指向 %2$s，但那里的链接形成了循环。</string>
     <string name="file_list_link_access_denied_title">无访问权限</string>
     <string name="file_list_link_access_denied_message_format">链接“%1$s”指向 %2$s，但 mftlrs 无权访问。</string>
-    <string name="file_list_no_app_title">没有合适的应用</string>
-    <string name="file_list_no_app_message_format">设备上没有可以打开“%1$s”的应用。</string>
     <string name="file_item_description_symbolic_link_outside_archive_format">目标在压缩包之外 → %1$s</string>
     <string name="file_item_description_symbolic_link_loop_format">链接循环 → %1$s</string>
     <string name="file_item_description_symbolic_link_access_denied_format">无权访问目标 → %1$s</string>
@@ -59,20 +57,16 @@
     <string name="close">关闭</string>
     <string name="copy">复制</string>
     <string name="cut">剪切</string>
-    <string name="default_">默认</string>
     <string name="delete">删除</string>
     <string name="discard">舍弃</string>
     <string name="edit">编辑</string>
     <string name="empty">空</string>
     <string name="empty_placeholder">（空）</string>
-    <string name="error">错误</string>
-    <string name="hide">隐藏</string>
     <string name="install">安装</string>
     <string name="keep_editing">继续编辑</string>
     <string name="loading">正在加载…</string>
     <string name="maybe_later">以后再说</string>
     <string name="merge">合并</string>
-    <string name="none">无</string>
     <string name="places_panel">位置面板</string>
     <string name="settings_folder_swipe_title">滑动切换文件夹</string>
     <string name="settings_folder_swipe_summary">在列表上横向滑动可沿路径移动；切换文件夹时屏幕会滑动</string>
@@ -87,14 +81,12 @@
     <string name="remove">移除</string>
     <string name="rename">重命名</string>
     <string name="replace">替换</string>
-    <string name="reset">重置</string>
     <string name="retry">重试</string>
     <string name="save">保存</string>
     <string name="search">搜索</string>
     <string name="select">选择</string>
     <string name="select_all">全选</string>
     <string name="share">分享</string>
-    <string name="show">显示</string>
     <string name="skip">跳过</string>
     <string name="stop">停止</string>
     <string name="system_default">系统默认</string>
@@ -104,7 +96,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">未找到可处理此操作的应用</string>
     <string name="open_settings">打开设置</string>
-    <string name="shortcut_created">已创建快捷方式</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="other">%1$,d 字节</item>
@@ -340,14 +331,15 @@
     <string name="file_job_stop_continue">继续</string>
 
     <string name="file_open_apk_message">这个文件是一个 Android 安装包。您想要安装它，还是查看它的内容？</string>
-    <string name="file_open_as_title">打开为…</string>
-    <string name="file_open_as_title_format">将“%1$s”打开为</string>
+    <string name="file_open_as_action">打开为…</string>
+    <string name="file_open_as_title">打开为</string>
+    <string name="file_open_as_no_app">没有可以打开此文件的应用</string>
     <string name="file_open_as_type_text">文本</string>
     <string name="file_open_as_type_image">图片</string>
     <string name="file_open_as_type_audio">音频</string>
     <string name="file_open_as_type_video">视频</string>
-    <string name="file_open_as_type_directory">文件夹</string>
-    <string name="file_open_as_type_any">其他</string>
+    <string name="file_open_as_type_archive">压缩包</string>
+    <string name="file_open_as_type_any">任意文件</string>
     <string name="file_install_apk_from_background_title_format">“%1$s”已可安装</string>
     <string name="file_install_apk_from_background_text">点按即可安装</string>
     <string name="file_open_from_background_title_format">“%1$s”已可打开</string>
@@ -426,9 +418,6 @@
     <string name="file_list_select_nothing">未选择任何项目</string>
     <string name="file_list_create_file_name_hint">文件名</string>
     <string name="file_list_open_current_directory_format">选择“%1$s”</string>
-    <string name="file_list_paste_move_title_format">移动 %1$,d</string>
-    <string name="file_list_paste_copy_title_format">复制 %1$,d</string>
-    <string name="file_list_paste_extract_title_format">提取 %1$,d</string>
     <string name="file_list_paste_action_extract_here">提取到此处</string>
     <string name="file_list_empty">无文件</string>
     <string name="file_list_refresh_failed">列表未刷新</string>
@@ -617,7 +606,6 @@
     <string name="file_properties_basic_parent_directory">父文件夹</string>
     <string name="file_properties_basic_archive_file">归档文件</string>
     <string name="file_properties_basic_archive_entry">归档条目</string>
-    <string name="file_properties_basic_free_space">可用空间</string>
     <string name="file_properties_permission">权限</string>
     <string name="file_properties_permission_owner">所有者</string>
     <string name="file_properties_permission_group">组</string>
@@ -982,9 +970,6 @@
     <string name="about_github_title">在 GitHub 上查看</string>
     <string name="about_licenses_title">许可证</string>
     <string name="about_privacy_policy_title">隐私权政策</string>
-    <string name="about_author_title">作者</string>
     <string name="about_author_name_title">张海</string>
-    <string name="about_author_github_title">在 GitHub 上关注</string>
-    <string name="about_author_twitter_title">在 Twitter 上关注</string>
     <string name="about_based_on_title">基于</string>
 </resources>

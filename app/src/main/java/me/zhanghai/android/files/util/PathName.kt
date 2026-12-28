@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.util
@@ -9,14 +10,6 @@ package me.zhanghai.android.files.util
 value class PathName(val value: String) {
     val fileName: String?
         get() = value.substringAfterLast(SEPARATOR).takeIfNotEmpty()
-
-    val directoryName: String?
-        get() = value.substringBeforeLastOrNull(SEPARATOR)?.dropLastWhile { it == SEPARATOR }
-
-    private fun String.substringBeforeLastOrNull(delimiter: Char): String? {
-        val index = lastIndexOf(delimiter)
-        return if (index != -1) substring(0, index) else null
-    }
 
     companion object {
         // Not using File.separatorChar so that behavior is consistent and always ready for URIs.

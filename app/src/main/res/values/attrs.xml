@@ -9,8 +9,4 @@
 <resources>
 
     <attr name="colorAppBarSurface" format="color" />
-
-    <declare-styleable name="AspectRatioFrameLayout">
-        <attr name="aspectRatio" format="float" />
-    </declare-styleable>
 </resources>

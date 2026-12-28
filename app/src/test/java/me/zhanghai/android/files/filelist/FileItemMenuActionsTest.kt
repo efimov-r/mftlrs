@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.filelist
 
+import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.ADD_BOOKMARK
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.ARCHIVE
@@ -15,6 +16,7 @@ import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.CREATE_SHORTCUT
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.CUT
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.DELETE
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.EXTRACT
+import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.OPEN_AS
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.OPEN_WITH
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.PROPERTIES
 import me.zhanghai.android.files.filelist.ui.FileItemMenuAction.RENAME
@@ -28,12 +30,12 @@ import org.junit.Test
 class FileItemMenuActionsTest {
     @Test
     fun file() {
-        val groups = fileItemMenuActions(file("/d/a.txt"), false, null)
+        val groups = fileItemMenuActions(file("/d/a.txt", mimeType = MimeType.TEXT_PLAIN), false, null)
 
         assertEquals(
             listOf(
                 listOf(SELECT),
-                listOf(OPEN_WITH, SHARE),
+                listOf(OPEN_WITH, OPEN_AS, SHARE),
                 listOf(CUT, COPY, CREATE_LINK),
                 listOf(RENAME, ARCHIVE),
                 listOf(COPY_PATH, CREATE_SHORTCUT, PROPERTIES),
@@ -43,7 +45,15 @@ class FileItemMenuActionsTest {
         )
     }
 
-    // Папку открывает тап, отправить её нельзя — без «Открыть с помощью» и «Поделиться»
+    // Тип неизвестен: подходящих приложений не подобрать, сначала выбирают тип
+    @Test
+    fun unknownType_onlyOpenAs() {
+        val groups = fileItemMenuActions(file("/d/data.xyz", mimeType = MimeType.GENERIC), false, null)
+
+        assertEquals(listOf(OPEN_AS, SHARE), groups[1])
+    }
+
+    // Папку открывает тап, отправить её нельзя — без «Открыть с помощью», «Открыть как…» и «Поделиться»
     @Test
     fun directory_noOpenWithAndShare() {
         val expected = listOf(
@@ -68,13 +78,13 @@ class FileItemMenuActionsTest {
     // Внутри архива только чтение; копирование — «Копировать», архив в архиве не распаковывается
     @Test
     fun insideArchive_readOnly() {
-        val entry = fileItem(archivePath("/d/b.zip", "x.txt"))
+        val entry = fileItem(archivePath("/d/b.zip", "x.txt"), mimeType = MimeType.TEXT_PLAIN)
         val innerArchive = fileItem(archivePath("/d/b.zip", "inner.zip"), mimeType = ZIP)
 
         assertEquals(
             listOf(
                 listOf(SELECT),
-                listOf(OPEN_WITH, SHARE),
+                listOf(OPEN_WITH, OPEN_AS, SHARE),
                 listOf(COPY),
                 listOf(COPY_PATH, CREATE_SHORTCUT, PROPERTIES),
             ),
@@ -115,7 +125,7 @@ class FileItemMenuActionsTest {
         assertEquals(
             listOf(
                 listOf(SELECT),
-                listOf(OPEN_WITH),
+                listOf(OPEN_WITH, OPEN_AS),
                 listOf(RENAME, ARCHIVE),
                 listOf(COPY_PATH, PROPERTIES),
                 listOf(DELETE),
@@ -140,14 +150,14 @@ class FileItemMenuActionsTest {
                 row = listOf(CUT, COPY, RENAME, SHARE),
                 groups = listOf(
                     listOf(SELECT),
-                    listOf(OPEN_WITH),
+                    listOf(OPEN_WITH, OPEN_AS),
                     listOf(CREATE_LINK),
                     listOf(ARCHIVE),
                     listOf(COPY_PATH, CREATE_SHORTCUT, PROPERTIES),
                     listOf(DELETE),
                 ),
             ),
-            fileItemMenuLayout(file("/d/a.txt"), false, null),
+            fileItemMenuLayout(file("/d/a.txt", mimeType = MimeType.TEXT_PLAIN), false, null),
         )
     }
 

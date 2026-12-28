@@ -36,11 +36,5 @@ private inline fun <T> Path.resolveDocument(block: (DocumentPath) -> T): T {
     }
 }
 
-val Path.documentTreeUri: Uri
-    get() {
-        this as? DocumentPath ?: throw ProviderMismatchException(toString())
-        return treeUri
-    }
-
 fun Uri.createDocumentTreeRootPath(): Path =
     DocumentFileSystemProvider.getOrNewFileSystem(this).rootDirectory
