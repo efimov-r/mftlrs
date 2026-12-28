@@ -254,6 +254,7 @@ private fun PageContainer(
             PageSheet(
                 visible = visible,
                 isDismissible = isDismissible,
+                isDraggedByContent = top?.page?.isSheetDraggedByContent ?: true,
                 pressGuard = pressGuard,
                 onDismissRequest = dismiss,
                 onBack = back,

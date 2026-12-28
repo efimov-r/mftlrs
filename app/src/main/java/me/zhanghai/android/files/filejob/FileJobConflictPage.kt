@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filejob
 
 import android.content.Context
 import android.os.Parcelable
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -139,6 +140,13 @@ internal data class FileJobConflictPage(
             if (isRenaming) focus.moveTo(NAME_FOCUS_KEY)
         }
 
+        val changeRenaming = { isOpen: Boolean ->
+            isRenaming = isOpen
+            if (!isOpen) focusManager.clearFocus() // клавиатура уходит вместе с полем
+        }
+        // «Назад» сначала закрывает поле имени, потом — пропуск файла. Уходящее окно не перестраивается
+        BackHandler(enabled = isRenaming) { if (isOnTop) changeRenaming(false) }
+
         val answer = { action: FileJobConflictAction, name: String? ->
             onAnswer(FileJobConflictAnswer(action, name, question.canApplyToAll && isAll && !isRenaming))
             close()
@@ -157,10 +165,7 @@ internal data class FileJobConflictPage(
                 state = nameState,
                 errorRes = (nameInput as? NameInput.Invalid)?.errorRes,
                 fieldModifier = Modifier.mftlrsPageFocus(focus, NAME_FOCUS_KEY),
-                onOpenChange = {
-                    isRenaming = it
-                    if (!it) focusManager.clearFocus() // клавиатура уходит вместе с полем
-                },
+                onOpenChange = changeRenaming,
                 onConfirm = rename,
             ),
             onAllChange = { isAll = it },

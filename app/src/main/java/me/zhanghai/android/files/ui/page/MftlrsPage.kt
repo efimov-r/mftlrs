@@ -60,6 +60,11 @@ interface MftlrsPage : Parcelable {
     val isBackOnOutsideTap: Boolean
         get() = false
 
+    // Панель снизу: содержимое, которое в начале, свайпом вниз тянет её за собой. false — только прокручивается, панель
+    // закрывает свайп за ручку, шапку и кнопки: форма сервера — случайный взмах стёр бы введённое
+    val isSheetDraggedByContent: Boolean
+        get() = true
+
     @Composable
     fun MftlrsPageScope.Content()
 }

@@ -52,6 +52,9 @@ internal data class FtpServerPage(
 
     override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide, MftlrsPageHeight.BOUNDED)
 
+    override val isSheetDraggedByContent: Boolean
+        get() = false
+
     @Composable
     override fun MftlrsPageScope.Content() {
         val server = storageId?.let { observeServer<FtpServer>(it) ?: return }

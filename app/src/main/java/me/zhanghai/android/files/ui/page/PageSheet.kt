@@ -76,12 +76,14 @@ private val FLING_MIN_DISTANCE = 80.dp
 // по содержимому (страница FULL — до строки состояния). Фон — до низа экрана, под панелью навигации; отступ снизу
 // (панель навигации, клавиатура) ставит содержимое: у каждой страницы свой. Свайп вниз (по ручке, по содержимому или по списку,
 // который был в начале уже при касании) и тап по фону вызывают onDismissRequest, «Назад» — onBack; visible = false убирает панель с
-// анимацией. isDismissible = false — панель не тянется вниз, тап по фону ничего не делает. Поверх соседей — через zIndex
+// анимацией. isDismissible = false — панель не тянется вниз, тап по фону ничего не делает. isDraggedByContent = false —
+// то, что прокручивается, панель не тянет: только ручка, шапка и другие места без прокрутки. Поверх соседей — через zIndex
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PageSheet(
     visible: Boolean,
     isDismissible: Boolean,
+    isDraggedByContent: Boolean,
     pressGuard: PressGuard,
     onDismissRequest: () -> Unit,
     onBack: () -> Unit,
@@ -120,11 +122,10 @@ internal fun PageSheet(
         }
     }
     val currentSettle by rememberUpdatedState(settle)
-    val currentVisible by rememberUpdatedState(visible)
-    val currentIsDismissible by rememberUpdatedState(isDismissible)
+    val isScrollDragging by rememberUpdatedState(visible && isDismissible && isDraggedByContent)
     // Уходящую панель не подхватить: иначе палец останавливает анимацию ухода
     val nestedScroll = remember(motion) {
-        SheetNestedScroll(motion, isEnabled = { currentVisible && currentIsDismissible }) { currentSettle(it) }
+        SheetNestedScroll(motion, isEnabled = { isScrollDragging }) { currentSettle(it) }
     }
     val (left, top, right) = with(density) {
         listOf(windowInsets.left.toDp(), windowInsets.top.toDp(), windowInsets.right.toDp())
