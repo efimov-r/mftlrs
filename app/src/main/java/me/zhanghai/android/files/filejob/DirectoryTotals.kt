@@ -26,4 +26,7 @@ internal class DirectoryTotals<K> {
         val before = totalsBefore.removeLast()
         totals[directory] = Total(fileCount - before.fileCount, size - before.size)
     }
+
+    // Подсчёт оборвался посреди папок: вошли, но уже не выйдем
+    fun leaveAll() = totalsBefore.clear()
 }

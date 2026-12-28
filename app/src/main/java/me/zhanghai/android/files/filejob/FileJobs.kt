@@ -290,49 +290,59 @@ private fun FileJob.onTransferProgress(transferInfo: TransferInfo, size: Long, p
 
 @Throws(IOException::class)
 private fun FileJob.scan(
-    sources: List<Path?>,
+    sources: List<Path>,
     @PluralsRes notificationTitleRes: Int,
     directoryTotals: DirectoryTotals<Path>? = null
 ): ScanInfo {
     val scanInfo = ScanInfo(directoryTotals)
     for (source in sources) {
-        Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
-            @Throws(IOException::class)
-            override fun preVisitDirectory(
-                directory: Path,
-                attributes: BasicFileAttributes
-            ): FileVisitResult {
-                directoryTotals?.enter(scanInfo.fileCount, scanInfo.size)
-                scanPath(attributes, scanInfo, notificationTitleRes)
-                throwIfInterrupted()
-                return FileVisitResult.CONTINUE
-            }
-
-            @Throws(IOException::class)
-            override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                scanPath(attributes, scanInfo, notificationTitleRes)
-                throwIfInterrupted()
-                return FileVisitResult.CONTINUE
-            }
-
-            @Throws(IOException::class)
-            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
-                // TODO: Prompt retry, skip, skip-all or abort.
-                return super.visitFileFailed(file, exception)
-            }
-
-            @Throws(IOException::class)
-            override fun postVisitDirectory(
-                directory: Path,
-                exception: IOException?
-            ): FileVisitResult {
-                directoryTotals?.leave(directory, scanInfo.fileCount, scanInfo.size)
-                return super.postVisitDirectory(directory, exception)
-            }
-        })
+        scanRecursively(source, scanInfo, notificationTitleRes)
     }
     postScanNotification(scanInfo, notificationTitleRes)
     return scanInfo
+}
+
+@Throws(IOException::class)
+private fun FileJob.scanRecursively(
+    source: Path,
+    scanInfo: ScanInfo,
+    @PluralsRes notificationTitleRes: Int
+) {
+    val directoryTotals = scanInfo.directoryTotals
+    Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
+        @Throws(IOException::class)
+        override fun preVisitDirectory(
+            directory: Path,
+            attributes: BasicFileAttributes
+        ): FileVisitResult {
+            directoryTotals?.enter(scanInfo.fileCount, scanInfo.size)
+            scanPath(attributes, scanInfo, notificationTitleRes)
+            throwIfInterrupted()
+            return FileVisitResult.CONTINUE
+        }
+
+        @Throws(IOException::class)
+        override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+            scanPath(attributes, scanInfo, notificationTitleRes)
+            throwIfInterrupted()
+            return FileVisitResult.CONTINUE
+        }
+
+        @Throws(IOException::class)
+        override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
+            // TODO: Prompt retry, skip, skip-all or abort.
+            return super.visitFileFailed(file, exception)
+        }
+
+        @Throws(IOException::class)
+        override fun postVisitDirectory(
+            directory: Path,
+            exception: IOException?
+        ): FileVisitResult {
+            directoryTotals?.leave(directory, scanInfo.fileCount, scanInfo.size)
+            return super.postVisitDirectory(directory, exception)
+        }
+    })
 }
 
 @Throws(IOException::class)
@@ -403,6 +413,13 @@ private class ScanInfo(val directoryTotals: DirectoryTotals<Path>? = null) {
 
     fun addToSize(size: Long) {
         this.size += size
+    }
+
+    // Back to the figures before a source that couldn't be read to the end.
+    fun rollBack(fileCount: Int, size: Long) {
+        this.fileCount = fileCount
+        this.size = size
+        directoryTotals?.leaveAll()
     }
 
     fun shouldPostNotification(): Boolean {
@@ -681,6 +698,9 @@ private class TransferInfo(private val job: FileJob, scanInfo: ScanInfo, val tar
     var isWaitingForAnswer = false
 
     private val directoryTotals = scanInfo.directoryTotals
+
+    // With the directory itself; null for a file.
+    fun getDirectoryFileCount(path: Path): Int? = directoryTotals?.get(path)?.fileCount
 
     private var lastNotificationTimeMillis = 0L
 
@@ -1099,19 +1119,32 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
     override val repeatKey: Any
         get() = listOf(sources, targetDirectory)
 
+    // One of several archives can't be read: that's a question, as the others can still be extracted. If it's the only
+    // one, there is nothing else to do, and the job ends with the error.
+    private val hasSeveralArchives: Boolean
+        get() = sources.all { it.isArchivePath } && sources.distinctBy { it.archiveFile }.size > 1
+
     @Throws(IOException::class)
     override fun run() {
         val isExtract = sources.all { it.isArchivePath }
-        val scanInfo = scan(
-            sources, if (isExtract) {
-                R.plurals.file_job_extract_scan_notification_title_format
-            } else {
-                R.plurals.file_job_copy_scan_notification_title_format
-            }, DirectoryTotals()
-        )
-        val transferInfo = TransferInfo(this, scanInfo, targetDirectory)
         val actionAllInfo = ActionAllInfo()
-        for (source in sources) {
+        val scanInfo: ScanInfo
+        val scannedSources: List<Path>
+        if (hasSeveralArchives) {
+            scanInfo = ScanInfo(DirectoryTotals())
+            scannedSources = scanArchives(scanInfo, actionAllInfo)
+        } else {
+            scanInfo = scan(
+                sources, if (isExtract) {
+                    R.plurals.file_job_extract_scan_notification_title_format
+                } else {
+                    R.plurals.file_job_copy_scan_notification_title_format
+                }, DirectoryTotals()
+            )
+            scannedSources = sources
+        }
+        val transferInfo = TransferInfo(this, scanInfo, targetDirectory)
+        for (source in scannedSources) {
             val target = if (source.parent == targetDirectory) {
                 getTargetPathForDuplicate(source)
             } else {
@@ -1125,6 +1158,131 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             postCopyMoveNotification(transferInfo, it, type)
         }
     }
+
+    // Returns the sources to extract, without those in the archives skipped.
+    @Throws(IOException::class)
+    private fun scanArchives(scanInfo: ScanInfo, actionAllInfo: ActionAllInfo): List<Path> {
+        val scannedSources = mutableListOf<Path>()
+        val sourcesByArchive = sources.groupBy { it.archiveFile }
+        var remainingArchiveCount = sourcesByArchive.size
+        for ((archiveFile, archiveSources) in sourcesByArchive) {
+            --remainingArchiveCount
+            // What has been scanned is still to be extracted, and that may fail as well.
+            val canSkipAll = remainingArchiveCount > 0 || scannedSources.isNotEmpty()
+            if (scanArchive(archiveFile, archiveSources, canSkipAll, scanInfo, actionAllInfo)) {
+                scannedSources += archiveSources
+            }
+        }
+        postScanNotification(scanInfo, R.plurals.file_job_extract_scan_notification_title_format)
+        return scannedSources
+    }
+
+    // Returns false if the archive is skipped.
+    @Throws(IOException::class)
+    private fun scanArchive(
+        archiveFile: Path,
+        archiveSources: List<Path>,
+        canSkipAll: Boolean,
+        scanInfo: ScanInfo,
+        actionAllInfo: ActionAllInfo
+    ): Boolean {
+        val fileCount = scanInfo.fileCount
+        val size = scanInfo.size
+        while (true) {
+            try {
+                for (source in archiveSources) {
+                    scanRecursively(
+                        source, scanInfo, R.plurals.file_job_extract_scan_notification_title_format
+                    )
+                }
+                return true
+            } catch (e: InterruptedIOException) {
+                throw e
+            } catch (e: IOException) {
+                log.w(e) { "Подсчёт: не прочитан архив ${archiveFile.toLogString()}" }
+                scanInfo.rollBack(fileCount, size)
+                if (!actionAllInfo.skipErrors) {
+                    // As in a transfer, the bar stands still and the notification says what the job waits for.
+                    val waitingText = getString(R.string.file_job_transfer_waiting)
+                    postNotification(islandTitle, waitingText, null, null, 1, 0, false, true)
+                    showProgress(null, 0f, emptyList())
+                    val result = showUnreadableDialog(archiveFile, false, e, canSkipAll)
+                    postNotification(islandTitle, null, null, null, 0, 0, true, true)
+                    showProgress(null, null, emptyList())
+                    when (result.action) {
+                        FileJobErrorAction.RETRY -> continue
+                        FileJobErrorAction.SKIP ->
+                            if (result.isAll) {
+                                actionAllInfo.skipErrors = true
+                            }
+                        FileJobErrorAction.STOP -> throw InterruptedIOException()
+                    }
+                }
+                ++skippedCount
+                return false
+            }
+        }
+    }
+
+    // An archive that has been scanned can't be read any more: deleted, or the server is gone. Nothing in the path has
+    // been extracted yet, so a directory is skipped with everything in it, at the root that's the whole archive. Returns
+    // false to retry.
+    @Throws(IOException::class)
+    private fun skipUnreadable(
+        path: Path,
+        exception: IOException,
+        transferInfo: TransferInfo,
+        actionAllInfo: ActionAllInfo
+    ): Boolean {
+        log.w(exception) { "Извлечение: не прочитано ${path.toLogString()}" }
+        if (!actionAllInfo.skipErrors) {
+            val directoryFileCount = transferInfo.getDirectoryFileCount(path)
+            val isRoot = path.nameCount == 0
+            val result = transferInfo.awaitingAnswer({
+                postCopyMoveNotification(transferInfo, path, CopyMoveType.EXTRACT)
+            }) {
+                showUnreadableDialog(
+                    if (isRoot) path.archiveFile else path, !isRoot && directoryFileCount != null,
+                    exception, transferInfo.hasMoreFilesBesides((directoryFileCount ?: 1) - 1)
+                )
+            }
+            when (result.action) {
+                FileJobErrorAction.RETRY -> return false
+                FileJobErrorAction.SKIP ->
+                    if (result.isAll) {
+                        actionAllInfo.skipErrors = true
+                    }
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
+            }
+        }
+        transferInfo.skipFile(path)
+        postCopyMoveNotification(transferInfo, path, CopyMoveType.EXTRACT)
+        return true
+    }
+
+    // path is an archive, or a file or directory in it. Its icon is by the name: a server may not answer.
+    @Throws(InterruptedIOException::class)
+    private fun showUnreadableDialog(
+        path: Path,
+        isDirectory: Boolean,
+        exception: IOException,
+        canSkipAll: Boolean
+    ): FileJobErrorAnswer =
+        showErrorDialog(
+            FileJobErrorQuestion(
+                title = getString(R.string.file_job_error_extract),
+                name = getFileName(path),
+                mimeType = getErrorMimeType(path, isDirectory),
+                detail = getString(
+                    R.string.file_job_error_target_format, targetDirectory.toUserFriendlyString()
+                ),
+                reason = getErrorReason(exception, path),
+                canSkipAll = canSkipAll
+            ), getString(
+                R.string.file_job_failed_extract_one_format, getFileName(path),
+                getFileName(targetDirectory)
+            )
+        )
 
     @Throws(IOException::class)
     private fun copyRecursively(
@@ -1160,8 +1318,14 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
 
             @Throws(IOException::class)
             override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
-                // TODO: Prompt retry, skip, skip-all or abort.
-                return super.visitFileFailed(file, exception)
+                // TODO: Prompt retry, skip, skip-all or abort when copying and for the only archive.
+                if (!hasSeveralArchives || exception is InterruptedIOException) {
+                    return super.visitFileFailed(file, exception)
+                }
+                if (!skipUnreadable(file, exception, transferInfo, actionAllInfo)) {
+                    Files.walkFileTree(file, this)
+                }
+                return FileVisitResult.CONTINUE
             }
 
             @Throws(IOException::class)

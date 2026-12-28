@@ -47,6 +47,28 @@ class DirectoryTotalsTest {
         assertNull(totals["a/file"])
     }
 
+    // Архив не дочитался, счёт вернули назад; второй раз прочитался — «Повторить»
+    @Test
+    fun interruptedCount_startsAnew() {
+        add(100)
+        totals.enter(fileCount, size)
+        add(0)
+        totals.enter(fileCount, size)
+        add(0)
+        add(5)
+        totals.leaveAll()
+        fileCount = 1
+        size = 100
+
+        directory("a") {
+            directory("a/b") { add(5) }
+            add(7)
+        }
+
+        assertTotal("a", 4, 12)
+        assertTotal("a/b", 2, 5)
+    }
+
     private fun add(fileSize: Long) {
         ++fileCount
         size += fileSize
