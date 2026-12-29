@@ -16,7 +16,6 @@
     <dimen name="content_start_from_screen_edge_margin_minus_44dp">12dp</dimen>
     <dimen name="navigation_max_width">320dp</dimen>
     <dimen name="list_bottom_padding_with_fab">88dp</dimen>
-    <dimen name="single_line_list_item_height">56dp</dimen>
     <dimen name="two_line_list_item_height">72dp</dimen>
     <dimen name="icon_size">24dp</dimen>
     <dimen name="large_icon_size">40dp</dimen>

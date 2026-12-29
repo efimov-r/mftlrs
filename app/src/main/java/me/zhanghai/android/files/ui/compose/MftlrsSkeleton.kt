@@ -52,11 +52,11 @@ private const val SHIMMER_PERIOD_NANOS = 1_500_000_000L
 internal const val SKELETON_SHIMMER_BAND_FRACTION = 0.35f
 
 // Высота полосы — доля кегля: у имени строки (16 sp) 10 dp, у подписи (14 sp) 8,5 dp — по «массе» букв (FileListSkeleton)
-private const val BAR_HEIGHT_PER_FONT_SIZE = 0.625f
+internal const val SKELETON_BAR_HEIGHT_PER_FONT_SIZE = 0.625f
 
 // Центр полосы ниже середины строки текста: середина «массы» строчных — над базовой линией на половину высоты строчных,
 // а строка с запасом сверху (bodyLarge: 24 sp на 16 sp, центр букв — на 13,5 из 24)
-private const val BAR_CENTER_PER_LINE_HEIGHT = 0.5625f
+internal const val SKELETON_BAR_CENTER_PER_LINE_HEIGHT = 0.5625f
 internal val SKELETON_BAR_CORNER = 3.dp
 
 // Плотность заготовок — цвет текста темы с прозрачностью, близко к «массе» того, что встанет на их место: пиксели букв
@@ -151,7 +151,7 @@ fun MftlrsSkeletonText(
     val paint = rememberSkeletonPaint()
     val density = LocalDensity.current
     val lineHeight = with(density) { style.lineHeight.toDp() }
-    val barHeight = with(density) { (style.fontSize * BAR_HEIGHT_PER_FONT_SIZE).toDp() }
+    val barHeight = with(density) { (style.fontSize * SKELETON_BAR_HEIGHT_PER_FONT_SIZE).toDp() }
     Spacer(
         modifier = modifier
             .fillMaxWidth()
@@ -162,7 +162,7 @@ fun MftlrsSkeletonText(
                 val band = size.width * SKELETON_SHIMMER_BAND_FRACTION
                 val barSize = Size(width.toPx().coerceAtMost(size.width), barHeight.toPx())
                 val left = if (layoutDirection == LayoutDirection.Rtl) size.width - barSize.width else 0f
-                val topLeft = Offset(left, size.height * BAR_CENTER_PER_LINE_HEIGHT - barSize.height / 2)
+                val topLeft = Offset(left, size.height * SKELETON_BAR_CENTER_PER_LINE_HEIGHT - barSize.height / 2)
                 val corner = CornerRadius(SKELETON_BAR_CORNER.toPx())
                 val alpha = paint.alpha(if (isSecondary) paint.alphas.description else paint.alphas.name)
                 onDrawBehind {

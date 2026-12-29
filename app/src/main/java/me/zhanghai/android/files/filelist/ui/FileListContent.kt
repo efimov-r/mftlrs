@@ -235,6 +235,7 @@ private fun FileGrid(
                     isChecked = isChecked,
                     isSelectionMode = state.isSelectionMode,
                     pickOptions = state.pickOptions,
+                    nameEllipsize = state.nameEllipsize,
                     listener = listener,
                     modifier = modifier,
                     canPress = canPress,

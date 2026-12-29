@@ -17,13 +17,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.FileViewType
+import me.zhanghai.android.files.ui.compose.SKELETON_BAR_CENTER_PER_LINE_HEIGHT
 import me.zhanghai.android.files.ui.compose.SKELETON_BAR_CORNER
+import me.zhanghai.android.files.ui.compose.SKELETON_BAR_HEIGHT_PER_FONT_SIZE
 import me.zhanghai.android.files.ui.compose.SKELETON_SHIMMER_BAND_FRACTION
 import me.zhanghai.android.files.ui.compose.rememberSkeletonFade
 import me.zhanghai.android.files.ui.compose.rememberSkeletonPaint
@@ -37,7 +40,8 @@ import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 // узором — похоже на список, а не на таблицу; не шире места под текст
 private val NAME_WIDTHS = floatArrayOf(128f, 88f, 164f, 104f, 72f, 148f, 96f, 120f, 80f, 140f, 112f, 92f)
 private val DESCRIPTION_WIDTHS = floatArrayOf(96f, 72f, 112f, 84f, 104f, 76f, 120f, 88f, 100f, 70f, 108f, 80f)
-private val GRID_NAME_WIDTHS = floatArrayOf(64f, 48f, 80f, 56f, 72f, 44f, 76f, 52f)
+private val GRID_NAME_WIDTHS = floatArrayOf(160f, 136f, 164f, 84f, 158f, 144f, 72f, 150f)
+private val GRID_DESCRIPTION_WIDTHS = floatArrayOf(88f, 80f, 94f, 76f, 90f, 84f, 78f, 92f)
 
 // Геометрия — по снимкам настоящих строк и плиток (FileListItems.kt, Infinix, 2026-12-17). Строка 72 dp: значок —
 // глиф 16 × 21 dp (у папки 21 × 16) по центру миниатюры 40 dp — квадрат 18 dp; имя — буквы на 19–32 dp от верха строки,
@@ -53,17 +57,11 @@ private val NAME_HEIGHT = 10.dp
 private val DESCRIPTION_CENTER_Y = 48.5.dp
 private val DESCRIPTION_HEIGHT = 8.5.dp
 
-// Плитка: превью с рамкой outlineVariant 1 dp и скруглением 8 dp (как у файла), по центру — глиф 27 × 34 dp; под ним
-// строка 56 dp: значок 18 dp с центром на 28 dp от края, имя (14 sp) — по центру плитки
-private val GRID_EDGE = 16.dp
+// Плитка: превью с рамкой outlineVariant 1 dp и скруглением 8 dp (как у файла), по центру — глиф 27 × 34 dp; под ним по
+// центру имя и подпись. Отступы и высота строк — FileGridTileMetrics, те же, что у самой плитки
 private val GRID_THUMBNAIL_CORNER = 8.dp
 private val GRID_GLYPH_WIDTH = 24.dp
 private val GRID_GLYPH_HEIGHT = 30.dp
-private val GRID_NAME_ROW_HEIGHT = 56.dp
-private val GRID_ICON_CENTER_X = 28.dp
-private val GRID_NAME_SIDE = 52.dp // слева значок, справа место под него: имя по центру
-private val GRID_NAME_HEIGHT = 8.5.dp
-private val GRID_BOTTOM = 8.dp
 private val ICON_CORNER = 3.dp
 private val GLYPH_CORNER = 4.dp
 private val OUTLINE_WIDTH = 1.dp
@@ -90,6 +88,7 @@ internal fun FileListSkeleton(
     val paint = rememberSkeletonPaint()
     val alphas = paint.alphas
     val description = stringResource(R.string.loading)
+    val tileMetrics = fileGridTileMetrics()
     Spacer(
         modifier = modifier
             .semantics { contentDescription = description }
@@ -98,7 +97,7 @@ internal fun FileListSkeleton(
                 val isRtl = layoutDirection == LayoutDirection.Rtl
                 val shapes = when (viewType) {
                     FileViewType.LIST -> listShapes(size)
-                    FileViewType.GRID -> gridShapes(size, columnCount)
+                    FileViewType.GRID -> gridShapes(size, columnCount, tileMetrics)
                 }.map { if (isRtl) it.mirrored(size.width) else it }
                 val band = size.width * SKELETON_SHIMMER_BAND_FRACTION
                 val outline = Stroke(width = OUTLINE_WIDTH.toPx())
@@ -178,16 +177,31 @@ private fun Density.listShapes(size: Size): List<SkeletonShape> {
     return shapes
 }
 
-// Плитки сетки: превью с рамкой и глифом, под ним значок и имя
-private fun Density.gridShapes(size: Size, columnCount: Int): List<SkeletonShape> {
+// Полоса текста по центру: top — верх строки текста, место и высота полосы — по «массе» букв (MftlrsSkeleton.kt)
+private fun Density.centeredBar(
+    kind: SkeletonKind,
+    centerX: Float,
+    top: Float,
+    width: Float,
+    lineHeight: Dp,
+    style: TextStyle,
+): SkeletonShape =
+    centered(
+        kind, centerX, top + lineHeight.toPx() * SKELETON_BAR_CENTER_PER_LINE_HEIGHT, width,
+        style.fontSize.toPx() * SKELETON_BAR_HEIGHT_PER_FONT_SIZE, SKELETON_BAR_CORNER,
+    )
+
+// Плитки сетки: превью с рамкой и глифом, под ним по центру имя и подпись
+private fun Density.gridShapes(size: Size, columnCount: Int, metrics: FileGridTileMetrics): List<SkeletonShape> {
     val shapes = mutableListOf<SkeletonShape>()
     val tileWidth = size.width / columnCount
-    val edge = GRID_EDGE.toPx()
-    val thumbnailHeight = (tileWidth - 2 * edge) / GRID_THUMBNAIL_ASPECT_RATIO
-    val nameRowHeight = GRID_NAME_ROW_HEIGHT.toPx()
-    val tileHeight = edge + thumbnailHeight + nameRowHeight + GRID_BOTTOM.toPx()
-    val nameSpace = (tileWidth - 2 * GRID_NAME_SIDE.toPx()).coerceAtLeast(0f)
-    val iconSize = ICON_SIZE.toPx()
+    val edge = metrics.edge.toPx()
+    val textSpace = (tileWidth - 2 * edge).coerceAtLeast(0f)
+    val thumbnailHeight = textSpace / GRID_THUMBNAIL_ASPECT_RATIO
+    val captionTop = metrics.captionTop.toPx()
+    val nameHeight = metrics.nameHeight.toPx()
+    val tileHeight =
+        edge + thumbnailHeight + captionTop + nameHeight + metrics.descriptionHeight.toPx() + metrics.bottom.toPx()
     val outlineInset = OUTLINE_WIDTH.toPx() / 2 // обводка — по середине линии, как у border внутри превью
     var top = 0f
     var index = 0
@@ -204,14 +218,16 @@ private fun Density.gridShapes(size: Size, columnCount: Int): List<SkeletonShape
                 SkeletonKind.ICON, thumbnail.center.x, thumbnail.center.y, GRID_GLYPH_WIDTH.toPx(),
                 GRID_GLYPH_HEIGHT.toPx(), GLYPH_CORNER,
             )
-            val rowCenterY = thumbnail.bottom + nameRowHeight / 2
-            shapes += centered(
-                SkeletonKind.ICON, left + GRID_ICON_CENTER_X.toPx(), rowCenterY, iconSize, iconSize, ICON_CORNER,
+            val nameTop = thumbnail.bottom + captionTop
+            val nameWidth = GRID_NAME_WIDTHS[index % GRID_NAME_WIDTHS.size].dp.toPx().coerceAtMost(textSpace)
+            shapes += centeredBar(
+                SkeletonKind.NAME, thumbnail.center.x, nameTop, nameWidth, metrics.nameHeight, metrics.nameStyle,
             )
-            val nameWidth = GRID_NAME_WIDTHS[index % GRID_NAME_WIDTHS.size].dp.toPx().coerceAtMost(nameSpace)
-            shapes += centered(
-                SkeletonKind.NAME, left + tileWidth / 2, rowCenterY, nameWidth, GRID_NAME_HEIGHT.toPx(),
-                SKELETON_BAR_CORNER,
+            val descriptionWidth =
+                GRID_DESCRIPTION_WIDTHS[index % GRID_DESCRIPTION_WIDTHS.size].dp.toPx().coerceAtMost(textSpace)
+            shapes += centeredBar(
+                SkeletonKind.DESCRIPTION, thumbnail.center.x, nameTop + nameHeight, descriptionWidth,
+                metrics.descriptionHeight, metrics.descriptionStyle,
             )
             index++
         }

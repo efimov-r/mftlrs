@@ -18,12 +18,13 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -78,6 +79,7 @@ import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.SymbolicLinkTargetProblem
 import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.isSymbolicLinkTargetUnreadable
@@ -105,7 +107,14 @@ import me.zhanghai.android.files.ui.theme.MftlrsTheme
 // (MftlrsContextMenuHost); мышью — меню у курсора. В режиме выбора меню нет, долгое нажатие ничего не делает
 
 private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary с alpha 0,12
-internal const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f // и заготовки плиток (FileListSkeleton)
+
+// Метки в углу превью плитки — на подложке с отступом, как флажок в другом углу
+private val GRID_MARK_SIZE = 24.dp
+private val GRID_MARK_MARGIN = 4.dp
+
+// Папка на значке file_directory_thumbnail: 20 × 16 из 20 × 20 — метки у угла самой папки, а не её пустых полей
+private const val DIRECTORY_THUMBNAIL_HEIGHT_FRACTION = 0.8f
+private const val DIRECTORY_THUMBNAIL_ASPECT_RATIO = 1.25f
 
 // Начало строки списка: миниатюра — на MFTLRS_SIDE_PADDING от края, у FileItemThumbnailIcon вокруг неё свои 4 dp
 private val ROW_START = MFTLRS_SIDE_PADDING - 4.dp
@@ -126,7 +135,7 @@ internal class FileIconPainters {
     }
 }
 
-internal enum class FileIconPlace { ICON, LARGE_ICON, THUMBNAIL, BADGE }
+internal enum class FileIconPlace { ICON, LARGE_ICON, THUMBNAIL, BADGE, GRID_MARK }
 
 internal val LocalFileIconPainters = staticCompositionLocalOf<FileIconPainters?> { null } // нет — как обычно (превью)
 
@@ -169,11 +178,12 @@ internal fun FileGridItem(
     isChecked: Boolean,
     isSelectionMode: Boolean,
     pickOptions: PickOptions?,
+    nameEllipsize: TextUtils.TruncateAt,
     listener: FileItemListener,
     modifier: Modifier = Modifier,
     canPress: ((down: PointerInputChange) -> Boolean)? = null, // false — плитка только что сдвинулась (FileListMoveGuard)
 ) {
-    val ui = rememberFileItemUi(file, isDescriptionShown = false) // в плитке только имя
+    val ui = rememberFileItemUi(file)
     val actions = rememberFileItemActions(file, isChecked, isSelectionMode, pickOptions, listener)
 
     FileGridItemContent(
@@ -182,6 +192,7 @@ internal fun FileGridItem(
         isSelectionMode = isSelectionMode,
         isSelectable = actions.isSelectable,
         isEnabled = actions.isEnabled,
+        nameEllipsize = nameEllipsize,
         onClick = actions.onClick,
         hasMenu = actions.hasMenu,
         buildMenu = actions.buildMenu,
@@ -227,6 +238,7 @@ private data class FileItemUi(
     val isDirectory: Boolean,
     @DrawableRes val iconRes: Int,
     val thumbnail: Any?, // модель Coil: Pair<Path, BasicFileAttributes>
+    val isImage: Boolean, // в сетке картинка — без метки типа: миниатюра и есть её содержимое
     val isApk: Boolean, // в сетке миниатюра APK — значок приложения по центру, не на всё превью
     val appIconPackageName: AppIconPackageName?,
     @DrawableRes val badgeRes: Int?,
@@ -341,6 +353,7 @@ private fun rememberFileItemUi(file: FileItem, isDescriptionShown: Boolean = tru
             isDirectory = isDirectory,
             iconRes = file.mimeType.iconRes,
             thumbnail = if (file.supportsThumbnail) file.contentPath to attributes else null, // у ссылки — цель: Coil определяет тип по имени
+            isImage = file.mimeType.isImage,
             isApk = file.mimeType.isApk,
             appIconPackageName = file.appDirectoryPackageName?.let { AppIconPackageName(it) },
             badgeRes = badgeRes,
@@ -472,32 +485,21 @@ private fun FileListItemContent(
                     ellipsize = nameEllipsize,
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                if (ui.description != null) {
-                    Text(
-                        text = ui.description,
-                        color = if (ui.isDescriptionError) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        maxLines = 1,
-                        overflow = if (ui.isDescriptionLink) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis, // у пути важен конец — имя цели
-                        softWrap = false, // как у имени: обрезка в одной строке
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                FileItemDescription(ui = ui, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
 
-// Плитка сетки; в режиме выбора флажок в левом верхнем углу превью — у того, что можно выбрать
+// Плитка сетки: превью, под ним по центру имя и та же вторая строка, что в списке; в режиме выбора флажок в левом
+// верхнем углу превью — у того, что можно выбрать
 @Composable
 private fun FileGridItemContent(
     ui: FileItemUi,
     isChecked: Boolean,
     isSelectionMode: Boolean,
     isEnabled: Boolean,
+    nameEllipsize: TextUtils.TruncateAt,
     onClick: () -> Unit,
     hasMenu: Boolean,
     buildMenu: () -> FileItemMenu,
@@ -516,11 +518,14 @@ private fun FileGridItemContent(
         modifier = modifier,
         canPress = canPress,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            val screenEdgeMargin = dimensionResource(R.dimen.screen_edge_margin)
+        val metrics = fileGridTileMetrics()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = metrics.edge, top = metrics.edge, end = metrics.edge, bottom = metrics.bottom),
+        ) {
             Box(
                 modifier = Modifier
-                    .padding(start = screenEdgeMargin, top = screenEdgeMargin, end = screenEdgeMargin)
                     .fillMaxWidth()
                     .aspectRatio(GRID_THUMBNAIL_ASPECT_RATIO),
             ) {
@@ -533,36 +538,27 @@ private fun FileGridItemContent(
                     isChecked = isChecked,
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(4.dp),
+                        .padding(GRID_MARK_MARGIN),
                 )
             }
 
-            Row(
+            Column(
                 modifier = Modifier
-                    .padding(bottom = dimensionResource(R.dimen.screen_edge_margin_minus_8dp))
+                    .padding(top = metrics.captionTop)
                     .fillMaxWidth()
-                    .height(dimensionResource(R.dimen.single_line_list_item_height)),
-                verticalAlignment = Alignment.CenterVertically,
+                    .height(metrics.nameHeight + metrics.descriptionHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val edgeMargin = dimensionResource(R.dimen.screen_edge_margin_minus_12dp)
-                FileItemIcon(
+                FileItemName(
+                    name = ui.name,
+                    ellipsize = nameEllipsize,
+                    style = metrics.nameStyle,
+                    textAlign = TextAlign.Center, // сокращённый текст уже своего места
+                )
+                FileItemDescription(
                     ui = ui,
-                    modifier = Modifier.padding(start = edgeMargin),
-                )
-
-                Text(
-                    text = ui.name,
-                    modifier = Modifier.weight(1f),
+                    style = metrics.descriptionStyle,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-
-                Spacer( // как иконка слева: имя по центру под превью
-                    modifier = Modifier
-                        .padding(end = edgeMargin)
-                        .size(dimensionResource(R.dimen.touch_target_size)),
                 )
             }
         }
@@ -747,7 +743,7 @@ private fun FileItemMenuRow(
     }
 }
 
-// Превью 1,78 : 1 — значок папки, миниатюра с контуром или значок типа по центру
+// Превью 1,78 : 1 — значок папки, миниатюра с контуром или значок типа по центру; в правом нижнем углу метки
 @Composable
 private fun FileGridThumbnail(
     ui: FileItemUi,
@@ -757,12 +753,25 @@ private fun FileGridThumbnail(
     val shape = MaterialTheme.shapes.small
 
     if (ui.isDirectory) {
-        Image(
-            painter = fileIconPainter(R.drawable.file_directory_thumbnail, FileIconPlace.THUMBNAIL),
-            contentDescription = null,
-            modifier = modifier,
-            contentScale = ContentScale.Fit,
-        )
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Image(
+                painter = fileIconPainter(R.drawable.file_directory_thumbnail, FileIconPlace.THUMBNAIL),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight(DIRECTORY_THUMBNAIL_HEIGHT_FRACTION)
+                    .aspectRatio(DIRECTORY_THUMBNAIL_ASPECT_RATIO, matchHeightConstraintsFirst = true),
+            ) {
+                FileGridMarks(
+                    ui = ui,
+                    isTypeVisible = false,
+                    modifier = Modifier.align(Alignment.BottomEnd),
+                )
+            }
+        }
         return
     }
 
@@ -781,6 +790,7 @@ private fun FileGridThumbnail(
                 placeholder = iconPainter,
                 error = iconPainter,
                 contentScale = ContentScale.Crop,
+                onSuccess = { isThumbnailLoaded = true },
             )
         } else {
             if (!isThumbnailLoaded) {
@@ -814,6 +824,73 @@ private fun FileGridThumbnail(
                     shape = shape,
                 )
         )
+
+        FileGridMarks(
+            ui = ui,
+            isTypeVisible = isThumbnailLoaded && !ui.isImage, // миниатюры нет — тип виден по значку в центре
+            modifier = Modifier.align(Alignment.BottomEnd),
+        )
+    }
+}
+
+// Метки плитки: тип (кадр видео, страница PDF и значок APK похожи на картинку), приложение — у его папки, ссылка или
+// шифрование. Тип — первым: он появляется вместе с миниатюрой и остальные не сдвигает
+@Composable
+private fun FileGridMarks(
+    ui: FileItemUi,
+    isTypeVisible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.padding(GRID_MARK_MARGIN),
+        horizontalArrangement = Arrangement.spacedBy(GRID_MARK_MARGIN),
+    ) {
+        val iconModifier = Modifier.size(dimensionResource(R.dimen.badge_size))
+        if (isTypeVisible) {
+            FileGridMark {
+                Image(
+                    painter = fileIconPainter(ui.iconRes, FileIconPlace.GRID_MARK),
+                    contentDescription = null,
+                    modifier = iconModifier,
+                )
+            }
+        }
+        if (ui.appIconPackageName != null) {
+            var isAppIconLoaded by remember(ui.appIconPackageName) { mutableStateOf(false) }
+            FileGridMark(modifier = Modifier.alpha(if (isAppIconLoaded) 1f else 0f)) { // приложение удалено — метки нет
+                AsyncImage(
+                    model = ui.appIconPackageName,
+                    contentDescription = null,
+                    imageLoader = LocalContext.current.imageLoader,
+                    modifier = iconModifier,
+                    onSuccess = { isAppIconLoaded = true },
+                )
+            }
+        }
+        if (ui.badgeRes != null) {
+            FileGridMark {
+                Image(
+                    painter = fileIconPainter(ui.badgeRes, FileIconPlace.BADGE),
+                    contentDescription = null,
+                    modifier = iconModifier,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FileGridMark(
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .size(GRID_MARK_SIZE)
+            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.extraSmall),
+        contentAlignment = Alignment.Center,
+    ) {
+        icon()
     }
 }
 
@@ -846,9 +923,9 @@ private fun FileItemThumbnailIcon(ui: FileItemUi, modifier: Modifier = Modifier)
 @Composable
 private fun FileItemIcon(
     ui: FileItemUi,
+    isIconVisible: Boolean,
     modifier: Modifier = Modifier,
-    isIconVisible: Boolean = true,
-    thumbnail: @Composable BoxScope.() -> Unit = {},
+    thumbnail: @Composable BoxScope.() -> Unit,
 ) {
     Box(
         modifier = modifier
@@ -911,6 +988,7 @@ private fun FileItemName(
     name: String,
     ellipsize: TextUtils.TruncateAt,
     style: TextStyle,
+    textAlign: TextAlign? = null,
 ) {
     val isMarquee = ellipsize == TextUtils.TruncateAt.MARQUEE
     val overflow = when (ellipsize) {
@@ -923,8 +1001,32 @@ private fun FileItemName(
     Text(
         text = name,
         modifier = if (isMarquee) Modifier.basicMarquee(iterations = Int.MAX_VALUE) else Modifier,
+        textAlign = textAlign,
         overflow = overflow,
         softWrap = false,
+        maxLines = 1,
+        style = style,
+    )
+}
+
+// Вторая строка — дата и размер, у ссылки цель; у папки её нет
+@Composable
+private fun FileItemDescription(
+    ui: FileItemUi,
+    style: TextStyle,
+    textAlign: TextAlign? = null,
+) {
+    val description = ui.description ?: return
+    Text(
+        text = description,
+        color = if (ui.isDescriptionError) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        textAlign = textAlign,
+        overflow = if (ui.isDescriptionLink) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis, // у пути важен конец — имя цели
+        softWrap = false, // как у имени: обрезка в одной строке
         maxLines = 1,
         style = style,
     )
@@ -936,6 +1038,7 @@ private val previewFile = FileItemUi(
     isDirectory = false,
     iconRes = R.drawable.file_pdf_icon,
     thumbnail = null,
+    isImage = false,
     isApk = false,
     appIconPackageName = null,
     badgeRes = null,
@@ -948,6 +1051,7 @@ private val previewDirectory = FileItemUi(
     isDirectory = true,
     iconRes = R.drawable.file_directory_icon,
     thumbnail = null,
+    isImage = false,
     isApk = false,
     appIconPackageName = null,
     badgeRes = R.drawable.symbolic_link_badge_icon_18dp,
@@ -1033,6 +1137,7 @@ private fun PreviewGridItems() {
                     isChecked = false,
                     isSelectionMode = false,
                     isEnabled = true,
+                    nameEllipsize = TextUtils.TruncateAt.MIDDLE,
                     onClick = {},
                     hasMenu = true,
                     buildMenu = { previewMenu },
@@ -1043,6 +1148,7 @@ private fun PreviewGridItems() {
                     isChecked = false,
                     isSelectionMode = false,
                     isEnabled = true,
+                    nameEllipsize = TextUtils.TruncateAt.MIDDLE,
                     onClick = {},
                     hasMenu = true,
                     buildMenu = { previewMenu },
@@ -1055,6 +1161,7 @@ private fun PreviewGridItems() {
                     isChecked = false,
                     isSelectionMode = true,
                     isEnabled = true,
+                    nameEllipsize = TextUtils.TruncateAt.MIDDLE,
                     onClick = {},
                     hasMenu = true,
                     buildMenu = { previewMenu },
@@ -1065,6 +1172,7 @@ private fun PreviewGridItems() {
                     isChecked = true,
                     isSelectionMode = true,
                     isEnabled = true,
+                    nameEllipsize = TextUtils.TruncateAt.MIDDLE,
                     onClick = {},
                     hasMenu = true,
                     buildMenu = { previewMenu },
