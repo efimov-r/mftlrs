@@ -65,7 +65,7 @@ internal data class EditBookmarkPage(private val bookmarkDirectory: BookmarkDire
         var path by rememberMftlrsPageState("path") { bookmarkDirectory.path }
         val pickDirectory = rememberLauncherForActivityResult(FileListActivity.OpenDirectoryContract()) { result ->
             result ?: return@rememberLauncherForActivityResult
-            val existing = BookmarkDirectories.findByPath(result, exceptId = bookmarkDirectory.id)
+            val existing = BookmarkDirectories.findOtherByPath(bookmarkDirectory.id, result)
             if (existing != null) { // остаётся прежняя папка
                 context.showBookmarkExistsToast(existing)
                 return@rememberLauncherForActivityResult
@@ -92,18 +92,22 @@ internal data class EditBookmarkPage(private val bookmarkDirectory: BookmarkDire
                 focusManager.clearFocus()
                 pickDirectory.launchSafe(path, context)
             },
-            onSave = {
-                if (isOnTop) { // Enter в уходящем окне
-                    val name = nameField.text.toString().trim()
-                    val defaultName = BookmarkDirectories.getDefaultName(path, context)
-                    val otherNames = BookmarkDirectories.getNames(context, exceptId = bookmarkDirectory.id)
-                    nameErrorRes = bookmarkNameError(name, defaultName, otherNames)
-                    if (nameErrorRes == null) {
-                        BookmarkDirectories.replace(
-                            bookmarkDirectory.copy(customName = customBookmarkName(name, defaultName), path = path),
-                        )
-                        close()
-                    }
+            onSave = onSave@{
+                if (!isOnTop) return@onSave // Enter в уходящем окне
+                val existing = BookmarkDirectories.findOtherByPath(bookmarkDirectory.id, path)
+                if (existing != null) { // добавили в другом окне mftlrs, пока это было открыто; введённое остаётся
+                    context.showBookmarkExistsToast(existing)
+                    return@onSave
+                }
+                val name = nameField.text.toString().trim()
+                val defaultName = BookmarkDirectories.getDefaultName(path, context)
+                val otherNames = BookmarkDirectories.getNames(context, exceptId = bookmarkDirectory.id)
+                nameErrorRes = bookmarkNameError(name, defaultName, otherNames)
+                if (nameErrorRes == null) {
+                    BookmarkDirectories.replace(
+                        bookmarkDirectory.copy(customName = customBookmarkName(name, defaultName), path = path),
+                    )
+                    close()
                 }
             },
             onRemove = { open(RemoveBookmarkPage(bookmarkDirectory)) },

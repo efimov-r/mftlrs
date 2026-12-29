@@ -21,9 +21,13 @@ object BookmarkDirectories {
             ?: Settings.STORAGES.valueCompat.firstOrNull { it.path == path }?.getName(context)
             ?: path.name
 
-    // Закладка на эту папку, если уже есть; exceptId — кроме той, которую правят
-    fun findByPath(path: Path, exceptId: Long? = null): BookmarkDirectory? =
-        Settings.BOOKMARK_DIRECTORIES.valueCompat.firstOrNull { it.id != exceptId && it.path == path }
+    // Закладка на эту папку, если уже есть
+    fun findByPath(path: Path): BookmarkDirectory? =
+        Settings.BOOKMARK_DIRECTORIES.valueCompat.firstOrNull { it.path == path }
+
+    // Другая закладка на папку path, на которую переводят закладку id
+    fun findOtherByPath(id: Long, path: Path): BookmarkDirectory? =
+        Settings.BOOKMARK_DIRECTORIES.valueCompat.findOtherByPath(id, path)
 
     // Имена, как их видно в панели мест: и свои, и по умолчанию
     fun getNames(context: Context, exceptId: Long? = null): List<String> =
@@ -56,3 +60,8 @@ object BookmarkDirectories {
         Settings.BOOKMARK_DIRECTORIES.putValue(bookmarkDirectories)
     }
 }
+
+// Папка у закладки и так эта — null: дубль, добавленный раньше, можно переименовать. Сравнивается с сохранённой сейчас, а
+// не с той, что была при открытии правки: закладку могли изменить в другом окне
+internal fun List<BookmarkDirectory>.findOtherByPath(id: Long, path: Path): BookmarkDirectory? =
+    if (any { it.id == id && it.path == path }) null else firstOrNull { it.id != id && it.path == path }
