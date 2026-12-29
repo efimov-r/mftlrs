@@ -17,6 +17,9 @@ import me.zhanghai.android.files.R
 
 internal const val GRID_THUMBNAIL_ASPECT_RATIO = 1.78f
 
+// Значок приложения у APK — крупнее значка типа (large_icon_size): вокруг него свои поля, видно около 70 %
+internal val GRID_APP_ICON_SIZE = 64.dp
+
 /**
  * Размеры плитки сетки — одни у самой плитки (`FileGridItemContent`) и её заготовки (`FileListSkeleton`): список встаёт
  * ровно на место заготовок на телефоне, планшете и с крупным шрифтом. Высота подписи постоянная, и у папки, где второй

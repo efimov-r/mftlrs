@@ -98,7 +98,7 @@
 | Адаптер | Пакет | База | Где |
 |---|---|---|---|
 | `BookmarkDirectoryListAdapter` | `settings` | `SimpleAdapter` + `DraggableItemAdapter` | список закладок |
-| `ImageViewerAdapter` | `viewer.image` | `SimpleAdapter` | страницы просмотра картинок |
+| `ImageViewerAdapter` | `viewer.image` | `SimpleAdapter` | страницы просмотра картинок; ошибка — `ComposeView` с `ImageError` |
 
 `SimpleAdapter` (`ui/view/`) — база обоих.
 

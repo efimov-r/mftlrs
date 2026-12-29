@@ -7,22 +7,15 @@ package me.zhanghai.android.files.filelist.ui
 
 import android.os.Parcelable
 import android.os.SystemClock
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -43,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,9 +51,9 @@ import me.zhanghai.android.files.filelist.selectionCounts
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsButton
 import me.zhanghai.android.files.ui.compose.MftlrsFastScrollbar
+import me.zhanghai.android.files.ui.compose.MftlrsStatusMessage
 
 private val GRID_COLUMN_WIDTH = 180.dp // как FileListFragment.updateSpanCount: ширина / 180 dp, не меньше 2
-private val STATUS_MAX_WIDTH = 480.dp // сообщение вместо списка: в широком окне строка и кнопка не во весь экран
 private const val HIGHLIGHT_ALPHA = 0.24f
 private const val HIGHLIGHT_ANIMATION_MILLIS = 400
 private const val COUNTS_ITEM_KEY = "mftlrs:counts" // ключи файлов — пути
@@ -93,15 +85,18 @@ internal fun FileListContent(
     directoryName: (Path) -> String, // как на крошках: корень хранилища — его имя
     onOpenDirectory: (Path) -> Unit, // папки больше нет — перейти в ту, что выше
 ) {
+    val edgeMargin = dimensionResource(R.dimen.screen_edge_margin)
+    val statusPadding = PaddingValues(start = edgeMargin, top = 12.dp, end = edgeMargin, bottom = 32.dp + bottomInset)
+
     Box(modifier = Modifier.fillMaxSize()) {
         // Без «Доступа ко всем файлам» Android показывает в общей памяти лишь часть файлов — вместо списка сообщение
         if (state.isStorageAccessMissing) {
-            StatusMessage(
-                iconRes = R.drawable.error_icon_240dp,
+            MftlrsStatusMessage(
                 text = stringResource(R.string.file_list_storage_access_missing),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(bottom = bottomInset),
+                    .padding(statusPadding),
+                iconRes = R.drawable.error_icon_240dp,
             ) {
                 MftlrsButton(onClick = onRequestStorageAccess) { Text(stringResource(R.string.permission_allow)) }
             }
@@ -161,14 +156,14 @@ internal fun FileListContent(
 
             val statusModifier = Modifier
                 .align(Alignment.Center)
-                .padding(bottom = bottomInset)
+                .padding(statusPadding)
             val error = state.error
             when {
                 error != null -> ErrorMessage(error, directoryName, onOpenDirectory, onRefresh, statusModifier)
-                state.isEmpty -> StatusMessage(
-                    R.drawable.file_icon_240dp,
-                    stringResource(R.string.file_list_empty),
-                    statusModifier,
+                state.isEmpty -> MftlrsStatusMessage(
+                    text = stringResource(R.string.file_list_empty),
+                    modifier = statusModifier,
+                    iconRes = R.drawable.file_icon_240dp,
                 )
             }
         }
@@ -284,43 +279,9 @@ private fun ErrorMessage(
         stringResource(R.string.retry)
     }
 
-    StatusMessage(R.drawable.error_icon_240dp, text, modifier) {
+    MftlrsStatusMessage(text, modifier, R.drawable.error_icon_240dp) {
         MftlrsButton(onClick = { if (directory != null) onOpenDirectory(directory) else onRetry() }) {
             Text(text = buttonText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-// Ошибка, «Пусто» или «Нет доступа к файлам»: значок 240 dp, текст под ним, ниже — кнопка (action). Не хватает высоты
-// (альбомная ориентация телефона) — уменьшается значок, текст и кнопка видны всегда
-@Composable
-private fun StatusMessage(
-    @DrawableRes iconRes: Int,
-    text: String,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
-) {
-    Column(
-        modifier = modifier
-            .padding(top = 12.dp, bottom = 32.dp)
-            .padding(horizontal = dimensionResource(R.dimen.screen_edge_margin))
-            .widthIn(max = STATUS_MAX_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Image(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Text(
-            text = text,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        action?.let {
-            Spacer(modifier = Modifier.height(8.dp))
-            it()
         }
     }
 }

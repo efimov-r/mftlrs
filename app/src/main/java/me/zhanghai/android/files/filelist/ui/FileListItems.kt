@@ -776,43 +776,33 @@ private fun FileGridThumbnail(
     }
 
     Box(modifier = modifier) {
-        val largeIconSize = dimensionResource(R.dimen.large_icon_size)
-        val iconModifier = Modifier
-            .align(Alignment.Center)
-            .size(largeIconSize)
-        if (ui.isApk && ui.thumbnail != null) {
-            val iconPainter = fileIconPainter(ui.iconRes, FileIconPlace.LARGE_ICON)
+        if (!isThumbnailLoaded) {
+            Image(
+                painter = fileIconPainter(ui.iconRes, FileIconPlace.LARGE_ICON),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(dimensionResource(R.dimen.large_icon_size)),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        if (ui.thumbnail != null) {
             AsyncImage(
                 model = ui.thumbnail,
                 contentDescription = null,
                 imageLoader = LocalContext.current.imageLoader,
-                modifier = iconModifier,
-                placeholder = iconPainter,
-                error = iconPainter,
-                contentScale = ContentScale.Crop,
+                modifier = if (ui.isApk) {
+                    Modifier
+                        .align(Alignment.Center)
+                        .size(GRID_APP_ICON_SIZE)
+                } else {
+                    Modifier
+                        .fillMaxSize()
+                        .clip(shape)
+                },
+                contentScale = if (ui.isApk) ContentScale.Fit else ContentScale.Crop, // значок не обрезать
                 onSuccess = { isThumbnailLoaded = true },
             )
-        } else {
-            if (!isThumbnailLoaded) {
-                Image(
-                    painter = fileIconPainter(ui.iconRes, FileIconPlace.LARGE_ICON),
-                    contentDescription = null,
-                    modifier = iconModifier,
-                    contentScale = ContentScale.Crop,
-                )
-            }
-            if (ui.thumbnail != null) {
-                AsyncImage(
-                    model = ui.thumbnail,
-                    contentDescription = null,
-                    imageLoader = LocalContext.current.imageLoader,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(shape),
-                    contentScale = ContentScale.Crop,
-                    onSuccess = { isThumbnailLoaded = true },
-                )
-            }
         }
 
         Box(

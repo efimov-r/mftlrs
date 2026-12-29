@@ -20,14 +20,11 @@
         android:visibility="gone"
         style="@style/Widget.AppCompat.ProgressBar" />
 
-    <TextView
-        android:id="@+id/errorText"
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/errorView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:paddingHorizontal="24dp"
-        android:gravity="center_horizontal"
-        android:textAppearance="@style/TextAppearance.AppCompat.Title"
         android:visibility="gone" />
 
     <com.github.chrisbanes.photoview.PhotoView

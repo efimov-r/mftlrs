@@ -7,6 +7,7 @@
 package me.zhanghai.android.files.viewer.image
 
 import android.graphics.BitmapFactory
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -24,6 +25,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.coil.fadeIn
@@ -39,8 +41,10 @@ import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
+import me.zhanghai.android.files.ui.compose.LOAD_SPINNER_MIN_SHOWN_MILLIS
 import me.zhanghai.android.files.ui.view.SimpleAdapter
 import me.zhanghai.android.files.util.fadeInUnsafe
+import me.zhanghai.android.files.util.fadeOut
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.shortAnimTime
@@ -63,7 +67,10 @@ class ImageViewerAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val path = getItem(position)
         val binding = holder.binding
-        binding.image.setOnPhotoTapListener { view, _, _ -> listener(view) }
+        // The image views only get the tap once there is an image: the rest is for loading and error.
+        binding.root.setOnClickListener(listener)
+        // Not OnPhotoTapListener, which ignores the space around the photo.
+        binding.image.setOnViewTapListener { view, _, _ -> listener(view) }
         binding.largeImage.setOnClickListener(listener)
         loadImage(holder, path)
     }
@@ -80,21 +87,40 @@ class ImageViewerAdapter(
     private fun loadImage(holder: ViewHolder, path: Path) {
         val binding = holder.binding
         binding.progress.fadeInUnsafe(true)
-        binding.errorText.fadeOutUnsafe()
+        binding.errorView.fadeOutUnsafe(gone = true)
         binding.image.isVisible = false
         binding.largeImage.isVisible = false
+        holder.minErrorUptimeMillis = 0
         holder.job?.cancel()
-        holder.job = lifecycleOwner.lifecycleScope.launch {
-            val imageInfo = try {
-                withContext(Dispatchers.IO) { path.loadImageInfo() }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                showError(binding, path, e)
-                return@launch
-            }
-            loadImageWithInfo(holder, path, imageInfo)
+        holder.job = lifecycleOwner.lifecycleScope.launch { loadImageOrShowError(holder, path) }
+    }
+
+    private fun retryLoadImage(holder: ViewHolder, path: Path) {
+        // Tapped again while the button is fading out.
+        if (holder.job?.isActive == true) {
+            return
         }
+        val binding = holder.binding
+        holder.job = lifecycleOwner.lifecycleScope.launch {
+            // Both are in the center, so one after another.
+            binding.errorView.fadeOut(gone = true)
+            binding.progress.fadeInUnsafe(true)
+            holder.minErrorUptimeMillis =
+                SystemClock.uptimeMillis() + LOAD_SPINNER_MIN_SHOWN_MILLIS
+            loadImageOrShowError(holder, path)
+        }
+    }
+
+    private suspend fun loadImageOrShowError(holder: ViewHolder, path: Path) {
+        val imageInfo = try {
+            withContext(Dispatchers.IO) { path.loadImageInfo() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            showError(holder, path, e)
+            return
+        }
+        loadImageWithInfo(holder, path, imageInfo)
     }
 
     private fun Path.loadImageInfo(): ImageInfo {
@@ -180,23 +206,27 @@ class ImageViewerAdapter(
         }
 
     private fun onDecodeError(holder: ViewHolder, path: Path, throwable: Throwable) {
-        holder.job = lifecycleOwner.lifecycleScope.launch {
-            showError(holder.binding, path, throwable)
-        }
+        holder.job = lifecycleOwner.lifecycleScope.launch { showError(holder, path, throwable) }
     }
 
-    private suspend fun showError(
-        binding: ImageViewerItemBinding,
-        path: Path,
-        throwable: Throwable
-    ) {
+    private suspend fun showError(holder: ViewHolder, path: Path, throwable: Throwable) {
         val error = contentError(path, throwable)
         log.w(error) { "Картинка ${path.toLogString()} не загружена" }
-        binding.progress.fadeOutUnsafe()
-        binding.errorText.text = error.errorText(binding.errorText.context)
-        binding.errorText.fadeInUnsafe(true)
+        // The same error may come back at once, and the progress would only flash.
+        delay(holder.minErrorUptimeMillis - SystemClock.uptimeMillis())
+        val binding = holder.binding
+        val text = error.errorText(binding.root.context)
+        val onRetry = if (canRetryImage(error)) {
+            { retryLoadImage(holder, path) }
+        } else {
+            null
+        }
         binding.image.isVisible = false
         binding.largeImage.isVisible = false
+        binding.errorView.setContent { ImageError(text, onRetry) }
+        // Both are in the center, so one after another.
+        binding.progress.fadeOut()
+        binding.errorView.fadeInUnsafe(true)
     }
 
     companion object {
@@ -207,6 +237,9 @@ class ImageViewerAdapter(
     class ViewHolder(val binding: ImageViewerItemBinding) : RecyclerView.ViewHolder(binding.root) {
         // Loading, or finding out why it failed: must not touch the view once it shows another image.
         var job: Job? = null
+
+        // When an error may be shown: not at once after a retry.
+        var minErrorUptimeMillis = 0L
     }
 
     private class ImageInfo(
