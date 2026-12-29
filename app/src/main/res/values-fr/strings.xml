@@ -942,6 +942,11 @@
     <string name="navigation_edit_bookmark_directory_title">Dossier de marque-pages</string>
     <string name="navigation_edit_bookmark_directory_name">Nom</string>
     <string name="navigation_edit_bookmark_directory_path">Chemin</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Saisissez un nom</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Le nom ne peut pas contenir “/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Un marque-page porte déjà ce nom</string>
+    <string name="navigation_add_bookmark_directory_add">Ajouter</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Déjà dans les marque-pages : “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Supprimer le marque-page</string>
     <string name="navigation_remove_bookmark_directory_note">Le dossier lui-même et ses fichiers seront conservés.</string>
     <string name="archive_viewer_title">Visionneuse d\'archives</string>

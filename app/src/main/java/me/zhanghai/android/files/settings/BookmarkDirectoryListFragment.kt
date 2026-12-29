@@ -23,6 +23,7 @@ import me.zhanghai.android.files.databinding.BookmarkDirectoryListFragmentBindin
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.view.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
@@ -105,13 +106,22 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
 
     private fun onOpenPathResult(result: Path?) {
         result ?: return
-        BookmarkDirectories.add(BookmarkDirectory(null, result))
+        val existing = BookmarkDirectories.findByPath(result)
+        if (existing != null) {
+            requireContext().showBookmarkExistsToast(existing)
+        } else {
+            openPage(AddBookmarkPage(result, hasToast = false))
+        }
     }
 
     override fun editBookmarkDirectory(bookmarkDirectory: BookmarkDirectory) {
+        openPage(EditBookmarkPage(bookmarkDirectory))
+    }
+
+    private fun openPage(page: MftlrsPage) {
         startActivitySafe(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
-                .putArgs(EditBookmarkDirectoryDialogActivity.Args(bookmarkDirectory))
+                .putArgs(EditBookmarkDirectoryDialogActivity.Args(page))
         )
     }
 

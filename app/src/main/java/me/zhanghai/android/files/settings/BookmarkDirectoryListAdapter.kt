@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.settings
@@ -37,7 +38,7 @@ class BookmarkDirectoryListAdapter(
         // Need to remove the ripple before it's drawn onto the bitmap for dragging.
         binding.root.foregroundCompat!!.mutate().setVisible(!holder.dragState.isActive, false)
         binding.root.setOnClickListener { listener.editBookmarkDirectory(bookmarkDirectory) }
-        binding.nameText.text = bookmarkDirectory.name
+        binding.nameText.text = bookmarkDirectory.getName(binding.root.context)
         binding.pathText.text = bookmarkDirectory.path.toUserFriendlyString()
     }
 

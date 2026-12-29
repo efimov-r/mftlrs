@@ -883,6 +883,11 @@
     <string name="navigation_edit_bookmark_directory_title">즐겨찾기 폴더</string>
     <string name="navigation_edit_bookmark_directory_name">이름</string>
     <string name="navigation_edit_bookmark_directory_path">경로</string>
+    <string name="navigation_bookmark_directory_name_error_empty">이름을 입력하세요</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">이름에 “/”를 사용할 수 없습니다</string>
+    <string name="navigation_bookmark_directory_name_error_exists">같은 이름의 즐겨찾기가 이미 있습니다</string>
+    <string name="navigation_add_bookmark_directory_add">추가</string>
+    <string name="navigation_add_bookmark_directory_exists_format">이미 즐겨찾기에 있음: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">즐겨찾기 제거</string>
     <string name="navigation_remove_bookmark_directory_note">폴더 자체와 그 안의 파일은 그대로 유지됩니다.</string>
     <string name="archive_viewer_title">압축 파일 뷰어</string>

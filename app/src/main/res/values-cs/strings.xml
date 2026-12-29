@@ -966,6 +966,11 @@
     <string name="navigation_edit_bookmark_directory_title">Založená složka</string>
     <string name="navigation_edit_bookmark_directory_name">Název</string>
     <string name="navigation_edit_bookmark_directory_path">Cesta</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Zadejte název</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Název nesmí obsahovat \"/\"</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Záložka s tímto názvem už existuje</string>
+    <string name="navigation_add_bookmark_directory_add">Přidat</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Už je v záložkách: \"%1$s\"</string>
     <string name="navigation_remove_bookmark_directory_title">Odebrat záložku</string>
     <string name="navigation_remove_bookmark_directory_note">Samotná složka a soubory v ní zůstanou.</string>
     <string name="archive_viewer_title">Prohlížeč archivů</string>

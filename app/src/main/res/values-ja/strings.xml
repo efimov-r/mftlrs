@@ -883,6 +883,11 @@
     <string name="navigation_edit_bookmark_directory_title">ブックマークフォルダ</string>
     <string name="navigation_edit_bookmark_directory_name">名前</string>
     <string name="navigation_edit_bookmark_directory_path">パス</string>
+    <string name="navigation_bookmark_directory_name_error_empty">名前を入力してください</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">名前に「/」は使えません</string>
+    <string name="navigation_bookmark_directory_name_error_exists">この名前のブックマークはすでにあります</string>
+    <string name="navigation_add_bookmark_directory_add">追加</string>
+    <string name="navigation_add_bookmark_directory_exists_format">すでにブックマークにあります:「%1$s」</string>
     <string name="navigation_remove_bookmark_directory_title">ブックマークを削除</string>
     <string name="navigation_remove_bookmark_directory_note">フォルダ自体とその中のファイルは残ります。</string>
     <string name="archive_viewer_title">アーカイブビューアー</string>

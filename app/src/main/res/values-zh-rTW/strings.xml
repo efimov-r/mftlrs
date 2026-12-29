@@ -884,6 +884,11 @@
     <string name="navigation_edit_bookmark_directory_title">書籤資料夾</string>
     <string name="navigation_edit_bookmark_directory_name">名稱</string>
     <string name="navigation_edit_bookmark_directory_path">路徑</string>
+    <string name="navigation_bookmark_directory_name_error_empty">請輸入名稱</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">名稱不能包含「/」</string>
+    <string name="navigation_bookmark_directory_name_error_exists">已有同名書籤</string>
+    <string name="navigation_add_bookmark_directory_add">加入</string>
+    <string name="navigation_add_bookmark_directory_exists_format">已在書籤中：「%1$s」</string>
     <string name="navigation_remove_bookmark_directory_title">移除書籤</string>
     <string name="navigation_remove_bookmark_directory_note">資料夾本身及其中的檔案會保留。</string>
 

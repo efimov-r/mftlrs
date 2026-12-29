@@ -970,6 +970,11 @@
     <string name="navigation_edit_bookmark_directory_title">Katalog zakładek</string>
     <string name="navigation_edit_bookmark_directory_name">Nazwa</string>
     <string name="navigation_edit_bookmark_directory_path">Ścieżka</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Wpisz nazwę</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Nazwa nie może zawierać „/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Zakładka o tej nazwie już istnieje</string>
+    <string name="navigation_add_bookmark_directory_add">Dodaj</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Już jest w zakładkach: „%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Usuń zakładkę</string>
     <string name="navigation_remove_bookmark_directory_note">Sam folder i pliki w nim pozostaną.</string>
     <string name="archive_viewer_title">Przeglądarka archiwum</string>

@@ -837,6 +837,11 @@
     <string name="navigation_edit_bookmark_directory_title">Yer işareti klasörü</string>
     <string name="navigation_edit_bookmark_directory_name">İsim</string>
     <string name="navigation_edit_bookmark_directory_path">Yol</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Bir isim girin</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">İsim “/” içeremez</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Bu isimde bir yer işareti zaten var</string>
+    <string name="navigation_add_bookmark_directory_add">Ekle</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Zaten yer işaretlerinde: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Yer işaretini kaldır</string>
     <string name="navigation_remove_bookmark_directory_note">Klasörün kendisi ve içindeki dosyalar kalacak.</string>
     <string name="archive_viewer_title">Arşiv görüntüleyici</string>

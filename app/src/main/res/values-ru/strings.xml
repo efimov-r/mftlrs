@@ -972,6 +972,11 @@
     <string name="navigation_edit_bookmark_directory_title">Закладка папки</string>
     <string name="navigation_edit_bookmark_directory_name">Имя</string>
     <string name="navigation_edit_bookmark_directory_path">Путь</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Введите имя</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">В имени не может быть “/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Закладка с таким именем уже есть</string>
+    <string name="navigation_add_bookmark_directory_add">Добавить</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Уже в закладках: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Удалить закладку</string>
     <string name="navigation_remove_bookmark_directory_note">Сама папка и файлы в ней останутся.</string>
     <string name="archive_viewer_title">Просмотрщик архивов</string>

@@ -940,6 +940,11 @@
     <string name="navigation_edit_bookmark_directory_title">Cartella segnalibri</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Percorso</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Inserisci un nome</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Il nome non può contenere “/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Esiste già un segnalibro con questo nome</string>
+    <string name="navigation_add_bookmark_directory_add">Aggiungi</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Già nei segnalibri: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Rimuovi segnalibro</string>
     <string name="navigation_remove_bookmark_directory_note">La cartella e i file al suo interno rimarranno.</string>
     <string name="archive_viewer_title">Visualizzatore archivio</string>

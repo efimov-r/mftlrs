@@ -912,6 +912,11 @@
     <string name="navigation_edit_bookmark_directory_title">Mappa könyvjelzőzése</string>
     <string name="navigation_edit_bookmark_directory_name">Név</string>
     <string name="navigation_edit_bookmark_directory_path">Útvonal</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Adjon meg egy nevet</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">A név nem tartalmazhat „/” jelet</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Már van ilyen nevű könyvjelző</string>
+    <string name="navigation_add_bookmark_directory_add">Hozzáadás</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Már szerepel a könyvjelzők között: „%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Könyvjelző eltávolítása</string>
     <string name="navigation_remove_bookmark_directory_note">Maga a mappa és a benne lévő fájlok megmaradnak.</string>
     <string name="archive_viewer_title">Archívum megjelenítő</string>

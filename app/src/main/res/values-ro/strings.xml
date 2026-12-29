@@ -880,6 +880,11 @@
     <string name="navigation_edit_bookmark_directory_title">Dosar cu marcaje</string>
     <string name="navigation_edit_bookmark_directory_name">Nume</string>
     <string name="navigation_edit_bookmark_directory_path">Cale</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Introduceți un nume</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Numele nu poate conține \"/\"</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Există deja un marcaj cu acest nume</string>
+    <string name="navigation_add_bookmark_directory_add">Adaugă</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Există deja în marcaje: \"%1$s\"</string>
     <string name="navigation_remove_bookmark_directory_title">Elimină marcajul</string>
     <string name="navigation_remove_bookmark_directory_note">Dosarul în sine și fișierele din el vor rămâne.</string>
     <string name="archive_viewer_title">Arhivează ce se vede pe ecran</string>

@@ -228,7 +228,7 @@ Apache FtpServer (`FtpServer.kt`) с файловой системой `Provider
   - выбор из нескольких — `MftlrsSelectRow`; кодировка архивов — `ArchiveEncodingPage` (список — `EncodingList.kt`, общий с FTP; кодировки — `Encodings`, один раз на процесс в фоне); смена root во время файловых операций — `ChangeRootStrategyPage`;
   - «Рекомендации» и язык перечитываются при каждом возврате (`LifecycleResumeEffect`); ночной режим — `NightModeHelper.sync()` пересоздаёт Activity, страница остаётся (стек во ViewModel); язык до Android 13 — `AppCompatDelegate.setApplicationLocales`;
   - хранилища — страницы `storage/` в том же стеке; стандартные папки и закладки — старые Activity на Views (`StandardDirectoryListActivity`, `BookmarkDirectoryListActivity`).
-- Ещё в `settings/`: `FileSortOptions`, `FileViewType`, `OpenApkDefaultAction`, `RootBackAction`; правка закладки — прозрачная `EditBookmarkDirectoryDialogActivity` со стеком (`EditBookmarkPage`, вопрос — `RemoveBookmarkPage`), открывается из списка закладок и панели мест; Preference экрана FTP (`PathPreference` и др.).
+- Ещё в `settings/`: `FileSortOptions`, `FileViewType`, `OpenApkDefaultAction`, `RootBackAction`; правка закладки — прозрачная `EditBookmarkDirectoryDialogActivity` со стеком (`EditBookmarkPage`, вопрос — `RemoveBookmarkPage`), открывается из списка закладок и панели мест; первая страница — в `Args`, «+» в списке закладок открывает там `AddBookmarkPage`, а «Добавить закладку» на главном экране — её же в `windowStack`. Имя закладки без своего — `BookmarkDirectories.getDefaultName` (у корня хранилища — его название), проверка имени — `BookmarkName.kt`; Preference экрана FTP (`PathPreference` и др.).
 - Миграции при обновлении версии — `app/AppUpgrader.kt`, по `versionCode`.
 
 ## Темы — `ui/theme/`

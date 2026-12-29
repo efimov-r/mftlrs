@@ -912,6 +912,11 @@
     <string name="navigation_edit_bookmark_directory_title">Toevoegen aan bladwijzers</string>
     <string name="navigation_edit_bookmark_directory_name">Naam</string>
     <string name="navigation_edit_bookmark_directory_path">Locatie</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Voer een naam in</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">De naam mag geen ‘/’ bevatten</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Er is al een bladwijzer met deze naam</string>
+    <string name="navigation_add_bookmark_directory_add">Toevoegen</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Staat al in bladwijzers: ‘%1$s’</string>
     <string name="navigation_remove_bookmark_directory_title">Bladwijzer verwijderen</string>
     <string name="navigation_remove_bookmark_directory_note">De map zelf en de bestanden erin blijven behouden.</string>
     <string name="archive_viewer_title">Archiefweergave</string>

@@ -935,6 +935,11 @@
     <string name="navigation_edit_bookmark_directory_title">Pasta de marcadores</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Caminho</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Introduza um nome</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">O nome não pode conter “/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Já existe um marcador com este nome</string>
+    <string name="navigation_add_bookmark_directory_add">Adicionar</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Já está nos marcadores: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Remover marcador</string>
     <string name="navigation_remove_bookmark_directory_note">A pasta em si e os ficheiros nela serão mantidos.</string>
     <string name="archive_viewer_title">Visualizador de arquivos</string>

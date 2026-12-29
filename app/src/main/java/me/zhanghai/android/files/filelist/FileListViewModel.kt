@@ -144,6 +144,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.linux.isLocalSymbolicLink
 import me.zhanghai.android.files.provider.linux.localRealPathOrNull
 import me.zhanghai.android.files.provider.linux.storageVolumeRealPathOrNull
+import me.zhanghai.android.files.settings.AddBookmarkPage
 import me.zhanghai.android.files.settings.FileSortOptions
 import me.zhanghai.android.files.settings.FileSortOptions.By
 import me.zhanghai.android.files.settings.FileSortOptions.Order
@@ -2254,8 +2255,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     private fun addBookmark(path: Path) {
-        BookmarkDirectories.add(BookmarkDirectory(null, path))
-        sendEvent(FileListEvent.ShowToast(R.string.file_add_bookmark_success))
+        val existing = BookmarkDirectories.findByPath(path)
+        if (existing != null) {
+            sendEvent(FileListEvent.ShowBookmarkExists(existing))
+        } else {
+            windowStack.reset(AddBookmarkPage(path, hasToast = true))
+        }
     }
 
     // Without the paths inside another selected directory: it takes them along.
@@ -2399,6 +2404,8 @@ internal sealed interface FileListEvent {
     data class ScrollTo(val position: ScrollPosition) : FileListEvent
 
     data class ShowToast(@StringRes val textRes: Int) : FileListEvent
+
+    data class ShowBookmarkExists(val existing: BookmarkDirectory) : FileListEvent
 
     // The file name field selects the name without the extension.
     data class SetCreateFileName(val name: String) : FileListEvent

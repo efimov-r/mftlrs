@@ -940,6 +940,11 @@
     <string name="navigation_edit_bookmark_directory_title">Carpeta favorita</string>
     <string name="navigation_edit_bookmark_directory_name">Nombre</string>
     <string name="navigation_edit_bookmark_directory_path">Ruta</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Introduce un nombre</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">El nombre no puede contener “/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Ya hay un favorito con este nombre</string>
+    <string name="navigation_add_bookmark_directory_add">Añadir</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Ya está en favoritos: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Quitar de favoritos</string>
     <string name="navigation_remove_bookmark_directory_note">La carpeta y los archivos que contiene se conservarán.</string>
     <string name="archive_viewer_title">Visor de archivos</string>

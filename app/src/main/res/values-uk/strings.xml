@@ -972,6 +972,11 @@
     <string name="navigation_edit_bookmark_directory_title">Тека закладки</string>
     <string name="navigation_edit_bookmark_directory_name">Назва</string>
     <string name="navigation_edit_bookmark_directory_path">Шлях</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Введіть назву</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Назва не може містити «/»</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Закладка з такою назвою вже є</string>
+    <string name="navigation_add_bookmark_directory_add">Додати</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Вже в закладках: «%1$s»</string>
     <string name="navigation_remove_bookmark_directory_title">Видалити закладку</string>
     <string name="navigation_remove_bookmark_directory_note">Сама тека та файли в ній залишаться.</string>
     <string name="archive_viewer_title">Переглядач архівів</string>

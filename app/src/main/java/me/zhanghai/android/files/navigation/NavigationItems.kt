@@ -23,6 +23,7 @@ import me.zhanghai.android.files.filelist.ui.page.about.AboutPage
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogActivity
+import me.zhanghai.android.files.settings.EditBookmarkPage
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsPage
 import me.zhanghai.android.files.storage.AddStoragePage
@@ -336,7 +337,7 @@ private class BookmarkDirectoryItem(
     @DrawableRes
     override val iconRes: Int = R.drawable.directory_icon_white_24dp
 
-    override fun getTitle(context: Context): String = bookmarkDirectory.name
+    override fun getTitle(context: Context): String = bookmarkDirectory.getName(context)
 
     override val isEditable: Boolean
         get() = true
@@ -344,7 +345,7 @@ private class BookmarkDirectoryItem(
     override fun onEdit(listener: Listener) {
         listener.launchIntent(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
-                .putArgs(EditBookmarkDirectoryDialogActivity.Args(bookmarkDirectory))
+                .putArgs(EditBookmarkDirectoryDialogActivity.Args(EditBookmarkPage(bookmarkDirectory)))
         )
     }
 }

@@ -912,6 +912,11 @@
     <string name="navigation_edit_bookmark_directory_title">Lesezeichenordner</string>
     <string name="navigation_edit_bookmark_directory_name">Name</string>
     <string name="navigation_edit_bookmark_directory_path">Pfad</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Namen eingeben</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Der Name darf kein \"/\" enthalten</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Ein Lesezeichen mit diesem Namen ist bereits vorhanden</string>
+    <string name="navigation_add_bookmark_directory_add">Hinzufügen</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Bereits als Lesezeichen vorhanden: \"%1$s\"</string>
     <string name="navigation_remove_bookmark_directory_title">Lesezeichen entfernen</string>
     <string name="navigation_remove_bookmark_directory_note">Der Ordner selbst und die Dateien darin bleiben erhalten.</string>
     <string name="archive_viewer_title">Archivbetrachter</string>

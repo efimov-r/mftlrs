@@ -45,6 +45,7 @@ import me.zhanghai.android.files.filelist.ui.ScrollPosition
 import me.zhanghai.android.files.filelist.ui.scrollPosition
 import me.zhanghai.android.files.filelist.ui.scrollTo
 import me.zhanghai.android.files.navigation.NavigationItem
+import me.zhanghai.android.files.settings.showBookmarkExistsToast
 import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.isMftlrsWideWindow
@@ -216,6 +217,7 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
         when (event) {
             is FileListEvent.ScrollTo -> gridState.scrollTo(event.position)
             is FileListEvent.ShowToast -> showToast(event.textRes)
+            is FileListEvent.ShowBookmarkExists -> showBookmarkExistsToast(event.existing)
             is FileListEvent.SetCreateFileName -> setCreateFileName(event.name)
             is FileListEvent.OpenInNewTask ->
                 startActivitySafe(createOpenInNewTaskIntent(event.path))

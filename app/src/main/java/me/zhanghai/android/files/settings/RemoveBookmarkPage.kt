@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
@@ -43,7 +44,7 @@ internal data class RemoveBookmarkPage(private val bookmarkDirectory: BookmarkDi
     @Composable
     override fun MftlrsPageScope.Content() {
         RemoveBookmarkPageContent(
-            name = bookmarkDirectory.name,
+            name = bookmarkDirectory.getName(LocalContext.current),
             path = bookmarkDirectory.path.toUserFriendlyString(),
             buttonsInRow = isWide,
             onRemove = {

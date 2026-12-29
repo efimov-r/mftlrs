@@ -816,6 +816,11 @@
     <string name="navigation_edit_bookmark_directory_title">Đánh dấu thư mục</string>
     <string name="navigation_edit_bookmark_directory_name">Tên</string>
     <string name="navigation_edit_bookmark_directory_path">Đường dẫn</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Nhập tên</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Tên không được chứa \"/\"</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Đã có đánh dấu với tên này</string>
+    <string name="navigation_add_bookmark_directory_add">Thêm</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Đã có trong đánh dấu: \"%1$s\"</string>
     <string name="navigation_remove_bookmark_directory_title">Xoá đánh dấu</string>
     <string name="navigation_remove_bookmark_directory_note">Bản thân thư mục và các tệp trong đó sẽ được giữ lại.</string>
     <string name="archive_viewer_title">Trình xem tệp nén</string>

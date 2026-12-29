@@ -881,6 +881,11 @@
     <string name="navigation_edit_bookmark_directory_title">Folder markah</string>
     <string name="navigation_edit_bookmark_directory_name">Nama</string>
     <string name="navigation_edit_bookmark_directory_path">Jalur</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Masukkan nama</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Nama tidak boleh mengandung “/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Sudah ada bookmark dengan nama ini</string>
+    <string name="navigation_add_bookmark_directory_add">Tambahkan</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Sudah ada di bookmark: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Hapus bookmark</string>
     <string name="navigation_remove_bookmark_directory_note">Folder itu sendiri dan file di dalamnya akan tetap ada.</string>
     <string name="archive_viewer_title">Penilik arsip</string>

@@ -41,7 +41,7 @@
 | Activity | Пакет | Диалог |
 |---|---|---|
 | `FileJobQuestionActivity` | `filejob` | Compose: вопросы операций по очереди — страницы `FileJobErrorPage`, `FileJobConflictPage`, `FileJobPasswordPage` |
-| `EditBookmarkDirectoryDialogActivity` | `settings` | Compose: правка закладки и вопрос об удалении — страницы `EditBookmarkPage`, `RemoveBookmarkPage` |
+| `EditBookmarkDirectoryDialogActivity` | `settings` | Compose: правка закладки, вопрос об удалении и добавление из «Закладок папок» — страницы `EditBookmarkPage`, `RemoveBookmarkPage`, `AddBookmarkPage` |
 
 ### Без UI (2)
 

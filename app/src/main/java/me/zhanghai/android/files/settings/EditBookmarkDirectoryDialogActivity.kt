@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.app.AppActivity
-import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
@@ -34,8 +34,9 @@ import me.zhanghai.android.files.util.layoutInStatusBar
 
 private const val CLOSE_ANIMATION_MILLIS = 300L // уход панели снизу; диалог уходит быстрее
 
-// Правка закладки — прозрачная Activity со стеком страниц (EditBookmarkPage и вопрос об удалении), как SettingsActivity:
-// открывается и из панели мест, и из экрана «Закладки» на Views. Окно закрыли — Activity закрывается
+// Окна закладки — прозрачная Activity со стеком страниц, как SettingsActivity: правка (EditBookmarkPage и вопрос об
+// удалении) — из панели мест и экрана «Закладки папок» на Views, добавление (AddBookmarkPage) — из этого экрана; на
+// главном экране добавление — страница его стека. Окно закрыли — Activity закрывается
 class EditBookmarkDirectoryDialogActivity : AppActivity() {
     private val args by args<Args>()
 
@@ -47,7 +48,7 @@ class EditBookmarkDirectoryDialogActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel.open(args.bookmarkDirectory)
+        viewModel.open(args.page)
         val stack = viewModel.stack
         setContent {
             MftlrsTheme {
@@ -79,7 +80,7 @@ class EditBookmarkDirectoryDialogActivity : AppActivity() {
     }
 
     @Parcelize
-    class Args(val bookmarkDirectory: BookmarkDirectory) : ParcelableArgs
+    class Args(val page: MftlrsPage) : ParcelableArgs
 }
 
 // Стек страниц переживает пересоздание (поворот, тема, язык)
@@ -88,9 +89,9 @@ internal class EditBookmarkViewModel : ViewModel() {
     private var isOpened = false
 
     // Один раз: поворот, пока закрытое окно уходит, не открывает его снова
-    fun open(bookmarkDirectory: BookmarkDirectory) {
+    fun open(page: MftlrsPage) {
         if (isOpened) return
         isOpened = true
-        stack.reset(EditBookmarkPage(bookmarkDirectory))
+        stack.reset(page)
     }
 }

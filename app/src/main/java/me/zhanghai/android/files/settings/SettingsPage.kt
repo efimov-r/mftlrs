@@ -174,7 +174,7 @@ internal data object SettingsPage : MftlrsPage {
                 stringResource(R.string.settings_standard_directories_summary_empty),
             ),
             bookmarkDirectoriesText = listText(
-                bookmarkDirectories.map { it.name },
+                bookmarkDirectories.map { it.getName(context) },
                 stringResource(R.string.settings_bookmark_directories_summary_empty),
             ),
             rootStrategy = rootStrategy,

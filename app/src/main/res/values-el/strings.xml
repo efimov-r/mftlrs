@@ -912,6 +912,11 @@
     <string name="navigation_edit_bookmark_directory_title">Φάκελος σελιδοδείκτης</string>
     <string name="navigation_edit_bookmark_directory_name">Όνομα</string>
     <string name="navigation_edit_bookmark_directory_path">Διαδρομή</string>
+    <string name="navigation_bookmark_directory_name_error_empty">Εισαγάγετε όνομα</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">Το όνομα δεν μπορεί να περιέχει “/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">Υπάρχει ήδη σελιδοδείκτης με αυτό το όνομα</string>
+    <string name="navigation_add_bookmark_directory_add">Προσθήκη</string>
+    <string name="navigation_add_bookmark_directory_exists_format">Υπάρχει ήδη στους σελιδοδείκτες: “%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">Αφαίρεση σελιδοδείκτη</string>
     <string name="navigation_remove_bookmark_directory_note">Ο ίδιος ο φάκελος και τα αρχεία του θα παραμείνουν.</string>
     <string name="archive_viewer_title">Προβολέας αρχειοθήκης</string>

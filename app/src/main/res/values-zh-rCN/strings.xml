@@ -884,6 +884,11 @@
     <string name="navigation_edit_bookmark_directory_title">书签文件夹</string>
     <string name="navigation_edit_bookmark_directory_name">名称</string>
     <string name="navigation_edit_bookmark_directory_path">路径</string>
+    <string name="navigation_bookmark_directory_name_error_empty">请输入名称</string>
+    <string name="navigation_bookmark_directory_name_error_invalid">名称不能包含“/”</string>
+    <string name="navigation_bookmark_directory_name_error_exists">已有同名书签</string>
+    <string name="navigation_add_bookmark_directory_add">添加</string>
+    <string name="navigation_add_bookmark_directory_exists_format">已在书签中：“%1$s”</string>
     <string name="navigation_remove_bookmark_directory_title">移除书签</string>
     <string name="navigation_remove_bookmark_directory_note">文件夹本身及其中的文件会保留。</string>
 
