@@ -414,7 +414,6 @@
     <string name="file_name_error_invalid">Неверное имя файла</string>
     <string name="file_name_error_already_exists">Файл с таким именем уже существует</string>
     <string name="file_replace_message_format">Заменить “%1$s”?</string>
-    <string name="file_delete_message_file_format">Удалить “%1$s”?</string>
     <string name="file_delete_directories_note">Папки удаляются вместе со всем содержимым.</string>
     <string name="file_delete_links_note">Удаляются только ссылки, их цели остаются.</string>
     <string name="file_delete_irreversible_note">Удалённое нельзя восстановить.</string>
@@ -824,7 +823,7 @@
     <string name="storage_show_in_places">Показывать в панели мест</string>
     <string name="storage_show_in_places_when_connected">Когда подключено</string>
     <string name="storage_connection_settings">Параметры подключения</string>
-    <string name="storage_remove_message_format">Удалить «%1$s» из списка хранилищ? Сами файлы не удалятся.</string>
+    <string name="storage_remove_server_note">Сами файлы не удалятся. Параметры подключения придётся ввести заново.</string>
     <string name="storage_remove_title">Удалить хранилище</string>
     <string name="storage_remove_note">Сами файлы не удалятся — пропадёт только запись в списке хранилищ.</string>
     <string name="reorder_move_up">Переместить выше</string>
@@ -973,6 +972,8 @@
     <string name="navigation_edit_bookmark_directory_title">Закладка папки</string>
     <string name="navigation_edit_bookmark_directory_name">Имя</string>
     <string name="navigation_edit_bookmark_directory_path">Путь</string>
+    <string name="navigation_remove_bookmark_directory_title">Удалить закладку</string>
+    <string name="navigation_remove_bookmark_directory_note">Сама папка и файлы в ней останутся.</string>
     <string name="archive_viewer_title">Просмотрщик архивов</string>
     <string name="image_viewer_title">Просмотрщик изображений</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

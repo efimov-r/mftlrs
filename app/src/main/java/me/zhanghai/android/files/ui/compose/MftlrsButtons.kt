@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.util.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
@@ -80,10 +79,11 @@ fun MftlrsOutlinedButton(
 }
 
 // Вид кнопки с фоном или в рамке: MftlrsButton, MftlrsFilledTonalButton, MftlrsOutlinedButton (у M3 все три — Button
-// с разными цветами, тенью и рамкой)
-internal enum class MftlrsButtonKind { FILLED, TONAL, OUTLINED }
+// с разными цветами, тенью и рамкой). DESTRUCTIVE — удаление: без фона, рамка и текст цвета error; только через роль в
+// MftlrsChoice
+internal enum class MftlrsButtonKind { FILLED, TONAL, OUTLINED, DESTRUCTIVE }
 
-// Одна кнопка для трёх видов. Пока окно ждёт (MftlrsButtonWork, для MftlrsChoice): workFraction от 0 до 1 — плавно
+// Одна кнопка для всех видов. Пока окно ждёт (MftlrsButtonWork, для MftlrsChoice): workFraction от 0 до 1 — плавно
 // становится workKind (форма сервера: «Добавить без проверки» → «Отменить»: цвета и рамка); isHeld и heldDepth — держит
 // вид нажатой и темнеет глубже (mftlrsPressedColor)
 @Composable
@@ -103,11 +103,11 @@ internal fun MftlrsKindButton(
     val interactionSource = remember { MutableInteractionSource() }
     val fraction = if (workKind == kind) 0f else workFraction
     val colors = kindColors(kind).let { if (fraction > 0f) it.mixedWith(kindColors(workKind), fraction) else it }
-    val borderAlpha = lerp(kind.borderAlpha, workKind.borderAlpha, fraction)
-    val border = if (borderAlpha > 0f) {
-        val outline = ButtonDefaults.outlinedButtonBorder(enabled)
-        val color = (outline.brush as? SolidColor)?.value ?: MaterialTheme.colorScheme.outline
-        BorderStroke(outline.width, color.copy(alpha = color.alpha * borderAlpha))
+    val borderColor = kindBorderColor(kind, enabled).let {
+        if (fraction > 0f) mix(it, kindBorderColor(workKind, enabled), fraction) else it
+    }
+    val border = if (borderColor.alpha > 0f) {
+        BorderStroke(ButtonDefaults.outlinedButtonBorder(enabled).width, borderColor)
     } else {
         null
     }
@@ -123,7 +123,7 @@ internal fun MftlrsKindButton(
         elevation = when (kind) {
             MftlrsButtonKind.FILLED -> ButtonDefaults.buttonElevation()
             MftlrsButtonKind.TONAL -> ButtonDefaults.filledTonalButtonElevation()
-            MftlrsButtonKind.OUTLINED -> null
+            MftlrsButtonKind.OUTLINED, MftlrsButtonKind.DESTRUCTIVE -> null
         },
         border = border,
         contentPadding = contentPadding,
@@ -132,8 +132,16 @@ internal fun MftlrsKindButton(
     )
 }
 
-private val MftlrsButtonKind.borderAlpha: Float
-    get() = if (this == MftlrsButtonKind.OUTLINED) 1f else 0f
+// Без рамки — прозрачный. Неактивная — как у обычной рамочной
+@Composable
+private fun kindBorderColor(kind: MftlrsButtonKind, enabled: Boolean): Color =
+    when {
+        kind == MftlrsButtonKind.FILLED || kind == MftlrsButtonKind.TONAL -> Color.Transparent
+        kind == MftlrsButtonKind.DESTRUCTIVE && enabled -> MaterialTheme.colorScheme.error
+        else ->
+            (ButtonDefaults.outlinedButtonBorder(enabled).brush as? SolidColor)?.value
+                ?: MaterialTheme.colorScheme.outline
+    }
 
 @Composable
 private fun kindColors(kind: MftlrsButtonKind): ButtonColors =
@@ -141,6 +149,8 @@ private fun kindColors(kind: MftlrsButtonKind): ButtonColors =
         MftlrsButtonKind.FILLED -> ButtonDefaults.buttonColors()
         MftlrsButtonKind.TONAL -> ButtonDefaults.filledTonalButtonColors()
         MftlrsButtonKind.OUTLINED -> ButtonDefaults.outlinedButtonColors()
+        MftlrsButtonKind.DESTRUCTIVE ->
+            ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
     }
 
 private fun ButtonColors.mixedWith(other: ButtonColors, fraction: Float): ButtonColors =
@@ -151,7 +161,7 @@ private fun ButtonColors.mixedWith(other: ButtonColors, fraction: Float): Button
         disabledContentColor = mix(disabledContentColor, other.disabledContentColor, fraction),
     )
 
-// Прозрачный (фон рамочной кнопки) — тот же цвет, что у другого конца: прозрачный чёрный на полпути дал бы серый
+// Прозрачный (фон рамочной кнопки, рамка кнопки с фоном) — тот же цвет, что у другого конца: прозрачный чёрный на полпути дал бы серый
 private fun mix(from: Color, to: Color, fraction: Float): Color =
     lerp(
         if (from.alpha == 0f) to.copy(alpha = 0f) else from,

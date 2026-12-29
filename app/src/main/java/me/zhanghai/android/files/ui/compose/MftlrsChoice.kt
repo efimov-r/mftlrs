@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MFTLRS_BUTTON_GAP
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
@@ -34,7 +33,6 @@ fun MftlrsChoice(
     buttons: List<MftlrsChoiceButton>,
     buttonsInRow: Boolean = false,
     isCancelApart: Boolean = false,
-    horizontalPadding: Dp = MFTLRS_SIDE_PADDING, // внутри карточки — её отступ
     work: MftlrsButtonWork = MftlrsButtonWork.IDLE,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -63,7 +61,7 @@ fun MftlrsChoice(
                 }
             }
         },
-        modifier = Modifier.padding(horizontal = horizontalPadding),
+        modifier = Modifier.padding(horizontal = MFTLRS_SIDE_PADDING),
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val buttonsPlaceable = measurables[1].measure(Constraints(minWidth = width, maxWidth = width))
@@ -133,6 +131,7 @@ private val MftlrsChoiceRole.kind: MftlrsButtonKind
         MftlrsChoiceRole.PRIMARY -> MftlrsButtonKind.FILLED
         MftlrsChoiceRole.SECONDARY -> MftlrsButtonKind.TONAL
         MftlrsChoiceRole.CANCEL -> MftlrsButtonKind.OUTLINED
+        MftlrsChoiceRole.DESTRUCTIVE -> MftlrsButtonKind.DESTRUCTIVE
     }
 
 // Кнопка, которая в окне меняет текст («Создать» и «Повторить»), — otherTexts: её прочие тексты, размер кнопки — по
@@ -151,4 +150,5 @@ enum class MftlrsChoiceRole {
     PRIMARY, // MftlrsButton
     SECONDARY, // MftlrsFilledTonalButton
     CANCEL, // MftlrsOutlinedButton
+    DESTRUCTIVE, // удаление: красные рамка и текст, без фона (владелец, 2026-12-29); работу (work) не показывает
 }

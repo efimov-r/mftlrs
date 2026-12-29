@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.settings
@@ -110,7 +111,7 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
     override fun editBookmarkDirectory(bookmarkDirectory: BookmarkDirectory) {
         startActivitySafe(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
-                .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))
+                .putArgs(EditBookmarkDirectoryDialogActivity.Args(bookmarkDirectory))
         )
     }
 

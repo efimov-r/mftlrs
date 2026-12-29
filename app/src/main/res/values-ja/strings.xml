@@ -349,7 +349,6 @@
     <string name="file_name_error_invalid">無効なファイル名です</string>
     <string name="file_name_error_already_exists">この名前のファイルは既に存在します</string>
     <string name="file_replace_message_format">「%1$s」を置換しますか？</string>
-    <string name="file_delete_message_file_format">「%1$s」を削除しますか？</string>
     <string name="file_delete_directories_note">フォルダは中身ごと削除されます。</string>
     <string name="file_delete_links_note">削除されるのはリンクだけで、リンク先は残ります。</string>
     <string name="file_delete_irreversible_note">削除したものは元に戻せません。</string>
@@ -735,7 +734,7 @@
     <string name="storage_show_in_places">場所パネルに表示</string>
     <string name="storage_show_in_places_when_connected">接続時</string>
     <string name="storage_connection_settings">接続設定</string>
-    <string name="storage_remove_message_format">「%1$s」をストレージの一覧から削除しますか？ファイル自体は削除されません。</string>
+    <string name="storage_remove_server_note">ファイル自体は削除されません。接続設定はもう一度入力する必要があります。</string>
     <string name="storage_remove_title">ストレージを削除</string>
     <string name="storage_remove_note">ファイル自体は削除されません。ストレージの一覧から項目が消えるだけです。</string>
     <string name="reorder_move_up">上へ移動</string>
@@ -884,6 +883,8 @@
     <string name="navigation_edit_bookmark_directory_title">ブックマークフォルダ</string>
     <string name="navigation_edit_bookmark_directory_name">名前</string>
     <string name="navigation_edit_bookmark_directory_path">パス</string>
+    <string name="navigation_remove_bookmark_directory_title">ブックマークを削除</string>
+    <string name="navigation_remove_bookmark_directory_note">フォルダ自体とその中のファイルは残ります。</string>
     <string name="archive_viewer_title">アーカイブビューアー</string>
     <string name="image_viewer_title">画像ビューアー</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

@@ -390,7 +390,6 @@
     <string name="file_name_error_empty">Numele fișierului nu poate fi gol</string>
     <string name="file_name_error_invalid">Numele fișierului este greșit</string>
     <string name="file_name_error_already_exists">Un fișier cu același nume există deja</string>
-    <string name="file_delete_message_file_format">Ștergi \"%1$s\"?</string>
     <string name="file_delete_directories_note">Dosarele se șterg împreună cu tot conținutul lor.</string>
     <string name="file_delete_links_note">Se șterg doar linkurile, țintele lor rămân.</string>
     <string name="file_delete_irreversible_note">Elementele șterse nu pot fi recuperate.</string>
@@ -733,7 +732,7 @@
     <string name="storage_show_in_places">Afișează în panoul de locații</string>
     <string name="storage_show_in_places_when_connected">Când este conectat</string>
     <string name="storage_connection_settings">Setări de conexiune</string>
-    <string name="storage_remove_message_format">Elimini „%1$s” din lista de stocare? Fișierele în sine nu vor fi șterse.</string>
+    <string name="storage_remove_server_note">Fișierele în sine nu vor fi șterse. Setările de conexiune vor trebui introduse din nou.</string>
     <string name="storage_remove_title">Elimină stocarea</string>
     <string name="storage_remove_note">Fișierele în sine nu vor fi șterse — dispare doar intrarea din lista de stocare.</string>
     <string name="reorder_move_up">Mută mai sus</string>
@@ -881,6 +880,8 @@
     <string name="navigation_edit_bookmark_directory_title">Dosar cu marcaje</string>
     <string name="navigation_edit_bookmark_directory_name">Nume</string>
     <string name="navigation_edit_bookmark_directory_path">Cale</string>
+    <string name="navigation_remove_bookmark_directory_title">Elimină marcajul</string>
+    <string name="navigation_remove_bookmark_directory_note">Dosarul în sine și fișierele din el vor rămâne.</string>
     <string name="archive_viewer_title">Arhivează ce se vede pe ecran</string>
     <string name="image_viewer_title">Vizualizator de imagini</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

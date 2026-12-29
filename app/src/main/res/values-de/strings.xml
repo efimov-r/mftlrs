@@ -370,7 +370,6 @@
     <string name="file_name_error_invalid">Ungültiger Dateiname</string>
     <string name="file_name_error_already_exists">Eine Datei mit diesem Namen existiert bereits</string>
     <string name="file_replace_message_format">\"%1$s\" ersetzten?</string>
-    <string name="file_delete_message_file_format">“%1$s” löschen?</string>
     <string name="file_delete_directories_note">Ordner werden mit ihrem gesamten Inhalt gelöscht.</string>
     <string name="file_delete_links_note">Nur die Verknüpfungen werden gelöscht, ihre Ziele bleiben erhalten.</string>
     <string name="file_delete_irreversible_note">Gelöschtes kann nicht wiederhergestellt werden.</string>
@@ -764,7 +763,7 @@
     <string name="storage_show_in_places">In der Ortsleiste anzeigen</string>
     <string name="storage_show_in_places_when_connected">Wenn verbunden</string>
     <string name="storage_connection_settings">Verbindungseinstellungen</string>
-    <string name="storage_remove_message_format">„%1$s“ aus der Speicherliste entfernen? Die Dateien selbst werden nicht gelöscht.</string>
+    <string name="storage_remove_server_note">Die Dateien selbst werden nicht gelöscht. Die Verbindungseinstellungen müssen erneut eingegeben werden.</string>
     <string name="storage_remove_title">Speicher entfernen</string>
     <string name="storage_remove_note">Die Dateien selbst werden nicht gelöscht – nur der Eintrag in der Speicherliste wird entfernt.</string>
     <string name="reorder_move_up">Nach oben verschieben</string>
@@ -913,6 +912,8 @@
     <string name="navigation_edit_bookmark_directory_title">Lesezeichenordner</string>
     <string name="navigation_edit_bookmark_directory_name">Name</string>
     <string name="navigation_edit_bookmark_directory_path">Pfad</string>
+    <string name="navigation_remove_bookmark_directory_title">Lesezeichen entfernen</string>
+    <string name="navigation_remove_bookmark_directory_note">Der Ordner selbst und die Dateien darin bleiben erhalten.</string>
     <string name="archive_viewer_title">Archivbetrachter</string>
     <string name="image_viewer_title">Bildbetrachter</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

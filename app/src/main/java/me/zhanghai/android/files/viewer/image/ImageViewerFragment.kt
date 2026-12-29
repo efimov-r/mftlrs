@@ -16,6 +16,9 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.graphics.Insets
 import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -31,6 +34,8 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.ui.page.MftlrsPageContainer
+import me.zhanghai.android.files.ui.theme.MftlrsTheme
 import me.zhanghai.android.files.ui.view.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
@@ -48,7 +53,7 @@ import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withShareChooser
 import me.zhanghai.android.systemuihelper.SystemUiHelper
 
-class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
+class ImageViewerFragment : Fragment() {
     private val args by args<Args>()
     private val argsPaths by lazy { args.intent.extraPathList }
 
@@ -122,6 +127,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 }
             })
         }
+        setQuestionContent()
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -169,10 +175,24 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
 
     private fun confirmDelete() {
-        ConfirmDeleteDialogFragment.show(currentPath, this)
+        viewModel.questionStack.reset(DeleteImagePage(currentPath))
     }
 
-    override fun delete(path: Path) {
+    // Вопрос — диалог по центру в своём окне: на экране ComposeView места не занимает, отступы не нужны
+    private fun setQuestionContent() {
+        binding.questionView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        binding.questionView.setContent {
+            MftlrsTheme(darkTheme = true) {
+                CompositionLocalProvider(LocalDeleteImage provides ::delete) {
+                    MftlrsPageContainer(viewModel.questionStack, windowInsets = Insets.NONE, imeInset = 0)
+                }
+            }
+        }
+    }
+
+    private fun delete(path: Path) {
         val activity = requireActivity()
         viewModel.delete(path, activity, activity.taskId)
     }

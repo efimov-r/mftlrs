@@ -370,7 +370,6 @@
     <string name="file_name_error_invalid">Άκυρο όνομα αρχείου</string>
     <string name="file_name_error_already_exists">Υπάρχει ήδη ένα αρχείο με αυτό το όνομα</string>
     <string name="file_replace_message_format">Να αντικατασταθεί “%1$s”;</string>
-    <string name="file_delete_message_file_format">Διαγραφή “%1$s”?</string>
     <string name="file_delete_directories_note">Οι φάκελοι διαγράφονται μαζί με όλο το περιεχόμενό τους.</string>
     <string name="file_delete_links_note">Διαγράφονται μόνο οι σύνδεσμοι, οι προορισμοί τους παραμένουν.</string>
     <string name="file_delete_irreversible_note">Τα διαγραμμένα δεν μπορούν να ανακτηθούν.</string>
@@ -764,7 +763,7 @@
     <string name="storage_show_in_places">Εμφάνιση στο πλαίσιο τοποθεσιών</string>
     <string name="storage_show_in_places_when_connected">Όταν είναι συνδεδεμένο</string>
     <string name="storage_connection_settings">Ρυθμίσεις σύνδεσης</string>
-    <string name="storage_remove_message_format">Αφαίρεση του «%1$s» από τη λίστα χώρων αποθήκευσης; Τα ίδια τα αρχεία δεν θα διαγραφούν.</string>
+    <string name="storage_remove_server_note">Τα ίδια τα αρχεία δεν θα διαγραφούν. Οι ρυθμίσεις σύνδεσης θα πρέπει να εισαχθούν ξανά.</string>
     <string name="storage_remove_title">Αφαίρεση χώρου αποθήκευσης</string>
     <string name="storage_remove_note">Τα ίδια τα αρχεία δεν θα διαγραφούν — αφαιρείται μόνο η καταχώριση από τη λίστα χώρων αποθήκευσης.</string>
     <string name="reorder_move_up">Μετακίνηση πάνω</string>
@@ -913,6 +912,8 @@
     <string name="navigation_edit_bookmark_directory_title">Φάκελος σελιδοδείκτης</string>
     <string name="navigation_edit_bookmark_directory_name">Όνομα</string>
     <string name="navigation_edit_bookmark_directory_path">Διαδρομή</string>
+    <string name="navigation_remove_bookmark_directory_title">Αφαίρεση σελιδοδείκτη</string>
+    <string name="navigation_remove_bookmark_directory_note">Ο ίδιος ο φάκελος και τα αρχεία του θα παραμείνουν.</string>
     <string name="archive_viewer_title">Προβολέας αρχειοθήκης</string>
     <string name="image_viewer_title">Προβολέας εικόνων</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

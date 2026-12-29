@@ -119,7 +119,7 @@ private fun DeletePageContent(
 ) {
     MftlrsChoice(
         buttons = listOf(
-            MftlrsChoiceButton(stringResource(R.string.delete), MftlrsChoiceRole.PRIMARY, onDelete),
+            MftlrsChoiceButton(stringResource(R.string.delete), MftlrsChoiceRole.DESTRUCTIVE, onDelete),
             MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
         ),
         buttonsInRow = buttonsInRow,

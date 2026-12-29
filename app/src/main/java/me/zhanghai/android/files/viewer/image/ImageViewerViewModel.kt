@@ -12,12 +12,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.ui.page.MftlrsPageStack
 
 // Удаление картинки — операцией, как на главном экране: в фоне, с окном ошибки и «Повторить», и если просмотр закрыли.
 // Что удалено — здесь: пока сервер отвечает, экран могли повернуть
 class ImageViewerViewModel : ViewModel() {
     private val _deletedPaths = MutableStateFlow(emptySet<Path>())
     val deletedPaths = _deletedPaths.asStateFlow()
+
+    val questionStack = MftlrsPageStack("imageViewer") // DeleteImagePage; переживает поворот
 
     fun delete(path: Path, context: Context, windowTaskId: Int) {
         FileJobService.delete(listOf(path), context, windowTaskId) { onDeleted(path) }

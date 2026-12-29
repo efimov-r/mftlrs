@@ -391,7 +391,6 @@
     <string name="file_name_error_invalid">Nome file non valido</string>
     <string name="file_name_error_already_exists">Un file con questo nome esiste già</string>
     <string name="file_replace_message_format">Sostituire \"%1$s\"?</string>
-    <string name="file_delete_message_file_format">Eliminare “%1$s”?</string>
     <string name="file_delete_directories_note">Le cartelle vengono eliminate con tutto il loro contenuto.</string>
     <string name="file_delete_links_note">Vengono eliminati solo i collegamenti, le loro destinazioni restano.</string>
     <string name="file_delete_irreversible_note">Gli elementi eliminati non possono essere ripristinati.</string>
@@ -792,7 +791,7 @@
     <string name="storage_show_in_places">Mostra nel pannello dei luoghi</string>
     <string name="storage_show_in_places_when_connected">Quando connesso</string>
     <string name="storage_connection_settings">Impostazioni di connessione</string>
-    <string name="storage_remove_message_format">Rimuovere «%1$s» dall’elenco delle archiviazioni? I file non verranno eliminati.</string>
+    <string name="storage_remove_server_note">I file non verranno eliminati. Le impostazioni di connessione andranno inserite di nuovo.</string>
     <string name="storage_remove_title">Rimuovi archiviazione</string>
     <string name="storage_remove_note">I file non verranno eliminati: viene rimossa solo la voce dall’elenco delle archiviazioni.</string>
     <string name="reorder_move_up">Sposta su</string>
@@ -941,6 +940,8 @@
     <string name="navigation_edit_bookmark_directory_title">Cartella segnalibri</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Percorso</string>
+    <string name="navigation_remove_bookmark_directory_title">Rimuovi segnalibro</string>
+    <string name="navigation_remove_bookmark_directory_note">La cartella e i file al suo interno rimarranno.</string>
     <string name="archive_viewer_title">Visualizzatore archivio</string>
     <string name="image_viewer_title">Visualizzatore di immagini</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

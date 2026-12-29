@@ -393,7 +393,6 @@
     <string name="file_name_error_invalid">Nome do arquivo inválido</string>
     <string name="file_name_error_already_exists">Um arquivo com esse nome já existe</string>
     <string name="file_replace_message_format">Substituir \"%1$s\"?</string>
-    <string name="file_delete_message_file_format">Apagar \"%1$s\"?</string>
     <string name="file_delete_directories_note">As pastas são apagadas com todo o conteúdo.</string>
     <string name="file_delete_links_note">Só os links são apagados, os destinos deles permanecem.</string>
     <string name="file_delete_irreversible_note">O que for apagado não pode ser recuperado.</string>
@@ -794,7 +793,7 @@
     <string name="storage_show_in_places">Mostrar no painel de locais</string>
     <string name="storage_show_in_places_when_connected">Quando conectado</string>
     <string name="storage_connection_settings">Configurações de conexão</string>
-    <string name="storage_remove_message_format">Remover “%1$s” da lista de armazenamento? Os arquivos em si não serão excluídos.</string>
+    <string name="storage_remove_server_note">Os arquivos em si não serão excluídos. Será preciso inserir as configurações de conexão novamente.</string>
     <string name="storage_remove_title">Remover armazenamento</string>
     <string name="storage_remove_note">Os arquivos em si não serão excluídos — só a entrada na lista de armazenamento é removida.</string>
     <string name="reorder_move_up">Mover para cima</string>
@@ -943,6 +942,8 @@
     <string name="navigation_edit_bookmark_directory_title">Pasta de favoritos</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Caminho</string>
+    <string name="navigation_remove_bookmark_directory_title">Remover dos favoritos</string>
+    <string name="navigation_remove_bookmark_directory_note">A pasta em si e os arquivos nela serão mantidos.</string>
     <string name="archive_viewer_title">Visualizador de arquivos</string>
     <string name="image_viewer_title">Visualizador de imagens</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

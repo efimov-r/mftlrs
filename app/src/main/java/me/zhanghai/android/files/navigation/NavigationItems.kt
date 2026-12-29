@@ -23,7 +23,6 @@ import me.zhanghai.android.files.filelist.ui.page.about.AboutPage
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogActivity
-import me.zhanghai.android.files.settings.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsPage
 import me.zhanghai.android.files.storage.AddStoragePage
@@ -345,7 +344,7 @@ private class BookmarkDirectoryItem(
     override fun onEdit(listener: Listener) {
         listener.launchIntent(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
-                .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))
+                .putArgs(EditBookmarkDirectoryDialogActivity.Args(bookmarkDirectory))
         )
     }
 }

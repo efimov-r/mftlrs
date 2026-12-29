@@ -60,15 +60,15 @@ internal enum class PageFrame(val growth: PageGrowth) {
 }
 
 // Окно стека страниц. Ширину решает сам: окно уже 600 dp — панель снизу (PageSheet) или, у страницы с isCentered, диалог
-// по центру; шире — диалог по центру во весь экран (PageDialog) или, если задан anchor, окно у этого элемента
-// (PagePopover, без затемнения). Шапка («←»,
-// заголовок, «✕»), «Назад» (есть куда — назад, иначе закрыть), прокрутка CONTENT, отступы сверху и снизу, смена страниц
-// и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
+// по центру — и над панелью того же стека (PageLayers); шире — диалог по центру во весь экран (PageDialog) или, если
+// задан anchor, окно у этого элемента (PagePopover, без затемнения). Шапка («←», заголовок, «✕»), «Назад» (есть куда —
+// назад, иначе закрыть), прокрутка CONTENT, отступы сверху и снизу, смена страниц и высоты — здесь, а не в страницах. Тап мимо и свайп панели вниз закрывают. Смена страницы и закрытие прячут
 // клавиатуру. Первые 0,3 с на экране и пока уходит, окно нажатий не принимает, тап мимо — тоже (PagePressGuard).
 // Ставить всегда, а не только когда окно открыто: панель уезжает с анимацией. Ширина окна в широком окне —
 // у страницы (MftlrsPage.dialogWidth); в узком панель на всю ширину. isUnprompted — диалоги этого стека приложение
 // показывает само, а не по нажатию (вопрос посреди операции, объяснение перед запросом разрешения): пока диалог
-// появляется и уходит, «Назад» тоже не действует
+// появляется и уходит, «Назад» тоже не действует. opensWithActivity — Activity открыта ради этого окна: анимация
+// появления ждёт первых кадров, иначе они, долгие, её съедают
 @Composable
 fun MftlrsPageContainer(
     stack: MftlrsPageStack,
@@ -76,6 +76,7 @@ fun MftlrsPageContainer(
     imeInset: Int, // px, клавиатура снизу окна вместе с панелью навигации: панель снизу растёт над ней
     anchor: MftlrsPageAnchor? = null,
     isUnprompted: Boolean = false,
+    opensWithActivity: Boolean = false,
 ) {
     PageContainer(
         stack = stack,
@@ -83,6 +84,7 @@ fun MftlrsPageContainer(
         imeInset = imeInset,
         anchor = anchor,
         isUnprompted = isUnprompted,
+        opensWithActivity = opensWithActivity,
         shownEntries = { entries, _ -> entries },
         onClose = { stack.close() },
     )
@@ -117,6 +119,7 @@ fun MftlrsRootPageContainer(
         imeInset = imeInset,
         anchor = null,
         isUnprompted = false,
+        opensWithActivity = false,
         shownEntries = { entries, isWide ->
             when {
                 isWide -> entries.drop(1)
@@ -181,6 +184,7 @@ private fun PageContainer(
     imeInset: Int,
     anchor: MftlrsPageAnchor?,
     isUnprompted: Boolean,
+    opensWithActivity: Boolean,
     shownEntries:(entries: List<MftlrsPageEntry>, isWide: Boolean) -> List<MftlrsPageEntry>,
     onClose: () -> Unit,
 ) {
@@ -188,27 +192,12 @@ private fun PageContainer(
     val isWide = LocalConfiguration.current.isMftlrsWideWindow
     val shown = shownEntries(entries, isWide)
     val entryState = rememberPageEntryState(stack.id)
-    val transitions = remember { PageTransitions() }
-    val top = shown.lastOrNull()
-    val hasBack = shown.size > 1
-    val transition = remember(top, hasBack) { transitions.next(top, hasBack) }
-    val currentHasBack by rememberUpdatedState(hasBack)
-    val currentOnClose by rememberUpdatedState(onClose)
-    val back = { if (currentHasBack) stack.back() else currentOnClose() }
-    val close = { currentOnClose() }
-
-    SideEffect { entryState.onStackChanged(entries) }
-    LaunchedEffect(transition) { transition?.run() }
-
     val currentShownEntries by rememberUpdatedState(shownEntries)
     val currentIsWide by rememberUpdatedState(isWide)
-    val pressGuard = remember(stack) {
-        PagePressGuard(topId = { currentShownEntries(stack.entries.value, currentIsWide).lastOrNull()?.id })
-    }
-    LaunchedEffect(pressGuard, top?.id) {
-        awaitPageDialogDrawn() // первые кадры долгие: время — с тех пор, как страницу видно
-        pressGuard.onShown(top?.id, SystemClock.uptimeMillis())
-    }
+    val currentHasBack by rememberUpdatedState(shown.size > 1)
+    val currentOnClose by rememberUpdatedState(onClose)
+
+    SideEffect { entryState.onStackChanged(entries) }
 
     // Ширина сменилась без пересоздания Activity (DeX, окно в split screen): кадр без страниц — их состояние
     // сохраняется, в следующем кадре восстанавливается в другом контейнере (запись не может быть в двух местах сразу)
@@ -219,12 +208,94 @@ private fun PageContainer(
         containerIsWide = isWide
     }
 
-    if (transition == null || containerIsWide != isWide) return
+    if (containerIsWide != isWide) return
 
-    val visible = top != null
-    val scrimAlpha = pageScrimAlpha(transition)
+    val layers = pageLayers(shown, isWide)
+    val readLayers = { pageLayers(currentShownEntries(stack.entries.value, currentIsWide), currentIsWide) }
+    val window = PageWindow(
+        stack = stack,
+        entryState = entryState,
+        isWide = isWide,
+        windowInsets = windowInsets,
+        imeInset = imeInset,
+        opensWithActivity = opensWithActivity,
+        back = { if (currentHasBack) stack.back() else currentOnClose() },
+        close = { currentOnClose() },
+    )
+    PageLayer(
+        window = window,
+        entries = layers.sheet,
+        topId = layers.sheetTopId,
+        readTopId = { readLayers().sheetTopId },
+        isSheet = true,
+        isHidden = layers.isSheetHidden,
+    )
+    PageLayer(
+        window = window,
+        entries = layers.window,
+        topId = layers.windowTopId,
+        readTopId = { readLayers().windowTopId },
+        isSheet = false,
+        isScrimBelow = layers.isSheetHidden,
+        anchor = anchor,
+        isUnprompted = isUnprompted,
+    )
+}
+
+// Общее у слоёв окна. back и close — всё окно, а не слой: из вопроса над панелью «Назад» ведёт к ней
+private class PageWindow(
+    val stack: MftlrsPageStack,
+    val entryState: PageEntryState,
+    val isWide: Boolean,
+    val windowInsets: Insets, // px
+    val imeInset: Int, // px
+    val opensWithActivity: Boolean,
+    val back: () -> Unit,
+    val close: () -> Unit,
+)
+
+// Слой окна (PageLayers) со своей сменой страниц, появлением и уходом: панель снизу (isSheet), диалог или окно у anchor.
+// entries пустой — слой закрыт. topId — страница, с которой можно работать: null — слой закрыт или под диалогом;
+// readTopId — то же прямо сейчас, по стеку, а не по кадру (PagePressGuard). isHidden — панель ушла под диалог, но
+// затемнение держит она: у диалога над ней (isScrimBelow) своего нет
+@Composable
+private fun PageLayer(
+    window: PageWindow,
+    entries: List<MftlrsPageEntry>,
+    topId: Long?,
+    readTopId: () -> Long?,
+    isSheet: Boolean,
+    isHidden: Boolean = false,
+    isScrimBelow: Boolean = false,
+    anchor: MftlrsPageAnchor? = null,
+    isUnprompted: Boolean = false,
+) {
+    val transitions = remember { PageTransitions() }
+    val top = entries.lastOrNull()
+    val hasBack = entries.size > 1
+    val transition = remember(top, hasBack) { transitions.next(top, hasBack) }
+
+    LaunchedEffect(transition) { transition?.run() }
+
+    val currentReadTopId by rememberUpdatedState(readTopId)
+    val pressGuard = remember { PagePressGuard(topId = { currentReadTopId() }) }
+    LaunchedEffect(topId) {
+        awaitPageDialogDrawn() // первые кадры долгие: время — с тех пор, как страницу видно
+        pressGuard.onShown(topId, SystemClock.uptimeMillis())
+    }
+
+    if (transition == null) return
+
+    val visible = top != null && !isHidden
+    val back = window.back
+    val close = window.close
+    // Уходящий диалог затемнение не меняет: чьё оно, решено, пока он стоял
+    val dialogScrim = remember { DialogScrim() }
+    if (visible) dialogScrim.isBelow = isScrimBelow
+    val scrimAlpha = if (dialogScrim.isBelow) 0f else pageScrimAlpha(transition)
+    val windowInsets = window.windowInsets
     val layerInsets = Insets.of(
-        windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, imeInset),
+        windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, window.imeInset),
     )
     // Низ панели снизу: она до низа экрана, место под панелью навигации и клавиатурой отступает каждая страница
     val sheetBottomInsets = with(LocalDensity.current) {
@@ -232,11 +303,11 @@ private fun PageContainer(
     }
     val content = @Composable { frame: PageFrame ->
         PageStackContent(
-            stack = stack,
+            stack = window.stack,
             transition = transition,
-            entryState = entryState,
-            topId = top?.id,
-            isWide = isWide,
+            entryState = window.entryState,
+            topId = topId,
+            isWide = window.isWide,
             frame = frame,
             bottomInsets = if (frame == PageFrame.SHEET) sheetBottomInsets else PageBottomInsets.NONE,
             back = back,
@@ -248,11 +319,12 @@ private fun PageContainer(
     val isDismissible = top?.page?.isDismissibleOutside ?: true
     val dismiss = if (isDismissible) close else ({})
     val outsideTap = if (isDismissible && top?.page?.isBackOnOutsideTap == true) back else dismiss
-    val isCentered = transition.to.entry.page.isCentered // не top: у закрытого окна его нет, а оно ещё уходит
     when {
-        !isWide && !isCentered ->
+        isSheet ->
             PageSheet(
                 visible = visible,
+                isHidden = isHidden,
+                awaitsDrawn = window.opensWithActivity,
                 isDismissible = isDismissible,
                 isDraggedByContent = top?.page?.isSheetDraggedByContent ?: true,
                 pressGuard = pressGuard,
@@ -278,6 +350,7 @@ private fun PageContainer(
             PageDialog(
                 visible = visible,
                 isUnprompted = isUnprompted,
+                awaitsDrawn = isUnprompted || window.opensWithActivity,
                 scrimAlpha = scrimAlpha,
                 pressGuard = pressGuard,
                 onDismissRequest = outsideTap,
@@ -286,6 +359,10 @@ private fun PageContainer(
                 content(PageFrame.DIALOG)
             }
     }
+}
+
+private class DialogScrim {
+    var isBelow = false // затемнение — у панели под диалогом
 }
 
 // Затемнение — у страницы; при смене страниц с разным затемнением — плавно, вместе со сдвигом
@@ -302,7 +379,7 @@ private fun PageStackContent(
     stack: MftlrsPageStack,
     transition: PageTransition,
     entryState: PageEntryState,
-    topId: Long?, // null — окно закрывается
+    topId: Long?, // null — слой закрывается или под диалогом
     isWide: Boolean,
     frame: PageFrame,
     bottomInsets: PageBottomInsets,

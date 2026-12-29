@@ -393,7 +393,6 @@
     <string name="file_name_error_invalid">Nom de fichier invalide</string>
     <string name="file_name_error_already_exists">Un fichier avec ce nom existe déjà</string>
     <string name="file_replace_message_format">Remplacer \"%1$s\" ?</string>
-    <string name="file_delete_message_file_format">Supprimer “%1$s” ?</string>
     <string name="file_delete_directories_note">Les dossiers sont supprimés avec tout leur contenu.</string>
     <string name="file_delete_links_note">Seuls les liens sont supprimés, leurs cibles restent.</string>
     <string name="file_delete_irreversible_note">Les éléments supprimés ne peuvent pas être restaurés.</string>
@@ -794,7 +793,7 @@
     <string name="storage_show_in_places">Afficher dans le panneau des emplacements</string>
     <string name="storage_show_in_places_when_connected">Lorsqu’il est connecté</string>
     <string name="storage_connection_settings">Paramètres de connexion</string>
-    <string name="storage_remove_message_format">Retirer « %1$s » de la liste des supports de stockage ? Les fichiers eux-mêmes ne seront pas supprimés.</string>
+    <string name="storage_remove_server_note">Les fichiers eux-mêmes ne seront pas supprimés. Les paramètres de connexion devront être saisis à nouveau.</string>
     <string name="storage_remove_title">Retirer le support de stockage</string>
     <string name="storage_remove_note">Les fichiers eux-mêmes ne seront pas supprimés : seule l’entrée de la liste est retirée.</string>
     <string name="reorder_move_up">Déplacer vers le haut</string>
@@ -943,6 +942,8 @@
     <string name="navigation_edit_bookmark_directory_title">Dossier de marque-pages</string>
     <string name="navigation_edit_bookmark_directory_name">Nom</string>
     <string name="navigation_edit_bookmark_directory_path">Chemin</string>
+    <string name="navigation_remove_bookmark_directory_title">Supprimer le marque-page</string>
+    <string name="navigation_remove_bookmark_directory_note">Le dossier lui-même et ses fichiers seront conservés.</string>
     <string name="archive_viewer_title">Visionneuse d\'archives</string>
     <string name="image_viewer_title">Visionneuse d\'images</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

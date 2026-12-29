@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.navigation
@@ -22,9 +23,12 @@ object BookmarkDirectories {
         Settings.BOOKMARK_DIRECTORIES.putValue(bookmarkDirectories)
     }
 
+    // Закладки уже нет (удалили в другом окне) — менять нечего
     fun replace(bookmarkDirectory: BookmarkDirectory) {
         val bookmarkDirectories = Settings.BOOKMARK_DIRECTORIES.valueCompat.toMutableList()
-            .apply { this[indexOfFirst { it.id == bookmarkDirectory.id }] = bookmarkDirectory }
+        val index = bookmarkDirectories.indexOfFirst { it.id == bookmarkDirectory.id }
+        if (index == -1) return
+        bookmarkDirectories[index] = bookmarkDirectory
         Settings.BOOKMARK_DIRECTORIES.putValue(bookmarkDirectories)
     }
 

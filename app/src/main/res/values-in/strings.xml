@@ -349,7 +349,6 @@
     <string name="file_name_error_invalid">Nama berkas tidak valid</string>
     <string name="file_name_error_already_exists">Berkas dengan nama ini sudah ada</string>
     <string name="file_replace_message_format">Ganti “%1$s”?</string>
-    <string name="file_delete_message_file_format">Hapus “%1$s”?</string>
     <string name="file_delete_directories_note">Folder dihapus beserta seluruh isinya.</string>
     <string name="file_delete_links_note">Hanya tautan yang dihapus, targetnya tetap ada.</string>
     <string name="file_delete_irreversible_note">Yang dihapus tidak dapat dipulihkan.</string>
@@ -733,7 +732,7 @@
     <string name="storage_show_in_places">Tampilkan di panel tempat</string>
     <string name="storage_show_in_places_when_connected">Saat terhubung</string>
     <string name="storage_connection_settings">Pengaturan koneksi</string>
-    <string name="storage_remove_message_format">Hapus “%1$s” dari daftar penyimpanan? File-nya sendiri tidak akan dihapus.</string>
+    <string name="storage_remove_server_note">File-nya sendiri tidak akan dihapus. Pengaturan koneksi harus dimasukkan lagi.</string>
     <string name="storage_remove_title">Hapus penyimpanan</string>
     <string name="storage_remove_note">File-nya sendiri tidak akan dihapus — hanya entri di daftar penyimpanan yang dihapus.</string>
     <string name="reorder_move_up">Pindah ke atas</string>
@@ -882,6 +881,8 @@
     <string name="navigation_edit_bookmark_directory_title">Folder markah</string>
     <string name="navigation_edit_bookmark_directory_name">Nama</string>
     <string name="navigation_edit_bookmark_directory_path">Jalur</string>
+    <string name="navigation_remove_bookmark_directory_title">Hapus bookmark</string>
+    <string name="navigation_remove_bookmark_directory_note">Folder itu sendiri dan file di dalamnya akan tetap ada.</string>
     <string name="archive_viewer_title">Penilik arsip</string>
     <string name="image_viewer_title">Penampil gambar</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

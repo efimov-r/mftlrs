@@ -22,7 +22,7 @@ fun mftlrsChildPageHeight(isWide: Boolean, wide: MftlrsPageHeight = MftlrsPageHe
 
 // Содержимое такой страницы: в узком окне (FULL) — своя прокрутка (isScrollable; список прокручивается сам) и отступ
 // под панелью навигации; в широком прокрутку и отступы даёт окно. modifier — на всю страницу, в узком окне и на пустое
-// место под содержимым (тап мимо подтверждения хранилища)
+// место под содержимым (удалённое хранилище касаний не принимает)
 @Composable
 fun MftlrsPageScope.MftlrsChildPageContent(
     modifier: Modifier = Modifier,

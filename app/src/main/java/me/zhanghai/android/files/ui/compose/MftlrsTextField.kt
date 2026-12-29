@@ -6,10 +6,12 @@
 package me.zhanghai.android.files.ui.compose
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActionScope
@@ -20,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -29,9 +32,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -39,7 +48,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MFTLRS_ICON_TEXT_GAP
+
+private const val PICK_FIELD_MAX_LINES = 3
+private val PICK_FIELD_TOP_PADDING = 8.dp // подпись на рамке: OutlinedTextField держит над рамкой столько
 
 // Текстовые поля приложения — только эти обёртки, не OutlinedTextField / BasicTextField / TextField M3 напрямую: вид
 // и поведение меняются в одном месте. Однострочные, кроме поля формы с maxLines > 1; состояние — TextFieldState
@@ -147,6 +160,40 @@ fun MftlrsPasswordField(
         keyboardActions = keyboardActions(onImeAction),
         singleLine = true,
     )
+}
+
+// Значение, которое не печатают, а выбирают в другом окне (папка закладки): вид поля формы, тап по любому месту —
+// onClick. Длинное — до трёх строк. Для TalkBack — одна кнопка «подпись, значение»
+@Composable
+fun MftlrsPickField(
+    text: String,
+    label: String,
+    @DrawableRes iconRes: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusProperties { canFocus = false }
+                .clearAndSetSemantics {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { Icon(painter = painterResource(iconRes), contentDescription = null) },
+            maxLines = PICK_FIELD_MAX_LINES,
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(top = PICK_FIELD_TOP_PADDING)
+                .clip(OutlinedTextFieldDefaults.shape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = "$label, $text" },
+        )
+    }
 }
 
 // Поле без рамки и подписи — в панели или над списком, как EditText с background="@null": текст bodyLarge, подсказка

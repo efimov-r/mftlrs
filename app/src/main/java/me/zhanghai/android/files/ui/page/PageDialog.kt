@@ -58,11 +58,12 @@ private val MARGIN = 16.dp // от краёв экрана, системных �
 // уход — тоже свои, системная анимация окна выключена. «Назад» — onBack (у окна свой диспетчер), тап мимо —
 // onDismissRequest. Ширина — по содержимому (PageLayout: по странице, не больше места). visible = false — уходит с
 // анимацией. isUnprompted — окно вышло само, без нажатия (вопрос операции, объяснение разрешения): пока появляется и
-// уходит, ни кнопки, ни «Назад» не нажимаются, а анимация ждёт первых кадров окна
+// уходит, ни кнопки, ни «Назад» не нажимаются. awaitsDrawn — анимация появления ждёт первых кадров окна
 @Composable
 internal fun PageDialog(
     visible: Boolean,
     isUnprompted: Boolean,
+    awaitsDrawn: Boolean,
     scrimAlpha: Float,
     pressGuard: PressGuard,
     onDismissRequest: () -> Unit,
@@ -80,7 +81,7 @@ internal fun PageDialog(
         isSettled = false
         if (visible) {
             isShown = true
-            if (isUnprompted) awaitPageDialogDrawn()
+            if (awaitsDrawn) awaitPageDialogDrawn()
             val startMillis = SystemClock.uptimeMillis()
             progress.animateTo(1f, tween(PAGE_DIALOG_SHOW_MILLIS, easing = FastOutSlowInEasing))
             delay(startMillis + TOUCH_GUARD_MILLIS - SystemClock.uptimeMillis())

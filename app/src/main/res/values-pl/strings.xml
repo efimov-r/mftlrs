@@ -412,7 +412,6 @@
     <string name="file_name_error_invalid">Nieprawidłowa nazwa pliku</string>
     <string name="file_name_error_already_exists">Plik o tej nazwie już istnieje</string>
     <string name="file_replace_message_format">Zastąpić „%1$s”?</string>
-    <string name="file_delete_message_file_format">Usunąć „%1$s”?</string>
     <string name="file_delete_directories_note">Katalogi są usuwane razem z całą zawartością.</string>
     <string name="file_delete_links_note">Usuwane są tylko linki, ich cele pozostają.</string>
     <string name="file_delete_irreversible_note">Usuniętych elementów nie można przywrócić.</string>
@@ -822,7 +821,7 @@
     <string name="storage_show_in_places">Pokazuj w panelu miejsc</string>
     <string name="storage_show_in_places_when_connected">Gdy podłączono</string>
     <string name="storage_connection_settings">Ustawienia połączenia</string>
-    <string name="storage_remove_message_format">Usunąć „%1$s” z listy pamięci? Same pliki nie zostaną usunięte.</string>
+    <string name="storage_remove_server_note">Same pliki nie zostaną usunięte. Ustawienia połączenia trzeba będzie wprowadzić ponownie.</string>
     <string name="storage_remove_title">Usuń pamięć</string>
     <string name="storage_remove_note">Same pliki nie zostaną usunięte — zniknie tylko wpis na liście pamięci.</string>
     <string name="reorder_move_up">Przenieś wyżej</string>
@@ -971,6 +970,8 @@
     <string name="navigation_edit_bookmark_directory_title">Katalog zakładek</string>
     <string name="navigation_edit_bookmark_directory_name">Nazwa</string>
     <string name="navigation_edit_bookmark_directory_path">Ścieżka</string>
+    <string name="navigation_remove_bookmark_directory_title">Usuń zakładkę</string>
+    <string name="navigation_remove_bookmark_directory_note">Sam folder i pliki w nim pozostaną.</string>
     <string name="archive_viewer_title">Przeglądarka archiwum</string>
     <string name="image_viewer_title">Przeglądarka zdjęć</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

@@ -13,17 +13,8 @@ import android.icu.util.MeasureUnit
 import android.icu.util.ULocale
 import android.os.storage.StorageVolume
 import android.text.format.DateUtils
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -48,7 +39,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -71,10 +61,6 @@ import me.zhanghai.android.files.provider.ftp.client.Protocol
 import me.zhanghai.android.files.provider.ftp.client.ServerCertificate
 import me.zhanghai.android.files.provider.sftp.client.HostKey
 import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.ui.compose.MftlrsCard
-import me.zhanghai.android.files.ui.compose.MftlrsChoice
-import me.zhanghai.android.files.ui.compose.MftlrsChoiceButton
-import me.zhanghai.android.files.ui.compose.MftlrsChoiceRole
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
 import me.zhanghai.android.files.ui.compose.MftlrsRefreshButton
@@ -93,7 +79,6 @@ import me.zhanghai.android.files.ui.page.PagePreview
 import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
-import me.zhanghai.android.files.ui.theme.MFTLRS_DISABLED_ALPHA
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_MIN_HEIGHT
 import me.zhanghai.android.files.ui.theme.MFTLRS_ROW_VERTICAL_PADDING
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
@@ -103,11 +88,6 @@ import java.util.Locale
 
 // Поле «Имя»: сверху и снизу поровну — под рамкой до текста следующей строки 16 dp, как над ней (владелец, 2026-12-06)
 private val FIELD_VERTICAL_PADDING = 8.dp
-// Подтверждение удаления в узком окне: карточка под строкой «Удалить»
-private val CONFIRM_TOP_PADDING = 8.dp
-private val CONFIRM_BOTTOM_PADDING = 16.dp
-private val CONFIRM_CARD_PADDING = 16.dp
-private val CONFIRM_TEXT_BOTTOM_PADDING = 8.dp // с отступом MftlrsChoice до кнопок — 16 dp
 // Место и последний ответ: «2 мин. назад» обновляется само
 private const val MILLIS_PER_SECOND = 1000L
 private const val STATUS_TICK_MILLIS = 30_000L
@@ -120,7 +100,7 @@ private const val FINGERPRINT_LABEL = "SHA-256"
 
 // Хранилище — страница поверх списка «Хранилища» или панели мест (карандаш): имя, путь (у серверов вместо адреса —
 // «Параметры подключения» с адресом под ним, тап — страница формы), место и последний ответ с ↻, «Показывать в панели
-// мест», у добавленных — «Удалить» с подтверждением на месте. Всё применяется сразу, как в остальных настройках.
+// мест», у добавленных — «Удалить» (вопрос — RemoveStoragePage). Всё применяется сразу, как в остальных настройках.
 // Хранилища нет (удалено) — страница уходит сама: пока уходит — с ним, каким оно было, и касаний не принимает
 @Parcelize
 internal data class StoragePage(private val storageId: Long) : MftlrsPage {
@@ -148,7 +128,6 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         DocumentTreeNames.changes.observeAsState().value // имя папки из другого приложения пришло — страница заново
         val defaultName = storage.getDefaultName(context)
         var fieldDefaultName by rememberMftlrsPageState("defaultName") { defaultName }
-        var isRemoveConfirming by rememberMftlrsPageState("removeConfirming") { false } // переживает смену ширины
         val volumes by StorageVolumeListLiveData.observeAsState(StorageVolumeListLiveData.valueCompat)
         val access = produceState<AndroidAppDirectoryAccess?>(null, storage) {
             if (storage is AndroidAppDirectory) value = withContext(Dispatchers.IO) { storage.getAccess() }
@@ -196,36 +175,20 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
             }
         }
 
-        // Подтверждение на месте (узкое окно): тап по пустому месту страницы и «Назад» сворачивают его, а не уходят со
-        // страницы. Свой BackHandler — исключение из правила «Назад» только у контейнера: включается лишь на это время
-        val isInlineConfirming = isRemoveConfirming && !isWide
-        BackHandler(enabled = isInlineConfirming && !isRemoved) { isRemoveConfirming = false }
-
-        MftlrsChildPageContent(
-            modifier = when {
-                isRemoved -> Modifier.consumeTouches() // Storages.replace удалённого упал бы
-                isInlineConfirming -> Modifier.pointerInput(Unit) { detectTapGestures { isRemoveConfirming = false } }
-                else -> Modifier
-            },
-        ) {
+        // Удалённое касаний не принимает: Storages.replace с ним упал бы
+        MftlrsChildPageContent(modifier = if (isRemoved) Modifier.consumeTouches() else Modifier) {
             StoragePageContent(
                 state = storagePageState(
                     storage, volumes.filter { !it.isPrimary && it.isMounted }, access, hostKeys, certificates, context,
                 ),
                 nameField = nameField,
-                isRemoveConfirming = isInlineConfirming,
                 onVisibleChange = { Storages.replace(storage.withSettings(storage.customName, it)) },
                 // Итог проверки — о прежних параметрах: уходя их править, сбросить
                 onConnectionSettings = {
                     connection.cancel()
                     connectionSettingsPage(storage)?.let { open(it) }
                 },
-                // Подтверждение на месте — только в узком окне; в широком — страница-вопрос в том же диалоге
-                onRemoveClick = {
-                    if (isWide) open(RemoveStoragePage(storageId)) else isRemoveConfirming = !isRemoveConfirming
-                },
-                onRemoveCancel = { isRemoveConfirming = false },
-                onRemove = { Storages.remove(storage) }, // страница уйдёт сама: хранилища больше нет
+                onRemoveClick = { open(RemoveStoragePage(storageId)) },
                 // Доверились — сразу проверить снова (владелец, 2026-12-06)
                 onTrustNewHostKey = {
                     (storage as? SftpServer)?.let { SftpKnownHosts.acceptNewHostKey(it.authority.host, it.authority.port) }
@@ -251,7 +214,6 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
 
 // Что показывает страница — готовыми строками
 private class StoragePageState(
-    val name: String,
     val defaultName: String?, // null — имени нет («Внешнее хранилище»)
     val pathLabel: String,
     val path: String, // путь, адрес или подключённые тома
@@ -372,7 +334,6 @@ private fun storagePageState(
         else -> storageAddress(storage)
     }
     return StoragePageState(
-        name = storage.getName(context),
         defaultName = if (storage is ExternalStorageVolumes) null else storage.getDefaultName(context),
         pathLabel = pathLabel,
         path = path,
@@ -444,12 +405,9 @@ internal fun androidAppDirectoryAccessText(access: AndroidAppDirectoryAccess): S
 private fun StoragePageContent(
     state: StoragePageState,
     nameField: TextFieldState,
-    isRemoveConfirming: Boolean,
     onVisibleChange: (Boolean) -> Unit,
     onConnectionSettings: () -> Unit,
     onRemoveClick: () -> Unit,
-    onRemoveCancel: () -> Unit,
-    onRemove: () -> Unit,
     onTrustNewHostKey: () -> Unit = {},
     onTrustCertificate: () -> Unit = {},
     status: StorageStatus = StorageStatus(),
@@ -486,17 +444,7 @@ private fun StoragePageContent(
         onCheckedChange = onVisibleChange,
     )
     if (state.isRemovable) {
-        // Подтверждение в узком окне — здесь же, под строкой: панель не сжимается, как с отдельной страницей-вопросом.
-        // Кнопки — ниже текста, не под пальцем; пока подтверждение открыто, строка серая, повторный тап сворачивает
-        val colorScheme = MaterialTheme.colorScheme
-        val removeColor by animateColorAsState(
-            targetValue = if (isRemoveConfirming) {
-                colorScheme.onSurface.copy(alpha = MFTLRS_DISABLED_ALPHA)
-            } else {
-                colorScheme.error
-            },
-            label = "removeColor",
-        )
+        val removeColor = MaterialTheme.colorScheme.error
         CompositionLocalProvider(LocalContentColor provides removeColor) {
             MftlrsTextRow(
                 text = stringResource(R.string.remove),
@@ -509,38 +457,6 @@ private fun StoragePageContent(
                     )
                 },
             )
-        }
-        // Место растёт плавно, карточка проявляется целиком, а не открывается по кусочку сверху вниз
-        AnimatedVisibility(
-            visible = isRemoveConfirming,
-            enter = expandVertically(clip = false) + fadeIn(),
-            exit = shrinkVertically(clip = false) + fadeOut(),
-        ) {
-            MftlrsCard(
-                modifier = Modifier
-                    .padding(
-                        start = MFTLRS_SIDE_PADDING,
-                        top = CONFIRM_TOP_PADDING,
-                        end = MFTLRS_SIDE_PADDING,
-                        bottom = CONFIRM_BOTTOM_PADDING,
-                    )
-                    .pointerInput(Unit) { detectTapGestures {} }, // тап по самой карточке подтверждение не сворачивает
-            ) {
-                MftlrsChoice(
-                    buttons = listOf(
-                        MftlrsChoiceButton(stringResource(R.string.remove), MftlrsChoiceRole.PRIMARY, onRemove),
-                        MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onRemoveCancel),
-                    ),
-                    horizontalPadding = CONFIRM_CARD_PADDING,
-                ) {
-                    Text(
-                        text = stringResource(R.string.storage_remove_message_format, state.name),
-                        modifier = Modifier.padding(top = CONFIRM_CARD_PADDING, bottom = CONFIRM_TEXT_BOTTOM_PADDING),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-                Spacer(modifier = Modifier.height(CONFIRM_CARD_PADDING))
-            }
         }
     }
 }
@@ -705,7 +621,6 @@ private fun formatResponseTime(millis: Long, locale: Locale): String {
 }
 
 private val PREVIEW_SERVER = StoragePageState(
-    name = "NAS",
     defaultName = "nas.local",
     pathLabel = "Адрес",
     path = "SFTP · user@nas.local:2222/Photos",
@@ -721,7 +636,6 @@ private val PREVIEW_SERVER = StoragePageState(
 )
 
 private val PREVIEW_ANDROID_DATA = StoragePageState(
-    name = "Android/data",
     defaultName = "Android/data",
     pathLabel = "Путь",
     path = "/storage/emulated/0/Android/data",
@@ -732,13 +646,13 @@ private val PREVIEW_ANDROID_DATA = StoragePageState(
     isRemovable = false,
 )
 
-// Панель снизу: сервер — имя, параметры подключения с адресом, переключатель, «Удалить» с раскрытым подтверждением
+// Панель снизу: сервер — имя, параметры подключения с адресом, переключатель, «Удалить»
 @PreviewLightDark
 @Composable
 private fun StoragePageSheetPreview() {
     PagePreview(title = "NAS", isDialog = false, hasBack = true) {
         Column(modifier = Modifier.height(PAGE_PREVIEW_FULL_HEIGHT)) {
-            StoragePageContent(PREVIEW_SERVER, rememberTextFieldState("NAS"), true, {}, {}, {}, {}, {})
+            StoragePageContent(PREVIEW_SERVER, rememberTextFieldState("NAS"), {}, {}, {})
         }
     }
 }
@@ -749,7 +663,7 @@ private fun StoragePageSheetPreview() {
 private fun StoragePageDialogPreview() {
     PagePreview(title = "Android/data", isDialog = true, hasBack = true) {
         Column {
-            StoragePageContent(PREVIEW_ANDROID_DATA, rememberTextFieldState("Android/data"), false, {}, {}, {}, {}, {})
+            StoragePageContent(PREVIEW_ANDROID_DATA, rememberTextFieldState("Android/data"), {}, {}, {})
         }
     }
 }

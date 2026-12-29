@@ -85,7 +85,11 @@ private fun BrokenLinkPageContent(
 ) {
     val buttons = if (canDelete) {
         listOf(
-            MftlrsChoiceButton(stringResource(R.string.file_list_broken_link_delete), MftlrsChoiceRole.PRIMARY, onDelete),
+            MftlrsChoiceButton(
+                stringResource(R.string.file_list_broken_link_delete),
+                MftlrsChoiceRole.DESTRUCTIVE,
+                onDelete,
+            ),
             MftlrsChoiceButton(stringResource(android.R.string.cancel), MftlrsChoiceRole.CANCEL, onCancel),
         )
     } else {

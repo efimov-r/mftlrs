@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.ui.page
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -18,6 +19,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -54,6 +58,7 @@ import androidx.compose.ui.zIndex
 import androidx.core.graphics.Insets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.ui.compose.PressGuard
 import me.zhanghai.android.files.ui.compose.guardPresses
@@ -77,11 +82,15 @@ private val FLING_MIN_DISTANCE = 80.dp
 // (панель навигации, клавиатура) ставит содержимое: у каждой страницы свой. Свайп вниз (по ручке, по содержимому или по списку,
 // который был в начале уже при касании) и тап по фону вызывают onDismissRequest, «Назад» — onBack; visible = false убирает панель с
 // анимацией. isDismissible = false — панель не тянется вниз, тап по фону ничего не делает. isDraggedByContent = false —
-// то, что прокручивается, панель не тянет: только ручка, шапка и другие места без прокрутки. Поверх соседей — через zIndex
+// то, что прокручивается, панель не тянет: только ручка, шапка и другие места без прокрутки. isHidden (при visible =
+// false) — панель ушла под вопрос по центру: затемнение остаётся. awaitsDrawn — анимация появления ждёт первых кадров.
+// Поверх соседей — через zIndex
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PageSheet(
     visible: Boolean,
+    isHidden: Boolean,
+    awaitsDrawn: Boolean,
     isDismissible: Boolean,
     isDraggedByContent: Boolean,
     pressGuard: PressGuard,
@@ -100,13 +109,39 @@ internal fun PageSheet(
     LaunchedEffect(visible) {
         if (visible) {
             isShown = true
+            if (awaitsDrawn) awaitPageDialogDrawn()
             motion.animateTo(1f, SHOW_DURATION_MILLIS)
         } else if (isShown) {
             motion.animateTo(0f, HIDE_DURATION_MILLIS) { isShown = false }
         }
     }
 
-    if (!isShown) return
+    // Затемнение на время вопроса над спрятанной панелью. Панель вернулась — держится, пока она не выедет целиком:
+    // вопрос уходит вдвое быстрее, и фон между ними мигал бы. Закрыли всё — гаснет вместе с вопросом
+    val heldScrim = remember { Animatable(0f) }
+    val isScrimHeld by remember { derivedStateOf { heldScrim.value > 0f } }
+    LaunchedEffect(visible, isHidden) {
+        when {
+            isHidden -> {
+                heldScrim.snapTo(maxOf(heldScrim.value, motion.progress))
+                heldScrim.animateTo(1f, tween(PAGE_DIALOG_SHOW_MILLIS, easing = FastOutSlowInEasing))
+            }
+            !visible -> heldScrim.animateTo(0f, tween(PAGE_DIALOG_HIDE_MILLIS, easing = FastOutSlowInEasing))
+            heldScrim.value > 0f -> {
+                snapshotFlow { motion.progress }.first { it >= 1f }
+                heldScrim.snapTo(0f)
+            }
+        }
+    }
+    val scrimColor = MaterialTheme.colorScheme.scrim
+    val scrimModifier = Modifier
+        .fillMaxSize()
+        .drawBehind { drawRect(scrimColor, alpha = scrimAlpha * maxOf(motion.progress, heldScrim.value)) }
+
+    if (!isShown) {
+        if (isScrimHeld) Spacer(modifier = Modifier.zIndex(Z_INDEX).then(scrimModifier))
+        return
+    }
 
     // Появляется в композиции позже остальных — срабатывает первым
     BackHandler(enabled = visible) { currentOnBack() }
@@ -130,7 +165,6 @@ internal fun PageSheet(
     val (left, top, right) = with(density) {
         listOf(windowInsets.left.toDp(), windowInsets.top.toDp(), windowInsets.right.toDp())
     }
-    val scrimColor = MaterialTheme.colorScheme.scrim
 
     Box(
         modifier = Modifier
@@ -138,12 +172,7 @@ internal fun PageSheet(
             .zIndex(Z_INDEX)
             .guardPresses(pressGuard),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawBehind { drawRect(scrimColor, alpha = scrimAlpha * motion.progress) }
-                .pointerInput(Unit) { detectTapGestures { currentOnDismissRequest() } },
-        )
+        Box(modifier = scrimModifier.pointerInput(Unit) { detectTapGestures { currentOnDismissRequest() } })
         // Вне панели касания проходят к затемнению
         Box(
             modifier = Modifier

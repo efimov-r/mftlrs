@@ -414,7 +414,6 @@
     <string name="file_name_error_invalid">Недійсне ім\'я файлу</string>
     <string name="file_name_error_already_exists">Файл з такою назвою вже існує</string>
     <string name="file_replace_message_format">Замінити “%1$s”?</string>
-    <string name="file_delete_message_file_format">Видалити «%1$s»?</string>
     <string name="file_delete_directories_note">Теки видаляються разом з усім вмістом.</string>
     <string name="file_delete_links_note">Видаляються лише посилання, їхні цілі залишаються.</string>
     <string name="file_delete_irreversible_note">Видалене не можна відновити.</string>
@@ -824,7 +823,7 @@
     <string name="storage_show_in_places">Показувати на панелі місць</string>
     <string name="storage_show_in_places_when_connected">Коли підключено</string>
     <string name="storage_connection_settings">Параметри підключення</string>
-    <string name="storage_remove_message_format">Видалити «%1$s» зі списку сховищ? Самі файли не видаляться.</string>
+    <string name="storage_remove_server_note">Самі файли не видаляться. Параметри підключення доведеться ввести знову.</string>
     <string name="storage_remove_title">Видалити сховище</string>
     <string name="storage_remove_note">Самі файли не видаляться — зникне лише запис у списку сховищ.</string>
     <string name="reorder_move_up">Перемістити вище</string>
@@ -973,6 +972,8 @@
     <string name="navigation_edit_bookmark_directory_title">Тека закладки</string>
     <string name="navigation_edit_bookmark_directory_name">Назва</string>
     <string name="navigation_edit_bookmark_directory_path">Шлях</string>
+    <string name="navigation_remove_bookmark_directory_title">Видалити закладку</string>
+    <string name="navigation_remove_bookmark_directory_note">Сама тека та файли в ній залишаться.</string>
     <string name="archive_viewer_title">Переглядач архівів</string>
     <string name="image_viewer_title">Переглядач зображень</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

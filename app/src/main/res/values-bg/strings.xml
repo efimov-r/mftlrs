@@ -370,7 +370,6 @@
     <string name="file_name_error_invalid">Невалидно име на файл</string>
     <string name="file_name_error_already_exists">Файл с това име вече съществува</string>
     <string name="file_replace_message_format">Заменяне на „%1$s“?</string>
-    <string name="file_delete_message_file_format">Изтриване на “%1$s”?</string>
     <string name="file_delete_directories_note">Папките се изтриват заедно с цялото си съдържание.</string>
     <string name="file_delete_links_note">Изтриват се само препратките, целите им остават.</string>
     <string name="file_delete_irreversible_note">Изтритото не може да бъде възстановено.</string>
@@ -764,7 +763,7 @@
     <string name="storage_show_in_places">Показване в панела с места</string>
     <string name="storage_show_in_places_when_connected">Когато е свързано</string>
     <string name="storage_connection_settings">Настройки на връзката</string>
-    <string name="storage_remove_message_format">Да се премахне ли „%1$s“ от списъка с хранилища? Самите файлове няма да бъдат изтрити.</string>
+    <string name="storage_remove_server_note">Самите файлове няма да бъдат изтрити. Настройките на връзката ще трябва да се въведат отново.</string>
     <string name="storage_remove_title">Премахване на хранилище</string>
     <string name="storage_remove_note">Самите файлове няма да бъдат изтрити — ще изчезне само записът в списъка с хранилища.</string>
     <string name="reorder_move_up">Преместване нагоре</string>
@@ -913,6 +912,8 @@
     <string name="navigation_edit_bookmark_directory_title">Отмятане на папка</string>
     <string name="navigation_edit_bookmark_directory_name">Име</string>
     <string name="navigation_edit_bookmark_directory_path">Път</string>
+    <string name="navigation_remove_bookmark_directory_title">Премахване на отметка</string>
+    <string name="navigation_remove_bookmark_directory_note">Самата папка и файловете в нея ще останат.</string>
     <string name="archive_viewer_title">Преглед на архиви</string>
     <string name="image_viewer_title">Преглед на изображение</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

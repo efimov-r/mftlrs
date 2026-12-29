@@ -348,7 +348,6 @@
     <string name="file_name_error_empty">Tên tệp không được trống</string>
     <string name="file_name_error_invalid">Tên tệp không hợp lệ</string>
     <string name="file_name_error_already_exists">Một tệp có tên này đã tồn tại</string>
-    <string name="file_delete_message_file_format">Xoá “%1$s”?</string>
     <string name="file_delete_directories_note">Thư mục bị xoá cùng toàn bộ nội dung bên trong.</string>
     <string name="file_delete_links_note">Chỉ liên kết bị xoá, đích của chúng vẫn giữ nguyên.</string>
     <string name="file_delete_irreversible_note">Không thể khôi phục những gì đã xoá.</string>
@@ -669,7 +668,7 @@
     <string name="storage_show_in_places">Hiện trong bảng vị trí</string>
     <string name="storage_show_in_places_when_connected">Khi được kết nối</string>
     <string name="storage_connection_settings">Cài đặt kết nối</string>
-    <string name="storage_remove_message_format">Xoá “%1$s” khỏi danh sách kho lưu trữ? Bản thân các tệp sẽ không bị xoá.</string>
+    <string name="storage_remove_server_note">Bản thân các tệp sẽ không bị xoá. Bạn sẽ phải nhập lại cài đặt kết nối.</string>
     <string name="storage_remove_title">Xoá kho lưu trữ</string>
     <string name="storage_remove_note">Bản thân các tệp sẽ không bị xoá — chỉ mục trong danh sách kho lưu trữ bị xoá.</string>
     <string name="reorder_move_up">Di chuyển lên</string>
@@ -817,6 +816,8 @@
     <string name="navigation_edit_bookmark_directory_title">Đánh dấu thư mục</string>
     <string name="navigation_edit_bookmark_directory_name">Tên</string>
     <string name="navigation_edit_bookmark_directory_path">Đường dẫn</string>
+    <string name="navigation_remove_bookmark_directory_title">Xoá đánh dấu</string>
+    <string name="navigation_remove_bookmark_directory_note">Bản thân thư mục và các tệp trong đó sẽ được giữ lại.</string>
     <string name="archive_viewer_title">Trình xem tệp nén</string>
     <string name="image_viewer_title">Trình xem hình ảnh</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>

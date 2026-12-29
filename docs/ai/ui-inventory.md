@@ -9,11 +9,11 @@
 | Activity | 12 + база `AppActivity` |
 | Fragment полноэкранные | 5 |
 | PreferenceFragment | 2 + база |
-| DialogFragment | 4 |
+| DialogFragment | 2 |
 | Свои Preference | 8 |
 | Адаптеры | 2 + база в `ui/view/` |
-| Свои View и помощники в `ui/view/` | 10 файлов |
-| Разметка `res/` | layout 9, menu 2, xml 3 (из них настроек 1) |
+| Свои View и помощники в `ui/view/` | 8 файлов |
+| Разметка `res/` | layout 8, menu 2, xml 3 (из них настроек 1) |
 
 ## Activity
 
@@ -41,7 +41,7 @@
 | Activity | Пакет | Диалог |
 |---|---|---|
 | `FileJobQuestionActivity` | `filejob` | Compose: вопросы операций по очереди — страницы `FileJobErrorPage`, `FileJobConflictPage`, `FileJobPasswordPage` |
-| `EditBookmarkDirectoryDialogActivity` | `settings` | `EditBookmarkDirectoryDialogFragment` |
+| `EditBookmarkDirectoryDialogActivity` | `settings` | Compose: правка закладки и вопрос об удалении — страницы `EditBookmarkPage`, `RemoveBookmarkPage` |
 
 ### Без UI (2)
 
@@ -61,7 +61,7 @@
 | Fragment | Пакет | Layout | Примечание |
 |---|---|---|---|
 | `TextEditorFragment` | `viewer.text` | `text_editor_fragment` | |
-| `ImageViewerFragment` | `viewer.image` | `image_viewer_fragment` | ViewPager2 + `ImageViewerAdapter` |
+| `ImageViewerFragment` | `viewer.image` | `image_viewer_fragment` | ViewPager2 + `ImageViewerAdapter`; вопрос об удалении — `ComposeView` со страницей `DeleteImagePage` |
 | `StandardDirectoryListFragment` | `settings` | `standard_directory_list_fragment` | обёртка над `StandardDirectoryListPreferenceFragment` |
 | `BookmarkDirectoryListFragment` | `settings` | `bookmark_directory_list_fragment` | перетаскивание (`advrecyclerview`) |
 | `FtpServerFragment` | `ftpserver` | `ftp_server_fragment` | обёртка над `FtpServerPreferenceFragment` |
@@ -75,25 +75,14 @@
 | `FtpServerPreferenceFragment` | `ftpserver` | `xml/ftp_server.xml` |
 | `StandardDirectoryListPreferenceFragment` | `settings` | строится в коде |
 
-## Диалоги — DialogFragment (4)
+## Диалоги — DialogFragment (2)
 
-Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`.
-
-### Закладки (1)
-
-Вызывается через свою Activity-хост (из списка закладок и панели мест).
-
-| Диалог | Пакет | Layout |
-|---|---|---|
-| `EditBookmarkDirectoryDialogFragment` | `settings` | `edit_bookmark_directory_dialog` |
-
-### Просмотрщики (3)
+Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`. Оба — в текстовом редакторе.
 
 | Диалог | Пакет | Вызывает |
 |---|---|---|
 | `ConfirmCloseDialogFragment` | `viewer.text` | `TextEditorFragment`: закрыть без сохранения |
 | `ConfirmReloadDialogFragment` | `viewer.text` | `TextEditorFragment`: перечитать с потерей правок |
-| `ConfirmDeleteDialogFragment` | `viewer.image` | `ImageViewerFragment`: удалить картинку |
 
 ## Свои Preference (8)
 
@@ -121,7 +110,7 @@
 |---|---|
 | Панели и прокрутка | `CoordinatorAppBarLayout` (на базе `FitsSystemWindowsAppBarLayout`), `CoordinatorScrollingFrameLayout` — разметка закладок, стандартных папок, FTP, текстового редактора; `ScrollingViewOnApplyWindowInsetsListener` — закладки |
 | Fast scroll | `ThemedFastScroller` — текстовый редактор |
-| Поля ввода | `ReadOnlyTextInputLayout`, `ReadOnlyTextInputEditText` — диалог закладки; `ScrollingChildEditText` — текстовый редактор |
+| Поля ввода | `ScrollingChildEditText` — текстовый редактор |
 | Картинки и страницы | `SaveStateSubsamplingScaleImageView`, `DepthPageTransformer` (`ViewPagerTransformers.kt`) — просмотр картинок |
 
 Библиотеки View, на которых держится UI: Material Components, `fastscroll` (zhanghai), `advrecyclerview` (перетаскивание в закладках), `subsampling-scale-image-view` и PhotoView (картинки), `systemuihelper`, `insetter`, `preferencex`. `licensesdialog` — только данные лицензий для `LicensesPage` (разбор `raw/licenses.xml`, тексты лицензий).
@@ -139,6 +128,6 @@
 
 | Папка | Кол-во | Что |
 |---|---|---|
-| `res/layout/` | 9 | экраны, диалоги и элементы списков на Views; `switch_preference_compat_widget_material3` — виджет переключателя для стиля Preference |
+| `res/layout/` | 8 | экраны и элементы списков на Views; `switch_preference_compat_widget_material3` — виджет переключателя для стиля Preference |
 | `res/menu/` | 2 | `text_editor`, `image_viewer` |
 | `res/xml/` | 3 | `ftp_server.xml` (настройки), `shortcuts.xml`, `netework_security_config.xml` |

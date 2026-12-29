@@ -412,7 +412,6 @@
     <string name="file_name_error_invalid">Neplatný název souboru</string>
     <string name="file_name_error_already_exists">Soubor s tímto názvem již existuje</string>
     <string name="file_replace_message_format">Nahradit „%1$s“?</string>
-    <string name="file_delete_message_file_format">Smazat \"%1$s\"?</string>
     <string name="file_delete_directories_note">Složky se smažou i s celým obsahem.</string>
     <string name="file_delete_links_note">Smažou se jen odkazy, jejich cíle zůstanou.</string>
     <string name="file_delete_irreversible_note">Smazané nelze obnovit.</string>
@@ -818,7 +817,7 @@
     <string name="storage_show_in_places">Zobrazovat v panelu míst</string>
     <string name="storage_show_in_places_when_connected">Když je připojeno</string>
     <string name="storage_connection_settings">Nastavení připojení</string>
-    <string name="storage_remove_message_format">Odebrat „%1$s“ ze seznamu úložišť? Samotné soubory se nesmažou.</string>
+    <string name="storage_remove_server_note">Samotné soubory se nesmažou. Nastavení připojení bude nutné zadat znovu.</string>
     <string name="storage_remove_title">Odebrat úložiště</string>
     <string name="storage_remove_note">Samotné soubory se nesmažou — zmizí jen záznam v seznamu úložišť.</string>
     <string name="reorder_move_up">Přesunout výš</string>
@@ -967,6 +966,8 @@
     <string name="navigation_edit_bookmark_directory_title">Založená složka</string>
     <string name="navigation_edit_bookmark_directory_name">Název</string>
     <string name="navigation_edit_bookmark_directory_path">Cesta</string>
+    <string name="navigation_remove_bookmark_directory_title">Odebrat záložku</string>
+    <string name="navigation_remove_bookmark_directory_note">Samotná složka a soubory v ní zůstanou.</string>
     <string name="archive_viewer_title">Prohlížeč archivů</string>
     <string name="image_viewer_title">Prohlížeč obrázků</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
