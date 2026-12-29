@@ -24,10 +24,14 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlin.math.roundToInt
 
 internal const val PAGE_TRANSITION_MILLIS = 300
+
+// Панель снизу и страница на весь экран не шире; BottomSheetDefaults.SheetMaxWidth
+internal val PAGE_MAX_WIDTH = 640.dp
 
 private const val HEADER_ID = "header"
 
@@ -80,7 +84,7 @@ internal class PageTransitions {
 }
 
 // Куда растёт окно при смене высоты: панель снизу — вверх (страницы прижаты к низу), диалог — в обе стороны (по
-// центру), окно у кнопки — вниз (к верху)
+// центру), окно у кнопки и весь экран — вниз (к верху)
 internal enum class PageGrowth {
     UP,
     BOTH,
@@ -89,7 +93,8 @@ internal enum class PageGrowth {
 
 // Раскладка окна: шапка сверху и под ней страницы. CONTENT меряется по содержимому, FULL — по месту; высота окна —
 // между высотами двух страниц по доле перехода, растёт по growth. hasPageWidth — ширина у страницы (MftlrsPage.dialogWidth,
-// не больше места): окно — между ширинами двух страниц, каждая меряется по своей и стоит по центру; иначе — всё место.
+// не больше места): окно — между ширинами двух страниц, каждая меряется по своей и стоит по центру; иначе окно — всё
+// место, страница — тоже, но не шире PAGE_MAX_WIDTH (весь экран в широком окне: шапка от края, страница по центру).
 // topArea — место над страницей: шапка с отступом или отступ без шапки. isWide — для высоты страницы и предела ширины
 @Composable
 internal fun PageLayout(
@@ -128,7 +133,7 @@ internal fun PageLayout(
                     .roundToPx()
                     .coerceIn(constraints.minWidth, constraints.maxWidth)
             } else {
-                constraints.maxWidth
+                minOf(constraints.maxWidth, PAGE_MAX_WIDTH.roundToPx())
             }
 
         fun measurePage(side: PageSide): Pair<Int, Placeable> {
@@ -144,7 +149,11 @@ internal fun PageLayout(
 
         val (toTop, toPlaceable) = measurePage(to)
         val fromMeasured = from?.let { measurePage(it) }
-        val width = lerp(fromMeasured?.second?.width ?: toPlaceable.width, toPlaceable.width, fraction)
+        val width = if (hasPageWidth) {
+            lerp(fromMeasured?.second?.width ?: toPlaceable.width, toPlaceable.width, fraction)
+        } else {
+            constraints.maxWidth
+        }
         val top = lerp(fromMeasured?.first ?: toTop, toTop, fraction)
         val height = lerp(
             fromMeasured?.let { it.first + it.second.height } ?: (toTop + toPlaceable.height),

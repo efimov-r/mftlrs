@@ -71,7 +71,6 @@ private const val DISMISS_PROGRESS = 0.5f // отпустили ниже сер�
 private const val FLING_PROJECTION_SECONDS = 0.2f
 private const val Z_INDEX = 1f
 
-private val SHEET_MAX_WIDTH = 640.dp // BottomSheetDefaults.SheetMaxWidth
 // Бросок считается, только если панель утянули хотя бы на столько (больше строки 56 dp): резкий взмах на полстроки
 // даёт ~3500 dp/с — по одной инерции закрыл бы и его
 private val FLING_MIN_DISTANCE = 80.dp
@@ -182,7 +181,7 @@ internal fun PageSheet(
         ) {
             Surface(
                 modifier = Modifier
-                    .widthIn(max = SHEET_MAX_WIDTH)
+                    .widthIn(max = PAGE_MAX_WIDTH)
                     .fillMaxWidth()
                     .onSizeChanged { motion.height = it.height }
                     .graphicsLayer { translationY = (1f - motion.progress) * size.height }

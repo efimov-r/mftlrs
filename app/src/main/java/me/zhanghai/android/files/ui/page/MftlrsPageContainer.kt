@@ -41,7 +41,7 @@ import androidx.core.graphics.Insets
 private const val WIDE_WINDOW_MIN_WIDTH_DP = 600
 
 private val DIALOG_TOP_PADDING = 24.dp // без шапки
-private val DIALOG_HEADER_TOP_PADDING = 8.dp
+private val HEADER_TOP_PADDING = 8.dp // у панели снизу вместо него ручка
 private val SHEET_BOTTOM_PADDING = 16.dp
 private val DIALOG_BOTTOM_PADDING = 24.dp
 private val POPOVER_TOP_PADDING = 16.dp // без шапки
@@ -52,11 +52,13 @@ private val POPOVER_BOTTOM_PADDING = 8.dp
 val Configuration.isMftlrsWideWindow: Boolean
     get() = screenWidthDp >= WIDE_WINDOW_MIN_WIDTH_DP
 
-// Вид окна стека и куда оно растёт при смене высоты
-internal enum class PageFrame(val growth: PageGrowth) {
-    SHEET(PageGrowth.UP), // панель снизу: узкое окно
-    DIALOG(PageGrowth.BOTH), // диалог по центру: широкое, а у страницы isCentered — любое
-    POPOVER(PageGrowth.DOWN), // окно у кнопки: широкое, если у стека есть anchor
+// Вид окна стека и куда оно растёт при смене высоты. isWindow — окно посреди экрана: ширина у страницы
+// (MftlrsPage.dialogWidth), системных панелей под ним нет; иначе — до краёв и низа экрана
+internal enum class PageFrame(val growth: PageGrowth, val isWindow: Boolean) {
+    SHEET(PageGrowth.UP, isWindow = false), // панель снизу: узкое окно
+    SCREEN(PageGrowth.DOWN, isWindow = false), // весь экран: Activity целиком из страниц (isFullScreen)
+    DIALOG(PageGrowth.BOTH, isWindow = true), // диалог по центру: широкое, а у страницы isCentered — любое
+    POPOVER(PageGrowth.DOWN, isWindow = true), // окно у кнопки: широкое, если у стека есть anchor
 }
 
 // Окно стека страниц. Ширину решает сам: окно уже 600 dp — панель снизу (PageSheet) или, у страницы с isCentered, диалог
@@ -68,7 +70,9 @@ internal enum class PageFrame(val growth: PageGrowth) {
 // у страницы (MftlrsPage.dialogWidth); в узком панель на всю ширину. isUnprompted — диалоги этого стека приложение
 // показывает само, а не по нажатию (вопрос посреди операции, объяснение перед запросом разрешения): пока диалог
 // появляется и уходит, «Назад» тоже не действует. opensWithActivity — Activity открыта ради этого окна: анимация
-// появления ждёт первых кадров, иначе они, долгие, её съедают
+// появления ждёт первых кадров, иначе они, долгие, её съедают. isFullScreen — Activity целиком из этого стека: вместо
+// панели снизу — весь экран (PageScreen), при любой ширине; страницы — как в узком окне (MftlrsPageScope.isWide = false),
+// «←» есть и у первой, isCentered — диалогом поверх. Стек опустел — страница ещё на экране, Activity закрывает себя сама
 @Composable
 fun MftlrsPageContainer(
     stack: MftlrsPageStack,
@@ -77,6 +81,7 @@ fun MftlrsPageContainer(
     anchor: MftlrsPageAnchor? = null,
     isUnprompted: Boolean = false,
     opensWithActivity: Boolean = false,
+    isFullScreen: Boolean = false,
 ) {
     PageContainer(
         stack = stack,
@@ -85,6 +90,7 @@ fun MftlrsPageContainer(
         anchor = anchor,
         isUnprompted = isUnprompted,
         opensWithActivity = opensWithActivity,
+        isFullScreen = isFullScreen,
         shownEntries = { entries, _ -> entries },
         onClose = { stack.close() },
     )
@@ -120,6 +126,7 @@ fun MftlrsRootPageContainer(
         anchor = null,
         isUnprompted = false,
         opensWithActivity = false,
+        isFullScreen = false,
         shownEntries = { entries, isWide ->
             when {
                 isWide -> entries.drop(1)
@@ -185,11 +192,12 @@ private fun PageContainer(
     anchor: MftlrsPageAnchor?,
     isUnprompted: Boolean,
     opensWithActivity: Boolean,
+    isFullScreen: Boolean,
     shownEntries:(entries: List<MftlrsPageEntry>, isWide: Boolean) -> List<MftlrsPageEntry>,
     onClose: () -> Unit,
 ) {
     val entries by stack.entries.collectAsState()
-    val isWide = LocalConfiguration.current.isMftlrsWideWindow
+    val isWide = !isFullScreen && LocalConfiguration.current.isMftlrsWideWindow
     val shown = shownEntries(entries, isWide)
     val entryState = rememberPageEntryState(stack.id)
     val currentShownEntries by rememberUpdatedState(shownEntries)
@@ -210,8 +218,10 @@ private fun PageContainer(
 
     if (containerIsWide != isWide) return
 
-    val layers = pageLayers(shown, isWide)
-    val readLayers = { pageLayers(currentShownEntries(stack.entries.value, currentIsWide), currentIsWide) }
+    val layers = pageLayers(shown, isWide, isFullScreen)
+    val readLayers = {
+        pageLayers(currentShownEntries(stack.entries.value, currentIsWide), currentIsWide, isFullScreen)
+    }
     val window = PageWindow(
         stack = stack,
         entryState = entryState,
@@ -219,6 +229,7 @@ private fun PageContainer(
         windowInsets = windowInsets,
         imeInset = imeInset,
         opensWithActivity = opensWithActivity,
+        isFullScreen = isFullScreen,
         back = { if (currentHasBack) stack.back() else currentOnClose() },
         close = { currentOnClose() },
     )
@@ -250,11 +261,13 @@ private class PageWindow(
     val windowInsets: Insets, // px
     val imeInset: Int, // px
     val opensWithActivity: Boolean,
+    val isFullScreen: Boolean,
     val back: () -> Unit,
     val close: () -> Unit,
 )
 
-// Слой окна (PageLayers) со своей сменой страниц, появлением и уходом: панель снизу (isSheet), диалог или окно у anchor.
+// Слой окна (PageLayers) со своей сменой страниц, появлением и уходом: панель снизу (isSheet; у isFullScreen на её
+// месте — весь экран), диалог или окно у anchor.
 // entries пустой — слой закрыт. topId — страница, с которой можно работать: null — слой закрыт или под диалогом;
 // readTopId — то же прямо сейчас, по стеку, а не по кадру (PagePressGuard). isHidden — панель ушла под диалог, но
 // затемнение держит она: у диалога над ней (isScrimBelow) своего нет
@@ -297,7 +310,8 @@ private fun PageLayer(
     val layerInsets = Insets.of(
         windowInsets.left, windowInsets.top, windowInsets.right, maxOf(windowInsets.bottom, window.imeInset),
     )
-    // Низ панели снизу: она до низа экрана, место под панелью навигации и клавиатурой отступает каждая страница
+    // Низ панели снизу и всего экрана: они до низа экрана, место под панелью навигации и клавиатурой отступает каждая
+    // страница
     val sheetBottomInsets = with(LocalDensity.current) {
         PageBottomInsets(total = layerInsets.bottom.toDp(), navigation = windowInsets.bottom.toDp())
     }
@@ -309,7 +323,7 @@ private fun PageLayer(
             topId = topId,
             isWide = window.isWide,
             frame = frame,
-            bottomInsets = if (frame == PageFrame.SHEET) sheetBottomInsets else PageBottomInsets.NONE,
+            bottomInsets = if (frame.isWindow) PageBottomInsets.NONE else sheetBottomInsets,
             back = back,
             close = close,
         )
@@ -320,6 +334,10 @@ private fun PageLayer(
     val dismiss = if (isDismissible) close else ({})
     val outsideTap = if (isDismissible && top?.page?.isBackOnOutsideTap == true) back else dismiss
     when {
+        isSheet && window.isFullScreen ->
+            PageScreen(hasBack = hasBack, pressGuard = pressGuard, onBack = back, windowInsets = layerInsets) {
+                content(PageFrame.SCREEN)
+            }
         isSheet ->
             PageSheet(
                 visible = visible,
@@ -402,7 +420,7 @@ private fun PageStackContent(
     PageLayout(
         transition = transition,
         growth = frame.growth,
-        hasPageWidth = frame != PageFrame.SHEET,
+        hasPageWidth = frame.isWindow,
         isWide = isWide,
         topArea = { side -> topArea(if (side === from) fromHeader!! else toHeader, frame) },
         header = {
@@ -432,15 +450,16 @@ private fun PageStackContent(
     )
 }
 
-// «✕» — у окон, которые не закрыть свайпом: диалог и окно у кнопки
+// «✕» — у окон, которые не закрыть свайпом: диалог и окно у кнопки. На весь экран «←» есть и у первой страницы —
+// закрывает Activity
 @Composable
 private fun headerState(side: PageSide, frame: PageFrame): PageHeaderState {
     val page = side.entry.page
     val title = page.title()
     return PageHeaderState(
         title = title,
-        hasBack = side.hasBack,
-        hasClose = frame != PageFrame.SHEET && title != null && !side.hasBack && !page.hasCancel,
+        hasBack = side.hasBack || frame == PageFrame.SCREEN,
+        hasClose = frame.isWindow && title != null && !side.hasBack && !page.hasCancel,
     )
 }
 
@@ -448,10 +467,10 @@ private fun headerState(side: PageSide, frame: PageFrame): PageHeaderState {
 internal fun topArea(header: PageHeaderState, frame: PageFrame): Dp =
     when {
         header.isShown ->
-            (if (frame == PageFrame.SHEET) 0.dp else DIALOG_HEADER_TOP_PADDING) + PAGE_HEADER_HEIGHT + PAGE_HEADER_GAP
+            (if (frame == PageFrame.SHEET) 0.dp else HEADER_TOP_PADDING) + PAGE_HEADER_HEIGHT + PAGE_HEADER_GAP
         else ->
             when (frame) {
-                PageFrame.SHEET -> 0.dp
+                PageFrame.SHEET, PageFrame.SCREEN -> 0.dp
                 PageFrame.DIALOG -> DIALOG_TOP_PADDING
                 PageFrame.POPOVER -> POPOVER_TOP_PADDING
             }
@@ -460,12 +479,12 @@ internal fun topArea(header: PageHeaderState, frame: PageFrame): Dp =
 // Под страницей CONTENT, в прокрутке
 internal fun contentBottomPadding(frame: PageFrame): Dp =
     when (frame) {
-        PageFrame.SHEET -> SHEET_BOTTOM_PADDING
+        PageFrame.SHEET, PageFrame.SCREEN -> SHEET_BOTTOM_PADDING
         PageFrame.DIALOG -> DIALOG_BOTTOM_PADDING
         PageFrame.POPOVER -> POPOVER_BOTTOM_PADDING
     }
 
-// Низ окна под системными панелями (панель снизу; у диалога и окна у кнопки — нули): total — панель навигации или
+// Низ окна под системными панелями (панель снизу и весь экран; у диалога и окна у кнопки — нули): total — панель навигации или
 // клавиатура, что выше; navigation — только панель навигации
 @Immutable
 internal class PageBottomInsets(val total: Dp, val navigation: Dp) {

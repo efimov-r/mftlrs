@@ -9,7 +9,8 @@ package me.zhanghai.android.files.ui.page
 // снизу (sheet) и диалог по центру над ней (window): в диалоге — страницы isCentered на верху стека, под ним — что было
 // до них. Панель под вопросом остаётся, только если она на всю высоту (страница хранилища): диалог целиком на ней.
 // Невысокая (правка закладки) торчала бы из-под него — на время вопроса уходит с экрана (isSheetHidden), а запись
-// остаётся в стеке, и введённое цело
+// остаётся в стеке, и введённое цело. Весь экран (isFullScreen) — слои узкого окна при любой ширине, на месте панели —
+// экран: он вопросом не закрыт целиком, прятать нечего
 internal class PageLayers(
     val sheet: List<MftlrsPageEntry>,
     val window: List<MftlrsPageEntry>,
@@ -23,12 +24,16 @@ internal class PageLayers(
         get() = if (window.isEmpty()) sheet.lastOrNull()?.id else null
 }
 
-internal fun pageLayers(entries: List<MftlrsPageEntry>, isWide: Boolean): PageLayers {
-    if (isWide) return PageLayers(sheet = emptyList(), window = entries)
+internal fun pageLayers(
+    entries: List<MftlrsPageEntry>,
+    isWide: Boolean,
+    isFullScreen: Boolean = false,
+): PageLayers {
+    if (isWide && !isFullScreen) return PageLayers(sheet = emptyList(), window = entries)
 
     val centered = entries.takeLastWhile { it.page.isCentered }
     val below = entries.dropLast(centered.size)
-    val isSheetHidden = centered.isNotEmpty() && below.isNotEmpty() &&
+    val isSheetHidden = !isFullScreen && centered.isNotEmpty() && below.isNotEmpty() &&
         below.last().page.height(isWide = false) != MftlrsPageHeight.FULL
     return PageLayers(sheet = below, window = centered, isSheetHidden = isSheetHidden)
 }

@@ -21,7 +21,7 @@
 
 ### Экраны (8)
 
-Тема `Theme.MaterialFiles.Material3`, у просмотра картинок — `.Immersive`.
+Тема `Theme.MaterialFiles.Material3`, у просмотра картинок — `.Immersive`, у `SettingsActivity` — `.PageScreen`.
 
 | Activity | Пакет | Внутри | Откуда открывается |
 |---|---|---|---|
@@ -29,10 +29,10 @@
 | `SeparateFileListActivity` | `filelist` | как у `FileListActivity` (наследник) | папки, архивы и ссылки на серверы из других приложений; системный выбор файла; ярлыки папок и «Загрузки» |
 | `TextEditorActivity` | `viewer.text` | `TextEditorFragment` | `VIEW` для `text/*`, JSON, XML и др. |
 | `ImageViewerActivity` | `viewer.image` | `ImageViewerFragment` | `VIEW` для `image/*` |
-| `SettingsActivity` | `settings` | прозрачная, Compose: стек со страницей `SettingsPage` | только `APPLICATION_PREFERENCES`; в приложении настройки — страница стека мест |
+| `SettingsActivity` | `settings` | Compose, на весь экран: стек со страницей `SettingsPage` | только `APPLICATION_PREFERENCES`; в приложении настройки — страница стека мест |
 | `StandardDirectoryListActivity` | `settings` | `StandardDirectoryListFragment` | настройки |
 | `BookmarkDirectoryListActivity` | `settings` | `BookmarkDirectoryListFragment` | настройки |
-| `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | панель мест; долгое нажатие на плитку в шторке |
+| `FtpServerActivity` | `ftpserver` | `FtpServerFragment` | панель мест; уведомление FTP-сервера; ярлык на значке; долгое нажатие на плитку в шторке |
 
 ### Хосты диалогов (2)
 

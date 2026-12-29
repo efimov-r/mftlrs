@@ -18,7 +18,6 @@ import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.app.AppActivity
@@ -28,11 +27,10 @@ import me.zhanghai.android.files.ui.theme.MftlrsTheme
 import me.zhanghai.android.files.util.layoutInNavigation
 import me.zhanghai.android.files.util.layoutInStatusBar
 
-private const val CLOSE_ANIMATION_MILLIS = 300L // уход панели снизу; диалог уходит быстрее
-
-// Вход в настройки извне (кнопка настроек приложения в системе): прозрачная Activity, внутри — тот же стек страниц,
-// что в панели мест, с SettingsPage; окно закрыли — Activity закрывается. В самом приложении настройки — страница
-// стека мест главного экрана
+// Вход в настройки извне (кнопка настроек приложения в системе): страницы те же, что в панели мест, с SettingsPage, но на
+// весь экран (isFullScreen); стек закрыли — Activity закрывается. Своя задача без карточки в «Недавних» (манифест): иначе
+// настройки становились корнем задачи mftlrs, и значок открывал их вместо файлов. В самом приложении настройки —
+// страница стека мест главного экрана
 class SettingsActivity : AppActivity() {
     private val viewModel by viewModels<SettingsHostViewModel>()
 
@@ -46,7 +44,12 @@ class SettingsActivity : AppActivity() {
         if (!stack.isOpen) stack.reset(SettingsPage) // первый запуск или после выгрузки процесса
         setContent {
             MftlrsTheme {
-                MftlrsPageContainer(stack = stack, windowInsets = windowInsets, imeInset = imeInset)
+                MftlrsPageContainer(
+                    stack = stack,
+                    windowInsets = windowInsets,
+                    imeInset = imeInset,
+                    isFullScreen = true,
+                )
             }
         }
         // Как у FileListActivity: окно во весь экран, отступы под системные панели и клавиатуру — контейнеру
@@ -55,7 +58,10 @@ class SettingsActivity : AppActivity() {
             layoutInNavigation = true
             setOnApplyWindowInsetsListener { view, insets ->
                 val insetsCompat = WindowInsetsCompat.toWindowInsetsCompat(insets, view)
-                windowInsets = insetsCompat.getInsets(WindowInsetsCompat.Type.systemBars())
+                // Вырез: в альбомной ориентации он сбоку, а шапка — от края экрана
+                windowInsets = insetsCompat.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
                 imeInset = insetsCompat.getInsets(WindowInsetsCompat.Type.ime()).bottom
                 insets
             }
@@ -63,7 +69,6 @@ class SettingsActivity : AppActivity() {
 
         lifecycleScope.launch {
             stack.entries.first { it.isEmpty() }
-            delay(CLOSE_ANIMATION_MILLIS) // окно успевает уйти
             finish()
         }
     }

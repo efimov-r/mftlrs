@@ -19,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.zhanghai.android.files.ui.theme.MftlrsTheme
@@ -65,7 +66,7 @@ internal fun PagePreview(
     val header = PageHeaderState(
         title = title,
         hasBack = hasBack,
-        hasClose = frame != PageFrame.SHEET && title != null && !hasBack && !hasCancel,
+        hasClose = frame.isWindow && title != null && !hasBack && !hasCancel,
     )
 
     MftlrsTheme {
@@ -74,6 +75,7 @@ internal fun PagePreview(
             shape = when (frame) {
                 PageFrame.SHEET ->
                     MaterialTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
+                PageFrame.SCREEN -> RectangleShape
                 PageFrame.DIALOG -> MaterialTheme.shapes.extraLarge
                 PageFrame.POPOVER -> MaterialTheme.shapes.large
             },

@@ -192,11 +192,18 @@
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent"
             android:windowSoftInputMode="adjustResize" />
 
+        <!--
+          ~ FTP-сервер и «Настройки» (ниже), открытые извне: taskAffinity="" — своя задача, иначе экран становится корнем
+          ~ задачи mftlrs, и значок открывает его вместо файлов. excludeFromRecents — без карточки в «Недавних». Из mftlrs и
+          ~ из настроек системы — в задаче вызвавшего.
+          -->
         <activity
             android:name="me.zhanghai.android.files.ftpserver.FtpServerActivity"
+            android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/ftp_server_title"
             android:launchMode="singleTop"
+            android:taskAffinity=""
             android:theme="@style/Theme.MaterialFiles.Material3">
             <intent-filter>
                 <action android:name="me.zhanghai.android.files.intent.action.MANAGE_FTP_SERVER" />
@@ -210,10 +217,13 @@
 
         <activity
             android:name="me.zhanghai.android.files.settings.SettingsActivity"
+            android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/settings_title"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.MaterialFiles.Material3.Translucent">
+            android:taskAffinity=""
+            android:theme="@style/Theme.MaterialFiles.Material3.PageScreen"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
                 <category android:name="android.intent.category.DEFAULT" />

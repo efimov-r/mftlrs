@@ -87,6 +87,23 @@ class PageLayersTest {
         assertEquals(1L, layers.sheetTopId)
     }
 
+    @Test
+    fun fullScreen_wide_pagesOnScreen() {
+        val layers = pageLayers(entries(full, form), isWide = true, isFullScreen = true)
+
+        assertLayers(layers, sheet = listOf(full, form), window = emptyList())
+        assertEquals(1L, layers.sheetTopId)
+    }
+
+    @Test
+    fun fullScreen_questionOverForm_formStays() {
+        val layers = pageLayers(entries(full, form, question), isWide = false, isFullScreen = true)
+
+        assertLayers(layers, sheet = listOf(full, form), window = listOf(question))
+        assertFalse(layers.isSheetHidden)
+        assertNull(layers.sheetTopId)
+    }
+
     private fun entries(vararg pages: TestPage): List<MftlrsPageEntry> =
         pages.mapIndexed { index, page -> MftlrsPageEntry(index.toLong(), page) }
 
