@@ -111,6 +111,10 @@
     <string name="settings_notification_permission_title">알림이 꺼져 있음</string>
     <string name="settings_notification_permission_summary">탭하여 시스템 설정에서 허용</string>
     <string name="settings_recommendations_title">권장 사항</string>
+    <string name="settings_background_work_title">백그라운드 작업 허용</string>
+    <string name="settings_background_work_message">일부 휴대전화는 mftlrs가 최소화된 동안 복사 등의 작업을 멈추며, 다시 돌아와야 계속됩니다.</string>
+    <string name="settings_background_work_summary">탭하여 mftlrs 설정을 연 다음 아래쪽의 ‘배터리’에서 ‘제한 없음’을 선택하세요</string>
+    <string name="settings_background_work_app_saving_summary">탭한 뒤 목록에서 mftlrs를 찾아 ‘제한 없음’을 선택하세요</string>
     <string name="settings_termux_install_title">Termux 설치</string>
     <string name="settings_termux_install_summary">Android용 터미널입니다. 설치하고 여기에서 설정하면 메뉴에 ‘Termux에서 열기’가 표시되어 현재 폴더에서 바로 터미널이 열립니다.\n\n탭하여 F-Droid에서 Termux 열기</string>
     <string name="settings_termux_permission_title">mftlrs가 Termux를 열도록 허용</string>

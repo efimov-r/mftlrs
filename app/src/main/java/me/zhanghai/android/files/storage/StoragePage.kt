@@ -372,7 +372,7 @@ internal fun storageAddress(storage: Storage): String {
 }
 
 // Протокол сервера: «FTP», «FTPS», «FTPES», «SFTP», «SMB», «WebDAV»; не сервер — null. Он же — вторая строка сервера в
-// панели мест (владелец, 2026-12-06: временно, вид — потом)
+// панели мест
 internal fun serverProtocolName(storage: Storage): String? =
     when (storage) {
         is FtpServer -> storage.authority.protocol.name

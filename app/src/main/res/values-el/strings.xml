@@ -112,6 +112,10 @@
     <string name="settings_notification_permission_title">Οι ειδοποιήσεις είναι απενεργοποιημένες</string>
     <string name="settings_notification_permission_summary">Πατήστε για να τις επιτρέψετε στις ρυθμίσεις συστήματος</string>
     <string name="settings_recommendations_title">Προτάσεις</string>
+    <string name="settings_background_work_title">Να επιτρέπεται η λειτουργία στο παρασκήνιο</string>
+    <string name="settings_background_work_message">Ορισμένα τηλέφωνα σταματούν την αντιγραφή και άλλες εργασίες όσο το mftlrs είναι ελαχιστοποιημένο: συνεχίζονται μόνο όταν επιστρέψετε.</string>
+    <string name="settings_background_work_summary">Πατήστε για να ανοίξετε τις ρυθμίσεις του mftlrs, επιλέξτε κάτω «Μπαταρία» και μετά «Χωρίς περιορισμό»</string>
+    <string name="settings_background_work_app_saving_summary">Πατήστε, βρείτε το mftlrs στη λίστα και επιλέξτε «Χωρίς περιορισμούς»</string>
     <string name="settings_termux_install_title">Εγκατάσταση Termux</string>
     <string name="settings_termux_install_summary">Τερματικό για Android. Όταν είναι εγκατεστημένο και ρυθμισμένο εδώ, εμφανίζεται στο μενού το «Άνοιγμα στο Termux» — το τερματικό ανοίγει απευθείας στον τρέχοντα φάκελο.\n\nΠατήστε για να ανοίξετε το Termux στο F-Droid</string>
     <string name="settings_termux_permission_title">Να επιτρέπεται στο mftlrs να ανοίγει το Termux</string>

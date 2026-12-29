@@ -63,4 +63,5 @@
     <integer name="pref_default_value_notification_permission_request_count">0</integer>
     <string name="pref_key_termux_external_apps_accepted_install_time">key_termux_external_apps_accepted_install_time</string>
     <string name="pref_default_value_termux_external_apps_accepted_install_time">0</string>
+    <string name="pref_key_app_saving_opened_model">key_app_saving_opened_model</string>
 </resources>

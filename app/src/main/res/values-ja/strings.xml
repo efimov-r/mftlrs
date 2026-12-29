@@ -111,6 +111,10 @@
     <string name="settings_notification_permission_title">通知がオフです</string>
     <string name="settings_notification_permission_summary">タップしてシステム設定で許可します</string>
     <string name="settings_recommendations_title">おすすめ</string>
+    <string name="settings_background_work_title">バックグラウンドでの動作を許可</string>
+    <string name="settings_background_work_message">一部のスマートフォンでは、mftlrs を最小化している間、コピーなどの操作が停止し、戻るまで再開しません。</string>
+    <string name="settings_background_work_summary">タップして mftlrs の設定を開き、下の方にある「バッテリー」、「制限なし」の順に選択してください</string>
+    <string name="settings_background_work_app_saving_summary">タップしてリストから mftlrs を探し、「制限なし」を選択してください</string>
     <string name="settings_termux_install_title">Termux をインストール</string>
     <string name="settings_termux_install_summary">Android 用のターミナルです。インストールしてここで設定すると、メニューに「Termux で開く」が表示され、現在のフォルダでターミナルが直接開きます。\n\nタップして F-Droid で Termux を開きます</string>
     <string name="settings_termux_permission_title">mftlrs による Termux の起動を許可</string>

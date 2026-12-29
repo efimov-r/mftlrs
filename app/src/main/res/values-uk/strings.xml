@@ -116,6 +116,10 @@
     <string name="settings_notification_permission_title">Сповіщення вимкнено</string>
     <string name="settings_notification_permission_summary">Натисніть, щоб дозволити їх у налаштуваннях системи</string>
     <string name="settings_recommendations_title">Рекомендації</string>
+    <string name="settings_background_work_title">Дозволити роботу у фоні</string>
+    <string name="settings_background_work_message">Деякі телефони зупиняють копіювання та інші операції, поки mftlrs згорнуто: вони продовжаться, лише коли ви повернетеся.</string>
+    <string name="settings_background_work_summary">Натисніть, щоб відкрити налаштування mftlrs, унизу виберіть «Акумулятор», а потім «Не обмежено»</string>
+    <string name="settings_background_work_app_saving_summary">Натисніть, знайдіть у списку mftlrs і виберіть «Немає обмежень»</string>
     <string name="settings_termux_install_title">Встановити Termux</string>
     <string name="settings_termux_install_summary">Термінал для Android. Коли його встановлено й налаштовано тут, у меню з’явиться «Відкрити в Termux» — термінал відкриється одразу в поточній папці.\n\nНатисніть, щоб відкрити Termux у F-Droid</string>
     <string name="settings_termux_permission_title">Дозволити mftlrs відкривати Termux</string>

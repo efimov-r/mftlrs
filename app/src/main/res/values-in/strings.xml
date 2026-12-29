@@ -111,6 +111,10 @@
     <string name="settings_notification_permission_title">Notifikasi nonaktif</string>
     <string name="settings_notification_permission_summary">Ketuk untuk mengizinkannya di pengaturan sistem</string>
     <string name="settings_recommendations_title">Rekomendasi</string>
+    <string name="settings_background_work_title">Izinkan bekerja di latar belakang</string>
+    <string name="settings_background_work_message">Sebagian ponsel menghentikan penyalinan dan operasi lain selama mftlrs diminimalkan: operasi baru berlanjut saat Anda kembali.</string>
+    <string name="settings_background_work_summary">Ketuk untuk membuka setelan mftlrs, pilih “Baterai” di bagian bawah, lalu “Tidak dibatasi”</string>
+    <string name="settings_background_work_app_saving_summary">Ketuk, cari mftlrs dalam daftar, lalu pilih “Tanpa batasan”</string>
     <string name="settings_termux_install_title">Instal Termux</string>
     <string name="settings_termux_install_summary">Terminal untuk Android. Setelah Termux diinstal dan diatur di sini, menu akan memiliki “Buka di Termux” — terminal langsung terbuka di folder saat ini.\n\nKetuk untuk membuka Termux di F-Droid</string>
     <string name="settings_termux_permission_title">Izinkan mftlrs membuka Termux</string>

@@ -115,8 +115,13 @@
     <string name="file_list_storage_access_missing">No access to files</string>
     <string name="settings_notification_permission_title">Notifications are off</string>
     <string name="settings_notification_permission_summary">Tap to allow them in system settings</string>
-    <!-- Settings section with what is worth setting up: notifications, Termux -->
+    <!-- Settings section with what is worth setting up: notifications, background work, Termux -->
     <string name="settings_recommendations_title">Recommendations</string>
+    <!-- settings_background_work_message, an empty line, then one of the two summaries: _app_saving_ — Infinix, Tecno, itel -->
+    <string name="settings_background_work_title">Allow background work</string>
+    <string name="settings_background_work_message">Some phones stop copying and other operations while mftlrs is minimized: they continue only when you come back.</string>
+    <string name="settings_background_work_summary">Tap to open the mftlrs settings, choose “Battery” at the bottom, then “Unrestricted”</string>
+    <string name="settings_background_work_app_saving_summary">Tap, find mftlrs in the list and choose “No restrictions”</string>
     <string name="settings_termux_install_title">Install Termux</string>
     <string name="settings_termux_install_summary">A terminal for Android. Once it is installed and set up here, the menu gets “Open in Termux”: the terminal opens right in the current folder.\n\nTap to open Termux in F-Droid</string>
     <string name="settings_termux_permission_title">Allow mftlrs to open Termux</string>

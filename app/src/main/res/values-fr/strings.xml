@@ -115,6 +115,10 @@
     <string name="settings_notification_permission_title">Les notifications sont désactivées</string>
     <string name="settings_notification_permission_summary">Appuyez pour les autoriser dans les paramètres du système</string>
     <string name="settings_recommendations_title">Recommandations</string>
+    <string name="settings_background_work_title">Autoriser le travail en arrière-plan</string>
+    <string name="settings_background_work_message">Certains téléphones arrêtent la copie et les autres opérations quand mftlrs est réduit : elles ne reprennent qu’à votre retour.</string>
+    <string name="settings_background_work_summary">Appuyez pour ouvrir les paramètres de mftlrs, choisissez en bas « Batterie », puis « Non restreinte »</string>
+    <string name="settings_background_work_app_saving_summary">Appuyez, trouvez mftlrs dans la liste et choisissez « Aucune restriction »</string>
     <string name="settings_termux_install_title">Installer Termux</string>
     <string name="settings_termux_install_summary">Un terminal pour Android. Une fois installé et configuré ici, le menu propose « Ouvrir dans Termux » : le terminal s’ouvre directement dans le dossier actuel.\n\nAppuyez pour ouvrir Termux dans F-Droid</string>
     <string name="settings_termux_permission_title">Autoriser mftlrs à ouvrir Termux</string>

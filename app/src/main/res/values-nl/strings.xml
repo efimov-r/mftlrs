@@ -112,6 +112,10 @@
     <string name="settings_notification_permission_title">Meldingen staan uit</string>
     <string name="settings_notification_permission_summary">Tik om ze toe te staan in de systeeminstellingen</string>
     <string name="settings_recommendations_title">Aanbevelingen</string>
+    <string name="settings_background_work_title">Werken op de achtergrond toestaan</string>
+    <string name="settings_background_work_message">Sommige telefoons stoppen het kopiëren en andere bewerkingen terwijl mftlrs geminimaliseerd is: ze gaan pas verder als u terugkomt.</string>
+    <string name="settings_background_work_summary">Tik om de instellingen van mftlrs te openen, kies onderaan ‘Batterij’ en daarna ‘Onbeperkt’</string>
+    <string name="settings_background_work_app_saving_summary">Tik, zoek mftlrs in de lijst en kies ‘Geen beperkingen’</string>
     <string name="settings_termux_install_title">Termux installeren</string>
     <string name="settings_termux_install_summary">Een terminal voor Android. Zodra deze geïnstalleerd en hier ingesteld is, verschijnt in het menu ‘Openen in Termux’: de terminal opent direct in de huidige map.\n\nTik om Termux in F-Droid te openen</string>
     <string name="settings_termux_permission_title">mftlrs toestaan Termux te openen</string>

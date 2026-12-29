@@ -112,6 +112,10 @@
     <string name="settings_notification_permission_title">Az értesítések ki vannak kapcsolva</string>
     <string name="settings_notification_permission_summary">Koppintson, hogy engedélyezze őket a rendszerbeállításokban</string>
     <string name="settings_recommendations_title">Javaslatok</string>
+    <string name="settings_background_work_title">Háttérben futás engedélyezése</string>
+    <string name="settings_background_work_message">Egyes telefonok leállítják a másolást és a többi műveletet, amíg az mftlrs kis méretben van: csak akkor folytatódnak, amikor visszatér.</string>
+    <string name="settings_background_work_summary">Koppintson az mftlrs beállításainak megnyitásához, majd alul válassza az „Akkumulátor”, azután a „Nem korlátozott” lehetőséget</string>
+    <string name="settings_background_work_app_saving_summary">Koppintson, keresse meg az mftlrs alkalmazást a listában, és válassza a „Nincs korlátozás” lehetőséget</string>
     <string name="settings_termux_install_title">Termux telepítése</string>
     <string name="settings_termux_install_summary">Terminál Androidra. Ha telepítve van és itt be van állítva, a menüben megjelenik a „Megnyitás Termuxban” — a terminál rögtön az aktuális mappában nyílik meg.\n\nKoppintson a Termux megnyitásához az F-Droidban</string>
     <string name="settings_termux_permission_title">Termux megnyitásának engedélyezése az mftlrs számára</string>

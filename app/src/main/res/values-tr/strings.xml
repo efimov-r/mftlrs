@@ -103,6 +103,10 @@
     <string name="settings_notification_permission_title">Bildirimler kapalı</string>
     <string name="settings_notification_permission_summary">Sistem ayarlarında izin vermek için dokunun</string>
     <string name="settings_recommendations_title">Öneriler</string>
+    <string name="settings_background_work_title">Arka planda çalışmaya izin ver</string>
+    <string name="settings_background_work_message">Bazı telefonlar, mftlrs simge durumundayken kopyalamayı ve diğer işlemleri durdurur: işlemler ancak geri döndüğünüzde devam eder.</string>
+    <string name="settings_background_work_summary">mftlrs ayarlarını açmak için dokunun, altta “Pil”, ardından “Kısıtlanmamış” seçeneğini seçin</string>
+    <string name="settings_background_work_app_saving_summary">Dokunun, listede mftlrs uygulamasını bulun ve “Kısıtlama yok” seçeneğini seçin</string>
     <string name="settings_termux_install_title">Termux\'u yükle</string>
     <string name="settings_termux_install_summary">Android için bir terminal. Yüklenip burada ayarlandığında menüde “Termux\'ta aç” görünür: terminal doğrudan geçerli klasörde açılır.\n\nTermux\'u F-Droid\'de açmak için dokunun</string>
     <string name="settings_termux_permission_title">mftlrs\'in Termux\'u açmasına izin ver</string>

@@ -111,6 +111,10 @@
     <string name="settings_notification_permission_title">Thông báo đang tắt</string>
     <string name="settings_notification_permission_summary">Nhấn để cho phép trong cài đặt hệ thống</string>
     <string name="settings_recommendations_title">Đề xuất</string>
+    <string name="settings_background_work_title">Cho phép hoạt động trong nền</string>
+    <string name="settings_background_work_message">Một số điện thoại dừng việc sao chép và các thao tác khác khi mftlrs được thu nhỏ: chúng chỉ tiếp tục khi bạn quay lại.</string>
+    <string name="settings_background_work_summary">Nhấn để mở cài đặt của mftlrs, chọn “Pin” ở phía dưới, rồi chọn “Không hạn chế”</string>
+    <string name="settings_background_work_app_saving_summary">Nhấn, tìm mftlrs trong danh sách và chọn “Không hạn chế”</string>
     <string name="settings_termux_install_title">Cài đặt Termux</string>
     <string name="settings_termux_install_summary">Trình dòng lệnh cho Android. Khi Termux đã được cài đặt và thiết lập tại đây, menu sẽ có “Mở trong Termux” — dòng lệnh mở ngay trong thư mục hiện tại.\n\nNhấn để mở Termux trong F-Droid</string>
     <string name="settings_termux_permission_title">Cho phép mftlrs mở Termux</string>

@@ -114,6 +114,10 @@
     <string name="settings_notification_permission_title">Oznámení jsou vypnutá</string>
     <string name="settings_notification_permission_summary">Klepnutím je povolíte v nastavení systému</string>
     <string name="settings_recommendations_title">Doporučení</string>
+    <string name="settings_background_work_title">Povolit práci na pozadí</string>
+    <string name="settings_background_work_message">Některé telefony zastavují kopírování a další operace, když je mftlrs minimalizován: pokračují, až když se vrátíte.</string>
+    <string name="settings_background_work_summary">Klepnutím otevřete nastavení mftlrs, dole vyberte „Baterie“ a potom „Bez omezení“</string>
+    <string name="settings_background_work_app_saving_summary">Klepněte, najděte v seznamu mftlrs a vyberte „Bez omezení“</string>
     <string name="settings_termux_install_title">Nainstalovat Termux</string>
     <string name="settings_termux_install_summary">Terminál pro Android. Když je nainstalovaný a zde nastavený, v nabídce se objeví „Otevřít v Termuxu“ — terminál se otevře rovnou v aktuální složce.\n\nKlepnutím otevřete Termux v F-Droidu</string>
     <string name="settings_termux_permission_title">Povolit mftlrs otevírat Termux</string>

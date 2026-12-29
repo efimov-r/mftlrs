@@ -93,6 +93,13 @@ object Settings {
             R.string.pref_default_value_termux_external_apps_accepted_install_time
         )
 
+    // Экран энергосбережения Transsion открывали из «Рекомендаций»: модель телефона (Build.MODEL), "" — не открывали.
+    // Модель, а не флаг: настройки переезжают на новый телефон, а там его надо открыть снова (BackgroundWork)
+    val APP_SAVING_OPENED_MODEL: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_app_saving_opened_model, R.string.pref_default_value_empty
+        )
+
     val CREATE_ARCHIVE_TYPE: SettingLiveData<Int> =
         ResourceIdSettingLiveData(R.string.pref_key_create_archive_type, R.id.zipRadio)
 

@@ -113,6 +113,10 @@
     <string name="settings_notification_permission_title">Notificările sunt dezactivate</string>
     <string name="settings_notification_permission_summary">Atinge pentru a le permite în setările sistemului</string>
     <string name="settings_recommendations_title">Recomandări</string>
+    <string name="settings_background_work_title">Permite lucrul în fundal</string>
+    <string name="settings_background_work_message">Unele telefoane opresc copierea și alte operații cât timp mftlrs este minimizat: ele continuă abia când revii.</string>
+    <string name="settings_background_work_summary">Atinge pentru a deschide setările mftlrs, alege jos „Baterie”, apoi „Nerestricționată”</string>
+    <string name="settings_background_work_app_saving_summary">Atinge, găsește mftlrs în listă și alege „Fără restricții”</string>
     <string name="settings_termux_install_title">Instalează Termux</string>
     <string name="settings_termux_install_summary">Un terminal pentru Android. După ce este instalat și configurat aici, în meniu apare „Deschide în Termux” — terminalul se deschide direct în dosarul curent.\n\nAtinge pentru a deschide Termux în F-Droid</string>
     <string name="settings_termux_permission_title">Permite mftlrs să deschidă Termux</string>

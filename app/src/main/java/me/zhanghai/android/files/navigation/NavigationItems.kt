@@ -107,7 +107,7 @@ private class PathStorageItem(
     override fun getTitle(context: Context): String = storage.getName(context)
 
     // Local — free space, except Root (no single space, isStorageSpaceSupported()); server — its
-    // protocol (temporarily, the design comes later).
+    // protocol.
     override fun getSubtitle(context: Context): String? = serverProtocolName(storage)
 
     override val spacePath: String?

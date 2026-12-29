@@ -111,6 +111,10 @@
     <string name="settings_notification_permission_title">通知已关闭</string>
     <string name="settings_notification_permission_summary">点按以在系统设置中允许通知</string>
     <string name="settings_recommendations_title">建议</string>
+    <string name="settings_background_work_title">允许后台运行</string>
+    <string name="settings_background_work_message">部分手机会在 mftlrs 最小化时停止复制和其他操作，返回应用后才会继续。</string>
+    <string name="settings_background_work_summary">点按以打开 mftlrs 的设置，在下方选择“电池”，然后选择“不受限制”</string>
+    <string name="settings_background_work_app_saving_summary">点按后在列表中找到 mftlrs，选择“无限制”</string>
     <string name="settings_termux_install_title">安装 Termux</string>
     <string name="settings_termux_install_summary">Android 终端。安装并在此处完成设置后，菜单中会出现“在 Termux 中打开”，终端会直接在当前文件夹中打开。\n\n点按以在 F-Droid 中打开 Termux</string>
     <string name="settings_termux_permission_title">允许 mftlrs 打开 Termux</string>

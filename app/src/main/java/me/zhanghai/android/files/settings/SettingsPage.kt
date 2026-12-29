@@ -151,9 +151,7 @@ internal data object SettingsPage : MftlrsPage {
         ) { isGranted ->
             // Android больше не показывает окно (два отказа) — разрешение mftlrs в «О приложении»
             if (!isGranted && !activity.shouldShowRequestPermissionRationale(Termux.PERMISSION_RUN_COMMAND)) {
-                context.startActivitySafe(
-                    Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                )
+                context.startActivitySafe(createAppDetailsIntent(context))
             }
         }
 
@@ -196,6 +194,8 @@ internal data object SettingsPage : MftlrsPage {
                     is SettingsAction.OpenRecommendation -> when (action.recommendation) {
                         SettingsRecommendation.NOTIFICATION_PERMISSION ->
                             context.startActivitySafe(Intent::class.createAppNotificationSettings())
+                        SettingsRecommendation.BACKGROUND_WORK -> context.startActivitySafe(createAppDetailsIntent(context))
+                        SettingsRecommendation.BACKGROUND_WORK_APP_SAVING -> BackgroundWork.openAppSaving(context)
                         SettingsRecommendation.TERMUX_INSTALL -> context.startActivitySafe(Termux.createInstallIntent())
                         SettingsRecommendation.TERMUX_PERMISSION ->
                             requestTermuxPermissionLauncher.launch(Termux.PERMISSION_RUN_COMMAND)
@@ -246,10 +246,12 @@ internal data object SettingsPage : MftlrsPage {
     }
 }
 
-// Пункты «Рекомендаций»: каждый виден, пока его шаг не сделан. Termux не установлен — «Установить», установлен — шаги
-// настройки
+// Пункты «Рекомендаций»: каждый виден, пока его шаг не сделан. Работа в фоне — один из двух, по телефону
+// (BackgroundWork). Termux не установлен — «Установить», установлен — шаги настройки
 internal enum class SettingsRecommendation(@StringRes val titleRes: Int) {
     NOTIFICATION_PERMISSION(R.string.settings_notification_permission_title),
+    BACKGROUND_WORK(R.string.settings_background_work_title),
+    BACKGROUND_WORK_APP_SAVING(R.string.settings_background_work_title),
     TERMUX_INSTALL(R.string.settings_termux_install_title),
     TERMUX_PERMISSION(R.string.settings_termux_permission_title),
     TERMUX_STORAGE(R.string.settings_termux_storage_title),
@@ -433,17 +435,25 @@ private fun recommendationSummary(recommendation: SettingsRecommendation): Strin
     when (recommendation) {
         SettingsRecommendation.NOTIFICATION_PERMISSION -> stringResource(R.string.permission_notification_message) +
             "\n\n" + stringResource(R.string.settings_notification_permission_summary)
+        SettingsRecommendation.BACKGROUND_WORK -> stringResource(R.string.settings_background_work_message) +
+            "\n\n" + stringResource(R.string.settings_background_work_summary)
+        SettingsRecommendation.BACKGROUND_WORK_APP_SAVING -> stringResource(R.string.settings_background_work_message) +
+            "\n\n" + stringResource(R.string.settings_background_work_app_saving_summary)
         SettingsRecommendation.TERMUX_INSTALL -> stringResource(R.string.settings_termux_install_summary)
         SettingsRecommendation.TERMUX_PERMISSION -> stringResource(R.string.settings_termux_permission_summary)
         SettingsRecommendation.TERMUX_STORAGE -> stringResource(R.string.settings_termux_storage_summary)
         SettingsRecommendation.TERMUX_EXTERNAL_APPS -> stringResource(R.string.settings_termux_external_apps_summary)
     }
 
+private fun createAppDetailsIntent(context: Context): Intent =
+    Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+
 private fun readRecommendations(context: Context): List<SettingsRecommendation> = buildList {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
         add(SettingsRecommendation.NOTIFICATION_PERMISSION)
     }
+    BackgroundWork.recommendation?.let { add(it) }
     if (!Termux.isInstalled) {
         add(SettingsRecommendation.TERMUX_INSTALL)
     } else {
@@ -474,7 +484,7 @@ private fun listText(names: List<String>, emptyText: String): String =
     if (names.isNotEmpty()) ListFormatter.getInstance().format(names) else emptyText
 
 private val PREVIEW_STATE = SettingsUiState(
-    recommendations = listOf(SettingsRecommendation.TERMUX_INSTALL),
+    recommendations = listOf(SettingsRecommendation.BACKGROUND_WORK, SettingsRecommendation.TERMUX_INSTALL),
     locale = "",
     localeOptions = null,
     nightMode = NightMode.FOLLOW_SYSTEM,
