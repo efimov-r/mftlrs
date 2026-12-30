@@ -67,11 +67,14 @@ import me.zhanghai.android.files.util.tryStartActivity
 // Compose elements and is the listener of the navigation; permissions are in FileListPermissions.
 // Окно в своей задаче (другое приложение, ярлык) — SeparateFileListActivity
 open class FileListActivity : AppActivity(), NavigationItem.Listener {
-    private val viewModel by viewModels<FileListViewModel>()
+    protected val viewModel by viewModels<FileListViewModel>()
 
     // Окно в своей задаче (SeparateFileListActivity)
     protected open val isSeparateWindow: Boolean
         get() = false
+
+    // Эту папку показывает другое окно, а это закрывается, не показавшись
+    protected open fun openInExistingWindow(): Boolean = false
 
     // Как открыто окно: «Назад» в начальной папке и вопрос при выходе
     protected val launch: FileListLaunch by lazy {
@@ -101,6 +104,8 @@ open class FileListActivity : AppActivity(), NavigationItem.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (savedInstanceState == null && openInExistingWindow()) return
 
         setTitle(R.string.file_list_title)
         setContent {

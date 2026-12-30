@@ -85,13 +85,24 @@ Unit-тесты чистой логики в JVM. UI-тестов на устр�
 | `BinaryFormatInfoTest` (8) | ZIP, комиксы, шрифты, торренты, SQLite, ELF, PSD |
 | `TextFormatInfoTest` (7) | GPX, KML, сертификаты, VCF, ICS, субтитры, плейлисты |
 
-Всего 629 тестов.
+Всего 631 тест.
 
 ## Выбор файла из другого приложения (ручная проверка)
 
 Подсказка стартовой папки (`EXTRA_INITIAL_URI`) — приложением `picker-test/` (чек-лист 119). Проверено 2026-12-13 на Infinix (13 подсказок: корень памяти, глубокая папка, пробел и кириллица, «Документы», файл, несуществующая папка, «Загрузки» Android, `file://`) и коротко на Samsung; не проверено — карта памяти (UUID).
 
 Без подсказки хватит простого приложения — собрать заново при нужде: одна кнопка — `startActivityForResult` с `GET_CONTENT`, `*/*`, `OPENABLE`; под ней `resultCode` и `data`. Нужен `<queries>` на `GET_CONTENT` (видимость пакетов Android 11+). Без `createChooser`: на части прошивок окно `createChooser` показывает только системный выбор фото, без mftlrs; без него открываются системные «Файлы» (DocumentsUI), mftlrs — в ряду «Поиск файлов в других приложениях», как из настоящих приложений. Собирать тем же Gradle: `gradlew.bat -p <папка> :app:installDebug --offline`, `compileSdk 37`. Где окно выбора — `dumpsys activity activities`.
+
+## Окна извне (ручная проверка через adb)
+
+Чек-лист 150. Открывать как ярлык и как другое приложение (`<ns>` — `me.zhanghai.android.files`):
+
+- **ярлык папки:** `am start -n <applicationId>/<ns>.filelist.SeparateFileListActivity -a android.intent.action.VIEW --es <applicationId>.extra.PATH_URI file:///storage/emulated/0/Download --ez <ns>.extra.SHORTCUT true`;
+- **другое приложение:** `-a android.intent.action.VIEW -d file:///… -t inode/directory`; кто открыл — `--eu android.intent.extra.REFERRER android-app://<пакет>` (заголовок карточки);
+- **«Загрузки» значка:** `-a <ns>.intent.action.VIEW_DOWNLOADS -f 0x1000C000` — эти флаги ставит система;
+- **окна и что в них:** `dumpsys activity activities`; закрыть одно — `am stack remove <id>`. После него Android убьёт процесс, как только тот уйдёт в фон, и следующая проверка потеряет выделение и формы: сразу уйти на рабочий стол и `am kill <applicationId>`.
+
+Экран со ссылкой на сервер сразу после открытия `uiautomator dump` не читает — повторить через секунду.
 
 ## Выгрузка процесса (ручная проверка, после сокращения Activity)
 

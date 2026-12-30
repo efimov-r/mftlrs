@@ -21,7 +21,6 @@ import androidx.lifecycle.asFlow
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
-import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -1485,12 +1484,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                     PickOptions.Mode.OPEN_ANY, null, true, listOf(MimeType.ANY), false, false,
                     sameStorageAs = path,
                 )
-            FileListActivity.ACTION_VIEW_DOWNLOADS ->
-                path = Paths.get(
-                    Environment.getExternalStoragePublicDirectory(
-                        Environment.DIRECTORY_DOWNLOADS
-                    ).path
-                )
+            FileListActivity.ACTION_VIEW_DOWNLOADS -> path = downloadsPath
             else -> {
                 // Ссылка на сервер (smb://, sftp://…): сервер есть — путь из ссылки на нём (файл — его папка, см.
                 // onFileListChanged), нет — папка по умолчанию и форма добавления в панели мест
@@ -1537,6 +1531,12 @@ class FileListViewModel : ViewModel(), FileItemListener {
             }
         }
     }
+
+    // Идёт выделение или открыто окно (форма, «Создать»…): закрыть это окно без вопроса — потерять начатое
+    // (SeparateWindows)
+    val isBusy: Boolean
+        get() = isSelectionMode || windowStack.isOpen || viewSortStack.isOpen || permissionStack.isOpen ||
+            navigationStack.entries.value.size > 1
 
     private var searchJob: Job? = null
 

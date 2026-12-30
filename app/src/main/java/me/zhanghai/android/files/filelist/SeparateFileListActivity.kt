@@ -12,20 +12,36 @@ import android.os.Bundle
 import me.zhanghai.android.files.R
 
 // Окно в своей задаче: папка, архив, ссылка на сервер, выбор файла из другого приложения, ярлыки папок (decisions.md,
-// «Крошки-ссылки, реальный путь, „Назад“ и окна по способу открытия»). taskAffinity="" в манифесте: с NEW_TASK — новая
-// задача, а не поверх окна со значка; без него — в задаче вызвавшего. Карточка в «Недавних» — пока окно открыто
-// (autoRemoveFromRecents); у окна другого приложения в своей задаче заголовок «mftlrs · из <приложение>»
+// «Крошки-ссылки, реальный путь, „Назад“ и окна по способу открытия»). documentLaunchMode="always" в манифесте: каждое
+// открытие — новая задача, прежнее окно той же папки закрывается (SeparateWindows); вызвавший ждёт ответ — в его
+// задаче. Карточка в «Недавних» — пока окно открыто (autoRemoveFromRecents); у окна другого приложения в своей задаче
+// заголовок «mftlrs · из <приложение>»
 class SeparateFileListActivity : FileListActivity() {
     override val isSeparateWindow: Boolean
         get() = true
 
+    val isBusy: Boolean
+        get() = viewModel.isBusy
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // В задаче вызвавшего заголовок карточки — его, не трогаем
-        if (isTaskRoot && launch == FileListLaunch.OTHER_APP) {
-            setTaskDescription(createTaskDescription(createTaskLabel()))
-        }
+        if (isFinishing || !isTaskRoot) return // в задаче вызвавшего заголовок карточки — его, не трогаем
+
+        SeparateWindows.add(this)
+        if (launch == FileListLaunch.OTHER_APP) setTaskDescription(createTaskDescription(createTaskLabel()))
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        SeparateWindows.remove(this)
+    }
+
+    override fun openInExistingWindow(): Boolean {
+        if (!isTaskRoot || launch == FileListLaunch.PICK || !SeparateWindows.replaceExisting(this)) return false
+        finishAndRemoveTask()
+        return true
     }
 
     // Имя вызвавшего — по referrer: android-app://<пакет>

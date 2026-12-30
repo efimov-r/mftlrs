@@ -78,12 +78,15 @@
 
         <!--
           ~ Окно в своей задаче: папка, архив, ссылка на сервер, выбор файла из другого приложения, ярлыки папок
-          ~ (filelist/SeparateFileListActivity.kt). taskAffinity="": с NEW_TASK — новая задача, а не поверх окна со
-          ~ значка; без него — в задаче вызвавшего. Карточка в «Недавних» — пока окно открыто.
+          ~ (filelist/SeparateFileListActivity.kt). documentLaunchMode="always": каждое открытие — новая задача, а не поверх
+          ~ окна другой папки: готовую задачу Android ищет по классу Activity. Прежнее окно той же папки закрывается
+          ~ (filelist/SeparateWindows.kt). Вызвавший ждёт ответ (выбор файла) — в его задаче. Карточка в «Недавних» — пока
+          ~ окно открыто.
           -->
         <activity
             android:name="me.zhanghai.android.files.filelist.SeparateFileListActivity"
             android:autoRemoveFromRecents="true"
+            android:documentLaunchMode="always"
             android:exported="true"
             android:taskAffinity=""
             android:windowSoftInputMode="adjustResize">
@@ -254,6 +257,7 @@
             android:autoRemoveFromRecents="true"
             android:exported="true"
             android:label="@string/save_as_title"
+            android:taskAffinity=""
             android:theme="@style/Theme.MaterialFiles.Material3.Translucent">
             <!-- Только «Поделиться». Без VIEW: иначе «Сохранить как» — среди приложений, которыми открывают файл -->
             <intent-filter>
@@ -263,10 +267,16 @@
             </intent-filter>
         </activity>
 
+        <!--
+          ~ Редактор и просмотр картинок (ниже): taskAffinity="" — из другого приложения своей задачей, а не поверх главного
+          ~ окна и не вместо него по значку; карточка в «Недавних» — пока открыт. Из mftlrs — в задаче окна.
+          -->
         <activity
             android:name="me.zhanghai.android.files.viewer.text.TextEditorActivity"
+            android:autoRemoveFromRecents="true"
             android:exported="true"
             android:label="@string/text_editor_title"
+            android:taskAffinity=""
             android:theme="@style/Theme.MaterialFiles.Material3">
             <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />
@@ -285,8 +295,10 @@
 
         <activity
             android:name="me.zhanghai.android.files.viewer.image.ImageViewerActivity"
+            android:autoRemoveFromRecents="true"
             android:exported="true"
             android:label="@string/image_viewer_title"
+            android:taskAffinity=""
             android:theme="@style/Theme.MaterialFiles.Material3.Immersive">
             <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />
