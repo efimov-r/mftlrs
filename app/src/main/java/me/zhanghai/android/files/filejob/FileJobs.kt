@@ -1087,7 +1087,7 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
     )
 }
 
-class CopyFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
+class CopyFileJob(internal val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
     override val failureTitle: String
         get() = if (sources.all { it.isArchivePath }) {
             getTransferFailureTitle(

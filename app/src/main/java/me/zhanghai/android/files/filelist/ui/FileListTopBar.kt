@@ -113,6 +113,7 @@ internal enum class FileListTopBarAction {
     SHOW_HIDDEN_FILES,
     COPY_PATH,
     OPEN_IN_TERMUX,
+    ARCHIVE_NAME_ENCODING, // архив, в котором кодировка имён не указана
     ADD_BOOKMARK,
 }
 
@@ -495,6 +496,13 @@ private fun OverflowMenu(
                     R.string.file_list_action_open_in_termux,
                     R.drawable.terminal_icon_control_normal_24dp,
                     onClick = { select(FileListTopBarAction.OPEN_IN_TERMUX) },
+                )
+            }
+            if (state.isArchiveNameEncodingUnknown) {
+                MftlrsMenuItem(
+                    R.string.archive_name_encoding_action,
+                    R.drawable.translate_icon_control_normal_24dp,
+                    onClick = { select(FileListTopBarAction.ARCHIVE_NAME_ENCODING) },
                 )
             }
             MftlrsMenuItem(

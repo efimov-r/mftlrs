@@ -46,6 +46,10 @@ class TrailLiveData : LiveData<TrailData>() {
         return true
     }
 
+    fun replacePaths(lastState: Parcelable, newPath: (Path) -> Path) {
+        value = value?.replacePaths(lastState, newPath) ?: return
+    }
+
     fun navigateBack(): Boolean {
         val oldTrailData = value ?: return false
         val trailData = oldTrailData.navigateBack() ?: return false

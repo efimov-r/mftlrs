@@ -37,10 +37,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -64,6 +66,7 @@ import me.zhanghai.android.files.file.isBrokenSymbolicLink
 import me.zhanghai.android.files.file.isSymbolicLinkTargetAccessDenied
 import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.listablePath
+import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.file.toUserFriendlyString
@@ -109,6 +112,7 @@ import me.zhanghai.android.files.filelist.ui.page.linkkontext.LinkAccessDeniedPa
 import me.zhanghai.android.files.filelist.ui.page.linkkontext.CreateLinksPage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreateNamePage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreatePage
+import me.zhanghai.android.files.filelist.ui.page.ArchiveNameEncodingPage
 import me.zhanghai.android.files.filelist.ui.page.CreateArchivePage
 import me.zhanghai.android.files.filelist.ui.page.DeletePage
 import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
@@ -137,13 +141,16 @@ import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.provider.common.StorageSpace
 import me.zhanghai.android.files.provider.archive.archiveRefresh
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
+import me.zhanghai.android.files.provider.archive.isArchiveNameEncodingUnknown
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.archive.toCurrentArchivePath
 import me.zhanghai.android.files.provider.linux.isInStorageVolume
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.linux.isLocalSymbolicLink
 import me.zhanghai.android.files.provider.linux.localRealPathOrNull
 import me.zhanghai.android.files.provider.linux.storageVolumeRealPathOrNull
 import me.zhanghai.android.files.settings.AddBookmarkPage
+import me.zhanghai.android.files.settings.ArchiveNameEncodings
 import me.zhanghai.android.files.settings.FileSortOptions
 import me.zhanghai.android.files.settings.FileSortOptions.By
 import me.zhanghai.android.files.settings.FileSortOptions.Order
@@ -816,6 +823,46 @@ class FileListViewModel : ViewModel(), FileItemListener {
         }
     }
 
+    // Кодировку имён сменили — для архива (в этом окне или в другом) или в настройках
+    init {
+        viewModelScope.launch {
+            merge(
+                ArchiveNameEncodings.choiceChanges,
+                Settings.ARCHIVE_FILE_NAME_ENCODING.asFlow().distinctUntilChanged().drop(1),
+            ).collect { onArchiveNameEncodingChanged() }
+        }
+    }
+
+    // Папки архивов в цепочке — по путям с новыми именами, список — заново. Пути ждут, если архив в это время читается
+    private suspend fun onArchiveNameEncodingChanged() {
+        updatePasteStateArchivePaths()
+        val archivePaths = trailLiveData.value?.allPaths.orEmpty().filter { it.isArchivePath }.distinct()
+        if (archivePaths.isEmpty()) return
+        val newPaths = withContext(Dispatchers.IO) { archivePaths.associateWith { it.toCurrentArchivePath() } }
+        log.d { "Кодировка имён в архиве: путей с новыми именами — ${newPaths.count { (old, new) -> old != new }}" }
+
+        if (currentPath.isArchivePath) endSelectionForNewList()
+        archivePaths.forEach { folderCache.forget(it) }
+        changeListSource { trailLiveData.replacePaths(scrollPosition) { newPaths[it] ?: it } }
+    }
+
+    // «Копировать» из архива до смены кодировки — вставить уже с новыми именами
+    private suspend fun updatePasteStateArchivePaths() {
+        val files = pasteState.files.filter { it.path.isArchivePath }
+        if (files.isEmpty()) return
+        val newFiles = withContext(Dispatchers.IO) {
+            files.associateWith { file ->
+                val path = file.path.toCurrentArchivePath()
+                if (path != file.path) runCatching { path.loadFileItem() }.getOrNull() else null
+            }
+        }
+        val pasteState = pasteState
+        for ((file, newFile) in newFiles) {
+            if (newFile != null && pasteState.files.remove(file)) pasteState.files.add(newFile)
+        }
+        _pasteStateLiveData.value = pasteState
+    }
+
     private val _viewTypeLiveData = FileViewTypeLiveData(currentPathLiveData)
     val viewTypeLiveData: LiveData<FileViewType> = _viewTypeLiveData
     var viewType: FileViewType
@@ -1304,6 +1351,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
                         isSearch = isSearching,
                         viewType = contentViewType(directory),
                     ),
+                topBar = it.topBar.copy(isArchiveNameEncodingUnknown = directory.isArchiveNameEncodingUnknown),
                 refreshFailure = refreshFailure,
             )
         }
@@ -1660,6 +1708,10 @@ class FileListViewModel : ViewModel(), FileItemListener {
                 if (path.isLinuxPath) {
                     sendEvent(FileListEvent.OpenInTermux(path))
                 }
+            }
+            FileListTopBarAction.ARCHIVE_NAME_ENCODING -> {
+                val path = currentPath
+                if (path.isArchivePath) windowStack.reset(ArchiveNameEncodingPage(path))
             }
             FileListTopBarAction.ADD_BOOKMARK -> addBookmark(currentPath)
         }
@@ -2357,6 +2409,7 @@ internal data class FileListUiState(
         val isSelectionMode: Boolean = false, // the selection button is checked
         val showHiddenFiles: Boolean = false,
         val isLinuxPath: Boolean = false, // "Open in terminal" in the menu
+        val isArchiveNameEncodingUnknown: Boolean = false, // «Кодировка имён…» в меню
     ) {
         // Going to another directory would drop the selection and the search results. When picking for another app,
         // the last pick directory is opened instead.

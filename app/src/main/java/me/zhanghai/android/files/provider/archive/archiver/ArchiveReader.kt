@@ -6,133 +6,77 @@
 
 package me.zhanghai.android.files.provider.archive.archiver
 
-import androidx.preference.PreferenceManager
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.charset.StandardCharsets
 import java8.nio.file.Path
-import me.zhanghai.android.files.R
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
+import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.DelegateForceableSeekableByteChannel
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateNonForceableSeekableByteChannel
 import me.zhanghai.android.files.provider.common.ForceableChannel
-import me.zhanghai.android.files.provider.common.PosixFileMode
-import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.newInputStream
-import me.zhanghai.android.files.provider.root.isRunningAsRoot
-import me.zhanghai.android.files.provider.root.rootContext
-import me.zhanghai.android.files.settings.Settings
-import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.libarchive.Archive
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
-import java.nio.charset.Charset
 
 private val log = Logger("Archive")
 
 object ArchiveReader {
-    // Every header once, data skipped: for the archive section of the properties. Returns the format code and the
-    // compression filters.
+    // Every header once, data skipped. Returns the format code and the compression filters.
     @Throws(IOException::class)
     fun readHeaders(
         file: Path,
         passwords: List<String>,
-        onEntry: (ReadArchive.Entry) -> Unit
+        onEntry: (ReadArchive.RawEntry) -> Unit
     ): Pair<Int, List<String>> {
-        val charset = archiveFileNameCharset
         val (archive, closeable) = openArchive(file, passwords)
         return closeable.use {
             while (true) {
-                onEntry(archive.readEntry(charset) ?: break)
+                onEntry(archive.readEntry() ?: break)
             }
             archive.formatCode to archive.filterNames
         }
     }
 
     @Throws(IOException::class)
-    fun readEntries(
+    internal fun readContent(
         file: Path,
         passwords: List<String>,
         rootPath: Path
-    ): Pair<Map<Path, ReadArchive.Entry>, Map<Path, List<Path>>> {
-        val entries = mutableMapOf<Path, ReadArchive.Entry>()
-        val rawEntries = readEntries(file, passwords)
-        for (entry in rawEntries) {
-            var path = rootPath.resolve(entry.name)
-            // Normalize an absolute path to prevent path traversal attack.
-            if (!path.isAbsolute) {
-                // TODO: Will this actually happen?
-                throw AssertionError("Path must be absolute: $path")
-            }
-            if (path.nameCount > 0) {
-                path = path.normalize()
-                if (path.nameCount == 0) {
-                    // Don't allow a path to become the root path only after normalization.
-                    continue
-                }
-            } else {
-                if (!entry.isDirectory) {
-                    // Ignore a root path that's not a directory
-                    continue
-                }
-            }
-            entries.getOrPut(path) { entry }
+    ): ArchiveContent {
+        val entries = mutableListOf<ReadArchive.RawEntry>()
+        val (formatCode, _) = readHeaders(file, passwords) { entries += it }
+        val utf8Decoder = StrictDecoder(StandardCharsets.UTF_8)
+        val utf8Names = when {
+            entries.all { it.name.isAscii() || utf8Decoder.decodeOrNull(it.name) != null } -> null
+            formatCode and Archive.FORMAT_BASE_MASK == Archive.FORMAT_ZIP -> readZipUtf8Names(file)
+            else -> emptySet()
         }
-        entries.getOrPut(rootPath) { createDirectoryEntry("") }
-        val tree = mutableMapOf<Path, MutableList<Path>>()
-        tree[rootPath] = mutableListOf()
-        val paths = entries.keys.toList()
-        for (path in paths) {
-            var path = path
-            while (true) {
-                val parentPath = path.parent ?: break
-                val entry = entries[path]!!
-                if (entry.isDirectory) {
-                    tree.getOrPut(path) { mutableListOf() }
-                }
-                tree.getOrPut(parentPath) { mutableListOf() }.add(path)
-                if (entries.containsKey(parentPath)) {
-                    break
-                }
-                entries[parentPath] = createDirectoryEntry(parentPath.toString())
-                path = parentPath
-            }
-        }
-        return entries to tree
+        return ArchiveContent(rootPath, entries, utf8Names)
     }
 
-    private fun createDirectoryEntry(name: String): ReadArchive.Entry {
-        require(!name.endsWith("/")) { "name $name should not end with a slash" }
-        return ReadArchive.Entry(
-            name, false, null, null, null, PosixFileType.DIRECTORY, 0, null, null,
-            PosixFileMode.DIRECTORY_DEFAULT, null
-        )
-    }
-
-    @Throws(IOException::class)
-    private fun readEntries(file: Path, passwords: List<String>): List<ReadArchive.Entry> {
-        val charset = archiveFileNameCharset
-        val (archive, closeable) = openArchive(file, passwords)
-        return closeable.use {
-            buildList {
-                while (true) {
-                    this += archive.readEntry(charset) ?: break
-                }
-            }
+    private fun readZipUtf8Names(file: Path): Set<ByteString> =
+        try {
+            file.newByteChannel().use { readZipUtf8Names(it) }
+        } catch (e: Exception) {
+            // E.g. no random access to the file: all the names are decoded in the same way.
+            log.w(e) { "Метки UTF-8 у имён не прочитаны: ${file.toLogString()}" }
+            emptySet()
         }
-    }
 
+    // The entry is found by the bytes of its name, as they don't depend on the encoding.
     @Throws(IOException::class)
     fun newInputStream(file: Path, passwords: List<String>, entry: ReadArchive.Entry): InputStream? {
-        val charset = archiveFileNameCharset
         val (archive, closeable) = openArchive(file, passwords)
         var successful = false
         return try {
             while (true) {
-                val currentEntry = archive.readEntry(charset) ?: break
-                if (currentEntry.name != entry.name) {
+                val currentEntry = archive.readEntry() ?: break
+                if (currentEntry.name != entry.rawName) {
                     continue
                 }
                 successful = true
@@ -209,25 +153,6 @@ object ArchiveReader {
 
         override fun size(): Long = size
     }
-
-    private val archiveFileNameCharset: Charset
-        get() =
-            if (isRunningAsRoot) {
-                try {
-                    val sharedPreferences =
-                        PreferenceManager.getDefaultSharedPreferences(rootContext)
-                    val key = rootContext.getString(R.string.pref_key_archive_file_name_encoding)
-                    val defaultValue = rootContext.getString(
-                        R.string.pref_default_value_archive_file_name_encoding
-                    )
-                    Charset.forName(sharedPreferences.getString(key, defaultValue)!!)
-                } catch (e: Exception) {
-                    log.w(e) { "Кодировка имён файлов архива не прочитана из настроек, взята UTF-8" }
-                    StandardCharsets.UTF_8
-                }
-            } else {
-                Charset.forName(Settings.ARCHIVE_FILE_NAME_ENCODING.valueCompat)
-            }
 
     private class ArchiveCloseable(
         private val archive: ReadArchive,

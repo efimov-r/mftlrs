@@ -12,16 +12,17 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
 import java.nio.ByteBuffer
-import java.nio.charset.Charset
 import java.time.Instant
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.charset.StandardCharsets
 import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
+import me.zhanghai.android.files.provider.common.moveToByteString
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveEntry
@@ -150,16 +151,15 @@ class ReadArchive : Closeable {
         }
 
     @Throws(ArchiveException::class)
-    fun readEntry(charset: Charset): Entry? {
+    fun readEntry(): RawEntry? {
         val entry = Archive.readNextHeader(archive)
         if (entry == 0L) {
             return null
         }
-        val name =
-            getEntryString(ArchiveEntry.pathnameUtf8(entry), ArchiveEntry.pathname(entry), charset)
-                ?: throw ArchiveException(
-                    Archive.ERRNO_FATAL, "pathname == null && pathnameUtf8 == null"
-                )
+        val name = getEntryString(ArchiveEntry.pathnameUtf8(entry), ArchiveEntry.pathname(entry))
+            ?: throw ArchiveException(
+                Archive.ERRNO_FATAL, "pathname == null && pathnameUtf8 == null"
+            )
         val isEncrypted = ArchiveEntry.isEncrypted(entry)
         val stat = ArchiveEntry.stat(entry)
         val lastModifiedTime = if (ArchiveEntry.mtimeIsSet(entry)) {
@@ -188,27 +188,24 @@ class ReadArchive : Closeable {
         val type = PosixFileType.fromMode(stat.stMode)
         val size = stat.stSize
         // TODO: There's no way to know if UID/GID is unset or root.
-        val owner = PosixUser(
-            stat.stUid, getEntryString(
-                ArchiveEntry.unameUtf8(entry), ArchiveEntry.uname(entry), charset
-            )?.toByteString()
-        )
-        val group = PosixGroup(
-            stat.stGid, getEntryString(
-                ArchiveEntry.gnameUtf8(entry), ArchiveEntry.gname(entry), charset
-            )?.toByteString()
-        )
+        val ownerId = stat.stUid
+        val ownerName = getEntryString(ArchiveEntry.unameUtf8(entry), ArchiveEntry.uname(entry))
+        val groupId = stat.stGid
+        val groupName = getEntryString(ArchiveEntry.gnameUtf8(entry), ArchiveEntry.gname(entry))
         val mode = PosixFileMode.fromInt(stat.stMode)
         val symbolicLinkTarget =
-            getEntryString(ArchiveEntry.symlinkUtf8(entry), ArchiveEntry.symlink(entry), charset)
-        return Entry(
-            name, isEncrypted, lastModifiedTime, lastAccessTime, creationTime, type, size, owner,
-            group, mode, symbolicLinkTarget
+            getEntryString(ArchiveEntry.symlinkUtf8(entry), ArchiveEntry.symlink(entry))
+        return RawEntry(
+            name, isEncrypted, lastModifiedTime, lastAccessTime, creationTime, type, size, ownerId,
+            ownerName, groupId, groupName, mode, symbolicLinkTarget
         )
     }
 
-    private fun getEntryString(stringUtf8: String?, string: ByteArray?, charset: Charset): String? =
-        stringUtf8 ?: string?.toString(charset)
+    // libarchive gives a UTF-8 string only for ASCII and for RAR5. Otherwise it gives bytes: already
+    // converted to UTF-8 if the format (7Z) or the entry (a flag in ZIP) says what the encoding is,
+    // as they are in the archive if not. Which of the two is unknown here, see ArchiveContent.
+    private fun getEntryString(stringUtf8: String?, string: ByteArray?): ByteString? =
+        stringUtf8?.toByteString() ?: string?.moveToByteString()
 
     @Throws(ArchiveException::class)
     fun newDataInputStream(): InputStream = DataInputStream()
@@ -216,6 +213,34 @@ class ReadArchive : Closeable {
     @Throws(ArchiveException::class)
     override fun close() {
         Archive.readFree(archive)
+    }
+
+    // An entry as it is read, with strings as bytes.
+    class RawEntry(
+        val name: ByteString,
+        val isEncrypted: Boolean,
+        private val lastModifiedTime: FileTime?,
+        private val lastAccessTime: FileTime?,
+        private val creationTime: FileTime?,
+        private val type: PosixFileType,
+        val size: Long,
+        private val ownerId: Int,
+        private val ownerName: ByteString?,
+        private val groupId: Int,
+        private val groupName: ByteString?,
+        private val mode: Set<PosixFileModeBit>,
+        private val symbolicLinkTarget: ByteString?
+    ) {
+        val isDirectory: Boolean
+            get() = type == PosixFileType.DIRECTORY
+
+        fun toEntry(name: String, decode: (ByteString) -> String): Entry =
+            Entry(
+                name, isEncrypted, lastModifiedTime, lastAccessTime, creationTime, type, size,
+                PosixUser(ownerId, ownerName?.let { decode(it).toByteString() }),
+                PosixGroup(groupId, groupName?.let { decode(it).toByteString() }), mode,
+                symbolicLinkTarget?.let { decode(it) }, this.name
+            )
     }
 
     class Entry(
@@ -229,7 +254,8 @@ class ReadArchive : Closeable {
         val owner: PosixUser?,
         val group: PosixGroup?,
         val mode: Set<PosixFileModeBit>,
-        val symbolicLinkTarget: String?
+        val symbolicLinkTarget: String?,
+        val rawName: ByteString? = null // null for a directory that has no entry in the archive
     ) {
         val isDirectory: Boolean
             get() = type == PosixFileType.DIRECTORY

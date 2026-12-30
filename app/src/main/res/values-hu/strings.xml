@@ -997,6 +997,16 @@
     <string name="settings_archive_file_name_encoding_title">Archívum fájlnévkódolása</string>
     <string name="encoding_list_frequent">Gyakoriak</string>
     <string name="encoding_list_all">Minden kódolás</string>
+    <string name="settings_archive_file_name_encoding_summary">Csak olyan archívumokhoz, amelyekben nincs megadva a kódolás</string>
+    <string name="encoding_auto">Automatikus</string>
+    <string name="encoding_auto_summary">A telefon nyelvei alapján</string>
+    <string name="encoding_auto_format">Automatikus: %1$s</string>
+    <string name="encoding_western_european">Nyugat-európai</string>
+    <string name="encoding_central_european">Közép-európai</string>
+    <string name="archive_name_encoding_action">Nevek kódolása…</string>
+    <string name="archive_name_encoding_title">Nevek kódolása</string>
+    <string name="archive_name_encoding_default">Alapértelmezett</string>
+    <string name="archive_name_encoding_extracting_message">Ebből az archívumból éppen kibontás folyik: a fájlok a korábbi nevükkel lesznek mentve. Módosítja a kódolást?</string>
     <string name="settings_open_apk_default_action_title">Androidos csomag megnyitása</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Telepítés</item>

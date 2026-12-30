@@ -14,7 +14,7 @@ import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 
-// Кодировка FTP-сервера поверх его формы: все кодировки Java, выбор — назад в форму (FtpServerPage, PageResultEffect)
+// Кодировка FTP-сервера поверх его формы: кодировки Java для имён файлов, выбор — назад в форму (FtpServerPage, PageResultEffect)
 @Parcelize
 internal data class FtpEncodingPage(private val selected: String) : MftlrsPage {
     @Composable
@@ -27,6 +27,9 @@ internal data class FtpEncodingPage(private val selected: String) : MftlrsPage {
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        EncodingList(selected = selected) { backWithResult(it) }
+        EncodingList(selected = selected) {
+            backWithResult(it)
+            true
+        }
     }
 }

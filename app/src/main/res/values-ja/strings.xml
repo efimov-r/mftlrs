@@ -967,6 +967,16 @@
     <string name="settings_archive_file_name_encoding_title">アーカイブのファイル名のエンコーディング</string>
     <string name="encoding_list_frequent">よく使うもの</string>
     <string name="encoding_list_all">すべてのエンコーディング</string>
+    <string name="settings_archive_file_name_encoding_summary">エンコーディングが指定されていないアーカイブのみ</string>
+    <string name="encoding_auto">自動</string>
+    <string name="encoding_auto_summary">端末の言語に基づく</string>
+    <string name="encoding_auto_format">自動: %1$s</string>
+    <string name="encoding_western_european">西ヨーロッパ言語</string>
+    <string name="encoding_central_european">中央ヨーロッパ言語</string>
+    <string name="archive_name_encoding_action">名前のエンコーディング…</string>
+    <string name="archive_name_encoding_title">名前のエンコーディング</string>
+    <string name="archive_name_encoding_default">デフォルト</string>
+    <string name="archive_name_encoding_extracting_message">このアーカイブからファイルを展開中です。ファイルは変更前の名前で保存されます。エンコーディングを変更しますか？</string>
     <string name="settings_open_apk_default_action_title">Android パッケージを開く</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>インストール</item>

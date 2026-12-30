@@ -997,6 +997,16 @@
     <string name="settings_archive_file_name_encoding_title">Кодиране на имената на архиви</string>
     <string name="encoding_list_frequent">Често използвани</string>
     <string name="encoding_list_all">Всички кодирания</string>
+    <string name="settings_archive_file_name_encoding_summary">Само за архиви, в които кодирането не е посочено</string>
+    <string name="encoding_auto">Автоматично</string>
+    <string name="encoding_auto_summary">Според езиците на телефона</string>
+    <string name="encoding_auto_format">Автоматично: %1$s</string>
+    <string name="encoding_western_european">Западноевропейско</string>
+    <string name="encoding_central_european">Централноевропейско</string>
+    <string name="archive_name_encoding_action">Кодиране на имената…</string>
+    <string name="archive_name_encoding_title">Кодиране на имената</string>
+    <string name="archive_name_encoding_default">По подразбиране</string>
+    <string name="archive_name_encoding_extracting_message">От този архив в момента се извличат файлове: те ще бъдат запазени с предишните имена. Да се смени ли кодирането?</string>
     <string name="settings_open_apk_default_action_title">Отваряне на пакет на Андроид</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Инсталиране</item>

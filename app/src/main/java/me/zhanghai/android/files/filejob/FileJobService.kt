@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.provider.archive.archiveFile
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
@@ -58,6 +60,13 @@ class FileJobService : Service() {
 
     private val jobCount: Int
         get() = synchronized(runningJobs) { runningJobs.size }
+
+    private fun isArchiveBeingExtracted(archiveFile: Path): Boolean =
+        synchronized(runningJobs) {
+            runningJobs.keys.any { job ->
+                job is CopyFileJob && job.sources.any { it.isArchivePath && it.archiveFile == archiveFile }
+            }
+        }
 
     private fun startJob(job: FileJob) {
         // Synchronize on runningJobs to prevent a job from removing itself before being added.
@@ -133,6 +142,10 @@ class FileJobService : Service() {
         val runningJobCount: Int
             @MainThread
             get() = instance?.jobCount ?: 0
+
+        // Из архива сейчас извлекаются файлы, в том числе на паузе
+        @MainThread
+        fun isExtractingFrom(archiveFile: Path): Boolean = instance?.isArchiveBeingExtracted(archiveFile) == true
 
         // windowTaskId (Activity.getTaskId) — окно, из которого начата операция: её вопросы — над ним. null — начата
         // извне, окна нет. Такая же уже идёт (второй тап) — не запускается; строка той на островке видна — «Уже идёт» на

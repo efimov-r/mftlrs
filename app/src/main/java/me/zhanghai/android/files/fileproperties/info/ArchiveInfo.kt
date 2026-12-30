@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties.info
 
+import java8.nio.file.Path
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import me.zhanghai.android.files.R
@@ -13,6 +14,13 @@ import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveReader
+import me.zhanghai.android.files.provider.archive.archiver.StrictDecoder
+import me.zhanghai.android.files.provider.archive.archiver.ZIP_TAIL_SIZE
+import me.zhanghai.android.files.provider.archive.archiver.autoArchiveCharset
+import me.zhanghai.android.files.provider.archive.archiver.toString
+import me.zhanghai.android.files.provider.archive.archiver.zipComment
+import me.zhanghai.android.files.provider.common.ByteString
+import me.zhanghai.android.files.settings.ArchiveNameEncodings
 import me.zhanghai.android.libarchive.Archive
 import kotlin.math.max
 
@@ -34,14 +42,15 @@ internal object ArchiveInfoReader : FileInfoReader {
         val headers = try {
             ArchiveReader.readHeaders(path, emptyList()) { entry ->
                 context.ensureActive()
+                val name = entry.name.toString(Charsets.ISO_8859_1) // не для показа: разные имена остаются разными
                 if (entry.isDirectory) {
-                    directories.addDirectory(entry.name)
+                    directories.addDirectory(name)
                 } else {
-                    directories.addFile(entry.name)
+                    directories.addFile(name)
                     files++
                     uncompressedSize += max(entry.size, 0)
                     if (entry.isEncrypted) encryptedFiles++
-                    if (isComic && isImageName(entry.name)) images++
+                    if (isComic && isImageName(name)) images++
                 }
             }
         } catch (e: Exception) {
@@ -82,7 +91,7 @@ internal object ArchiveInfoReader : FileInfoReader {
                         val size = channel.size()
                         val tailSize = minOf(size, ZIP_TAIL_SIZE.toLong()).toInt()
                         zipComment(channel.readAt(size - tailSize, tailSize))
-                    }
+                    }?.let { decodeComment(it, path) }
                 } catch (e: Exception) {
                     log.d(e) { "Не прочитан комментарий ZIP ${path.toLogString()}" }
                     null
@@ -90,6 +99,14 @@ internal object ArchiveInfoReader : FileInfoReader {
                 addText(R.string.file_properties_info_comment, comment)
             }
         }
+    }
+
+    // Кодировка комментария в ZIP не указана: UTF-8, если верны все байты, иначе — как у имён (ArchiveFileSystem)
+    private fun decodeComment(comment: ByteString, archiveFile: Path): String {
+        StrictDecoder(Charsets.UTF_8).decodeOrNull(comment)?.let { return it }
+        val charset = ArchiveNameEncodings.getCharset(ArchiveNameEncodings.getEncoding(archiveFile))
+            ?: autoArchiveCharset(ArchiveNameEncodings.languages, listOf(comment))
+        return comment.toString(charset)
     }
 
     private fun Throwable.isEncryptionError(): Boolean {
@@ -149,25 +166,6 @@ internal fun archiveFormatName(formatCode: Int, filters: List<String>): String? 
     return (listOfNotNull(name) + filters.map { it.uppercase() }).joinToString(" · ").ifEmpty { null }
 }
 
-// Комментарий ZIP: запись конца центрального каталога (PK\5\6) с конца, длина комментария — по смещению 20
-internal fun zipComment(tail: ByteArray): String? {
-    for (offset in tail.size - EOCD_SIZE downTo 0) {
-        if (tail[offset] != 0x50.toByte() || tail[offset + 1] != 0x4B.toByte() ||
-            tail[offset + 2] != 0x05.toByte() || tail[offset + 3] != 0x06.toByte()
-        ) {
-            continue
-        }
-        val length = (tail[offset + 20].toInt() and 0xFF) or ((tail[offset + 21].toInt() and 0xFF) shl 8)
-        if (offset + EOCD_SIZE + length > tail.size) continue
-        return String(tail, offset + EOCD_SIZE, length, Charsets.UTF_8).trim().ifEmpty { null }
-    }
-    return null
-}
-
 internal fun isImageName(name: String): Boolean = name.substringAfterLast('.').lowercase() in IMAGE_EXTENSIONS
-
-private const val EOCD_SIZE = 22
-
-private const val ZIP_TAIL_SIZE = 65535 + EOCD_SIZE
 
 private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "avif", "heic", "jxl")

@@ -54,7 +54,7 @@
     <string name="pref_key_root_strategy">key_root_strategy</string>
     <string name="pref_default_value_root_strategy">1</string>
     <string name="pref_key_archive_file_name_encoding">key_archive_file_name_encoding</string>
-    <string name="pref_default_value_archive_file_name_encoding">UTF-8</string>
+    <string name="pref_default_value_archive_file_name_encoding">auto</string>
     <string name="pref_key_open_apk_default_action">key_open_apk_default_action</string>
     <string name="pref_default_value_open_apk_default_action">2</string>
     <string name="pref_key_read_remote_files_for_thumbnail">key_read_remote_files_for_thumbnail</string>

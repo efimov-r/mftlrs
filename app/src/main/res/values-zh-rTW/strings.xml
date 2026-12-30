@@ -970,6 +970,16 @@
     <string name="settings_archive_file_name_encoding_title">封存檔名稱編碼</string>
     <string name="encoding_list_frequent">常用</string>
     <string name="encoding_list_all">所有編碼</string>
+    <string name="settings_archive_file_name_encoding_summary">僅用於未註明編碼的封存檔</string>
+    <string name="encoding_auto">自動</string>
+    <string name="encoding_auto_summary">依手機的語言</string>
+    <string name="encoding_auto_format">自動：%1$s</string>
+    <string name="encoding_western_european">西歐語言</string>
+    <string name="encoding_central_european">中歐語言</string>
+    <string name="archive_name_encoding_action">名稱編碼…</string>
+    <string name="archive_name_encoding_title">名稱編碼</string>
+    <string name="archive_name_encoding_default">預設</string>
+    <string name="archive_name_encoding_extracting_message">正在從此封存檔解壓縮檔案：檔案將以先前的名稱儲存。要變更編碼嗎？</string>
     <string name="settings_open_apk_default_action_title">開啟 Android 套件</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>安裝</item>

@@ -997,6 +997,16 @@
     <string name="settings_archive_file_name_encoding_title">Κωδικοποίηση ονόματος αρχείου αρχειοθήκης</string>
     <string name="encoding_list_frequent">Συχνές</string>
     <string name="encoding_list_all">Όλες οι κωδικοποιήσεις</string>
+    <string name="settings_archive_file_name_encoding_summary">Μόνο για αρχειοθήκες που δεν αναφέρουν την κωδικοποίησή τους</string>
+    <string name="encoding_auto">Αυτόματα</string>
+    <string name="encoding_auto_summary">Με βάση τις γλώσσες του τηλεφώνου</string>
+    <string name="encoding_auto_format">Αυτόματα: %1$s</string>
+    <string name="encoding_western_european">Δυτικοευρωπαϊκή</string>
+    <string name="encoding_central_european">Κεντροευρωπαϊκή</string>
+    <string name="archive_name_encoding_action">Κωδικοποίηση ονομάτων…</string>
+    <string name="archive_name_encoding_title">Κωδικοποίηση ονομάτων</string>
+    <string name="archive_name_encoding_default">Προεπιλογή</string>
+    <string name="archive_name_encoding_extracting_message">Γίνεται εξαγωγή από αυτήν την αρχειοθήκη: τα αρχεία θα αποθηκευτούν με τα προηγούμενα ονόματα. Αλλαγή κωδικοποίησης;</string>
     <string name="settings_open_apk_default_action_title">Άνοιγμα πακέτου Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Εγκατάσταση</item>

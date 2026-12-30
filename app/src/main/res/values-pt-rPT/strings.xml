@@ -1021,6 +1021,16 @@
     <string name="settings_archive_file_name_encoding_title">Codificação para o nome do arquivo</string>
     <string name="encoding_list_frequent">Frequentes</string>
     <string name="encoding_list_all">Todas as codificações</string>
+    <string name="settings_archive_file_name_encoding_summary">Apenas para arquivos que não indicam a codificação</string>
+    <string name="encoding_auto">Automática</string>
+    <string name="encoding_auto_summary">De acordo com os idiomas do telemóvel</string>
+    <string name="encoding_auto_format">Automática: %1$s</string>
+    <string name="encoding_western_european">Europa Ocidental</string>
+    <string name="encoding_central_european">Europa Central</string>
+    <string name="archive_name_encoding_action">Codificação dos nomes…</string>
+    <string name="archive_name_encoding_title">Codificação dos nomes</string>
+    <string name="archive_name_encoding_default">Predefinição</string>
+    <string name="archive_name_encoding_extracting_message">Está em curso uma extração deste arquivo: os ficheiros serão guardados com os nomes anteriores. Alterar a codificação?</string>
     <string name="settings_open_apk_default_action_title">Abrir pacote Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Instalar</item>

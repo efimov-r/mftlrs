@@ -1057,6 +1057,16 @@
     <string name="settings_archive_file_name_encoding_title">Kodowanie nazwy pliku archiwum</string>
     <string name="encoding_list_frequent">Częste</string>
     <string name="encoding_list_all">Wszystkie kodowania</string>
+    <string name="settings_archive_file_name_encoding_summary">Tylko dla archiwów, w których nie podano kodowania</string>
+    <string name="encoding_auto">Automatycznie</string>
+    <string name="encoding_auto_summary">Według języków telefonu</string>
+    <string name="encoding_auto_format">Automatycznie: %1$s</string>
+    <string name="encoding_western_european">Zachodnioeuropejskie</string>
+    <string name="encoding_central_european">Środkowoeuropejskie</string>
+    <string name="archive_name_encoding_action">Kodowanie nazw…</string>
+    <string name="archive_name_encoding_title">Kodowanie nazw</string>
+    <string name="archive_name_encoding_default">Domyślne</string>
+    <string name="archive_name_encoding_extracting_message">Trwa wypakowywanie z tego archiwum: pliki zostaną zapisane z poprzednimi nazwami. Zmienić kodowanie?</string>
     <string name="settings_open_apk_default_action_title">Działanie podczas otwarcia pakietu instalacyjnego</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Zainstaluj</item>

@@ -15,7 +15,8 @@ import me.zhanghai.android.files.ui.page.MftlrsPageHeight
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.util.valueCompat
 
-// Кодировка имён файлов в архивах — страница поверх настроек: все кодировки Java по имени, выбор — сразу и назад
+// Кодировка имён для архивов, в которых она не указана, — страница поверх настроек: «Авто» и кодировки Java, выбор —
+// сразу и назад. Для одного архива — в его меню (ArchiveNameEncodingPage)
 @Parcelize
 internal data object ArchiveEncodingPage : MftlrsPage {
     @Composable
@@ -25,10 +26,18 @@ internal data object ArchiveEncodingPage : MftlrsPage {
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val selected = remember { Settings.ARCHIVE_FILE_NAME_ENCODING.valueCompat }
-        EncodingList(selected = selected) {
+        val selected = remember {
+            ArchiveNameEncodings.getEffectiveEncoding(Settings.ARCHIVE_FILE_NAME_ENCODING.valueCompat)
+        }
+        val auto = EncodingOption(
+            name = ArchiveNameEncodings.AUTO,
+            text = stringResource(R.string.encoding_auto),
+            supportingText = stringResource(R.string.encoding_auto_summary),
+        )
+        EncodingList(selected = selected, option = auto) {
             Settings.ARCHIVE_FILE_NAME_ENCODING.putValue(it)
             back()
+            true
         }
     }
 }

@@ -997,6 +997,16 @@
     <string name="settings_archive_file_name_encoding_title">Tekenreeks van archiefbestandsnaam</string>
     <string name="encoding_list_frequent">Veelgebruikt</string>
     <string name="encoding_list_all">Alle coderingen</string>
+    <string name="settings_archive_file_name_encoding_summary">Alleen voor archieven waarin geen codering is opgegeven</string>
+    <string name="encoding_auto">Automatisch</string>
+    <string name="encoding_auto_summary">Op basis van de talen van de telefoon</string>
+    <string name="encoding_auto_format">Automatisch: %1$s</string>
+    <string name="encoding_western_european">West-Europees</string>
+    <string name="encoding_central_european">Centraal-Europees</string>
+    <string name="archive_name_encoding_action">Codering van namen…</string>
+    <string name="archive_name_encoding_title">Codering van namen</string>
+    <string name="archive_name_encoding_default">Standaard</string>
+    <string name="archive_name_encoding_extracting_message">Er worden bestanden uit dit archief uitgepakt: ze worden met de vorige namen opgeslagen. Codering wijzigen?</string>
     <string name="settings_open_apk_default_action_title">Android-pakket openen</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Installeren</item>

@@ -1143,6 +1143,20 @@
     <string name="settings_archive_file_name_encoding_title">Archive file name encoding</string>
     <string name="encoding_list_frequent">Frequent</string>
     <string name="encoding_list_all">All encodings</string>
+    <!-- Shown below the encoding chosen in the settings -->
+    <string name="settings_archive_file_name_encoding_summary">Only for archives that don\'t specify their encoding</string>
+    <string name="encoding_auto">Auto</string>
+    <string name="encoding_auto_summary">Based on the phone\'s languages</string>
+    <!-- %1$s is an encoding, e.g. "Auto: Cyrillic, DOS (CP866)" -->
+    <string name="encoding_auto_format">Auto: %1$s</string>
+    <!-- Languages an encoding is for, e.g. "Western European, Windows (CP1252)" -->
+    <string name="encoding_western_european">Western European</string>
+    <string name="encoding_central_european">Central European</string>
+    <!-- Encoding of the names in the open archive: menu item, page, question -->
+    <string name="archive_name_encoding_action">Name encoding…</string>
+    <string name="archive_name_encoding_title">Name encoding</string>
+    <string name="archive_name_encoding_default">Default</string>
+    <string name="archive_name_encoding_extracting_message">Files are being extracted from this archive: they will be saved with the previous names. Change the encoding?</string>
     <string name="settings_open_apk_default_action_title">Open Android package</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Install</item>

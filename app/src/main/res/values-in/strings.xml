@@ -965,6 +965,16 @@
     <string name="settings_archive_file_name_encoding_title">Enkode nama berkas arsip</string>
     <string name="encoding_list_frequent">Sering dipakai</string>
     <string name="encoding_list_all">Semua enkode</string>
+    <string name="settings_archive_file_name_encoding_summary">Hanya untuk arsip yang tidak mencantumkan enkodenya</string>
+    <string name="encoding_auto">Otomatis</string>
+    <string name="encoding_auto_summary">Berdasarkan bahasa ponsel</string>
+    <string name="encoding_auto_format">Otomatis: %1$s</string>
+    <string name="encoding_western_european">Eropa Barat</string>
+    <string name="encoding_central_european">Eropa Tengah</string>
+    <string name="archive_name_encoding_action">Enkode nama…</string>
+    <string name="archive_name_encoding_title">Enkode nama</string>
+    <string name="archive_name_encoding_default">Bawaan</string>
+    <string name="archive_name_encoding_extracting_message">Berkas sedang diekstrak dari arsip ini: berkas akan disimpan dengan nama sebelumnya. Ubah enkode?</string>
     <string name="settings_open_apk_default_action_title">Buka paket Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Pasang</item>

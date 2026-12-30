@@ -17,11 +17,7 @@ import java.security.MessageDigest
 // Двоичные форматы: ZIP, шрифты, торрент, SQLite, ELF, PSD
 class BinaryFormatInfoTest {
     @Test
-    fun zipCommentAndComicPages() {
-        val comment = "Hello".toByteArray()
-        val eocd = byteArrayOf(0x50, 0x4B, 0x05, 0x06) + ByteArray(16) + byteArrayOf(comment.size.toByte(), 0)
-        assertEquals("Hello", zipComment(ByteArray(10) + eocd + comment))
-        assertNull(zipComment(ByteArray(30)))
+    fun comicPages() {
         assertTrue(isImageName("pages/001.JPG"))
     }
 

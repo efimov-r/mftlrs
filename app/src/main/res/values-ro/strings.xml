@@ -960,6 +960,16 @@
     <string name="settings_archive_file_name_encoding_title">Codificarea numelui fișierului arhivă</string>
     <string name="encoding_list_frequent">Frecvente</string>
     <string name="encoding_list_all">Toate codificările</string>
+    <string name="settings_archive_file_name_encoding_summary">Doar pentru arhivele în care codificarea nu este indicată</string>
+    <string name="encoding_auto">Automată</string>
+    <string name="encoding_auto_summary">După limbile telefonului</string>
+    <string name="encoding_auto_format">Automată: %1$s</string>
+    <string name="encoding_western_european">Vest-europeană</string>
+    <string name="encoding_central_european">Central-europeană</string>
+    <string name="archive_name_encoding_action">Codificarea numelor…</string>
+    <string name="archive_name_encoding_title">Codificarea numelor</string>
+    <string name="archive_name_encoding_default">Implicită</string>
+    <string name="archive_name_encoding_extracting_message">Se extrag fișiere din această arhivă: vor fi salvate cu numele anterioare. Schimbați codificarea?</string>
     <string name="settings_open_apk_default_action_title">Deschide pachetul Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Instalează</item>

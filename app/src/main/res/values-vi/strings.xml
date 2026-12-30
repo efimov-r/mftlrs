@@ -891,6 +891,16 @@
     <string name="settings_archive_file_name_encoding_title">Bảng mã kí tự của tên tệp nén</string>
     <string name="encoding_list_frequent">Thường dùng</string>
     <string name="encoding_list_all">Tất cả bảng mã</string>
+    <string name="settings_archive_file_name_encoding_summary">Chỉ dành cho tệp nén không ghi rõ bảng mã</string>
+    <string name="encoding_auto">Tự động</string>
+    <string name="encoding_auto_summary">Theo ngôn ngữ của điện thoại</string>
+    <string name="encoding_auto_format">Tự động: %1$s</string>
+    <string name="encoding_western_european">Tây Âu</string>
+    <string name="encoding_central_european">Trung Âu</string>
+    <string name="archive_name_encoding_action">Bảng mã của tên…</string>
+    <string name="archive_name_encoding_title">Bảng mã của tên</string>
+    <string name="archive_name_encoding_default">Mặc định</string>
+    <string name="archive_name_encoding_extracting_message">Đang giải nén từ tệp nén này: các tệp sẽ được lưu với tên trước đó. Đổi bảng mã?</string>
     <string name="settings_open_apk_default_action_title">Mở gói cài đặt Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Cài đặt</item>

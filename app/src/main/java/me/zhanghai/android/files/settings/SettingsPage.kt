@@ -58,6 +58,7 @@ import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.storage.StorageListPage
 import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.compose.MftlrsGroupHeader
+import me.zhanghai.android.files.ui.compose.MftlrsNavigationArrow
 import me.zhanghai.android.files.ui.compose.MftlrsNavigationRow
 import me.zhanghai.android.files.ui.compose.MftlrsSelectRow
 import me.zhanghai.android.files.ui.compose.MftlrsSwitchRow
@@ -110,7 +111,7 @@ internal data object SettingsPage : MftlrsPage {
             if (wasPaused) returnCount++
             onPauseOrDispose { wasPaused = true }
         }
-        LaunchedEffect(Unit) { Encodings.load() } // заранее, в фоне: страница кодировок откроется сразу со списком
+        LaunchedEffect(Unit) { Encodings.loadForFileNames() } // заранее, в фоне: страница кодировок откроется сразу со списком
         val recommendations = remember(returnCount) { readRecommendations(context) }
         val locale = remember(returnCount) { applicationLocaleTag }
         val localeOptions = remember { if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) supportedLocaleTags(context) else null }
@@ -176,7 +177,14 @@ internal data object SettingsPage : MftlrsPage {
                 stringResource(R.string.settings_bookmark_directories_summary_empty),
             ),
             rootStrategy = rootStrategy,
-            archiveEncodingText = remember(archiveEncoding) { Encodings.displayName(archiveEncoding) },
+            archiveEncodingText = remember(archiveEncoding) {
+                val encoding = ArchiveNameEncodings.getEffectiveEncoding(archiveEncoding)
+                if (encoding == ArchiveNameEncodings.AUTO) {
+                    context.getString(R.string.encoding_auto)
+                } else {
+                    Encodings.label(encoding, context)
+                }
+            },
             openApkDefaultAction = openApkDefaultAction,
             isReadRemoteFilesForThumbnail = isReadRemoteFilesForThumbnail,
             isFolderSwipe = isFolderSwipe,
@@ -393,9 +401,13 @@ private fun SettingsPageContent(
             label = { rootStrategyLabels[it.ordinal] },
             onSelect = { onAction(SettingsAction.SetRootStrategy(it)) },
         )
-        MftlrsNavigationRow(stringResource(R.string.settings_archive_file_name_encoding_title), state.archiveEncodingText) {
-            onAction(SettingsAction.OpenArchiveEncoding)
-        }
+        MftlrsTextRow(
+            text = stringResource(R.string.settings_archive_file_name_encoding_title),
+            onClick = { onAction(SettingsAction.OpenArchiveEncoding) },
+            supportingText = state.archiveEncodingText + "\n" +
+                stringResource(R.string.settings_archive_file_name_encoding_summary),
+            trailing = { MftlrsNavigationArrow() },
+        )
         val openApkLabels = stringArrayResource(R.array.settings_open_apk_default_action_entries)
         MftlrsSelectRow(
             text = stringResource(R.string.settings_open_apk_default_action_title),
@@ -494,7 +506,7 @@ private val PREVIEW_STATE = SettingsUiState(
     standardDirectoriesText = "Камера, Документы, Загрузки, Фильмы, Музыка, Изображения",
     bookmarkDirectoriesText = "Скриншоты",
     rootStrategy = RootStrategy.AUTOMATIC,
-    archiveEncodingText = "UTF-8",
+    archiveEncodingText = "Авто",
     openApkDefaultAction = OpenApkDefaultAction.ASK,
     isReadRemoteFilesForThumbnail = true,
     isFolderSwipe = false,

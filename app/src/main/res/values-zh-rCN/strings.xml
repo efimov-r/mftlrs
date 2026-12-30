@@ -970,6 +970,16 @@
     <string name="settings_archive_file_name_encoding_title">归档文件名编码</string>
     <string name="encoding_list_frequent">常用</string>
     <string name="encoding_list_all">所有编码</string>
+    <string name="settings_archive_file_name_encoding_summary">仅用于未注明编码的归档文件</string>
+    <string name="encoding_auto">自动</string>
+    <string name="encoding_auto_summary">根据手机的语言</string>
+    <string name="encoding_auto_format">自动：%1$s</string>
+    <string name="encoding_western_european">西欧语言</string>
+    <string name="encoding_central_european">中欧语言</string>
+    <string name="archive_name_encoding_action">名称编码…</string>
+    <string name="archive_name_encoding_title">名称编码</string>
+    <string name="archive_name_encoding_default">默认</string>
+    <string name="archive_name_encoding_extracting_message">正在从此归档文件中提取文件：文件将以之前的名称保存。要更改编码吗？</string>
     <string name="settings_open_apk_default_action_title">打开 Android 安装包</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>安装</item>

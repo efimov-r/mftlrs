@@ -131,6 +131,32 @@ class TrailData private constructor(
         )
     }
 
+    // Те же папки по новым путям: в архиве сменили кодировку имён. Прокрутка, прыжки и место входа остаются, найденное в
+    // архиве — нет: там прежние имена, «Назад» поищет заново. lastState — прокрутка текущей папки
+    fun replacePaths(lastState: Parcelable?, newPath: (Path) -> Path): TrailData {
+        val newJump = jump?.let { jump ->
+            val from = jump.from
+            Jump(
+                newPath(jump.target),
+                from.replacePaths(from.states[from.currentIndex], newPath),
+                if (from.currentPath.isArchivePath) jump.search?.let { JumpSearch(it.query, null) } else jump.search,
+            )
+        }
+        val newStates = states.toMutableList().apply { set(currentIndex, lastState) }
+        return TrailData(trail.map(newPath), newStates, currentIndex, newJump, newPath(entryPath), exitsAtStart)
+    }
+
+    // Все папки цепочки, и те, куда вернут прыжки. Не «trail + entryPath»: Path — Iterable, плюс берёт его части
+    val allPaths: List<Path>
+        get() = buildList {
+            addAll(trail)
+            add(entryPath)
+            jump?.let {
+                add(it.target)
+                addAll(it.from.allPaths)
+            }
+        }
+
     fun navigateUp(): TrailData? {
         if (currentIndex == 0) {
             return null

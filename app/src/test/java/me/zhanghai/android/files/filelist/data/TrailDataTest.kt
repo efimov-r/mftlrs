@@ -81,6 +81,45 @@ class TrailDataTest {
         assertEquals(path, trail.currentPath)
     }
 
+    // Другая кодировка имён в архиве
+
+    @Test
+    fun replacePaths_keepsPositionScrollAndEntry() {
+        val old = archivePath("/a/b.zip", "old")
+        val new = archivePath("/a/b.zip", "new")
+        val trail = TrailData.of(old.parent).navigateTo(scrolled, old)
+
+        val replaced = trail.replacePaths(other) { if (it == old) new else it }
+
+        assertEquals(new, replaced.currentPath)
+        assertEquals(other, replaced.pendingState)
+        val up = replaced.navigateUp()!!
+        assertEquals(old.parent, up.currentPath)
+        assertEquals(scrolled, up.pendingState)
+        assertFalse(up.canNavigateUp { it == old.parent })
+    }
+
+    @Test
+    fun replacePaths_jumpReturnsToNewPathAndSearchesAgain() {
+        val old = archivePath("/a/b.zip", "old")
+        val new = archivePath("/a/b.zip", "new")
+        val search = JumpSearch("q", SearchRead(Success(emptyList())))
+        val trail = TrailData.of(old).jumpTo(scrolled, linuxPath("/x"), search)
+
+        val replaced = trail.replacePaths(other) { if (it == old) new else it }
+
+        val outsidePaths = listOf(linuxPath("/"), linuxPath("/x"))
+        assertEquals((TrailData.of(old).trail + outsidePaths).toSet(), trail.allPaths.toSet())
+        assertEquals("q", replaced.backSearch!!.query)
+        assertNull(replaced.backSearch!!.results)
+        val back = replaced.navigateBack()!!
+        assertEquals(new, back.currentPath)
+        assertEquals(scrolled, back.pendingState)
+        // Искали не в архиве — найденное прежнее
+        val outside = TrailData.of(linuxPath("/a")).jumpTo(scrolled, old, search).replacePaths(other) { it }
+        assertSame(search, outside.backSearch)
+    }
+
     // Прыжки: «Перейти к…», цель ссылки, папка из поиска
 
     @Test

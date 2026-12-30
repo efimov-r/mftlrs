@@ -1059,6 +1059,16 @@
     <string name="settings_archive_file_name_encoding_title">Кодування назви файлу для архіву</string>
     <string name="encoding_list_frequent">Часті</string>
     <string name="encoding_list_all">Усі кодування</string>
+    <string name="settings_archive_file_name_encoding_summary">Лише для архівів, у яких кодування не вказано</string>
+    <string name="encoding_auto">Авто</string>
+    <string name="encoding_auto_summary">За мовами телефону</string>
+    <string name="encoding_auto_format">Авто: %1$s</string>
+    <string name="encoding_western_european">Західноєвропейське</string>
+    <string name="encoding_central_european">Центральноєвропейське</string>
+    <string name="archive_name_encoding_action">Кодування назв…</string>
+    <string name="archive_name_encoding_title">Кодування назв</string>
+    <string name="archive_name_encoding_default">Типово</string>
+    <string name="archive_name_encoding_extracting_message">Триває видобування з цього архіву: файли збережуться з попередніми назвами. Змінити кодування?</string>
     <string name="settings_open_apk_default_action_title">Відкривати пакунок Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Встановити</item>

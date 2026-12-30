@@ -1028,6 +1028,16 @@
     <string name="settings_archive_file_name_encoding_title">Encodage du nom de l\'archive</string>
     <string name="encoding_list_frequent">Fréquents</string>
     <string name="encoding_list_all">Tous les encodages</string>
+    <string name="settings_archive_file_name_encoding_summary">Uniquement pour les archives qui n\'indiquent pas leur encodage</string>
+    <string name="encoding_auto">Automatique</string>
+    <string name="encoding_auto_summary">Selon les langues du téléphone</string>
+    <string name="encoding_auto_format">Automatique : %1$s</string>
+    <string name="encoding_western_european">Europe occidentale</string>
+    <string name="encoding_central_european">Europe centrale</string>
+    <string name="archive_name_encoding_action">Encodage des noms…</string>
+    <string name="archive_name_encoding_title">Encodage des noms</string>
+    <string name="archive_name_encoding_default">Par défaut</string>
+    <string name="archive_name_encoding_extracting_message">Une extraction depuis cette archive est en cours : les fichiers seront enregistrés avec les noms précédents. Changer l\'encodage ?</string>
     <string name="settings_open_apk_default_action_title">Ouvrir le paquet Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Installer</item>

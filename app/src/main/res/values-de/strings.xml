@@ -997,6 +997,16 @@
     <string name="settings_archive_file_name_encoding_title">Zeichenkodierung des Dateinamens im Archiv</string>
     <string name="encoding_list_frequent">Häufig verwendet</string>
     <string name="encoding_list_all">Alle Kodierungen</string>
+    <string name="settings_archive_file_name_encoding_summary">Nur für Archive, in denen keine Kodierung angegeben ist</string>
+    <string name="encoding_auto">Automatisch</string>
+    <string name="encoding_auto_summary">Nach den Sprachen des Telefons</string>
+    <string name="encoding_auto_format">Automatisch: %1$s</string>
+    <string name="encoding_western_european">Westeuropäisch</string>
+    <string name="encoding_central_european">Mitteleuropäisch</string>
+    <string name="archive_name_encoding_action">Kodierung der Namen…</string>
+    <string name="archive_name_encoding_title">Kodierung der Namen</string>
+    <string name="archive_name_encoding_default">Standard</string>
+    <string name="archive_name_encoding_extracting_message">Aus diesem Archiv werden gerade Dateien entpackt: Sie werden mit den bisherigen Namen gespeichert. Kodierung ändern?</string>
     <string name="settings_open_apk_default_action_title">Öffnen einer APK-Datei</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Installieren</item>

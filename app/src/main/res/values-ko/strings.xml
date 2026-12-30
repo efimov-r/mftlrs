@@ -967,6 +967,16 @@
     <string name="settings_archive_file_name_encoding_title">압축 파일 이름 인코딩</string>
     <string name="encoding_list_frequent">자주 쓰는 인코딩</string>
     <string name="encoding_list_all">모든 인코딩</string>
+    <string name="settings_archive_file_name_encoding_summary">인코딩이 지정되지 않은 압축 파일에만 적용</string>
+    <string name="encoding_auto">자동</string>
+    <string name="encoding_auto_summary">휴대전화 언어 기준</string>
+    <string name="encoding_auto_format">자동: %1$s</string>
+    <string name="encoding_western_european">서유럽어</string>
+    <string name="encoding_central_european">중앙유럽어</string>
+    <string name="archive_name_encoding_action">이름 인코딩…</string>
+    <string name="archive_name_encoding_title">이름 인코딩</string>
+    <string name="archive_name_encoding_default">기본값</string>
+    <string name="archive_name_encoding_extracting_message">이 압축 파일에서 파일을 푸는 중입니다. 파일은 이전 이름으로 저장됩니다. 인코딩을 변경할까요?</string>
     <string name="settings_open_apk_default_action_title">Android 패키지(APK)를 열 때 작업</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>설치</item>
