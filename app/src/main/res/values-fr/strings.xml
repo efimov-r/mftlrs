@@ -519,6 +519,11 @@
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s Mpx)</string>
     <string name="file_properties_image_animated">animée</string>
     <string name="file_properties_image_lens">Objectif</string>
+    <string name="file_properties_image_lens_ultra_wide">Caméra ultra grand-angle</string>
+    <string name="file_properties_image_lens_main">Caméra principale</string>
+    <string name="file_properties_image_lens_telephoto_format">Caméra téléobjectif %1$s</string>
+    <string name="file_properties_image_lens_front">Caméra avant</string>
+    <string name="file_properties_image_zoom">Zoom</string>
     <string name="file_properties_image_focal_length_35mm_format">%1$.2f mm (équiv. %2$d mm)</string>
     <string name="file_properties_image_flash">Flash</string>
     <string name="file_properties_image_flash_fired">Déclenché</string>

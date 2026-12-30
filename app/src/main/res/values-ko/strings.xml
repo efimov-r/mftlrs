@@ -466,6 +466,11 @@
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s MP)</string>
     <string name="file_properties_image_animated">애니메이션</string>
     <string name="file_properties_image_lens">렌즈</string>
+    <string name="file_properties_image_lens_ultra_wide">초광각 카메라</string>
+    <string name="file_properties_image_lens_main">메인 카메라</string>
+    <string name="file_properties_image_lens_telephoto_format">망원 카메라 %1$s</string>
+    <string name="file_properties_image_lens_front">전면 카메라</string>
+    <string name="file_properties_image_zoom">줌</string>
     <string name="file_properties_image_focal_length_35mm_format">%1$.2fmm (35mm 환산 %2$dmm)</string>
     <string name="file_properties_image_flash">플래시</string>
     <string name="file_properties_image_flash_fired">발광</string>

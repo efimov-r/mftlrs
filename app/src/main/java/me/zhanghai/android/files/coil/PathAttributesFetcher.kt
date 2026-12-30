@@ -32,6 +32,8 @@ import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.file.isRemotePath
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.lastModifiedInstant
+import me.zhanghai.android.files.fileproperties.image.isSamsungCameraPhone
+import me.zhanghai.android.files.fileproperties.image.readSamsungShot
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
@@ -62,9 +64,15 @@ private val log = Logger("Thumbnails")
 class PathAttributesKeyer : Keyer<Pair<Path, BasicFileAttributes>> {
     override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String {
         val (path, attributes) = data
-        return "$path:${attributes.lastModifiedInstant.toEpochMilli()}"
+        return getPathAttributesKey(path, attributes)
     }
 }
+
+private fun getPathAttributesKey(path: Path, attributes: BasicFileAttributes): String =
+    "$path:${attributes.lastModifiedInstant.toEpochMilli()}"
+
+// Formats that Samsung cameras save. RAW isn't here: it wasn't tested.
+private val CAMERA_MIME_TYPES = setOf("image/jpeg", "image/heic", "image/heif")
 
 class PathAttributesFetcher(
     private val data: Pair<Path, BasicFileAttributes>,
@@ -119,9 +127,14 @@ class PathAttributesFetcher(
                 }
             }
             mimeType.isImage || mimeType == MimeType.GENERIC -> {
-                val inputStream = path.newInputStream()
+                val source = path.newInputStream().source().buffer()
+                if (isSamsungCameraPhone && mimeType.value in CAMERA_MIME_TYPES) {
+                    // peek() leaves the bytes in the buffer, the decoder gets them from there.
+                    readSamsungShot(source.peek().inputStream())
+                        ?.let { ThumbnailCameras.put(getPathAttributesKey(path, attributes), it) }
+                }
                 return SourceResult(
-                    ImageSource(inputStream.source().buffer(), options.context),
+                    ImageSource(source, options.context),
                     if (mimeType != MimeType.GENERIC) mimeType.value else null, path.dataSource
                 )
             }

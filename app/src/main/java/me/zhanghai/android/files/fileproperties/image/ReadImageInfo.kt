@@ -150,6 +150,8 @@ private fun readExifInfo(
         exifWidth ?: decodedDimensions?.width,
         exifHeight ?: decodedDimensions?.height
     )
+    val digitalZoomRatio =
+        exifInterface.getAttributeDoubleOrNull(ExifInterface.TAG_DIGITAL_ZOOM_RATIO)
     val photographicSensitivity =
         exifInterface.getAttributeIntOrNull(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY)
     val flash = exifInterface.getAttributeIntOrNull(ExifInterface.TAG_FLASH)
@@ -161,8 +163,8 @@ private fun readExifInfo(
     val imageSize = if (exifWidth != null && exifHeight != null) Size(exifWidth, exifHeight) else null
     return ExifInfo(
         dateTimeOriginal, gpsCoordinates, gpsAltitude, make, model, lensModel, fNumber,
-        shutterSpeedValue, focalLength, focalLength35mm, photographicSensitivity, flash,
-        software, description, artist, copyright, exifInterface.rotationDegrees, imageSize
+        shutterSpeedValue, focalLength, focalLength35mm, digitalZoomRatio, photographicSensitivity,
+        flash, software, description, artist, copyright, exifInterface.rotationDegrees, imageSize
     )
 }
 

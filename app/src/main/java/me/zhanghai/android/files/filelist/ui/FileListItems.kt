@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,27 +52,41 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.imageLoader
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
+import me.zhanghai.android.files.coil.ThumbnailCameras
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.appDirectoryPackageName
 import me.zhanghai.android.files.file.contentPath
@@ -88,6 +103,9 @@ import me.zhanghai.android.files.file.supportsThumbnail
 import me.zhanghai.android.files.file.symbolicLinkTargetDisplayPath
 import me.zhanghai.android.files.filelist.data.PickOptions
 import me.zhanghai.android.files.filelist.fileItemMenuLayout
+import me.zhanghai.android.files.fileproperties.image.SamsungShot
+import me.zhanghai.android.files.fileproperties.image.samsungCameraText
+import me.zhanghai.android.files.fileproperties.image.zoomText
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_SHAPE
 import me.zhanghai.android.files.ui.compose.MFTLRS_MENU_WIDTH
@@ -112,6 +130,12 @@ private const val CHECKED_ALPHA = 0.12f // CheckableItemBackground: colorPrimary
 private val GRID_MARK_SIZE = 24.dp
 private val GRID_MARK_MARGIN = 4.dp
 
+// Метки камеры и зума: значок и число, ширина — по числу
+private val ZOOM_MARK_TEXT_SIZE = 11.dp
+private val ZOOM_MARK_ICON_SIZE = 13.dp
+private val ZOOM_MARK_ICON_GAP = 3.dp
+private val ZOOM_MARK_PADDING = 5.dp
+
 // Папка на значке file_directory_thumbnail: 20 × 16 из 20 × 20 — метки у угла самой папки, а не её пустых полей
 private const val DIRECTORY_THUMBNAIL_HEIGHT_FRACTION = 0.8f
 private const val DIRECTORY_THUMBNAIL_ASPECT_RATIO = 1.25f
@@ -133,9 +157,15 @@ internal class FileIconPainters {
         val key = id to place
         return painters[key] ?: painterResource(id).also { painters[key] = it }
     }
+
+    // Число в метках камеры и зума: раскладка текста — тоже одна на весь экран, плитка её только рисует
+    private val markTexts = mutableMapOf<String, TextLayoutResult>()
+
+    @Composable
+    fun getMarkText(text: String): TextLayoutResult = markTexts[text] ?: measureMarkText(text).also { markTexts[text] = it }
 }
 
-internal enum class FileIconPlace { ICON, LARGE_ICON, THUMBNAIL, BADGE, GRID_MARK }
+internal enum class FileIconPlace { ICON, LARGE_ICON, THUMBNAIL, BADGE, GRID_MARK, ZOOM_MARK }
 
 internal val LocalFileIconPainters = staticCompositionLocalOf<FileIconPainters?> { null } // нет — как обычно (превью)
 
@@ -238,7 +268,7 @@ private data class FileItemUi(
     val isDirectory: Boolean,
     @DrawableRes val iconRes: Int,
     val thumbnail: Any?, // модель Coil: Pair<Path, BasicFileAttributes>
-    val isImage: Boolean, // в сетке картинка — без метки типа: миниатюра и есть её содержимое
+    val isImage: Boolean, // в сетке картинка — без метки типа: миниатюра и есть её содержимое; у фото там камера
     val isApk: Boolean, // в сетке миниатюра APK — значок приложения по центру, не на всё превью
     val appIconPackageName: AppIconPackageName?,
     @DrawableRes val badgeRes: Int?,
@@ -750,6 +780,7 @@ private fun FileGridThumbnail(
     modifier: Modifier = Modifier,
 ) {
     var isThumbnailLoaded by remember(ui.thumbnail) { mutableStateOf(false) }
+    var shot by remember(ui.thumbnail) { mutableStateOf<SamsungShot?>(null) } // камера и зум известны вместе с миниатюрой
     val shape = MaterialTheme.shapes.small
 
     if (ui.isDirectory) {
@@ -801,7 +832,10 @@ private fun FileGridThumbnail(
                         .clip(shape)
                 },
                 contentScale = if (ui.isApk) ContentScale.Fit else ContentScale.Crop, // значок не обрезать
-                onSuccess = { isThumbnailLoaded = true },
+                onSuccess = {
+                    isThumbnailLoaded = true
+                    shot = ThumbnailCameras.get(it.result)
+                },
             )
         }
 
@@ -818,18 +852,20 @@ private fun FileGridThumbnail(
         FileGridMarks(
             ui = ui,
             isTypeVisible = isThumbnailLoaded && !ui.isImage, // миниатюры нет — тип виден по значку в центре
+            shot = shot,
             modifier = Modifier.align(Alignment.BottomEnd),
         )
     }
 }
 
-// Метки плитки: тип (кадр видео, страница PDF и значок APK похожи на картинку), приложение — у его папки, ссылка или
-// шифрование. Тип — первым: он появляется вместе с миниатюрой и остальные не сдвигает
+// Метки плитки: тип (кадр видео, страница PDF и значок APK похожи на картинку), у фото — зум и камера Samsung, приложение —
+// у его папки, ссылка или шифрование. Тип и камера — первыми: они появляются вместе с миниатюрой и остальные не сдвигают
 @Composable
 private fun FileGridMarks(
     ui: FileItemUi,
     isTypeVisible: Boolean,
     modifier: Modifier = Modifier,
+    shot: SamsungShot? = null,
 ) {
     Row(
         modifier = modifier.padding(GRID_MARK_MARGIN),
@@ -845,6 +881,7 @@ private fun FileGridMarks(
                 )
             }
         }
+        if (shot != null) CameraGridMarks(shot)
         if (ui.appIconPackageName != null) {
             var isAppIconLoaded by remember(ui.appIconPackageName) { mutableStateOf(false) }
             FileGridMark(modifier = Modifier.alpha(if (isAppIconLoaded) 1f else 0f)) { // приложение удалено — метки нет
@@ -869,14 +906,85 @@ private fun FileGridMarks(
     }
 }
 
+// Какой камерой снято: фотоаппарат и кратность объектива, у фронтальной — силуэт. Слева от неё — зум с лупой, только если он
+// не такой, как у камеры. TalkBack читает «Зум 5×» и название камеры
+@Composable
+private fun CameraGridMarks(shot: SamsungShot) {
+    val zoom = shot.zoomUnlikeCamera
+    if (zoom != null) {
+        val text = zoomText(zoom)
+        ZoomGridMark(
+            iconRes = R.drawable.search_icon_control_normal_24dp,
+            text = text,
+            name = "${stringResource(R.string.file_properties_image_zoom)} $text",
+        )
+    }
+    val cameraName = samsungCameraText(shot.camera)
+    val cameraZoom = shot.camera.zoom
+    if (cameraZoom != null) {
+        ZoomGridMark(
+            iconRes = R.drawable.photo_camera_icon_control_normal_24dp,
+            text = zoomText(cameraZoom),
+            name = cameraName,
+        )
+    } else {
+        FileGridMark(modifier = Modifier.clearAndSetSemantics { contentDescription = cameraName }) {
+            Icon(
+                painter = fileIconPainter(R.drawable.person_icon_control_normal_24dp, FileIconPlace.GRID_MARK),
+                contentDescription = null,
+                modifier = Modifier.size(dimensionResource(R.dimen.badge_size)),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+// Значок и число рисуются разом: Icon и Text на каждой плитке заметно тормозили бы прокрутку
+@Composable
+private fun ZoomGridMark(@DrawableRes iconRes: Int, text: String, name: String) {
+    val icon = fileIconPainter(iconRes, FileIconPlace.ZOOM_MARK)
+    val textLayout = LocalFileIconPainters.current?.getMarkText(text) ?: measureMarkText(text)
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val colorFilter = remember(color) { ColorFilter.tint(color) }
+    val textStart = ZOOM_MARK_PADDING + ZOOM_MARK_ICON_SIZE + ZOOM_MARK_ICON_GAP
+    val width = textStart + with(LocalDensity.current) { textLayout.size.width.toDp() } + ZOOM_MARK_PADDING
+    FileGridMark(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = name },
+        width = width,
+    ) {
+        Spacer(
+            modifier = Modifier
+                .size(width, GRID_MARK_SIZE)
+                .drawBehind {
+                    val iconSize = ZOOM_MARK_ICON_SIZE.toPx()
+                    translate(ZOOM_MARK_PADDING.toPx(), (size.height - iconSize) / 2) {
+                        with(icon) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) }
+                    }
+                    drawText(textLayout, color, Offset(textStart.toPx(), (size.height - textLayout.size.height) / 2))
+                }
+        )
+    }
+}
+
+@Composable
+private fun measureMarkText(text: String): TextLayoutResult {
+    val style = MaterialTheme.typography.labelSmall.copy(
+        // Как значки рядом — от размера шрифта системы не зависит: место метки постоянное
+        fontSize = with(LocalDensity.current) { ZOOM_MARK_TEXT_SIZE.toSp() },
+        letterSpacing = 0.sp,
+    )
+    return rememberTextMeasurer().measure(text, style, softWrap = false, maxLines = 1)
+}
+
 @Composable
 private fun FileGridMark(
     modifier: Modifier = Modifier,
+    width: Dp = GRID_MARK_SIZE,
     icon: @Composable () -> Unit,
 ) {
     Box(
         modifier = modifier
-            .size(GRID_MARK_SIZE)
+            .size(width, GRID_MARK_SIZE)
             .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.extraSmall),
         contentAlignment = Alignment.Center,
     ) {

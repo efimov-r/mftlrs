@@ -492,6 +492,11 @@
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s MP)</string>
     <string name="file_properties_image_animated">κινούμενη</string>
     <string name="file_properties_image_lens">Φακός</string>
+    <string name="file_properties_image_lens_ultra_wide">Υπερευρυγώνια κάμερα</string>
+    <string name="file_properties_image_lens_main">Κύρια κάμερα</string>
+    <string name="file_properties_image_lens_telephoto_format">Κάμερα τηλεφακού %1$s</string>
+    <string name="file_properties_image_lens_front">Μπροστινή κάμερα</string>
+    <string name="file_properties_image_zoom">Ζουμ</string>
     <string name="file_properties_image_focal_length_35mm_format">%1$.2f mm (%2$d mm ισοδ.)</string>
     <string name="file_properties_image_flash">Φλας</string>
     <string name="file_properties_image_flash_fired">Ενεργοποιήθηκε</string>

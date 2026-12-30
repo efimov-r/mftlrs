@@ -446,6 +446,11 @@
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s MP)</string>
     <string name="file_properties_image_animated">ảnh động</string>
     <string name="file_properties_image_lens">Ống kính</string>
+    <string name="file_properties_image_lens_ultra_wide">Camera góc siêu rộng</string>
+    <string name="file_properties_image_lens_main">Camera chính</string>
+    <string name="file_properties_image_lens_telephoto_format">Camera tele %1$s</string>
+    <string name="file_properties_image_lens_front">Camera trước</string>
+    <string name="file_properties_image_zoom">Thu phóng</string>
     <string name="file_properties_image_focal_length_35mm_format">%1$.2f mm (tương đương %2$d mm)</string>
     <string name="file_properties_image_flash">Đèn flash</string>
     <string name="file_properties_image_flash_fired">Đã nháy</string>

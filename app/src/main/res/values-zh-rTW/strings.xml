@@ -466,6 +466,11 @@
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d（%3$s 百萬像素）</string>
     <string name="file_properties_image_animated">動畫</string>
     <string name="file_properties_image_lens">鏡頭</string>
+    <string name="file_properties_image_lens_ultra_wide">超廣角相機</string>
+    <string name="file_properties_image_lens_main">主相機</string>
+    <string name="file_properties_image_lens_telephoto_format">望遠相機 %1$s</string>
+    <string name="file_properties_image_lens_front">前置相機</string>
+    <string name="file_properties_image_zoom">變焦</string>
     <string name="file_properties_image_focal_length_35mm_format">%1$.2f 毫米（等效 %2$d 毫米）</string>
     <string name="file_properties_image_flash">閃光燈</string>
     <string name="file_properties_image_flash_fired">已閃光</string>

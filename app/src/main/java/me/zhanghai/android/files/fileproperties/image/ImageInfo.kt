@@ -36,6 +36,7 @@ class ExifInfo(
     val shutterSpeedValue: Double?,
     val focalLength: Double?,
     val focalLength35mm: Int?,
+    val digitalZoomRatio: Double?,
     val photographicSensitivity: Int?,
     val flash: Int?,
     val software: String?,

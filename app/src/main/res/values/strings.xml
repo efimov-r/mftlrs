@@ -521,6 +521,13 @@
     <!-- Part of the image format line: “Display P3 · animated” -->
     <string name="file_properties_image_animated">animated</string>
     <string name="file_properties_image_lens">Lens</string>
+    <!-- Values of “Lens”: which camera of a Samsung phone took the photo. Zoom is in the name only if the phone has two telephoto cameras: “Telephoto camera 3×” -->
+    <string name="file_properties_image_lens_ultra_wide">Ultra-wide camera</string>
+    <string name="file_properties_image_lens_main">Main camera</string>
+    <string name="file_properties_image_lens_telephoto_format">Telephoto camera %1$s</string>
+    <string name="file_properties_image_lens_front">Front camera</string>
+    <!-- Zoom chosen when taking the photo, the value is “5×” -->
+    <string name="file_properties_image_zoom">Zoom</string>
     <!-- Focal length with its 35 mm equivalent: “4.70 mm (26 mm equiv.)” -->
     <string name="file_properties_image_focal_length_35mm_format">%1$.2f mm (%2$d mm equiv.)</string>
     <string name="file_properties_image_flash">Flash</string>

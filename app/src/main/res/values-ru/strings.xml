@@ -546,6 +546,11 @@
     <string name="file_properties_image_dimensions_megapixels_format">%1$d × %2$d (%3$s Мп)</string>
     <string name="file_properties_image_animated">анимация</string>
     <string name="file_properties_image_lens">Объектив</string>
+    <string name="file_properties_image_lens_ultra_wide">Сверхширокоугольная камера</string>
+    <string name="file_properties_image_lens_main">Основная камера</string>
+    <string name="file_properties_image_lens_telephoto_format">Телефотокамера %1$s</string>
+    <string name="file_properties_image_lens_front">Фронтальная камера</string>
+    <string name="file_properties_image_zoom">Зум</string>
     <string name="file_properties_image_focal_length_35mm_format">%1$.2f мм (%2$d мм экв.)</string>
     <string name="file_properties_image_flash">Вспышка</string>
     <string name="file_properties_image_flash_fired">Сработала</string>

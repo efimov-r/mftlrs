@@ -96,7 +96,20 @@ internal fun FilePropertiesImageSection(file: FileItem) {
                 },
             )
         }
-        exifInfo.lensModel?.let { FilePropertyItem(stringResource(R.string.file_properties_image_lens), it) }
+        val samsungShot = if (isSamsungCameraPhone) {
+            samsungShot(
+                exifInfo.make, exifInfo.model, exifInfo.focalLength, exifInfo.fNumber, exifInfo.focalLength35mm,
+                exifInfo.digitalZoomRatio,
+            )
+        } else {
+            null
+        }
+        (exifInfo.lensModel ?: samsungShot?.let { samsungCameraText(it.camera) })?.let {
+            FilePropertyItem(stringResource(R.string.file_properties_image_lens), it)
+        }
+        samsungShot?.zoom?.let {
+            FilePropertyItem(stringResource(R.string.file_properties_image_zoom), zoomText(it))
+        }
         exifInfo.fNumber?.let {
             FilePropertyItem(
                 stringResource(R.string.file_properties_image_f_number),
