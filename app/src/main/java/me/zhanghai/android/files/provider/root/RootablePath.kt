@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.root
@@ -14,8 +15,13 @@ interface RootablePath {
     fun isRootRequired(isAttributeAccess: Boolean): Boolean
 }
 
-private val rootStrategy: RootStrategy
-    get() = if (isRunningAsRoot) RootStrategy.NEVER else Settings.ROOT_STRATEGY.valueCompat
+// Папка, список которой обычным доступом не прочитать: Android/data, Android/obb, всё вне хранилищ; и архив оттуда
+val Path.isInClosedFolder: Boolean
+    get() = (this as? RootablePath)?.isRootRequired(false) == true
+
+// Через Shizuku или root — только закрытые папки: в общей памяти в том процессе не работает MediaScanner
+private val isClosedFolderAccessOrdinary: Boolean
+    get() = isRunningAsRoot || Settings.CLOSED_FOLDER_ACCESS.valueCompat == ClosedFolderAccess.ORDINARY
 
 @Throws(IOException::class)
 fun <T, R> callRootable(
@@ -25,16 +31,8 @@ fun <T, R> callRootable(
     rootObject: T, block: T.() -> R
 ): R {
     path as? RootablePath ?: throw IllegalArgumentException("$path is not a RootablePath")
-    return when (rootStrategy) {
-        RootStrategy.NEVER -> localObject.block()
-        RootStrategy.AUTOMATIC ->
-            if (path.isRootRequired(isAttributeAccess)) {
-                rootObject.block()
-            } else {
-                localObject.block()
-            }
-        RootStrategy.ALWAYS -> rootObject.block()
-    }
+    val isLocal = isClosedFolderAccessOrdinary || !path.isRootRequired(isAttributeAccess)
+    return if (isLocal) localObject.block() else rootObject.block()
 }
 
 @Throws(IOException::class)
@@ -48,17 +46,7 @@ fun <T, R> callRootable(
 ): R {
     path1 as? RootablePath ?: throw IllegalArgumentException("$path1 is not a RootablePath")
     path2 as? RootablePath ?: throw IllegalArgumentException("$path2 is not a RootablePath")
-    return when (rootStrategy) {
-        RootStrategy.NEVER ->
-            localObject.block()
-        RootStrategy.AUTOMATIC ->
-            if (path1.isRootRequired(isAttributeAccess)
-                || path2.isRootRequired(isAttributeAccess)) {
-                rootObject.block()
-            } else {
-                localObject.block()
-            }
-        RootStrategy.ALWAYS ->
-            rootObject.block()
-    }
+    val isLocal = isClosedFolderAccessOrdinary ||
+        !path1.isRootRequired(isAttributeAccess) && !path2.isRootRequired(isAttributeAccess)
+    return if (isLocal) localObject.block() else rootObject.block()
 }

@@ -112,6 +112,19 @@
     <string name="permission_allow">Autoriser</string>
     <string name="permission_not_now">Pas maintenant</string>
     <string name="file_list_storage_access_missing">Aucun accès aux fichiers</string>
+    <string name="closed_folders_shizuku_title">Accès via Shizuku</string>
+    <string name="closed_folders_root_title">Accès via root</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku s\'est arrêté</string>
+    <string name="closed_folders_shizuku_message">Shizuku fonctionne. Android/data, Android/obb et les dossiers système s\'ouvrent grâce à lui, les autres fichiers comme d\'habitude.</string>
+    <string name="closed_folders_root_message">L\'accès root est accordé. Android/data, Android/obb et les dossiers système s\'ouvrent grâce à lui, les autres fichiers comme d\'habitude.</string>
+    <string name="closed_folders_root_unused_message">Root n\'a pas encore été nécessaire : mftlrs le demandera quand vous ouvrirez Android/data, Android/obb ou un dossier système. Les autres fichiers s\'ouvrent comme d\'habitude.</string>
+    <string name="closed_folders_shizuku_stopped_message">Android/data, Android/obb et les dossiers système ne s\'ouvriront pas tant qu\'il n\'est pas lancé. Il doit être relancé après un redémarrage du téléphone.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb et les dossiers système ne s\'ouvriront pas, les autres fichiers comme d\'habitude.</string>
+    <string name="closed_folders_all_windows">Le mode est commun à toutes les fenêtres de mftlrs</string>
+    <string name="closed_folders_ordinary_access">Accès normal</string>
+    <string name="closed_folders_open_shizuku">Ouvrir Shizuku</string>
+    <string name="closed_folders_try_again">Réessayer</string>
+    <string name="closed_folders_shizuku_denied_hint">Autorisez l\'accès à mftlrs dans l\'application Shizuku</string>
     <string name="settings_notification_permission_title">Les notifications sont désactivées</string>
     <string name="settings_notification_permission_summary">Appuyez pour les autoriser dans les paramètres du système</string>
     <string name="settings_recommendations_title">Recommandations</string>
@@ -119,6 +132,12 @@
     <string name="settings_background_work_message">Certains téléphones arrêtent la copie et les autres opérations quand mftlrs est réduit : elles ne reprennent qu’à votre retour.</string>
     <string name="settings_background_work_summary">Appuyez pour ouvrir les paramètres de mftlrs, choisissez en bas « Batterie », puis « Non restreinte »</string>
     <string name="settings_background_work_app_saving_summary">Appuyez, trouvez mftlrs dans la liste et choisissez « Aucune restriction »</string>
+    <string name="settings_shizuku_install_title">Installer Shizuku</string>
+    <string name="settings_shizuku_install_summary">Il permet à mftlrs d\'ouvrir Android/data, Android/obb et les dossiers système sans root. Shizuku doit être relancé après chaque redémarrage du téléphone.\n\nAppuyez pour ouvrir la page de téléchargement sur GitHub</string>
+    <string name="settings_shizuku_enable_title">Activer l\'accès via Shizuku</string>
+    <string name="settings_shizuku_enable_summary">mftlrs pourra ouvrir Android/data, Android/obb et les dossiers système.\n\nAppuyez, puis autorisez l\'accès dans la fenêtre de Shizuku</string>
+    <string name="settings_shizuku_start_title">Lancer Shizuku</string>
+    <string name="settings_shizuku_start_summary">L\'accès aux dossiers protégés passe par Shizuku, mais il n\'est pas lancé. Il doit être relancé après chaque redémarrage du téléphone.\n\nAppuyez pour ouvrir Shizuku</string>
     <string name="settings_termux_install_title">Installer Termux</string>
     <string name="settings_termux_install_summary">Un terminal pour Android. Une fois installé et configuré ici, le menu propose « Ouvrir dans Termux » : le terminal s’ouvre directement dans le dossier actuel.\n\nAppuyez pour ouvrir Termux dans F-Droid</string>
     <string name="settings_termux_permission_title">Autoriser mftlrs à ouvrir Termux</string>
@@ -237,7 +256,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Impossible de restaurer le contexte SELinux de “%1$s”</string>
     <string name="file_job_failed_save_format">Impossible d\'enregistrer “%1$s”</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku n\'est pas lancé</string>
+    <string name="file_error_shizuku_not_installed">Shizuku n\'est pas installé</string>
+    <string name="file_error_shizuku_denied">Shizuku n\'autorise pas l\'accès à mftlrs</string>
     <string name="file_error_no_root">Pas d\'accès root</string>
+    <string name="file_error_closed_folders">Impossible d\'accéder aux dossiers protégés</string>
     <string name="file_error_no_space">Espace insuffisant</string>
     <string name="file_error_read_only">Le stockage est en lecture seule</string>
     <string name="file_error_too_large">Trop volumineux pour ce stockage</string>
@@ -1019,17 +1042,9 @@
     <string name="settings_bookmark_directory_screenshots">Captures d\'écran</string>
     <string name="settings_bookmark_directories_title">Dossiers de marque-pages</string>
     <string name="settings_bookmark_directories_summary_empty">Pas de dossiers de marque-pages</string>
-    <string name="settings_root_strategy_title">Mode d\'accès root</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Vous avez %1$,d opération de fichiers en cours d’exécution et changer maintenant le mode d’accès root peut entraîner une erreur inattendue. Êtes-vous sûr de vouloir changer cela maintenant ?</item>
-        <item quantity="many">Vous avez %1$,d opérations de fichiers en cours d’exécution et changer maintenant le mode d’accès root peut entraîner une erreur inattendue. Êtes-vous sûr de vouloir changer cela maintenant ?</item>
-        <item quantity="other">Vous avez %1$,d opérations de fichiers en cours d’exécution et changer maintenant le mode d’accès root peut entraîner une erreur inattendue. Êtes-vous sûr de vouloir changer cela maintenant ?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Accès normal uniquement</item>
-        <item>Automatique</item>
-        <item>Accès root uniquement</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Accès aux dossiers protégés</string>
+    <string name="settings_closed_folder_access_message">Des opérations sur les fichiers sont en cours et changer l\'accès peut les interrompre. Changer quand même ?</string>
+    <string name="settings_closed_folder_access_ordinary">Normal</string>
     <string name="settings_archive_file_name_encoding_title">Encodage du nom de l\'archive</string>
     <string name="encoding_list_frequent">Fréquents</string>
     <string name="encoding_list_all">Tous les encodages</string>

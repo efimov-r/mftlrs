@@ -108,6 +108,19 @@
     <string name="permission_allow">Cho phép</string>
     <string name="permission_not_now">Để sau</string>
     <string name="file_list_storage_access_missing">Không có quyền truy cập tệp</string>
+    <string name="closed_folders_shizuku_title">Truy cập qua Shizuku</string>
+    <string name="closed_folders_root_title">Truy cập qua root</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku đã dừng</string>
+    <string name="closed_folders_shizuku_message">Shizuku đang chạy. Android/data, Android/obb và các thư mục hệ thống được mở qua Shizuku, các tệp khác vẫn như bình thường.</string>
+    <string name="closed_folders_root_message">Đã có quyền root. Android/data, Android/obb và các thư mục hệ thống được mở qua root, các tệp khác vẫn như bình thường.</string>
+    <string name="closed_folders_root_unused_message">Chưa cần đến root: mftlrs sẽ yêu cầu khi bạn mở Android/data, Android/obb hoặc một thư mục hệ thống. Các tệp khác vẫn mở như bình thường.</string>
+    <string name="closed_folders_shizuku_stopped_message">Android/data, Android/obb và các thư mục hệ thống sẽ không mở được cho đến khi Shizuku chạy. Phải khởi chạy lại sau khi khởi động lại điện thoại.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb và các thư mục hệ thống sẽ không mở được, các tệp khác vẫn như bình thường.</string>
+    <string name="closed_folders_all_windows">Chế độ này dùng chung cho mọi cửa sổ mftlrs</string>
+    <string name="closed_folders_ordinary_access">Truy cập thông thường</string>
+    <string name="closed_folders_open_shizuku">Mở Shizuku</string>
+    <string name="closed_folders_try_again">Thử lại</string>
+    <string name="closed_folders_shizuku_denied_hint">Hãy cho phép mftlrs truy cập trong ứng dụng Shizuku</string>
     <string name="settings_notification_permission_title">Thông báo đang tắt</string>
     <string name="settings_notification_permission_summary">Nhấn để cho phép trong cài đặt hệ thống</string>
     <string name="settings_recommendations_title">Đề xuất</string>
@@ -115,6 +128,12 @@
     <string name="settings_background_work_message">Một số điện thoại dừng việc sao chép và các thao tác khác khi mftlrs được thu nhỏ: chúng chỉ tiếp tục khi bạn quay lại.</string>
     <string name="settings_background_work_summary">Nhấn để mở cài đặt của mftlrs, chọn “Pin” ở phía dưới, rồi chọn “Không hạn chế”</string>
     <string name="settings_background_work_app_saving_summary">Nhấn, tìm mftlrs trong danh sách và chọn “Không hạn chế”</string>
+    <string name="settings_shizuku_install_title">Cài đặt Shizuku</string>
+    <string name="settings_shizuku_install_summary">Nhờ đó mftlrs mở được Android/data, Android/obb và các thư mục hệ thống mà không cần root. Phải khởi chạy lại Shizuku sau mỗi lần khởi động lại điện thoại.\n\nNhấn để mở trang tải xuống trên GitHub</string>
+    <string name="settings_shizuku_enable_title">Bật truy cập qua Shizuku</string>
+    <string name="settings_shizuku_enable_summary">mftlrs sẽ mở được Android/data, Android/obb và các thư mục hệ thống.\n\nNhấn rồi cho phép truy cập trong cửa sổ Shizuku</string>
+    <string name="settings_shizuku_start_title">Khởi chạy Shizuku</string>
+    <string name="settings_shizuku_start_summary">Thư mục bị hạn chế được mở qua Shizuku, nhưng Shizuku không chạy. Phải khởi chạy lại sau mỗi lần khởi động lại điện thoại.\n\nNhấn để mở Shizuku</string>
     <string name="settings_termux_install_title">Cài đặt Termux</string>
     <string name="settings_termux_install_summary">Trình dòng lệnh cho Android. Khi Termux đã được cài đặt và thiết lập tại đây, menu sẽ có “Mở trong Termux” — dòng lệnh mở ngay trong thư mục hiện tại.\n\nNhấn để mở Termux trong F-Droid</string>
     <string name="settings_termux_permission_title">Cho phép mftlrs mở Termux</string>
@@ -217,7 +236,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Không thể khôi phục ngữ cảnh SELinux của \"%1$s\"</string>
     <string name="file_job_failed_save_format">Không thể lưu \"%1$s\"</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku không chạy</string>
+    <string name="file_error_shizuku_not_installed">Shizuku chưa được cài đặt</string>
+    <string name="file_error_shizuku_denied">Shizuku không cho phép mftlrs truy cập</string>
     <string name="file_error_no_root">Không có quyền root</string>
+    <string name="file_error_closed_folders">Không thể truy cập thư mục bị hạn chế</string>
     <string name="file_error_no_space">Không đủ dung lượng</string>
     <string name="file_error_read_only">Bộ nhớ chỉ đọc</string>
     <string name="file_error_too_large">Quá lớn đối với bộ nhớ này</string>
@@ -884,15 +907,9 @@
     <string name="settings_bookmark_directory_screenshots">Ảnh chụp màn hình</string>
     <string name="settings_bookmark_directories_title">Đánh dấu thư mục</string>
     <string name="settings_bookmark_directories_summary_empty">Không có thư mục nào được đánh dấu</string>
-    <string name="settings_root_strategy_title">Chế độ truy cập root</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="other">Bạn có %1$,d thao tác với tệp đang chạy và việc thay đổi chế độ truy cập root ngay bây giờ có thể gây ra lỗi không mong đợi. Bạn có chắc bạn muốn thay đổi ngay không?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Chỉ dùng quyền truy cập thông thường</item>
-        <item>Tự động</item>
-        <item>Chỉ dùng quyền truy cập root</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Truy cập thư mục bị hạn chế</string>
+    <string name="settings_closed_folder_access_message">Đang có thao tác với tệp, việc đổi cách truy cập có thể làm gián đoạn chúng. Vẫn đổi?</string>
+    <string name="settings_closed_folder_access_ordinary">Thông thường</string>
     <string name="settings_archive_file_name_encoding_title">Bảng mã kí tự của tên tệp nén</string>
     <string name="encoding_list_frequent">Thường dùng</string>
     <string name="encoding_list_all">Tất cả bảng mã</string>

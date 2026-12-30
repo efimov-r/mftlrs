@@ -111,6 +111,19 @@
     <string name="permission_allow">Zezwól</string>
     <string name="permission_not_now">Nie teraz</string>
     <string name="file_list_storage_access_missing">Brak dostępu do plików</string>
+    <string name="closed_folders_shizuku_title">Dostęp przez Shizuku</string>
+    <string name="closed_folders_root_title">Dostęp przez root</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku zatrzymało się</string>
+    <string name="closed_folders_shizuku_message">Shizuku działa. Przez nie otwierają się Android/data, Android/obb i foldery systemowe, pozostałe pliki jak zwykle.</string>
+    <string name="closed_folders_root_message">Uzyskano dostęp root. Przez niego otwierają się Android/data, Android/obb i foldery systemowe, pozostałe pliki jak zwykle.</string>
+    <string name="closed_folders_root_unused_message">Root nie był jeszcze potrzebny: mftlrs poprosi o niego, gdy otworzysz Android/data, Android/obb lub folder systemowy. Pozostałe pliki otwierają się jak zwykle.</string>
+    <string name="closed_folders_shizuku_stopped_message">Android/data, Android/obb i foldery systemowe nie otworzą się, dopóki nie zostanie uruchomione. Po ponownym uruchomieniu telefonu trzeba je uruchomić ponownie.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb i foldery systemowe nie otworzą się, pozostałe pliki jak zwykle.</string>
+    <string name="closed_folders_all_windows">Tryb jest wspólny dla wszystkich okien mftlrs</string>
+    <string name="closed_folders_ordinary_access">Zwykły dostęp</string>
+    <string name="closed_folders_open_shizuku">Otwórz Shizuku</string>
+    <string name="closed_folders_try_again">Spróbuj ponownie</string>
+    <string name="closed_folders_shizuku_denied_hint">Zezwól na dostęp dla mftlrs w aplikacji Shizuku</string>
     <string name="settings_notification_permission_title">Powiadomienia są wyłączone</string>
     <string name="settings_notification_permission_summary">Dotknij, aby zezwolić na nie w ustawieniach systemu</string>
     <string name="settings_recommendations_title">Zalecenia</string>
@@ -118,6 +131,12 @@
     <string name="settings_background_work_message">Niektóre telefony zatrzymują kopiowanie i inne operacje, gdy mftlrs jest zminimalizowany: są kontynuowane dopiero po powrocie.</string>
     <string name="settings_background_work_summary">Dotknij, aby otworzyć ustawienia mftlrs, na dole wybierz „Bateria”, a potem „Nieograniczone”</string>
     <string name="settings_background_work_app_saving_summary">Dotknij, znajdź mftlrs na liście i wybierz „Brak ograniczeń”</string>
+    <string name="settings_shizuku_install_title">Zainstaluj Shizuku</string>
+    <string name="settings_shizuku_install_summary">Dzięki niemu mftlrs otwiera Android/data, Android/obb i foldery systemowe bez roota. Po każdym ponownym uruchomieniu telefonu trzeba ponownie uruchomić Shizuku.\n\nDotknij, aby otworzyć stronę pobierania w serwisie GitHub</string>
+    <string name="settings_shizuku_enable_title">Włącz dostęp przez Shizuku</string>
+    <string name="settings_shizuku_enable_summary">mftlrs będzie mógł otwierać Android/data, Android/obb i foldery systemowe.\n\nDotknij i zezwól na dostęp w oknie Shizuku</string>
+    <string name="settings_shizuku_start_title">Uruchom Shizuku</string>
+    <string name="settings_shizuku_start_summary">Dostęp do zamkniętych folderów jest ustawiony przez Shizuku, ale nie jest ono uruchomione. Trzeba je uruchamiać ponownie po każdym ponownym uruchomieniu telefonu.\n\nDotknij, aby otworzyć Shizuku</string>
     <string name="settings_termux_install_title">Zainstaluj Termux</string>
     <string name="settings_termux_install_summary">Terminal dla Androida. Gdy jest zainstalowany i skonfigurowany tutaj, w menu pojawi się „Otwórz w Termuksie” — terminal otworzy się od razu w bieżącym folderze.\n\nDotknij, aby otworzyć Termux w F-Droid</string>
     <string name="settings_termux_permission_title">Zezwól mftlrs na otwieranie Termuksa</string>
@@ -244,7 +263,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Nie udało się przywrócić kontekstu SELinux „%1$s”</string>
     <string name="file_job_failed_save_format">Nie udało się zapisać „%1$s”</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku nie jest uruchomione</string>
+    <string name="file_error_shizuku_not_installed">Shizuku nie jest zainstalowane</string>
+    <string name="file_error_shizuku_denied">Shizuku nie zezwala na dostęp dla mftlrs</string>
     <string name="file_error_no_root">Brak dostępu root</string>
+    <string name="file_error_closed_folders">Nie udało się uzyskać dostępu do zamkniętych folderów</string>
     <string name="file_error_no_space">Za mało miejsca</string>
     <string name="file_error_read_only">Pamięć jest tylko do odczytu</string>
     <string name="file_error_too_large">Za duży dla tej pamięci</string>
@@ -1047,18 +1070,9 @@
     <string name="settings_bookmark_directory_screenshots">Zrzuty ekranu</string>
     <string name="settings_bookmark_directories_title">Katalogi dodane do zakładek</string>
     <string name="settings_bookmark_directories_summary_empty">Brak katalogów dodanych do zakładek</string>
-    <string name="settings_root_strategy_title">Tryb dostępu do roota</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Masz uruchomione %1$,d operację na pliku, a zmiana trybu dostępu roota może teraz spowodować nieoczekiwany błąd. Czy na pewno chcesz to teraz zmienić?</item>
-        <item quantity="few">Masz uruchomione %1$,d operacje na plikach, a zmiana trybu dostępu roota może teraz spowodować nieoczekiwany błąd. Czy na pewno chcesz to teraz zmienić?</item>
-        <item quantity="many">Masz uruchomione %1$,d operacje na plikach, a zmiana trybu dostępu roota może teraz spowodować nieoczekiwany błąd. Czy na pewno chcesz to teraz zmienić?</item>
-        <item quantity="other">Masz uruchomione %1$,d operacje na plikach, a zmiana trybu dostępu roota może teraz spowodować nieoczekiwany błąd. Czy na pewno chcesz to teraz zmienić?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Tylko dostęp normalny</item>
-        <item>Automatyczny</item>
-        <item>Tylko dostęp do roota</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Dostęp do zamkniętych folderów</string>
+    <string name="settings_closed_folder_access_message">Trwają operacje na plikach, a zmiana dostępu może je przerwać. Zmienić mimo to?</string>
+    <string name="settings_closed_folder_access_ordinary">Zwykły</string>
     <string name="settings_archive_file_name_encoding_title">Kodowanie nazwy pliku archiwum</string>
     <string name="encoding_list_frequent">Częste</string>
     <string name="encoding_list_all">Wszystkie kodowania</string>

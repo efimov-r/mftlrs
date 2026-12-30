@@ -165,7 +165,6 @@ private class AndroidAppDirectoryItem(
 
     override fun getTitle(context: Context): String = storage.getName(context)
 
-    // Проверка su запускает процесс — не в главном потоке
     override suspend fun onClick(listener: Listener) {
         when (withContext(Dispatchers.IO) { storage.getAccess() }) {
             AndroidAppDirectoryAccess.DIRECT, AndroidAppDirectoryAccess.SHIZUKU, AndroidAppDirectoryAccess.ROOT ->

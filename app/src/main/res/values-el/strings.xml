@@ -109,6 +109,19 @@
     <string name="permission_allow">Αποδοχή</string>
     <string name="permission_not_now">Όχι τώρα</string>
     <string name="file_list_storage_access_missing">Δεν υπάρχει πρόσβαση στα αρχεία</string>
+    <string name="closed_folders_shizuku_title">Πρόσβαση μέσω Shizuku</string>
+    <string name="closed_folders_root_title">Πρόσβαση μέσω root</string>
+    <string name="closed_folders_shizuku_stopped_title">Το Shizuku σταμάτησε</string>
+    <string name="closed_folders_shizuku_message">Το Shizuku εκτελείται. Μέσω αυτού ανοίγουν τα Android/data, Android/obb και οι φάκελοι συστήματος, τα υπόλοιπα αρχεία όπως συνήθως.</string>
+    <string name="closed_folders_root_message">Η πρόσβαση root δόθηκε. Μέσω αυτής ανοίγουν τα Android/data, Android/obb και οι φάκελοι συστήματος, τα υπόλοιπα αρχεία όπως συνήθως.</string>
+    <string name="closed_folders_root_unused_message">Το root δεν χρειάστηκε ακόμη: το mftlrs θα το ζητήσει όταν ανοίξετε το Android/data, το Android/obb ή έναν φάκελο συστήματος. Τα υπόλοιπα αρχεία ανοίγουν όπως συνήθως.</string>
+    <string name="closed_folders_shizuku_stopped_message">Τα Android/data, Android/obb και οι φάκελοι συστήματος δεν θα ανοίγουν μέχρι να εκκινηθεί. Μετά από επανεκκίνηση του τηλεφώνου πρέπει να εκκινείται ξανά.</string>
+    <string name="closed_folders_unavailable_message">Τα Android/data, Android/obb και οι φάκελοι συστήματος δεν θα ανοίγουν, τα υπόλοιπα αρχεία όπως συνήθως.</string>
+    <string name="closed_folders_all_windows">Η λειτουργία είναι κοινή για όλα τα παράθυρα του mftlrs</string>
+    <string name="closed_folders_ordinary_access">Κανονική πρόσβαση</string>
+    <string name="closed_folders_open_shizuku">Άνοιγμα Shizuku</string>
+    <string name="closed_folders_try_again">Δοκιμή ξανά</string>
+    <string name="closed_folders_shizuku_denied_hint">Επιτρέψτε την πρόσβαση για το mftlrs στην εφαρμογή Shizuku</string>
     <string name="settings_notification_permission_title">Οι ειδοποιήσεις είναι απενεργοποιημένες</string>
     <string name="settings_notification_permission_summary">Πατήστε για να τις επιτρέψετε στις ρυθμίσεις συστήματος</string>
     <string name="settings_recommendations_title">Προτάσεις</string>
@@ -116,6 +129,12 @@
     <string name="settings_background_work_message">Ορισμένα τηλέφωνα σταματούν την αντιγραφή και άλλες εργασίες όσο το mftlrs είναι ελαχιστοποιημένο: συνεχίζονται μόνο όταν επιστρέψετε.</string>
     <string name="settings_background_work_summary">Πατήστε για να ανοίξετε τις ρυθμίσεις του mftlrs, επιλέξτε κάτω «Μπαταρία» και μετά «Χωρίς περιορισμό»</string>
     <string name="settings_background_work_app_saving_summary">Πατήστε, βρείτε το mftlrs στη λίστα και επιλέξτε «Χωρίς περιορισμούς»</string>
+    <string name="settings_shizuku_install_title">Εγκατάσταση Shizuku</string>
+    <string name="settings_shizuku_install_summary">Με αυτό το mftlrs ανοίγει τα Android/data, Android/obb και τους φακέλους συστήματος χωρίς root. Μετά από κάθε επανεκκίνηση του τηλεφώνου το Shizuku πρέπει να εκκινείται ξανά.\n\nΠατήστε για να ανοίξετε τη σελίδα λήψης στο GitHub</string>
+    <string name="settings_shizuku_enable_title">Ενεργοποίηση πρόσβασης μέσω Shizuku</string>
+    <string name="settings_shizuku_enable_summary">Το mftlrs θα μπορεί να ανοίγει τα Android/data, Android/obb και τους φακέλους συστήματος.\n\nΠατήστε και επιτρέψτε την πρόσβαση στο παράθυρο του Shizuku</string>
+    <string name="settings_shizuku_start_title">Εκκίνηση Shizuku</string>
+    <string name="settings_shizuku_start_summary">Η πρόσβαση σε κλειστούς φακέλους γίνεται μέσω Shizuku, αλλά αυτό δεν εκτελείται. Μετά από κάθε επανεκκίνηση του τηλεφώνου πρέπει να εκκινείται ξανά.\n\nΠατήστε για να ανοίξετε το Shizuku</string>
     <string name="settings_termux_install_title">Εγκατάσταση Termux</string>
     <string name="settings_termux_install_summary">Τερματικό για Android. Όταν είναι εγκατεστημένο και ρυθμισμένο εδώ, εμφανίζεται στο μενού το «Άνοιγμα στο Termux» — το τερματικό ανοίγει απευθείας στον τρέχοντα φάκελο.\n\nΠατήστε για να ανοίξετε το Termux στο F-Droid</string>
     <string name="settings_termux_permission_title">Να επιτρέπεται στο mftlrs να ανοίγει το Termux</string>
@@ -226,7 +245,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Δεν ήταν δυνατή η επαναφορά του πλαισίου SELinux για “%1$s”</string>
     <string name="file_job_failed_save_format">Δεν ήταν δυνατή η αποθήκευση “%1$s”</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Το Shizuku δεν εκτελείται</string>
+    <string name="file_error_shizuku_not_installed">Το Shizuku δεν είναι εγκατεστημένο</string>
+    <string name="file_error_shizuku_denied">Το Shizuku δεν επιτρέπει πρόσβαση στο mftlrs</string>
     <string name="file_error_no_root">Δεν υπάρχει πρόσβαση root</string>
+    <string name="file_error_closed_folders">Δεν ήταν δυνατή η πρόσβαση σε κλειστούς φακέλους</string>
     <string name="file_error_no_space">Δεν υπάρχει αρκετός χώρος</string>
     <string name="file_error_read_only">Ο αποθηκευτικός χώρος είναι μόνο για ανάγνωση</string>
     <string name="file_error_too_large">Πολύ μεγάλο για αυτόν τον αποθηκευτικό χώρο</string>
@@ -989,16 +1012,9 @@
     <string name="settings_bookmark_directory_screenshots">Στιγμιότυπα οθόνης</string>
     <string name="settings_bookmark_directories_title">Φάκελοι σελιδοδείκτες</string>
     <string name="settings_bookmark_directories_summary_empty">Χωρίς φακέλους σελιδοδείκτες</string>
-    <string name="settings_root_strategy_title">Λειτουργία πρόσβασης ρίζας</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Έχετε %1$,d αρχείο σε εκτέλεση και αλλαγή της λειτουργίας πρόσβασης root μπορεί να προκαλέσει τώρα μη αναμενόμενο σφάλμα. Είστε βέβαιοι ότι θέλετε να την αλλάξετε;</item>
-        <item quantity="other">Έχετε %1$,d λειτουργίες αρχείων που εκτελούνται και η αλλαγή της λειτουργίας πρόσβασης ρίζας τώρα ενδέχεται να προκαλέσει μη αναμενόμενο σφάλμα. Είστε βέβαιοι ότι θέλετε να την αλλάξετε;</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Μόνο κανονική πρόσβαση</item>
-        <item>Αυτόματη</item>
-        <item>Μόνο πρόσβαση ρίζας</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Πρόσβαση σε κλειστούς φακέλους</string>
+    <string name="settings_closed_folder_access_message">Εκτελούνται λειτουργίες αρχείων και η αλλαγή πρόσβασης μπορεί να τις διακόψει. Αλλαγή ούτως ή άλλως;</string>
+    <string name="settings_closed_folder_access_ordinary">Κανονική</string>
     <string name="settings_archive_file_name_encoding_title">Κωδικοποίηση ονόματος αρχείου αρχειοθήκης</string>
     <string name="encoding_list_frequent">Συχνές</string>
     <string name="encoding_list_all">Όλες οι κωδικοποιήσεις</string>

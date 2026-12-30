@@ -1,13 +1,16 @@
 /*
  * Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.remote
 
 import android.os.Binder
+import android.os.DeadObjectException
 import android.os.IInterface
 import android.os.RemoteException
+import me.zhanghai.android.files.provider.root.ClosedFolders
 import java.io.IOException
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
@@ -22,6 +25,8 @@ fun <T : IInterface, R> T.call(block: T.(ParcelableException) -> R): R {
     val exception = ParcelableException()
     return try {
         block(exception)
+    } catch (e: DeadObjectException) {
+        throw ClosedFolders.serviceDiedException(e)
     } catch (e: RemoteException) {
         throw RemoteFileSystemException(e)
     }.also { exception.value?.let { throw it } }

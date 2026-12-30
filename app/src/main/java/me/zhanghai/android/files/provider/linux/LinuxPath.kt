@@ -84,6 +84,7 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
 
     override fun isRootRequired(isAttributeAccess: Boolean): Boolean {
         val file = toFile()
+        if (appDirectories.any { file.startsWith(it) }) return false
         return StorageVolumeListLiveData.valueCompat.none {
             val storageVolumeDirectory = it.pathFileCompat
             if (!file.startsWith(storageVolumeDirectory)) {
@@ -147,6 +148,12 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
             override fun createFromParcel(source: Parcel): LinuxPath = LinuxPath(source)
 
             override fun newArray(size: Int): Array<LinuxPath?> = arrayOfNulls(size)
+        }
+
+        // Своя папка mftlrs, по обоим её путям, и та, что доступна до разблокировки телефона: открыта и без Shizuku и root
+        private val appDirectories by lazy {
+            val info = application.applicationInfo // не Context.dataDir: он обращается к диску, а спрашивает и главный поток
+            listOf(File(info.dataDir), File("/data/data", info.packageName), File(info.deviceProtectedDataDir))
         }
 
         private val FILE_ANDROID_DATA = File("Android/data")

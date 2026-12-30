@@ -88,8 +88,8 @@ internal data object StorageListPage : MftlrsPage {
         val storages by Settings.STORAGES.observeAsState(Settings.STORAGES.valueCompat)
         val volumes by StorageVolumeListLiveData.observeAsState(StorageVolumeListLiveData.valueCompat)
         DocumentTreeNames.changes.observeAsState().value // имя папки из другого приложения пришло — строки заново
-        // Проверка su запускает процесс — не в главном потоке
-        val accesses = produceState(emptyMap<Long, AndroidAppDirectoryAccess>(), storages) {
+        val closedFolderAccess by Settings.CLOSED_FOLDER_ACCESS.observeAsState(Settings.CLOSED_FOLDER_ACCESS.valueCompat)
+        val accesses = produceState(emptyMap<Long, AndroidAppDirectoryAccess>(), storages, closedFolderAccess) {
             value = withContext(Dispatchers.IO) {
                 storages.filterIsInstance<AndroidAppDirectory>().associate { it.id to it.getAccess() }
             }

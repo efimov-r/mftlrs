@@ -7,6 +7,9 @@ package me.zhanghai.android.files.provider.root
 
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
 
-// Root-процесс не запустился (нет su или Shizuku, отказ, таймаут): по типу, а не по тексту, — понятная причина ошибки
-// (FileError)
-class RootUnavailableException(cause: RemoteFileSystemException) : RemoteFileSystemException(cause.message, cause)
+// Закрытая папка не открылась выбранным путём (ClosedFolderAccess): причина — problem, а не текст; по ней понятная ошибка
+// (FileError) и кнопка на экране
+class RootUnavailableException(
+    val problem: ClosedFolderProblem,
+    cause: Throwable? = null,
+) : RemoteFileSystemException(if (cause != null) "$problem: $cause" else problem.name, cause)

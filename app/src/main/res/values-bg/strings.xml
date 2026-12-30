@@ -109,6 +109,19 @@
     <string name="permission_allow">Разрешаване</string>
     <string name="permission_not_now">Не сега</string>
     <string name="file_list_storage_access_missing">Няма достъп до файловете</string>
+    <string name="closed_folders_shizuku_title">Достъп чрез Shizuku</string>
+    <string name="closed_folders_root_title">Достъп чрез root</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku спря</string>
+    <string name="closed_folders_shizuku_message">Shizuku работи. Чрез него се отварят Android/data, Android/obb и системните папки, а останалите файлове — както обикновено.</string>
+    <string name="closed_folders_root_message">Root достъпът е получен. Чрез него се отварят Android/data, Android/obb и системните папки, а останалите файлове — както обикновено.</string>
+    <string name="closed_folders_root_unused_message">Root още не е бил нужен: mftlrs ще го поиска, когато отворите Android/data, Android/obb или системна папка. Останалите файлове се отварят както обикновено.</string>
+    <string name="closed_folders_shizuku_stopped_message">Android/data, Android/obb и системните папки няма да се отворят, докато не е стартиран. След рестартиране на телефона трябва да се стартира отново.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb и системните папки няма да се отворят, а останалите файлове — както обикновено.</string>
+    <string name="closed_folders_all_windows">Режимът е общ за всички прозорци на mftlrs</string>
+    <string name="closed_folders_ordinary_access">Обикновен достъп</string>
+    <string name="closed_folders_open_shizuku">Отваряне на Shizuku</string>
+    <string name="closed_folders_try_again">Нов опит</string>
+    <string name="closed_folders_shizuku_denied_hint">Разрешете достъпа за mftlrs в приложението Shizuku</string>
     <string name="settings_notification_permission_title">Известията са изключени</string>
     <string name="settings_notification_permission_summary">Докоснете, за да ги разрешите в системните настройки</string>
     <string name="settings_recommendations_title">Препоръки</string>
@@ -116,6 +129,12 @@
     <string name="settings_background_work_message">Някои телефони спират копирането и другите операции, докато mftlrs е минимизиран: те продължават едва когато се върнете.</string>
     <string name="settings_background_work_summary">Докоснете, за да отворите настройките на mftlrs, долу изберете „Батерия“, а след това „Без ограничения“</string>
     <string name="settings_background_work_app_saving_summary">Докоснете, намерете mftlrs в списъка и изберете „Без ограничения“</string>
+    <string name="settings_shizuku_install_title">Инсталиране на Shizuku</string>
+    <string name="settings_shizuku_install_summary">Чрез него mftlrs отваря Android/data, Android/obb и системните папки без root. След всяко рестартиране на телефона Shizuku трябва да се стартира отново.\n\nДокоснете, за да отворите страницата за изтегляне в GitHub</string>
+    <string name="settings_shizuku_enable_title">Включване на достъп чрез Shizuku</string>
+    <string name="settings_shizuku_enable_summary">mftlrs ще може да отваря Android/data, Android/obb и системните папки.\n\nДокоснете и разрешете достъпа в прозореца на Shizuku</string>
+    <string name="settings_shizuku_start_title">Стартиране на Shizuku</string>
+    <string name="settings_shizuku_start_summary">Достъпът до затворените папки е чрез Shizuku, но той не е стартиран. След всяко рестартиране на телефона трябва да се стартира отново.\n\nДокоснете, за да отворите Shizuku</string>
     <string name="settings_termux_install_title">Инсталиране на Termux</string>
     <string name="settings_termux_install_summary">Терминал за Android. Когато е инсталиран и настроен тук, в менюто ще се появи „Отваряне в Termux“ — терминалът ще се отвори направо в текущата папка.\n\nДокоснете, за да отворите Termux във F-Droid</string>
     <string name="settings_termux_permission_title">Разрешаване на mftlrs да отваря Termux</string>
@@ -226,7 +245,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Неуспешно възстановяване на SELinux контекста на „%1$s“</string>
     <string name="file_job_failed_save_format">Неуспешно запазване на „%1$s“</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku не е стартиран</string>
+    <string name="file_error_shizuku_not_installed">Shizuku не е инсталиран</string>
+    <string name="file_error_shizuku_denied">В Shizuku няма разрешение за mftlrs</string>
     <string name="file_error_no_root">Няма root достъп</string>
+    <string name="file_error_closed_folders">Няма достъп до затворените папки</string>
     <string name="file_error_no_space">Няма достатъчно място</string>
     <string name="file_error_read_only">Хранилището е само за четене</string>
     <string name="file_error_too_large">Твърде голям за това хранилище</string>
@@ -989,16 +1012,9 @@
     <string name="settings_bookmark_directory_screenshots">Екранни снимки</string>
     <string name="settings_bookmark_directories_title">Отметнати папки</string>
     <string name="settings_bookmark_directories_summary_empty">Няма отметнати папки</string>
-    <string name="settings_root_strategy_title">Достъп от суперпотребителя</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">В момента се извършва действие с %1$,d файл и промяната на режима за достъп до правата на суперпотребителя може да доведе до неочаквана грешка. Сигурни ли сте, че желаете да промените режима сега?</item>
-        <item quantity="other">В момента се извършват действия с %1$,d файла и промяната на режима за достъп до правата на суперпотребителя може да доведе до неочаквани грешки. Сигурни ли сте, че желаете да промените режима сега?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Само нормален достъп</item>
-        <item>Автоматичен</item>
-        <item>Само достъп от суперпотребител</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Достъп до затворени папки</string>
+    <string name="settings_closed_folder_access_message">Изпълняват се файлови операции и смяната на достъпа може да ги прекъсне. Да се смени ли въпреки това?</string>
+    <string name="settings_closed_folder_access_ordinary">Обикновен</string>
     <string name="settings_archive_file_name_encoding_title">Кодиране на имената на архиви</string>
     <string name="encoding_list_frequent">Често използвани</string>
     <string name="encoding_list_all">Всички кодирания</string>

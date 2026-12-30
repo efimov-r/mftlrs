@@ -15,7 +15,7 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.EnvironmentCompat2
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
-import me.zhanghai.android.files.provider.root.RootStrategy
+import me.zhanghai.android.files.provider.root.ClosedFolderAccess
 import me.zhanghai.android.files.storage.AndroidAppDirectory
 import me.zhanghai.android.files.storage.ExternalStorageVolumes
 import me.zhanghai.android.files.storage.FileSystemRoot
@@ -181,10 +181,11 @@ object Settings {
             )
         )
 
-    val ROOT_STRATEGY: SettingLiveData<RootStrategy> =
+    // Android/data, Android/obb и всё вне хранилищ: каким путём открывать (ClosedFolders)
+    val CLOSED_FOLDER_ACCESS: SettingLiveData<ClosedFolderAccess> =
         EnumSettingLiveData(
-            R.string.pref_key_root_strategy, R.string.pref_default_value_root_strategy,
-            RootStrategy::class.java
+            R.string.pref_key_closed_folder_access, R.string.pref_default_value_closed_folder_access,
+            ClosedFolderAccess::class.java
         )
 
     val ARCHIVE_FILE_NAME_ENCODING: SettingLiveData<String> =

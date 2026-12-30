@@ -21,6 +21,7 @@ import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.log.Journal
 import me.zhanghai.android.files.provider.FileSystemProviders
+import me.zhanghai.android.files.provider.root.ClosedFolders
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.FtpServerAuthenticator
 import me.zhanghai.android.files.storage.FtpsCertificates
@@ -46,6 +47,7 @@ val appInitializers = listOf(
     ::initializeFileSystemProviders,
     ::upgradeApp,
     ::initializeLiveDataObjects,
+    ::initializeClosedFolders,
     ::initializeNightMode,
     ::createNotificationChannels,
     ::initializeFileJobs
@@ -91,6 +93,10 @@ private fun initializeLiveDataObjects() {
     // Force initialization of LiveData objects so that it won't happen on a background thread.
     StorageVolumeListLiveData.value
     Settings.FILE_LIST_DEFAULT_DIRECTORY.value
+}
+
+private fun initializeClosedFolders() {
+    ClosedFolders.initialize()
 }
 
 private fun initializeNightMode() {

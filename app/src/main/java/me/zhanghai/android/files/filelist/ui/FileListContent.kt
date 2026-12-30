@@ -44,10 +44,14 @@ import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.closedFolderProblem
 import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.DirectoryNotFoundException
 import me.zhanghai.android.files.filelist.selectionCounts
+import me.zhanghai.android.files.filelist.ui.page.fixClosedFolders
+import me.zhanghai.android.files.filelist.ui.page.fixTextRes
+import me.zhanghai.android.files.provider.root.ClosedFolderProblem
 import me.zhanghai.android.files.settings.FileViewType
 import me.zhanghai.android.files.ui.compose.MftlrsButton
 import me.zhanghai.android.files.ui.compose.MftlrsFastScrollbar
@@ -257,7 +261,8 @@ private fun FileGrid(
 }
 
 // Показать нечего. Папки (или архива) больше нет — кнопка в ближайшую папку выше, которая есть; некуда (нет и корня
-// хранилища: вынули карту) или любая другая ошибка — «Повторить»
+// хранилища: вынули карту) или любая другая ошибка — «Повторить»; не работает доступ к закрытым папкам — то, что поможет
+// (fixClosedFolders), дальше папка перечитается сама
 @Composable
 private fun ErrorMessage(
     error: Throwable,
@@ -266,21 +271,32 @@ private fun ErrorMessage(
     onRetry: () -> Unit,
     modifier: Modifier,
 ) {
+    val context = LocalContext.current
     val notFound = error as? DirectoryNotFoundException
     val directory = notFound?.existingDirectory
     val text = when {
-        notFound == null -> error.errorText(LocalContext.current)
+        notFound == null -> error.errorText(context)
         notFound.isArchive -> stringResource(R.string.file_list_archive_not_found)
         else -> stringResource(R.string.file_list_directory_not_found)
     }
-    val buttonText = if (directory != null) {
-        stringResource(R.string.file_list_open_directory_format, directoryName(directory))
-    } else {
-        stringResource(R.string.retry)
+    // Root и запуск процесса обновление пробует само
+    val closedFolderProblem = error.closedFolderProblem()
+        ?.takeUnless { it == ClosedFolderProblem.ROOT_DENIED || it == ClosedFolderProblem.LAUNCH_FAILED }
+    val buttonText = when {
+        directory != null -> stringResource(R.string.file_list_open_directory_format, directoryName(directory))
+        closedFolderProblem != null -> stringResource(closedFolderProblem.fixTextRes)
+        else -> stringResource(R.string.retry)
+    }
+    val onClick = {
+        when {
+            directory != null -> onOpenDirectory(directory)
+            closedFolderProblem != null -> fixClosedFolders(closedFolderProblem, context)
+            else -> onRetry()
+        }
     }
 
     MftlrsStatusMessage(text, modifier, R.drawable.error_icon_240dp) {
-        MftlrsButton(onClick = { if (directory != null) onOpenDirectory(directory) else onRetry() }) {
+        MftlrsButton(onClick = onClick) {
             Text(text = buttonText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

@@ -100,6 +100,19 @@
     <string name="permission_allow">İzin ver</string>
     <string name="permission_not_now">Şimdi değil</string>
     <string name="file_list_storage_access_missing">Dosyalara erişim yok</string>
+    <string name="closed_folders_shizuku_title">Shizuku üzerinden erişim</string>
+    <string name="closed_folders_root_title">Root üzerinden erişim</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku durdu</string>
+    <string name="closed_folders_shizuku_message">Shizuku çalışıyor. Android/data, Android/obb ve sistem klasörleri onun üzerinden, diğer dosyalar her zamanki gibi açılır.</string>
+    <string name="closed_folders_root_message">Root erişimi alındı. Android/data, Android/obb ve sistem klasörleri onun üzerinden, diğer dosyalar her zamanki gibi açılır.</string>
+    <string name="closed_folders_root_unused_message">Root\'a henüz gerek olmadı: Android/data, Android/obb veya bir sistem klasörünü açtığınızda mftlrs bunu isteyecek. Diğer dosyalar her zamanki gibi açılır.</string>
+    <string name="closed_folders_shizuku_stopped_message">Shizuku başlatılana kadar Android/data, Android/obb ve sistem klasörleri açılmaz. Telefon yeniden başlatıldıktan sonra yeniden başlatılması gerekir.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb ve sistem klasörleri açılmaz, diğer dosyalar her zamanki gibi açılır.</string>
+    <string name="closed_folders_all_windows">Bu mod tüm mftlrs pencerelerinde ortaktır</string>
+    <string name="closed_folders_ordinary_access">Normal erişim</string>
+    <string name="closed_folders_open_shizuku">Shizuku\'yu aç</string>
+    <string name="closed_folders_try_again">Yeniden dene</string>
+    <string name="closed_folders_shizuku_denied_hint">Shizuku uygulamasında mftlrs için erişime izin verin</string>
     <string name="settings_notification_permission_title">Bildirimler kapalı</string>
     <string name="settings_notification_permission_summary">Sistem ayarlarında izin vermek için dokunun</string>
     <string name="settings_recommendations_title">Öneriler</string>
@@ -107,6 +120,12 @@
     <string name="settings_background_work_message">Bazı telefonlar, mftlrs simge durumundayken kopyalamayı ve diğer işlemleri durdurur: işlemler ancak geri döndüğünüzde devam eder.</string>
     <string name="settings_background_work_summary">mftlrs ayarlarını açmak için dokunun, altta “Pil”, ardından “Kısıtlanmamış” seçeneğini seçin</string>
     <string name="settings_background_work_app_saving_summary">Dokunun, listede mftlrs uygulamasını bulun ve “Kısıtlama yok” seçeneğini seçin</string>
+    <string name="settings_shizuku_install_title">Shizuku\'yu yükle</string>
+    <string name="settings_shizuku_install_summary">mftlrs bununla Android/data, Android/obb ve sistem klasörlerini root olmadan açar. Telefon her yeniden başlatıldığında Shizuku\'nun yeniden başlatılması gerekir.\n\nGitHub\'daki indirme sayfasını açmak için dokunun</string>
+    <string name="settings_shizuku_enable_title">Shizuku üzerinden erişimi aç</string>
+    <string name="settings_shizuku_enable_summary">mftlrs, Android/data, Android/obb ve sistem klasörlerini açabilecek.\n\nDokunun ve Shizuku penceresinde erişime izin verin</string>
+    <string name="settings_shizuku_start_title">Shizuku\'yu başlat</string>
+    <string name="settings_shizuku_start_summary">Kapalı klasörlere erişim Shizuku üzerinden, ancak Shizuku çalışmıyor. Telefon her yeniden başlatıldığında yeniden başlatılması gerekir.\n\nShizuku\'yu açmak için dokunun</string>
     <string name="settings_termux_install_title">Termux\'u yükle</string>
     <string name="settings_termux_install_summary">Android için bir terminal. Yüklenip burada ayarlandığında menüde “Termux\'ta aç” görünür: terminal doğrudan geçerli klasörde açılır.\n\nTermux\'u F-Droid\'de açmak için dokunun</string>
     <string name="settings_termux_permission_title">mftlrs\'in Termux\'u açmasına izin ver</string>
@@ -216,7 +235,11 @@
     <string name="file_job_failed_restore_selinux_context_format">“%1$s” SELinux bağlamı geri yüklenemedi</string>
     <string name="file_job_failed_save_format">“%1$s” kaydedilemedi</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku çalışmıyor</string>
+    <string name="file_error_shizuku_not_installed">Shizuku yüklü değil</string>
+    <string name="file_error_shizuku_denied">Shizuku, mftlrs için erişime izin vermiyor</string>
     <string name="file_error_no_root">Root erişimi yok</string>
+    <string name="file_error_closed_folders">Kapalı klasörlere erişilemedi</string>
     <string name="file_error_no_space">Yeterli alan yok</string>
     <string name="file_error_read_only">Depolama salt okunur</string>
     <string name="file_error_too_large">Bu depolama için çok büyük</string>
@@ -905,16 +928,9 @@
     <string name="settings_bookmark_directory_screenshots">Ekran görüntüleri</string>
     <string name="settings_bookmark_directories_title">Yer işareti klasörleri</string>
     <string name="settings_bookmark_directories_summary_empty">Yer işareti klasörü yok</string>
-    <string name="settings_root_strategy_title">Kök erişim modu</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Çalışan %1$,d dosya işleminiz var ve şimdi kök erişim modunu değiştirmek beklenmeyen hatalara neden olabilir. Şimdi değiştirmek istediğinizden emin misiniz?</item>
-        <item quantity="other">Çalışan %1$,d dosya işleminiz var ve şimdi kök erişim modunu değiştirmek beklenmeyen hatalara neden olabilir. Şimdi değiştirmek istediğinizden emin misiniz?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Yalnızca normal erişim</item>
-        <item>Otomatik</item>
-        <item>Yalnızca kök erişimi</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Kapalı klasörlere erişim</string>
+    <string name="settings_closed_folder_access_message">Dosya işlemleri sürüyor ve erişimi değiştirmek onları yarıda kesebilir. Yine de değiştirilsin mi?</string>
+    <string name="settings_closed_folder_access_ordinary">Normal</string>
     <string name="settings_archive_file_name_encoding_title">Arşiv dosya adı kodlaması</string>
     <string name="encoding_list_frequent">Sık kullanılanlar</string>
     <string name="encoding_list_all">Tüm kodlamalar</string>

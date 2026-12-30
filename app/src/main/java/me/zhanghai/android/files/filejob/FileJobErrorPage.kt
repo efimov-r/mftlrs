@@ -28,6 +28,7 @@ import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.getText
 import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.provider.common.PosixFileStore
+import me.zhanghai.android.files.provider.root.ClosedFolders
 import me.zhanghai.android.files.ui.compose.MftlrsButtonLabel
 import me.zhanghai.android.files.ui.compose.MftlrsCheckboxRow
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
@@ -95,6 +96,7 @@ internal data class FileJobErrorPage(val question: FileJobErrorQuestion) : FileJ
             onSkipAllChange = { isSkipAll = it },
             onRemount = { question.readOnlyFileStore?.let { viewModel.remount(it) } },
             onAnswer = { action ->
+                if (action == FileJobErrorAction.RETRY) ClosedFolders.forgetRefusal()
                 val isAll = action == FileJobErrorAction.SKIP && question.canSkipAll && isSkipAll
                 onAnswer(FileJobErrorAnswer(action, isAll))
                 close()

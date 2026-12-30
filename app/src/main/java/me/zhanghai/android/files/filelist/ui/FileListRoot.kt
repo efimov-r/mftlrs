@@ -8,8 +8,10 @@ package me.zhanghai.android.files.filelist.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +46,7 @@ import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
+import me.zhanghai.android.files.provider.root.ClosedFolderAccess
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.compose.MftlrsContextMenuHost
 import me.zhanghai.android.files.ui.page.MftlrsPageContainer
@@ -191,6 +194,12 @@ private fun FileListRootContent(
         data.archiveIndexes.filter { it <= data.selectedIndex }.maxOrNull()?.let { data.nameProducers[it](context) }
     }
 
+    // Метка «Shizuku» или «Root» — по крошкам: на сервере её нет
+    val isInLocalMemory = remember(breadcrumbData) {
+        breadcrumbData != null && breadcrumbData.paths[breadcrumbData.selectedIndex].isInLocalMemory
+    }
+    val isClosedFolderLabelShown = isInLocalMemory && state.closedFolderState.access != ClosedFolderAccess.ORDINARY
+
     // В режиме выбора FAB скрыта: переход снял бы отметки. В постоянном режиме (несколько файлов для другого
     // приложения) отметки при переходе остаются — FAB видна, над островком
     val isFabVisible = !isWide &&
@@ -249,18 +258,24 @@ private fun FileListRootContent(
                     )
                 },
                 breadcrumbs = {
-                    FileListBreadcrumbs(
-                        data = breadcrumbData,
-                        swipeTarget = { folderTransition.swipeTarget },
-                        swipeProgress = { folderTransition.progress },
-                        swipeArrival = { folderTransition.swipeArrival },
-                        onSwipeArrivalShown = { folderTransition.consumeSwipeArrival() },
-                        onNavigate = navigateToCrumb,
-                        onCopyPath = { viewModel.copyPathToClipboard(it) },
-                        onOpenInNewTask = onOpenInNewTask,
-                        onShowProperties = { viewModel.showPropertiesDialog(it) },
-                        onNavigateToRealPath = { viewModel.navigateToRealPath(it) },
-                    )
+                    Row(modifier = Modifier.height(BREADCRUMBS_HEIGHT)) {
+                        FileListBreadcrumbs(
+                            data = breadcrumbData,
+                            swipeTarget = { folderTransition.swipeTarget },
+                            swipeProgress = { folderTransition.progress },
+                            swipeArrival = { folderTransition.swipeArrival },
+                            onSwipeArrivalShown = { folderTransition.consumeSwipeArrival() },
+                            onNavigate = navigateToCrumb,
+                            onCopyPath = { viewModel.copyPathToClipboard(it) },
+                            onOpenInNewTask = onOpenInNewTask,
+                            onShowProperties = { viewModel.showPropertiesDialog(it) },
+                            onNavigateToRealPath = { viewModel.navigateToRealPath(it) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (isClosedFolderLabelShown) {
+                            ClosedFolderLabel(state.closedFolderState, onClick = { viewModel.openClosedFolderPage() })
+                        }
+                    }
                 },
                 content = { bottomInset ->
                     Box(modifier = Modifier.fillMaxSize()) {

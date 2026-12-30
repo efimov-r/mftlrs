@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,7 +55,11 @@ import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
-import me.zhanghai.android.files.provider.root.RootStrategy
+import me.zhanghai.android.files.provider.root.ClosedFolderAccess
+import me.zhanghai.android.files.provider.root.ClosedFolders
+import me.zhanghai.android.files.provider.root.LibSuFileServiceLauncher
+import me.zhanghai.android.files.provider.root.ShizukuFileServiceLauncher
+import me.zhanghai.android.files.provider.root.closedFolderAccessOptions
 import me.zhanghai.android.files.storage.StorageListPage
 import me.zhanghai.android.files.terminal.Termux
 import me.zhanghai.android.files.ui.compose.MftlrsGroupHeader
@@ -112,7 +117,14 @@ internal data object SettingsPage : MftlrsPage {
             onPauseOrDispose { wasPaused = true }
         }
         LaunchedEffect(Unit) { Encodings.loadForFileNames() } // заранее, в фоне: страница кодировок откроется сразу со списком
-        val recommendations = remember(returnCount) { readRecommendations(context) }
+        val closedFolderAccess by Settings.CLOSED_FOLDER_ACCESS.observeAsState(Settings.CLOSED_FOLDER_ACCESS.valueCompat)
+        val closedFolderState by ClosedFolders.state.collectAsState()
+        val recommendations = remember(returnCount, closedFolderAccess, closedFolderState) { readRecommendations(context) }
+        val closedFolderAccessOptions = remember(returnCount, closedFolderAccess) {
+            closedFolderAccessOptions(
+                closedFolderAccess, ShizukuFileServiceLauncher.status, LibSuFileServiceLauncher.isSuPresent
+            )
+        }
         val locale = remember(returnCount) { applicationLocaleTag }
         val localeOptions = remember { if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) supportedLocaleTags(context) else null }
 
@@ -125,7 +137,6 @@ internal data object SettingsPage : MftlrsPage {
         val storages by Settings.STORAGES.observeAsState(Settings.STORAGES.valueCompat)
         val standardDirectories by StandardDirectoriesLiveData.observeAsState(StandardDirectoriesLiveData.valueCompat)
         val bookmarkDirectories by Settings.BOOKMARK_DIRECTORIES.observeAsState(Settings.BOOKMARK_DIRECTORIES.valueCompat)
-        val rootStrategy by Settings.ROOT_STRATEGY.observeAsState(Settings.ROOT_STRATEGY.valueCompat)
         val archiveEncoding by Settings.ARCHIVE_FILE_NAME_ENCODING.observeAsState(
             Settings.ARCHIVE_FILE_NAME_ENCODING.valueCompat
         )
@@ -176,7 +187,8 @@ internal data object SettingsPage : MftlrsPage {
                 bookmarkDirectories.map { it.getName(context) },
                 stringResource(R.string.settings_bookmark_directories_summary_empty),
             ),
-            rootStrategy = rootStrategy,
+            closedFolderAccess = closedFolderAccess,
+            closedFolderAccessOptions = closedFolderAccessOptions,
             archiveEncodingText = remember(archiveEncoding) {
                 val encoding = ArchiveNameEncodings.getEffectiveEncoding(archiveEncoding)
                 if (encoding == ArchiveNameEncodings.AUTO) {
@@ -212,6 +224,11 @@ internal data object SettingsPage : MftlrsPage {
                         SettingsRecommendation.TERMUX_EXTERNAL_APPS -> Termux.openWithCommand(
                             Termux.ALLOW_EXTERNAL_APPS_COMMAND, R.string.termux_command_copied, context
                         )
+                        SettingsRecommendation.SHIZUKU_INSTALL ->
+                            context.startActivitySafe(ShizukuFileServiceLauncher.createInstallIntent())
+                        SettingsRecommendation.SHIZUKU_ENABLE -> changeClosedFolderAccess(ClosedFolderAccess.SHIZUKU)
+                        SettingsRecommendation.SHIZUKU_START ->
+                            context.startActivitySafe(ShizukuFileServiceLauncher.createOpenIntent())
                     }
                     // Системный выбор языка лучше знает языки, чем свой список
                     SettingsAction.OpenLocaleSettings -> context.startActivitySafe(
@@ -231,12 +248,7 @@ internal data object SettingsPage : MftlrsPage {
                         context.startActivitySafe(StandardDirectoryListActivity::class.createIntent())
                     SettingsAction.OpenBookmarkDirectories ->
                         context.startActivitySafe(BookmarkDirectoryListActivity::class.createIntent())
-                    // Смена во время файловых операций может их сломать — сначала вопрос
-                    is SettingsAction.SetRootStrategy -> if (FileJobService.runningJobCount > 0) {
-                        open(ChangeRootStrategyPage(action.rootStrategy))
-                    } else {
-                        Settings.ROOT_STRATEGY.putValue(action.rootStrategy)
-                    }
+                    is SettingsAction.SetClosedFolderAccess -> changeClosedFolderAccess(action.access)
                     SettingsAction.OpenArchiveEncoding -> open(ArchiveEncodingPage)
                     is SettingsAction.SetOpenApkDefaultAction -> Settings.OPEN_APK_DEFAULT_ACTION.putValue(action.action)
                     is SettingsAction.SetReadRemoteFilesForThumbnail ->
@@ -252,14 +264,27 @@ internal data object SettingsPage : MftlrsPage {
             },
         )
     }
+
+    // Смена во время файловых операций может их сломать — сначала вопрос
+    private fun MftlrsPageScope.changeClosedFolderAccess(access: ClosedFolderAccess) {
+        if (FileJobService.runningJobCount > 0) {
+            open(ChangeClosedFolderAccessPage(access))
+        } else {
+            ClosedFolders.changeAccess(access)
+        }
+    }
 }
 
 // Пункты «Рекомендаций»: каждый виден, пока его шаг не сделан. Работа в фоне — один из двух, по телефону
-// (BackgroundWork). Termux не установлен — «Установить», установлен — шаги настройки
+// (BackgroundWork). Shizuku — один из трёх (shizukuRecommendation). Termux не установлен — «Установить», установлен —
+// шаги настройки
 internal enum class SettingsRecommendation(@StringRes val titleRes: Int) {
     NOTIFICATION_PERMISSION(R.string.settings_notification_permission_title),
     BACKGROUND_WORK(R.string.settings_background_work_title),
     BACKGROUND_WORK_APP_SAVING(R.string.settings_background_work_title),
+    SHIZUKU_INSTALL(R.string.settings_shizuku_install_title),
+    SHIZUKU_ENABLE(R.string.settings_shizuku_enable_title),
+    SHIZUKU_START(R.string.settings_shizuku_start_title),
     TERMUX_INSTALL(R.string.settings_termux_install_title),
     TERMUX_PERMISSION(R.string.settings_termux_permission_title),
     TERMUX_STORAGE(R.string.settings_termux_storage_title),
@@ -277,7 +302,8 @@ internal data class SettingsUiState(
     val storagesText: String,
     val standardDirectoriesText: String,
     val bookmarkDirectoriesText: String,
-    val rootStrategy: RootStrategy,
+    val closedFolderAccess: ClosedFolderAccess,
+    val closedFolderAccessOptions: List<ClosedFolderAccess>, // один — выбирать не из чего, строки нет
     val archiveEncodingText: String,
     val openApkDefaultAction: OpenApkDefaultAction,
     val isReadRemoteFilesForThumbnail: Boolean,
@@ -297,7 +323,7 @@ internal sealed interface SettingsAction {
     data object OpenStorages : SettingsAction
     data object OpenStandardDirectories : SettingsAction
     data object OpenBookmarkDirectories : SettingsAction
-    data class SetRootStrategy(val rootStrategy: RootStrategy) : SettingsAction
+    data class SetClosedFolderAccess(val access: ClosedFolderAccess) : SettingsAction
     data object OpenArchiveEncoding : SettingsAction
     data class SetOpenApkDefaultAction(val action: OpenApkDefaultAction) : SettingsAction
     data class SetReadRemoteFilesForThumbnail(val isEnabled: Boolean) : SettingsAction
@@ -393,14 +419,15 @@ private fun SettingsPageContent(
         MftlrsNavigationRow(stringResource(R.string.settings_bookmark_directories_title), state.bookmarkDirectoriesText) {
             onAction(SettingsAction.OpenBookmarkDirectories)
         }
-        val rootStrategyLabels = stringArrayResource(R.array.settings_root_strategy_entries)
-        MftlrsSelectRow(
-            text = stringResource(R.string.settings_root_strategy_title),
-            options = RootStrategy.entries,
-            selected = state.rootStrategy,
-            label = { rootStrategyLabels[it.ordinal] },
-            onSelect = { onAction(SettingsAction.SetRootStrategy(it)) },
-        )
+        if (state.closedFolderAccessOptions.size > 1) {
+            MftlrsSelectRow(
+                text = stringResource(R.string.settings_closed_folder_access_title),
+                options = state.closedFolderAccessOptions,
+                selected = state.closedFolderAccess,
+                label = { closedFolderAccessText(it) },
+                onSelect = { onAction(SettingsAction.SetClosedFolderAccess(it)) },
+            )
+        }
         MftlrsTextRow(
             text = stringResource(R.string.settings_archive_file_name_encoding_title),
             onClick = { onAction(SettingsAction.OpenArchiveEncoding) },
@@ -441,6 +468,16 @@ private fun SettingsPageContent(
     }
 }
 
+@Composable
+private fun closedFolderAccessText(access: ClosedFolderAccess): String =
+    stringResource(
+        when (access) {
+            ClosedFolderAccess.ORDINARY -> R.string.settings_closed_folder_access_ordinary
+            ClosedFolderAccess.SHIZUKU -> R.string.closed_folders_shizuku
+            ClosedFolderAccess.ROOT -> R.string.closed_folders_root
+        }
+    )
+
 // Пояснение пункта; у уведомлений — тот же текст, что в окне объяснения, и что сделать
 @Composable
 private fun recommendationSummary(recommendation: SettingsRecommendation): String =
@@ -451,6 +488,9 @@ private fun recommendationSummary(recommendation: SettingsRecommendation): Strin
             "\n\n" + stringResource(R.string.settings_background_work_summary)
         SettingsRecommendation.BACKGROUND_WORK_APP_SAVING -> stringResource(R.string.settings_background_work_message) +
             "\n\n" + stringResource(R.string.settings_background_work_app_saving_summary)
+        SettingsRecommendation.SHIZUKU_INSTALL -> stringResource(R.string.settings_shizuku_install_summary)
+        SettingsRecommendation.SHIZUKU_ENABLE -> stringResource(R.string.settings_shizuku_enable_summary)
+        SettingsRecommendation.SHIZUKU_START -> stringResource(R.string.settings_shizuku_start_summary)
         SettingsRecommendation.TERMUX_INSTALL -> stringResource(R.string.settings_termux_install_summary)
         SettingsRecommendation.TERMUX_PERMISSION -> stringResource(R.string.settings_termux_permission_summary)
         SettingsRecommendation.TERMUX_STORAGE -> stringResource(R.string.settings_termux_storage_summary)
@@ -466,6 +506,9 @@ private fun readRecommendations(context: Context): List<SettingsRecommendation> 
         add(SettingsRecommendation.NOTIFICATION_PERMISSION)
     }
     BackgroundWork.recommendation?.let { add(it) }
+    shizukuRecommendation(
+        Settings.CLOSED_FOLDER_ACCESS.valueCompat, ShizukuFileServiceLauncher.status, LibSuFileServiceLauncher.isSuPresent
+    )?.let { add(it) }
     if (!Termux.isInstalled) {
         add(SettingsRecommendation.TERMUX_INSTALL)
     } else {
@@ -505,7 +548,8 @@ private val PREVIEW_STATE = SettingsUiState(
     storagesText = "Корневая папка, Внутренняя память",
     standardDirectoriesText = "Камера, Документы, Загрузки, Фильмы, Музыка, Изображения",
     bookmarkDirectoriesText = "Скриншоты",
-    rootStrategy = RootStrategy.AUTOMATIC,
+    closedFolderAccess = ClosedFolderAccess.SHIZUKU,
+    closedFolderAccessOptions = listOf(ClosedFolderAccess.ORDINARY, ClosedFolderAccess.SHIZUKU),
     archiveEncodingText = "Авто",
     openApkDefaultAction = OpenApkDefaultAction.ASK,
     isReadRemoteFilesForThumbnail = true,

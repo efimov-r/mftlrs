@@ -129,7 +129,8 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         val defaultName = storage.getDefaultName(context)
         var fieldDefaultName by rememberMftlrsPageState("defaultName") { defaultName }
         val volumes by StorageVolumeListLiveData.observeAsState(StorageVolumeListLiveData.valueCompat)
-        val access = produceState<AndroidAppDirectoryAccess?>(null, storage) {
+        val closedFolderAccess by Settings.CLOSED_FOLDER_ACCESS.observeAsState(Settings.CLOSED_FOLDER_ACCESS.valueCompat)
+        val access = produceState<AndroidAppDirectoryAccess?>(null, storage, closedFolderAccess) {
             if (storage is AndroidAppDirectory) value = withContext(Dispatchers.IO) { storage.getAccess() }
         }.value
         val knownHosts by SftpKnownHosts.state.collectAsState()

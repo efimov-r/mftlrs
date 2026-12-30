@@ -21,6 +21,7 @@ import androidx.lifecycle.asFlow
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -113,6 +114,7 @@ import me.zhanghai.android.files.filelist.ui.page.linkkontext.CreateLinksPage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreateNamePage
 import me.zhanghai.android.files.filelist.ui.page.crate.CreatePage
 import me.zhanghai.android.files.filelist.ui.page.ArchiveNameEncodingPage
+import me.zhanghai.android.files.filelist.ui.page.ClosedFolderPage
 import me.zhanghai.android.files.filelist.ui.page.CreateArchivePage
 import me.zhanghai.android.files.filelist.ui.page.DeletePage
 import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
@@ -149,6 +151,10 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.linux.isLocalSymbolicLink
 import me.zhanghai.android.files.provider.linux.localRealPathOrNull
 import me.zhanghai.android.files.provider.linux.storageVolumeRealPathOrNull
+import me.zhanghai.android.files.provider.root.ClosedFolderAccess
+import me.zhanghai.android.files.provider.root.ClosedFolderState
+import me.zhanghai.android.files.provider.root.ClosedFolders
+import me.zhanghai.android.files.provider.root.isInClosedFolder
 import me.zhanghai.android.files.settings.AddBookmarkPage
 import me.zhanghai.android.files.settings.ArchiveNameEncodings
 import me.zhanghai.android.files.settings.FileSortOptions
@@ -476,6 +482,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
     // погаснет вовсе
     fun onScreenReturn() {
         screenReturns.tryEmit(Unit)
+        ClosedFolders.updateState()
     }
 
     // Обновление готового списка папки: по просьбе — сразу, само — если перечитывание дольше 0,5 с. Показывает его
@@ -708,7 +715,40 @@ class FileListViewModel : ViewModel(), FileItemListener {
         if (path.isArchivePath) {
             path.archiveRefresh()
         }
+        if (path.isInClosedFolder) ClosedFolders.forgetRefusal()
         fileListReloads.tryEmit(Unit)
+    }
+
+    // Доступ к закрытым папкам получен (Shizuku запустили, разрешили, выбрали другой путь), а на экране ошибка такой папки —
+    // прочитать заново
+    private fun onClosedFolderStateChanged(state: ClosedFolderState) {
+        val previous = _uiState.value.closedFolderState
+        _uiState.update { it.copy(closedFolderState = state) }
+        val isReady = state.access != ClosedFolderAccess.ORDINARY && state.problem == null
+        val wasReady = state.access == previous.access && previous.problem == null
+        if (!isReady || wasReady || _fileList.value.failure == null || !currentPath.isInClosedFolder) return
+        log.d { "Доступ к закрытым папкам получен — папка с ошибкой читается заново" }
+        reload()
+    }
+
+    fun openClosedFolderPage() {
+        windowStack.reset(ClosedFolderPage)
+    }
+
+    // «Обычный доступ» в окне метки. Закрытая папка так не откроется — окно уходит в папку по умолчанию, как при чистом
+    // запуске; закрыта и она — в память телефона. Остальные окна остаются в своих папках (владелец, 2026-12-31)
+    fun switchToOrdinaryAccess() {
+        ClosedFolders.changeAccess(ClosedFolderAccess.ORDINARY)
+        if (!currentPath.isInClosedFolder) return
+        val directory = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat.inStorageVolume().takeIf { !it.isInClosedFolder }
+            ?: @Suppress("DEPRECATION") Paths.get(Environment.getExternalStorageDirectory().path)
+        log.d { "Обычный доступ: из закрытой папки — в ${directory.toLogString()}" }
+        endSelectionForNewList()
+        revealPath = null
+        changeListSource {
+            collapseSearch()
+            trailLiveData.resetTo(directory)
+        }
     }
 
     // Обновление по просьбе пользователя (жест, кнопка «Обновить», меню, Ctrl+R): папка — кружок сразу и не меньше 1,5 с
@@ -1062,6 +1102,7 @@ class FileListViewModel : ViewModel(), FileItemListener {
             launch { pasteStateLiveData.asFlow().collect { updateBottomBar() } }
             launch { Settings.FILE_NAME_ELLIPSIZE.asFlow().collect { onFileNameEllipsizeChanged(it) } }
             launch { _fileList.collect { onFileListChanged(it) } }
+            launch { ClosedFolders.state.collect { onClosedFolderStateChanged(it) } }
             launch { FileJobService.jobFinishes.collect { readStorageSpace(force = true) } }
             launch {
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.asFlow().collect { onShowHiddenFilesChanged(it) }
@@ -2361,6 +2402,7 @@ internal data class FileListUiState(
     // тап открыл бы папку прежней
     val isListHeld: Boolean = false,
     val refreshFailure: RefreshFailure? = null, // отметка «Список не обновлён» или «Найдено не всё» на островке
+    val closedFolderState: ClosedFolderState = ClosedFolderState(), // метка «Shizuku» или «Root» в ряду крошек
 ) {
     // Перечитать папку не вышло, на экране прежний список; у поиска — он оборвался, на экране то, что успели найти.
     // Держится, пока список не обновится (поиск не пройдёт до конца) или из папки (поиска) не уйдут

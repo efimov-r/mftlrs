@@ -18,6 +18,7 @@ import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
 import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
+import me.zhanghai.android.files.provider.root.ClosedFolderProblem
 import me.zhanghai.android.files.provider.root.RootUnavailableException
 import me.zhanghai.android.libarchive.ArchiveException
 import net.schmizz.concurrent.Promise
@@ -130,10 +131,24 @@ class FileErrorTest {
     }
 
     @Test
-    fun noRoot() {
-        val rootUnavailable = RootUnavailableException(RemoteFileSystemException("Root isn't available"))
-        assertEquals(FileErrorReason.NO_ROOT, reason(rootUnavailable))
-        assertEquals(FileErrorReason.NO_ROOT, reason(IOException(rootUnavailable)))
+    fun closedFolders() {
+        fun reasonOf(problem: ClosedFolderProblem) = reason(RootUnavailableException(problem))
+        assertEquals(FileErrorReason.SHIZUKU_STOPPED, reasonOf(ClosedFolderProblem.SHIZUKU_STOPPED))
+        assertEquals(FileErrorReason.SHIZUKU_NOT_INSTALLED, reasonOf(ClosedFolderProblem.SHIZUKU_NOT_INSTALLED))
+        assertEquals(FileErrorReason.SHIZUKU_DENIED, reasonOf(ClosedFolderProblem.SHIZUKU_DENIED))
+        assertEquals(FileErrorReason.NO_ROOT, reasonOf(ClosedFolderProblem.ROOT_DENIED))
+        assertEquals(FileErrorReason.CLOSED_FOLDERS, reasonOf(ClosedFolderProblem.LAUNCH_FAILED))
+    }
+
+    // Процесс умер посреди вызова: причина — ошибка IPC, сверху — ошибка операции
+    @Test
+    fun closedFolders_insideOtherErrors() {
+        val stopped = RootUnavailableException(
+            ClosedFolderProblem.SHIZUKU_STOPPED, RemoteFileSystemException("Remote process has died")
+        )
+        assertEquals(FileErrorReason.SHIZUKU_STOPPED, reason(IOException(stopped)))
+        assertEquals(ClosedFolderProblem.SHIZUKU_STOPPED, IOException(stopped).closedFolderProblem())
+        assertNull(IOException("ENOSPC").closedFolderProblem())
     }
 
     @Test

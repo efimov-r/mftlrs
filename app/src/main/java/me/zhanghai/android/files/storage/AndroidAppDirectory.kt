@@ -16,17 +16,15 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.packageManager
 import me.zhanghai.android.files.provider.document.resolver.ExternalStorageProviderHacks
-import me.zhanghai.android.files.provider.root.LibSuFileServiceLauncher
-import me.zhanghai.android.files.provider.root.RootStrategy
-import me.zhanghai.android.files.provider.root.RootablePath
-import me.zhanghai.android.files.provider.root.ShizukuFileServiceLauncher
+import me.zhanghai.android.files.provider.root.ClosedFolderAccess
+import me.zhanghai.android.files.provider.root.isInClosedFolder
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.createDocumentsUiViewDirectoryIntent
 import me.zhanghai.android.files.util.valueCompat
 
 // Android/data и Android/obb — постоянные записи: удалить нельзя, по умолчанию скрыты. С Android 11 папки закрыты для
-// приложений: внутри mftlrs — через root-сервис (Shizuku или su) или напрямую (obb — с разрешением на установку
-// приложений), иначе — в системных «Файлах» (getAccess)
+// приложений: внутри mftlrs — через Shizuku или root, если выбраны в настройках (ClosedFolderAccess), или напрямую (obb —
+// с разрешением на установку приложений), иначе — в системных «Файлах» (getAccess)
 @Parcelize
 data class AndroidAppDirectory(
     val type: Type,
@@ -59,19 +57,14 @@ data class AndroidAppDirectory(
     override fun withSettings(customName: String?, isVisible: Boolean): AndroidAppDirectory =
         copy(customName = customName, isVisible = isVisible)
 
-    // Каким путём откроется: тот же выбор, что у RootFileService (сначала Shizuku, потом su). Проверка su запускает
-    // процесс — в списке не в главном потоке
-    fun getAccess(): AndroidAppDirectoryAccess {
-        if ((directoryPath as? RootablePath)?.isRootRequired(false) == false) return AndroidAppDirectoryAccess.DIRECT
-        if (Settings.ROOT_STRATEGY.valueCompat != RootStrategy.NEVER) {
-            if (ShizukuFileServiceLauncher.isAvailable()) return AndroidAppDirectoryAccess.SHIZUKU
-            if (LibSuFileServiceLauncher.isSuAvailable()) return AndroidAppDirectoryAccess.ROOT
-        }
-        return if (createIntent().resolveActivity(packageManager) != null) {
-            AndroidAppDirectoryAccess.DOCUMENTS_UI
-        } else {
-            AndroidAppDirectoryAccess.NONE
-        }
+    // Каким путём откроется — по настройке, даже если он сейчас не работает: тогда на экране папки ошибка с причиной.
+    // Спрашивает систему — не в главном потоке
+    fun getAccess(): AndroidAppDirectoryAccess = when {
+        !directoryPath.isInClosedFolder -> AndroidAppDirectoryAccess.DIRECT
+        Settings.CLOSED_FOLDER_ACCESS.valueCompat == ClosedFolderAccess.SHIZUKU -> AndroidAppDirectoryAccess.SHIZUKU
+        Settings.CLOSED_FOLDER_ACCESS.valueCompat == ClosedFolderAccess.ROOT -> AndroidAppDirectoryAccess.ROOT
+        createIntent().resolveActivity(packageManager) != null -> AndroidAppDirectoryAccess.DOCUMENTS_UI
+        else -> AndroidAppDirectoryAccess.NONE
     }
 
     enum class Type(val relativePath: String, @StringRes val nameRes: Int, val documentUri: Uri) {

@@ -28,6 +28,7 @@ import me.zhanghai.android.files.provider.ftp.client.CertificateRejectedExceptio
 import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import me.zhanghai.android.files.provider.ftp.client.certificateRejectedException
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
+import me.zhanghai.android.files.provider.root.ClosedFolderProblem
 import me.zhanghai.android.files.provider.root.RootUnavailableException
 import me.zhanghai.android.files.provider.sftp.client.HostKeyChangedException
 import me.zhanghai.android.files.provider.sftp.client.SshAlgorithmsMismatchException
@@ -48,7 +49,12 @@ import javax.net.ssl.SSLPeerUnverifiedException
 // говорит. Чего нет в словаре — OTHER: ответ системы без имени класса; в журнале такие помечены «без понятной причины» —
 // по ним словарь пополняется
 enum class FileErrorReason(@StringRes val textRes: Int, val hasFileName: Boolean = false) {
+    // Закрытые папки через Shizuku или root (ClosedFolderProblem)
+    SHIZUKU_STOPPED(R.string.file_error_shizuku_stopped),
+    SHIZUKU_NOT_INSTALLED(R.string.file_error_shizuku_not_installed),
+    SHIZUKU_DENIED(R.string.file_error_shizuku_denied),
     NO_ROOT(R.string.file_error_no_root),
+    CLOSED_FOLDERS(R.string.file_error_closed_folders),
     NO_SPACE(R.string.file_error_no_space),
     READ_ONLY(R.string.file_error_read_only),
     TOO_LARGE(R.string.file_error_too_large, hasFileName = true),
@@ -181,9 +187,10 @@ internal fun List<Throwable>.fileErrorReason(): FileErrorReason {
     val ftpReplies = mapNotNull { (it as? NegativeReplyCodeException)?.replyCode }
     val httpCodes = mapNotNull { (it as? HttpException)?.code }
     val network = networkFailure()
+    val closedFolderProblem = closedFolderProblem()
     return when {
         has { it is FileContentException } -> FileErrorReason.DAMAGED // причиной у неё — что угодно из разбора
-        has { it is RootUnavailableException } -> FileErrorReason.NO_ROOT
+        closedFolderProblem != null -> closedFolderProblem.errorReason
         ENOSPC in errnos || EDQUOT in errnos || messageHas("ENOSPC", "EDQUOT") ||
             smbStatuses.any { it in SMB_NO_SPACE } ||
             Response.StatusCode.NO_SPACE_ON_FILESYSTEM in sftpStatuses ||
@@ -225,6 +232,21 @@ internal fun List<Throwable>.fileErrorReason(): FileErrorReason {
         else -> FileErrorReason.OTHER
     }
 }
+
+private fun List<Throwable>.closedFolderProblem(): ClosedFolderProblem? =
+    firstNotNullOfOrNull { (it as? RootUnavailableException)?.problem }
+
+// Чем помочь на экране папки — кнопка (FileListContent)
+internal fun Throwable.closedFolderProblem(): ClosedFolderProblem? = causeChain().closedFolderProblem()
+
+internal val ClosedFolderProblem.errorReason: FileErrorReason
+    get() = when (this) {
+        ClosedFolderProblem.SHIZUKU_STOPPED -> FileErrorReason.SHIZUKU_STOPPED
+        ClosedFolderProblem.SHIZUKU_NOT_INSTALLED -> FileErrorReason.SHIZUKU_NOT_INSTALLED
+        ClosedFolderProblem.SHIZUKU_DENIED -> FileErrorReason.SHIZUKU_DENIED
+        ClosedFolderProblem.ROOT_DENIED -> FileErrorReason.NO_ROOT
+        ClosedFolderProblem.LAUNCH_FAILED -> FileErrorReason.CLOSED_FOLDERS
+    }
 
 private fun Throwable.errno(): Int? =
     when (this) {

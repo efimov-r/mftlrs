@@ -51,8 +51,8 @@
     <string name="pref_default_value_root_back_action">0</string>
     <string name="pref_key_standard_directory_settings">key_standard_directories</string>
     <string name="pref_key_bookmark_directories">key_bookmark_directories</string>
-    <string name="pref_key_root_strategy">key_root_strategy</string>
-    <string name="pref_default_value_root_strategy">1</string>
+    <string name="pref_key_closed_folder_access">key_closed_folder_access</string>
+    <string name="pref_default_value_closed_folder_access">0</string>
     <string name="pref_key_archive_file_name_encoding">key_archive_file_name_encoding</string>
     <string name="pref_default_value_archive_file_name_encoding">auto</string>
     <string name="pref_key_open_apk_default_action">key_open_apk_default_action</string>

@@ -109,6 +109,19 @@
     <string name="permission_allow">Toestaan</string>
     <string name="permission_not_now">Niet nu</string>
     <string name="file_list_storage_access_missing">Geen toegang tot bestanden</string>
+    <string name="closed_folders_shizuku_title">Toegang via Shizuku</string>
+    <string name="closed_folders_root_title">Toegang via root</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku is gestopt</string>
+    <string name="closed_folders_shizuku_message">Shizuku werkt. Android/data, Android/obb en systeemmappen worden ermee geopend, andere bestanden zoals gewoonlijk.</string>
+    <string name="closed_folders_root_message">Roottoegang is verleend. Android/data, Android/obb en systeemmappen worden ermee geopend, andere bestanden zoals gewoonlijk.</string>
+    <string name="closed_folders_root_unused_message">Root was nog niet nodig: mftlrs vraagt erom wanneer je Android/data, Android/obb of een systeemmap opent. Andere bestanden openen zoals gewoonlijk.</string>
+    <string name="closed_folders_shizuku_stopped_message">Android/data, Android/obb en systeemmappen gaan pas open als het gestart is. Na een herstart van de telefoon moet het opnieuw worden gestart.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb en systeemmappen gaan niet open, andere bestanden zoals gewoonlijk.</string>
+    <string name="closed_folders_all_windows">De modus geldt voor alle vensters van mftlrs</string>
+    <string name="closed_folders_ordinary_access">Normale toegang</string>
+    <string name="closed_folders_open_shizuku">Shizuku openen</string>
+    <string name="closed_folders_try_again">Opnieuw proberen</string>
+    <string name="closed_folders_shizuku_denied_hint">Sta toegang voor mftlrs toe in de Shizuku-app</string>
     <string name="settings_notification_permission_title">Meldingen staan uit</string>
     <string name="settings_notification_permission_summary">Tik om ze toe te staan in de systeeminstellingen</string>
     <string name="settings_recommendations_title">Aanbevelingen</string>
@@ -116,6 +129,12 @@
     <string name="settings_background_work_message">Sommige telefoons stoppen het kopiëren en andere bewerkingen terwijl mftlrs geminimaliseerd is: ze gaan pas verder als u terugkomt.</string>
     <string name="settings_background_work_summary">Tik om de instellingen van mftlrs te openen, kies onderaan ‘Batterij’ en daarna ‘Onbeperkt’</string>
     <string name="settings_background_work_app_saving_summary">Tik, zoek mftlrs in de lijst en kies ‘Geen beperkingen’</string>
+    <string name="settings_shizuku_install_title">Shizuku installeren</string>
+    <string name="settings_shizuku_install_summary">Hiermee opent mftlrs Android/data, Android/obb en systeemmappen zonder root. Shizuku moet na elke herstart van de telefoon opnieuw worden gestart.\n\nTik om de downloadpagina op GitHub te openen</string>
+    <string name="settings_shizuku_enable_title">Toegang via Shizuku inschakelen</string>
+    <string name="settings_shizuku_enable_summary">mftlrs kan dan Android/data, Android/obb en systeemmappen openen.\n\nTik en sta de toegang toe in het venster van Shizuku</string>
+    <string name="settings_shizuku_start_title">Shizuku starten</string>
+    <string name="settings_shizuku_start_summary">De toegang tot afgeschermde mappen loopt via Shizuku, maar dat is niet gestart. Het moet na elke herstart van de telefoon opnieuw worden gestart.\n\nTik om Shizuku te openen</string>
     <string name="settings_termux_install_title">Termux installeren</string>
     <string name="settings_termux_install_summary">Een terminal voor Android. Zodra deze geïnstalleerd en hier ingesteld is, verschijnt in het menu ‘Openen in Termux’: de terminal opent direct in de huidige map.\n\nTik om Termux in F-Droid te openen</string>
     <string name="settings_termux_permission_title">mftlrs toestaan Termux te openen</string>
@@ -226,7 +245,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Kan de SELinux-context van ‘%1$s’ niet herstellen</string>
     <string name="file_job_failed_save_format">Kan ‘%1$s’ niet opslaan</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku is niet gestart</string>
+    <string name="file_error_shizuku_not_installed">Shizuku is niet geïnstalleerd</string>
+    <string name="file_error_shizuku_denied">Shizuku staat geen toegang toe voor mftlrs</string>
     <string name="file_error_no_root">Geen roottoegang</string>
+    <string name="file_error_closed_folders">Kan geen toegang krijgen tot afgeschermde mappen</string>
     <string name="file_error_no_space">Onvoldoende ruimte</string>
     <string name="file_error_read_only">De opslag is alleen-lezen</string>
     <string name="file_error_too_large">Te groot voor deze opslag</string>
@@ -989,16 +1012,9 @@
     <string name="settings_bookmark_directory_screenshots">Schermfoto\'s</string>
     <string name="settings_bookmark_directories_title">Bladwijzermappen</string>
     <string name="settings_bookmark_directories_summary_empty">Geen bladwijzermappen</string>
-    <string name="settings_root_strategy_title">Roottoegangsmodus</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Er wordt %1$,d bestandshandeling uitgevoerd. Als je nu de root-toegangsmodus aanpast, dan kan er een onverwachte fout optreden. Weet je zeker dat je wilt doorgaan?</item>
-        <item quantity="other">Er worden %1$,d bestandshandelingen uitgevoerd. Als je nu de roottoegangsmodus aanpast, dan kan er een onverwachte fout optreden. Weet je zeker dat je wilt doorgaan?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Alleen reguliere toegang</item>
-        <item>Automatisch</item>
-        <item>Alleen roottoegang</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Toegang tot afgeschermde mappen</string>
+    <string name="settings_closed_folder_access_message">Er zijn bestandsbewerkingen bezig en het wijzigen van de toegang kan ze onderbreken. Toch wijzigen?</string>
+    <string name="settings_closed_folder_access_ordinary">Normaal</string>
     <string name="settings_archive_file_name_encoding_title">Tekenreeks van archiefbestandsnaam</string>
     <string name="encoding_list_frequent">Veelgebruikt</string>
     <string name="encoding_list_all">Alle coderingen</string>

@@ -108,6 +108,19 @@
     <string name="permission_allow">許可</string>
     <string name="permission_not_now">後で</string>
     <string name="file_list_storage_access_missing">ファイルにアクセスできません</string>
+    <string name="closed_folders_shizuku_title">Shizuku 経由のアクセス</string>
+    <string name="closed_folders_root_title">root 経由のアクセス</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku が停止しました</string>
+    <string name="closed_folders_shizuku_message">Shizuku は動作中です。Android/data、Android/obb、システムフォルダは Shizuku 経由で、その他のファイルは通常どおり開きます。</string>
+    <string name="closed_folders_root_message">root アクセスを取得しました。Android/data、Android/obb、システムフォルダは root 経由で、その他のファイルは通常どおり開きます。</string>
+    <string name="closed_folders_root_unused_message">root はまだ必要になっていません。Android/data、Android/obb、システムフォルダを開くときに mftlrs が要求します。その他のファイルは通常どおり開きます。</string>
+    <string name="closed_folders_shizuku_stopped_message">Shizuku を起動するまで、Android/data、Android/obb、システムフォルダは開けません。スマートフォンを再起動した後は、もう一度起動する必要があります。</string>
+    <string name="closed_folders_unavailable_message">Android/data、Android/obb、システムフォルダは開けません。その他のファイルは通常どおり開きます。</string>
+    <string name="closed_folders_all_windows">このモードは mftlrs のすべてのウィンドウに共通です</string>
+    <string name="closed_folders_ordinary_access">通常のアクセス</string>
+    <string name="closed_folders_open_shizuku">Shizuku を開く</string>
+    <string name="closed_folders_try_again">もう一度試す</string>
+    <string name="closed_folders_shizuku_denied_hint">Shizuku アプリで mftlrs のアクセスを許可してください</string>
     <string name="settings_notification_permission_title">通知がオフです</string>
     <string name="settings_notification_permission_summary">タップしてシステム設定で許可します</string>
     <string name="settings_recommendations_title">おすすめ</string>
@@ -115,6 +128,12 @@
     <string name="settings_background_work_message">一部のスマートフォンでは、mftlrs を最小化している間、コピーなどの操作が停止し、戻るまで再開しません。</string>
     <string name="settings_background_work_summary">タップして mftlrs の設定を開き、下の方にある「バッテリー」、「制限なし」の順に選択してください</string>
     <string name="settings_background_work_app_saving_summary">タップしてリストから mftlrs を探し、「制限なし」を選択してください</string>
+    <string name="settings_shizuku_install_title">Shizuku をインストール</string>
+    <string name="settings_shizuku_install_summary">mftlrs が root なしで Android/data、Android/obb、システムフォルダを開けるようになります。スマートフォンを再起動するたびに、Shizuku をもう一度起動する必要があります。\n\nタップして GitHub のダウンロードページを開きます</string>
+    <string name="settings_shizuku_enable_title">Shizuku 経由のアクセスを有効にする</string>
+    <string name="settings_shizuku_enable_summary">mftlrs で Android/data、Android/obb、システムフォルダを開けるようになります。\n\nタップして、Shizuku のウィンドウでアクセスを許可してください</string>
+    <string name="settings_shizuku_start_title">Shizuku を起動</string>
+    <string name="settings_shizuku_start_summary">保護されたフォルダへのアクセスは Shizuku 経由に設定されていますが、Shizuku が起動していません。スマートフォンを再起動するたびに、もう一度起動する必要があります。\n\nタップして Shizuku を開きます</string>
     <string name="settings_termux_install_title">Termux をインストール</string>
     <string name="settings_termux_install_summary">Android 用のターミナルです。インストールしてここで設定すると、メニューに「Termux で開く」が表示され、現在のフォルダでターミナルが直接開きます。\n\nタップして F-Droid で Termux を開きます</string>
     <string name="settings_termux_permission_title">mftlrs による Termux の起動を許可</string>
@@ -217,7 +236,11 @@
     <string name="file_job_failed_restore_selinux_context_format">「%1$s」の SELinux コンテキストを復元できませんでした</string>
     <string name="file_job_failed_save_format">「%1$s」を保存できませんでした</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku が起動していません</string>
+    <string name="file_error_shizuku_not_installed">Shizuku がインストールされていません</string>
+    <string name="file_error_shizuku_denied">Shizuku で mftlrs のアクセスが許可されていません</string>
     <string name="file_error_no_root">root アクセスがありません</string>
+    <string name="file_error_closed_folders">保護されたフォルダにアクセスできませんでした</string>
     <string name="file_error_no_space">空き容量が足りません</string>
     <string name="file_error_read_only">ストレージは読み取り専用です</string>
     <string name="file_error_too_large">このストレージには大きすぎます</string>
@@ -960,15 +983,9 @@
     <string name="settings_bookmark_directory_screenshots">スクリーンショット</string>
     <string name="settings_bookmark_directories_title">ブックマークフォルダ</string>
     <string name="settings_bookmark_directories_summary_empty">ブックマークフォルダがありません</string>
-    <string name="settings_root_strategy_title">Root アクセスモード</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="other">%1$,d 件のファイルが操作を実行中です。ルートアクセスモードを変更すると予期せぬエラーが発生することがあります。本当に今すぐ変更しますか？</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>通常アクセスのみ</item>
-        <item>自動</item>
-        <item>Root アクセスのみ</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">保護されたフォルダへのアクセス</string>
+    <string name="settings_closed_folder_access_message">ファイル操作の実行中にアクセス方法を変更すると、操作が中断される可能性があります。変更しますか？</string>
+    <string name="settings_closed_folder_access_ordinary">通常</string>
     <string name="settings_archive_file_name_encoding_title">アーカイブのファイル名のエンコーディング</string>
     <string name="encoding_list_frequent">よく使うもの</string>
     <string name="encoding_list_all">すべてのエンコーディング</string>

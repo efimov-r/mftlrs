@@ -108,6 +108,19 @@
     <string name="permission_allow">Izinkan</string>
     <string name="permission_not_now">Nanti saja</string>
     <string name="file_list_storage_access_missing">Tidak ada akses ke berkas</string>
+    <string name="closed_folders_shizuku_title">Akses melalui Shizuku</string>
+    <string name="closed_folders_root_title">Akses melalui root</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku berhenti</string>
+    <string name="closed_folders_shizuku_message">Shizuku berjalan. Android/data, Android/obb, dan folder sistem dibuka melaluinya, file lain seperti biasa.</string>
+    <string name="closed_folders_root_message">Akses root diberikan. Android/data, Android/obb, dan folder sistem dibuka melaluinya, file lain seperti biasa.</string>
+    <string name="closed_folders_root_unused_message">Root belum diperlukan: mftlrs akan memintanya saat Anda membuka Android/data, Android/obb, atau folder sistem. File lain dibuka seperti biasa.</string>
+    <string name="closed_folders_shizuku_stopped_message">Android/data, Android/obb, dan folder sistem tidak akan terbuka sampai Shizuku dijalankan. Shizuku harus dijalankan lagi setelah ponsel dimulai ulang.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb, dan folder sistem tidak akan terbuka, file lain seperti biasa.</string>
+    <string name="closed_folders_all_windows">Mode ini berlaku untuk semua jendela mftlrs</string>
+    <string name="closed_folders_ordinary_access">Akses biasa</string>
+    <string name="closed_folders_open_shizuku">Buka Shizuku</string>
+    <string name="closed_folders_try_again">Coba lagi</string>
+    <string name="closed_folders_shizuku_denied_hint">Izinkan akses untuk mftlrs di aplikasi Shizuku</string>
     <string name="settings_notification_permission_title">Notifikasi nonaktif</string>
     <string name="settings_notification_permission_summary">Ketuk untuk mengizinkannya di pengaturan sistem</string>
     <string name="settings_recommendations_title">Rekomendasi</string>
@@ -115,6 +128,12 @@
     <string name="settings_background_work_message">Sebagian ponsel menghentikan penyalinan dan operasi lain selama mftlrs diminimalkan: operasi baru berlanjut saat Anda kembali.</string>
     <string name="settings_background_work_summary">Ketuk untuk membuka setelan mftlrs, pilih “Baterai” di bagian bawah, lalu “Tidak dibatasi”</string>
     <string name="settings_background_work_app_saving_summary">Ketuk, cari mftlrs dalam daftar, lalu pilih “Tanpa batasan”</string>
+    <string name="settings_shizuku_install_title">Instal Shizuku</string>
+    <string name="settings_shizuku_install_summary">Dengan ini mftlrs dapat membuka Android/data, Android/obb, dan folder sistem tanpa root. Shizuku harus dijalankan lagi setiap kali ponsel dimulai ulang.\n\nKetuk untuk membuka halaman unduhan di GitHub</string>
+    <string name="settings_shizuku_enable_title">Aktifkan akses melalui Shizuku</string>
+    <string name="settings_shizuku_enable_summary">mftlrs akan dapat membuka Android/data, Android/obb, dan folder sistem.\n\nKetuk, lalu izinkan akses di jendela Shizuku</string>
+    <string name="settings_shizuku_start_title">Jalankan Shizuku</string>
+    <string name="settings_shizuku_start_summary">Akses ke folder tertutup menggunakan Shizuku, tetapi Shizuku tidak berjalan. Shizuku harus dijalankan lagi setiap kali ponsel dimulai ulang.\n\nKetuk untuk membuka Shizuku</string>
     <string name="settings_termux_install_title">Instal Termux</string>
     <string name="settings_termux_install_summary">Terminal untuk Android. Setelah Termux diinstal dan diatur di sini, menu akan memiliki “Buka di Termux” — terminal langsung terbuka di folder saat ini.\n\nKetuk untuk membuka Termux di F-Droid</string>
     <string name="settings_termux_permission_title">Izinkan mftlrs membuka Termux</string>
@@ -217,7 +236,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Tidak dapat memulihkan konteks SELinux “%1$s”</string>
     <string name="file_job_failed_save_format">Tidak dapat menyimpan “%1$s”</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku tidak berjalan</string>
+    <string name="file_error_shizuku_not_installed">Shizuku tidak terinstal</string>
+    <string name="file_error_shizuku_denied">Shizuku tidak mengizinkan akses untuk mftlrs</string>
     <string name="file_error_no_root">Tidak ada akses root</string>
+    <string name="file_error_closed_folders">Tidak dapat mengakses folder tertutup</string>
     <string name="file_error_no_space">Ruang tidak cukup</string>
     <string name="file_error_read_only">Penyimpanan hanya-baca</string>
     <string name="file_error_too_large">Terlalu besar untuk penyimpanan ini</string>
@@ -958,15 +981,9 @@
     <string name="settings_bookmark_directory_screenshots">Screenshot</string>
     <string name="settings_bookmark_directories_title">Folder bookmark</string>
     <string name="settings_bookmark_directories_summary_empty">Tidak ada folder bookmark</string>
-    <string name="settings_root_strategy_title">Mode akses root</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="other">Anda memiliki %1$,d proses berkas yang sedang berjalan dan mengubah mode akses root sekarang bisa mengakibatkan kesalahan yang tidak terduga. Apakah Anda yakin ingin mengubahnya sekarang?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Hanya akses normal</item>
-        <item>Otomatis</item>
-        <item>Hanya akses root</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Akses ke folder tertutup</string>
+    <string name="settings_closed_folder_access_message">Operasi file sedang berjalan, dan mengubah akses dapat menghentikannya. Tetap ubah?</string>
+    <string name="settings_closed_folder_access_ordinary">Biasa</string>
     <string name="settings_archive_file_name_encoding_title">Enkode nama berkas arsip</string>
     <string name="encoding_list_frequent">Sering dipakai</string>
     <string name="encoding_list_all">Semua enkode</string>

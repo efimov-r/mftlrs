@@ -111,6 +111,19 @@
     <string name="permission_allow">Povolit</string>
     <string name="permission_not_now">Teď ne</string>
     <string name="file_list_storage_access_missing">Žádný přístup k souborům</string>
+    <string name="closed_folders_shizuku_title">Přístup přes Shizuku</string>
+    <string name="closed_folders_root_title">Přístup přes root</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku se zastavilo</string>
+    <string name="closed_folders_shizuku_message">Shizuku běží. Otevírají se přes něj Android/data, Android/obb a systémové složky, ostatní soubory jako obvykle.</string>
+    <string name="closed_folders_root_message">Přístup root byl získán. Otevírají se přes něj Android/data, Android/obb a systémové složky, ostatní soubory jako obvykle.</string>
+    <string name="closed_folders_root_unused_message">Root zatím nebyl potřeba: mftlrs o něj požádá, až otevřete Android/data, Android/obb nebo systémovou složku. Ostatní soubory se otevírají jako obvykle.</string>
+    <string name="closed_folders_shizuku_stopped_message">Android/data, Android/obb a systémové složky se neotevřou, dokud nepoběží. Po restartu telefonu je potřeba ho znovu spustit.</string>
+    <string name="closed_folders_unavailable_message">Android/data, Android/obb a systémové složky se neotevřou, ostatní soubory jako obvykle.</string>
+    <string name="closed_folders_all_windows">Režim je společný pro všechna okna mftlrs</string>
+    <string name="closed_folders_ordinary_access">Běžný přístup</string>
+    <string name="closed_folders_open_shizuku">Otevřít Shizuku</string>
+    <string name="closed_folders_try_again">Zkusit znovu</string>
+    <string name="closed_folders_shizuku_denied_hint">Povolte přístup pro mftlrs v aplikaci Shizuku</string>
     <string name="settings_notification_permission_title">Oznámení jsou vypnutá</string>
     <string name="settings_notification_permission_summary">Klepnutím je povolíte v nastavení systému</string>
     <string name="settings_recommendations_title">Doporučení</string>
@@ -118,6 +131,12 @@
     <string name="settings_background_work_message">Některé telefony zastavují kopírování a další operace, když je mftlrs minimalizován: pokračují, až když se vrátíte.</string>
     <string name="settings_background_work_summary">Klepnutím otevřete nastavení mftlrs, dole vyberte „Baterie“ a potom „Bez omezení“</string>
     <string name="settings_background_work_app_saving_summary">Klepněte, najděte v seznamu mftlrs a vyberte „Bez omezení“</string>
+    <string name="settings_shizuku_install_title">Nainstalovat Shizuku</string>
+    <string name="settings_shizuku_install_summary">Umožňuje mftlrs otevírat Android/data, Android/obb a systémové složky bez rootu. Po každém restartu telefonu je potřeba Shizuku znovu spustit.\n\nKlepnutím otevřete stránku ke stažení na GitHubu</string>
+    <string name="settings_shizuku_enable_title">Zapnout přístup přes Shizuku</string>
+    <string name="settings_shizuku_enable_summary">mftlrs bude moci otevírat Android/data, Android/obb a systémové složky.\n\nKlepněte a povolte přístup v okně Shizuku</string>
+    <string name="settings_shizuku_start_title">Spustit Shizuku</string>
+    <string name="settings_shizuku_start_summary">Přístup k uzavřeným složkám je nastaven přes Shizuku, ale to neběží. Po každém restartu telefonu je potřeba ho znovu spustit.\n\nKlepnutím otevřete Shizuku</string>
     <string name="settings_termux_install_title">Nainstalovat Termux</string>
     <string name="settings_termux_install_summary">Terminál pro Android. Když je nainstalovaný a zde nastavený, v nabídce se objeví „Otevřít v Termuxu“ — terminál se otevře rovnou v aktuální složce.\n\nKlepnutím otevřete Termux v F-Droidu</string>
     <string name="settings_termux_permission_title">Povolit mftlrs otevírat Termux</string>
@@ -244,7 +263,11 @@
     <string name="file_job_failed_restore_selinux_context_format">Nelze obnovit kontext SELinux pro \"%1$s\"</string>
     <string name="file_job_failed_save_format">Nelze uložit \"%1$s\"</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku neběží</string>
+    <string name="file_error_shizuku_not_installed">Shizuku není nainstalováno</string>
+    <string name="file_error_shizuku_denied">Shizuku nemá povolený přístup pro mftlrs</string>
     <string name="file_error_no_root">Chybí přístup root</string>
+    <string name="file_error_closed_folders">Nepodařilo se získat přístup k uzavřeným složkám</string>
     <string name="file_error_no_space">Nedostatek místa</string>
     <string name="file_error_read_only">Úložiště je jen pro čtení</string>
     <string name="file_error_too_large">Příliš velký pro toto úložiště</string>
@@ -1043,18 +1066,9 @@
     <string name="settings_bookmark_directory_screenshots">Snímky obrazovky</string>
     <string name="settings_bookmark_directories_title">Založené složky</string>
     <string name="settings_bookmark_directories_summary_empty">Žádné založené složky</string>
-    <string name="settings_root_strategy_title">Režim přístupu root</string>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Právě probíhá %1$,d souborová operace a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisit, že ho chcete změnit nyní?</item>
-        <item quantity="few">Právě probíhá %1$,d souborové operace a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisti, že ho chcete změnit nyní?</item>
-        <item quantity="many">Právě probíhá %1$,d souborových operací a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisti, že ho chcete změnit nyní?</item>
-        <item quantity="other">Právě probíhá %1$,d souborových operací a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisti, že ho chcete změnit nyní?</item>
-    </plurals>
-    <string-array name="settings_root_strategy_entries">
-        <item>Pouze normální přístup</item>
-        <item>Automatický</item>
-        <item>Pouze přístup root</item>
-    </string-array>
+    <string name="settings_closed_folder_access_title">Přístup k uzavřeným složkám</string>
+    <string name="settings_closed_folder_access_message">Probíhají operace se soubory a změna přístupu je může přerušit. Přesto změnit?</string>
+    <string name="settings_closed_folder_access_ordinary">Běžný</string>
     <string name="settings_archive_file_name_encoding_title">Kódování názvu archivovaného souboru</string>
     <string name="encoding_list_frequent">Časté</string>
     <string name="encoding_list_all">Všechna kódování</string>

@@ -108,6 +108,19 @@
     <string name="permission_allow">允许</string>
     <string name="permission_not_now">以后再说</string>
     <string name="file_list_storage_access_missing">无法访问文件</string>
+    <string name="closed_folders_shizuku_title">通过 Shizuku 访问</string>
+    <string name="closed_folders_root_title">通过 root 访问</string>
+    <string name="closed_folders_shizuku_stopped_title">Shizuku 已停止</string>
+    <string name="closed_folders_shizuku_message">Shizuku 正在运行。Android/data、Android/obb 和系统文件夹通过它打开，其他文件照常打开。</string>
+    <string name="closed_folders_root_message">已获得 root 权限。Android/data、Android/obb 和系统文件夹通过它打开，其他文件照常打开。</string>
+    <string name="closed_folders_root_unused_message">尚未用到 root：当你打开 Android/data、Android/obb 或系统文件夹时，mftlrs 会请求 root 权限。其他文件照常打开。</string>
+    <string name="closed_folders_shizuku_stopped_message">在 Shizuku 启动之前，Android/data、Android/obb 和系统文件夹无法打开。重启手机后需要重新启动它。</string>
+    <string name="closed_folders_unavailable_message">Android/data、Android/obb 和系统文件夹无法打开，其他文件照常打开。</string>
+    <string name="closed_folders_all_windows">此模式对所有 mftlrs 窗口通用</string>
+    <string name="closed_folders_ordinary_access">普通访问</string>
+    <string name="closed_folders_open_shizuku">打开 Shizuku</string>
+    <string name="closed_folders_try_again">再试一次</string>
+    <string name="closed_folders_shizuku_denied_hint">请在 Shizuku 应用中允许 mftlrs 访问</string>
     <string name="settings_notification_permission_title">通知已关闭</string>
     <string name="settings_notification_permission_summary">点按以在系统设置中允许通知</string>
     <string name="settings_recommendations_title">建议</string>
@@ -115,6 +128,12 @@
     <string name="settings_background_work_message">部分手机会在 mftlrs 最小化时停止复制和其他操作，返回应用后才会继续。</string>
     <string name="settings_background_work_summary">点按以打开 mftlrs 的设置，在下方选择“电池”，然后选择“不受限制”</string>
     <string name="settings_background_work_app_saving_summary">点按后在列表中找到 mftlrs，选择“无限制”</string>
+    <string name="settings_shizuku_install_title">安装 Shizuku</string>
+    <string name="settings_shizuku_install_summary">借助它，mftlrs 无需 root 即可打开 Android/data、Android/obb 和系统文件夹。每次重启手机后都需要重新启动 Shizuku。\n\n点按以打开 GitHub 上的下载页面</string>
+    <string name="settings_shizuku_enable_title">开启通过 Shizuku 的访问</string>
+    <string name="settings_shizuku_enable_summary">mftlrs 将能够打开 Android/data、Android/obb 和系统文件夹。\n\n点按，然后在 Shizuku 窗口中允许访问</string>
+    <string name="settings_shizuku_start_title">启动 Shizuku</string>
+    <string name="settings_shizuku_start_summary">受限文件夹设置为通过 Shizuku 访问，但 Shizuku 未运行。每次重启手机后都需要重新启动它。\n\n点按以打开 Shizuku</string>
     <string name="settings_termux_install_title">安装 Termux</string>
     <string name="settings_termux_install_summary">Android 终端。安装并在此处完成设置后，菜单中会出现“在 Termux 中打开”，终端会直接在当前文件夹中打开。\n\n点按以在 F-Droid 中打开 Termux</string>
     <string name="settings_termux_permission_title">允许 mftlrs 打开 Termux</string>
@@ -217,7 +236,11 @@
     <string name="file_job_failed_restore_selinux_context_format">无法恢复“%1$s”的 SELinux 上下文</string>
     <string name="file_job_failed_save_format">无法保存“%1$s”</string>
     <!-- mftlrs: why a file operation failed, in plain words instead of the raw exception -->
+    <string name="file_error_shizuku_stopped">Shizuku 未运行</string>
+    <string name="file_error_shizuku_not_installed">Shizuku 未安装</string>
+    <string name="file_error_shizuku_denied">Shizuku 未允许 mftlrs 访问</string>
     <string name="file_error_no_root">没有 root 权限</string>
+    <string name="file_error_closed_folders">无法访问受限文件夹</string>
     <string name="file_error_no_space">空间不足</string>
     <string name="file_error_read_only">存储空间为只读</string>
     <string name="file_error_too_large">对此存储空间来说过大</string>
@@ -963,15 +986,9 @@
     <string name="settings_bookmark_directory_screenshots">屏幕截图</string>
     <string name="settings_bookmark_directories_title">书签文件夹</string>
     <string name="settings_bookmark_directories_summary_empty">无书签文件夹</string>
-    <string name="settings_root_strategy_title">Root 访问模式</string>
-    <string-array name="settings_root_strategy_entries">
-        <item>仅普通访问</item>
-        <item>自动</item>
-        <item>仅 root 访问</item>
-    </string-array>
-    <plurals name="settings_root_strategy_message_format">
-        <item quantity="other">您有 %1$,d 个正在运行的文件操作，因此现在更改 root 访问模式可能会导致意外错误。您确定要现在更改它吗？</item>
-    </plurals>
+    <string name="settings_closed_folder_access_title">访问受限文件夹</string>
+    <string name="settings_closed_folder_access_message">文件操作正在进行，更改访问方式可能会中断这些操作。仍要更改吗？</string>
+    <string name="settings_closed_folder_access_ordinary">普通</string>
     <string name="settings_archive_file_name_encoding_title">归档文件名编码</string>
     <string name="encoding_list_frequent">常用</string>
     <string name="encoding_list_all">所有编码</string>

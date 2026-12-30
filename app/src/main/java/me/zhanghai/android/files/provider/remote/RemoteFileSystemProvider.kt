@@ -1,30 +1,40 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2026.
  */
 
 package me.zhanghai.android.files.provider.remote
 
 import android.os.Bundle
+import android.os.IBinder
 import android.os.Parcel
 import android.os.Parcelable
+import android.os.RemoteException
 import java8.nio.channels.FileChannel
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessMode
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryStream
 import java8.nio.file.FileStore
+import java8.nio.file.Files
 import java8.nio.file.LinkOption
 import java8.nio.file.OpenOption
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.spi.FileSystemProvider
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.parcelize.Parcelize
+import me.zhanghai.android.files.log.Logger
+import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.PathObservable
 import me.zhanghai.android.files.provider.common.PathObservableProvider
 import me.zhanghai.android.files.provider.common.Searchable
+import me.zhanghai.android.files.provider.root.ClosedFolders
+import me.zhanghai.android.files.provider.root.RootUnavailableException
+import me.zhanghai.android.files.provider.root.isInClosedFolder
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.RemoteCallback
 import me.zhanghai.android.files.util.getArgs
@@ -32,9 +42,8 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.Serializable
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
+
+private val log = Logger("Root")
 
 abstract class RemoteFileSystemProvider(
     private val remoteInterface: RemoteInterface<IRemoteFileSystemProvider>
@@ -122,57 +131,32 @@ abstract class RemoteFileSystemProvider(
 
     @Throws(IOException::class)
     override fun copy(source: Path, target: Path, vararg options: CopyOption) {
-        var interruptible: RemoteCallback? = null
+        remoteInterface.get() // запуск бывает долгим — до проверки
+        val isTargetNew = !target.isInClosedFolder && Files.notExists(target, LinkOption.NOFOLLOW_LINKS)
         try {
-            runBlocking<Unit> {
-                suspendCoroutine { continuation ->
-                    val callback = RemoteCallback {
-                        val exception = it.getArgs<CallbackArgs>().exception.value
-                        if (exception != null) {
-                            continuation.resumeWithException(exception)
-                        } else {
-                            continuation.resume(Unit)
-                        }
-                    }
-                    interruptible = remoteInterface.get().call {
-                        copy(
-                            source.toParcelable(), target.toParcelable(), options.toParcelable(),
-                            callback
-                        )
-                    }
-                }
+            callInterruptible { callback ->
+                copy(source.toParcelable(), target.toParcelable(), options.toParcelable(), callback)
             }
-        } catch (e: InterruptedException) {
-            interruptible?.sendResult(Bundle())
-            throw InterruptedIOException().apply { initCause(e) }
+        } catch (e: RootUnavailableException) {
+            if (isTargetNew) deleteUnfinished(target)
+            throw e
+        }
+    }
+
+    // Процесс умер посреди копирования — недокопированный файл за собой не убрал. Удаляем, только если до копирования его
+    // не было. Папка закрытая — удалить нечем. При переносе не удаляем: исходного файла уже может не быть
+    private fun deleteUnfinished(target: Path) {
+        try {
+            if (Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) Files.delete(target)
+        } catch (e: IOException) {
+            log.w(e) { "Недокопированный ${target.toLogString()} не удалён" }
         }
     }
 
     @Throws(IOException::class)
     override fun move(source: Path, target: Path, vararg options: CopyOption) {
-        var interruptible: RemoteCallback? = null
-        try {
-            runBlocking<Unit> {
-                suspendCoroutine { continuation ->
-                    val callback = RemoteCallback {
-                        val exception = it.getArgs<CallbackArgs>().exception.value
-                        if (exception != null) {
-                            continuation.resumeWithException(exception)
-                        } else {
-                            continuation.resume(Unit)
-                        }
-                    }
-                    interruptible = remoteInterface.get().call {
-                        move(
-                            source.toParcelable(), target.toParcelable(), options.toParcelable(),
-                            callback
-                        )
-                    }
-                }
-            }
-        } catch (e: InterruptedException) {
-            interruptible?.sendResult(Bundle())
-            throw InterruptedIOException().apply { initCause(e) }
+        callInterruptible { callback ->
+            move(source.toParcelable(), target.toParcelable(), options.toParcelable(), callback)
         }
     }
 
@@ -243,29 +227,33 @@ abstract class RemoteFileSystemProvider(
         intervalMillis: Long,
         listener: (List<Path>) -> Unit
     ) {
+        callInterruptible { callback ->
+            search(directory.toParcelable(), query, intervalMillis, listener.toParcelable(), callback)
+        }
+    }
+
+    // Долгая работа в процессе-помощнике: ответ — через callback, прерывание потока — через RemoteCallback, который вернул
+    // start. Процесс умер — ответа не будет, поэтому слушаем и это: иначе операция висела бы вечно
+    @Throws(IOException::class)
+    private fun callInterruptible(start: IRemoteFileSystemProvider.(RemoteCallback) -> RemoteCallback) {
+        val remote = remoteInterface.get()
+        val answer = CompletableDeferred<Throwable?>() // null — готово; первый ответ и есть итог
+        val callback = RemoteCallback { answer.complete(it.getArgs<CallbackArgs>().exception.value) }
+        val deathRecipient = IBinder.DeathRecipient { answer.complete(ClosedFolders.serviceDiedException(null)) }
+        try {
+            remote.asBinder().linkToDeath(deathRecipient, 0)
+        } catch (e: RemoteException) {
+            throw ClosedFolders.serviceDiedException(e)
+        }
         var interruptible: RemoteCallback? = null
         try {
-            runBlocking<Unit> {
-                suspendCoroutine { continuation ->
-                    val callback = RemoteCallback {
-                        val exception = it.getArgs<CallbackArgs>().exception.value
-                        if (exception != null) {
-                            continuation.resumeWithException(exception)
-                        } else {
-                            continuation.resume(Unit)
-                        }
-                    }
-                    interruptible = remoteInterface.get().call {
-                        search(
-                            directory.toParcelable(), query, intervalMillis,
-                            listener.toParcelable(), callback
-                        )
-                    }
-                }
-            }
+            interruptible = remote.call { start(callback) }
+            runBlocking { answer.await() }?.let { throw it }
         } catch (e: InterruptedException) {
             interruptible?.sendResult(Bundle())
             throw InterruptedIOException().apply { initCause(e) }
+        } finally {
+            remote.asBinder().unlinkToDeath(deathRecipient, 0)
         }
     }
 

@@ -64,7 +64,7 @@ import kotlin.math.roundToInt
 
 // Хлебные крошки главного экрана — перенос BreadcrumbLayout и menu/file_list_breadcrumb.xml
 
-private val ROW_HEIGHT = 36.dp // было 48: экономим высоту экрана
+internal val BREADCRUMBS_HEIGHT = 36.dp // было 48: экономим высоту экрана
 private val ITEM_HEIGHT = 32.dp
 private val ITEM_PADDING_START = 12.dp
 private val ICON_SIZE = 20.dp // значок хранилища первой крошки: по высоте с текстом 14 sp
@@ -87,6 +87,7 @@ internal fun FileListBreadcrumbs(
     onOpenInNewTask: (Path) -> Unit,
     onShowProperties: (Path) -> Unit,
     onNavigateToRealPath: (Path) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -175,16 +176,16 @@ internal fun FileListBreadcrumbs(
     }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(ROW_HEIGHT)
+            .height(BREADCRUMBS_HEIGHT)
             .onSizeChanged { rowWidth = it.width },
     ) {
         // Обычный ряд, не ленивый: крошек немного, а прокрутка к любой из них считается по её месту и ширине
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(ROW_HEIGHT)
+                .height(BREADCRUMBS_HEIGHT)
                 .horizontalScroll(scrollState)
                 // Текст первой крошки — под заголовком верхней панели, у края экрана
                 .padding(start = paddingStart, end = paddingEnd),
@@ -322,7 +323,7 @@ private fun BreadcrumbItem(
 
     // Во всю высоту ряда: полоска активной — у нижнего края, как у вкладок «Свойств»
     Box(
-        modifier = modifier.height(ROW_HEIGHT),
+        modifier = modifier.height(BREADCRUMBS_HEIGHT),
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(

@@ -17,18 +17,23 @@ import com.topjohnwu.superuser.Shell
 import com.topjohnwu.superuser.ipc.RootService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.remote.IRemoteFileService
 import me.zhanghai.android.files.provider.remote.RemoteFileServiceInterface
-import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
 import me.zhanghai.android.files.util.createIntent
+import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+
+private val log = Logger("Root")
 
 object LibSuFileServiceLauncher {
     private val lock = Any()
@@ -44,97 +49,93 @@ object LibSuFileServiceLauncher {
         )
     }
 
-    fun isSuAvailable(): Boolean =
-        // @see com.topjohnwu.superuser.Shell.rootAccess
+    // Есть ли su — по файлу, не запуская его: запуск мог бы вызвать окно Magisk. Один раз на процесс: su не появится без
+    // перезагрузки телефона. Диск — заранее и не в главном потоке (ClosedFolders.initialize)
+    val isSuPresent: Boolean by lazy {
+        System.getenv("PATH").orEmpty().split(':').any { it.isNotEmpty() && File(it, "su").canExecute() }
+    }
+
+    // Окно Magisk, если root ещё не дан; ждёт ответа — не в главном потоке
+    internal suspend fun requestRoot(): Boolean =
         try {
-            Runtime.getRuntime().exec("su --version")
+            awaitShell()
             true
-        } catch (e: IOException) {
-            // java.io.IOException: Cannot run program "su": error=2, No such file or directory
+        } catch (e: RootUnavailableException) {
+            log.d(e) { "Root не получен" }
             false
         }
 
-    @Throws(RemoteFileSystemException::class)
-    fun launchService(): IRemoteFileService {
+    @Throws(IOException::class)
+    internal fun launchService(): IRemoteFileService =
         synchronized(lock) {
-            // libsu won't call back when su isn't available.
-            if (!isSuAvailable()) {
-                throw RemoteFileSystemException("Root isn't available")
-            }
-            return try {
+            try {
                 runBlocking {
-                    try {
-                        withTimeout(RootFileService.TIMEOUT_MILLIS) {
-                            // Proactively create the shell because RootService doesn't allow us to
-                            // handle errors during shell creation.
-                            suspendCancellableCoroutine<Unit> { continuation ->
-                                // Shell.getShell(GetShellCallback) doesn't allow handling errors.
-                                Shell.EXECUTOR.submit {
-                                    try {
-                                        Shell.getShell()
-                                        continuation.resume(Unit)
-                                    } catch (e: NoShellException) {
-                                        continuation.resumeWithException(
-                                            RemoteFileSystemException(e)
-                                        )
-                                    }
-                                }
-                            }
-                            suspendCancellableCoroutine { continuation ->
-                                val intent = LibSuFileService::class.createIntent()
-                                val connection = object : ServiceConnection {
-                                    override fun onServiceConnected(
-                                        name: ComponentName,
-                                        service: IBinder
-                                    ) {
-                                        val serviceInterface =
-                                            IRemoteFileService.Stub.asInterface(service)
-                                        continuation.resume(serviceInterface)
-                                    }
-
-                                    override fun onServiceDisconnected(name: ComponentName) {
-                                        if (continuation.isActive) {
-                                            continuation.resumeWithException(
-                                                RemoteFileSystemException(
-                                                    "libsu service disconnected"
-                                                )
-                                            )
-                                        }
-                                    }
-
-                                    override fun onBindingDied(name: ComponentName) {
-                                        if (continuation.isActive) {
-                                            continuation.resumeWithException(
-                                                RemoteFileSystemException("libsu binding died")
-                                            )
-                                        }
-                                    }
-
-                                    override fun onNullBinding(name: ComponentName) {
-                                        if (continuation.isActive) {
-                                            continuation.resumeWithException(
-                                                RemoteFileSystemException("libsu binding is null")
-                                            )
-                                        }
-                                    }
-                                }
-                                launch(Dispatchers.Main.immediate) {
-                                    RootService.bind(intent, connection)
-                                    continuation.invokeOnCancellation {
-                                        launch(Dispatchers.Main.immediate) {
-                                            RootService.unbind(connection)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } catch (e: TimeoutCancellationException) {
-                        throw RemoteFileSystemException(e)
-                    }
+                    // Proactively create the shell because RootService doesn't allow us to
+                    // handle errors during shell creation.
+                    awaitShell()
+                    withTimeout(RootFileService.TIMEOUT_MILLIS) { bindService() }
                 }
             } catch (e: InterruptedException) {
-                throw RemoteFileSystemException(e)
+                throw InterruptedIOException().apply { initCause(e) }
+            } catch (e: TimeoutCancellationException) {
+                throw RootUnavailableException(ClosedFolderProblem.LAUNCH_FAILED, e)
             }
+        }
+
+    // Ответа в окне Magisk ждёт не дольше TIMEOUT_MILLIS (setTimeout), дальше — отказ. Полученную оболочку libsu помнит,
+    // отказ — нет
+    private suspend fun awaitShell() {
+        if (!isSuPresent) throw RootUnavailableException(ClosedFolderProblem.ROOT_DENIED)
+        suspendCancellableCoroutine<Unit> { continuation ->
+            // Shell.getShell(GetShellCallback) doesn't allow handling errors.
+            Shell.EXECUTOR.submit {
+                try {
+                    Shell.getShell()
+                    continuation.resume(Unit)
+                } catch (e: NoShellException) {
+                    continuation.resumeWithException(RootUnavailableException(ClosedFolderProblem.ROOT_DENIED, e))
+                }
+            }
+        }
+    }
+
+    private suspend fun bindService(): IRemoteFileService =
+        withContext(Dispatchers.Main.immediate) {
+            suspendCancellableCoroutine { continuation ->
+                fun fail() {
+                    if (continuation.isActive) {
+                        continuation.resumeWithException(RootUnavailableException(ClosedFolderProblem.LAUNCH_FAILED))
+                    }
+                }
+
+                val connection = object : ServiceConnection {
+                    override fun onServiceConnected(name: ComponentName, service: IBinder) {
+                        if (continuation.isActive) continuation.resume(IRemoteFileService.Stub.asInterface(service))
+                    }
+
+                    override fun onServiceDisconnected(name: ComponentName) = fail()
+
+                    override fun onBindingDied(name: ComponentName) = fail()
+
+                    override fun onNullBinding(name: ComponentName) = fail()
+                }
+                RootService.bind(LibSuFileService::class.createIntent(), connection)
+                continuation.invokeOnCancellation {
+                    // Отмена приходит из любого потока, а RootService — только из главного. Не launch: scope уже отменён
+                    application.mainExecutor.execute { RootService.unbind(connection) }
+                }
+            }
+        }
+
+    // Завершает root-процесс и оболочку su. В главном потоке
+    internal suspend fun stopService() {
+        try {
+            RootService.stop(LibSuFileService::class.createIntent())
+            withContext(Dispatchers.IO) { Shell.getCachedShell()?.waitAndClose() }
+        } catch (e: IOException) {
+            log.w(e) { "Оболочка su не закрыта" }
+        } catch (e: InterruptedException) {
+            log.d(e) { "Оболочка su не закрыта" }
         }
     }
 }

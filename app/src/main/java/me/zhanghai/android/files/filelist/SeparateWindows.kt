@@ -8,6 +8,7 @@ package me.zhanghai.android.files.filelist
 import android.app.ActivityManager
 import android.app.ActivityManager.AppTask
 import android.content.ContentResolver
+import android.content.Context
 import android.content.Intent
 import android.os.Environment
 import java8.nio.file.Path
@@ -54,6 +55,16 @@ internal object SeparateWindows {
         }
         return false
     }
+
+    // Открыто ли больше одного окна с файлами (значок, новое окно, ярлык…); карточки без окна не в счёт
+    fun hasSeveral(context: Context): Boolean =
+        context.getSystemServiceCompat(ActivityManager::class.java).appTasks.count {
+            val info = it.taskInfo
+            info != null && info.numActivities > 0 && info.baseActivity?.className in FILE_LIST_ACTIVITIES
+        } > 1
+
+    private val FILE_LIST_ACTIVITIES =
+        listOf(FileListActivity::class.java.name, SeparateFileListActivity::class.java.name)
 
     // Поверх окна что-то открыто (редактор, картинка, выбор приложения) или в нём самом начатое. Activity окна нет в
     // памяти (выгрузка процесса) — начатого уже нет; numActivities = 0 — только карточка (перезагрузка)
