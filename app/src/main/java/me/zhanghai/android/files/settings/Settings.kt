@@ -25,12 +25,13 @@ import me.zhanghai.android.files.ui.theme.night.NightMode
 import java.io.File
 
 object Settings {
-    // Встроенные записи — всегда в списке (удалить нельзя), добавленные пользователем — после них
+    // Встроенные записи — всегда в списке (удалить нельзя), добавленные пользователем — после них. По умолчанию в панели
+    // мест — память и подключённые SD и USB (владелец, 2026-12-31): Root и Android/* без Shizuku или root не открыть
     val STORAGES: SettingLiveData<List<Storage>> =
         ParcelValueSettingLiveData(
             R.string.pref_key_storages,
             listOf(
-                FileSystemRoot(null, true),
+                FileSystemRoot(null, false),
                 PrimaryStorageVolume(null, true),
                 ExternalStorageVolumes(true),
                 AndroidAppDirectory(AndroidAppDirectory.Type.DATA, null, false),
