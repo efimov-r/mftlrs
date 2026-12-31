@@ -58,12 +58,10 @@
     <string name="copy">複製</string>
     <string name="cut">剪下</string>
     <string name="delete">刪除</string>
-    <string name="discard">捨棄</string>
     <string name="edit">編輯</string>
     <string name="empty">空</string>
     <string name="empty_placeholder">（空）</string>
     <string name="install">安裝</string>
-    <string name="keep_editing">繼續編輯</string>
     <string name="loading">正在載入…</string>
     <string name="maybe_later">稍後再說</string>
     <string name="merge">合併</string>
@@ -938,9 +936,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">已儲存</string>
     <string name="text_editor_file_too_large">檔案大於 1 MB，編輯器無法開啟</string>
-    <string name="text_editor_reload_message">您確定要重新載入嗎？對此文件未儲存的變更將丟失。</string>
+    <string name="text_editor_edits_replaced_format">檔案已重新載入。要恢復您的編輯，請輕觸 ⋮ →「%1$s」</string>
+    <string name="text_editor_restore_edits">恢復編輯內容</string>
     <string name="text_editor_encoding">編碼</string>
-    <string name="text_editor_close_message">您確定要捨棄對此文件未儲存的變更嗎？</string>
+    <string name="text_editor_save_changes_title">儲存變更？</string>
+    <string name="text_editor_dont_save">不儲存</string>
+    <string name="text_editor_file_maybe_broken_note">上次儲存中斷，檔案可能不完整。</string>
 
     <string name="ftp_server_title">FTP 伺服器</string>
     <string name="ftp_server_state_title">狀態</string>

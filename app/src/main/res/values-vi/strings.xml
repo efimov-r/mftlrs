@@ -58,12 +58,10 @@
     <string name="copy">Sao chép</string>
     <string name="cut">Cắt</string>
     <string name="delete">Xoá</string>
-    <string name="discard">Bỏ</string>
     <string name="edit">Chỉnh sửa</string>
     <string name="empty">Trống</string>
     <string name="empty_placeholder">(trống)</string>
     <string name="install">Cài đặt</string>
-    <string name="keep_editing">Tiếp tục chỉnh sửa</string>
     <string name="loading">Đang tải…</string>
     <string name="maybe_later">Có lẽ để sau</string>
     <string name="merge">Hợp nhất</string>
@@ -866,9 +864,12 @@
     <string name="text_editor_title_changed_format">* %1$s</string>
     <string name="text_editor_save_success">Đã lưu</string>
     <string name="text_editor_file_too_large">Tệp lớn hơn 1 MB, trình chỉnh sửa không mở được</string>
-    <string name="text_editor_reload_message">Bạn có chắc chắn muốn tải lại không? Những thay đổi chưa lưu sẽ bị mất.</string>
+    <string name="text_editor_edits_replaced_format">Đã tải lại tệp. Để lấy lại các chỉnh sửa, hãy nhấn ⋮ → “%1$s”</string>
+    <string name="text_editor_restore_edits">Lấy lại chỉnh sửa</string>
     <string name="text_editor_encoding">Bảng mã kí tự</string>
-    <string name="text_editor_close_message">Bạn có chắc chắn muốn huỷ bỏ những thay đổi chưa lưu đối với tài liệu này?</string>
+    <string name="text_editor_save_changes_title">Lưu thay đổi?</string>
+    <string name="text_editor_dont_save">Không lưu</string>
+    <string name="text_editor_file_maybe_broken_note">Lần lưu trước bị gián đoạn, tệp có thể không đầy đủ.</string>
 
     <string name="ftp_server_title">Máy chủ FTP</string>
     <string name="ftp_server_state_title">Trạng thái</string>

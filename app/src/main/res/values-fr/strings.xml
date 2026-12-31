@@ -60,12 +60,10 @@
     <string name="copy">Copier</string>
     <string name="cut">Couper</string>
     <string name="delete">Supprimer</string>
-    <string name="discard">Jeter</string>
     <string name="edit">Modifier</string>
     <string name="empty">Vide</string>
     <string name="empty_placeholder">(vide)</string>
     <string name="install">Installer</string>
-    <string name="keep_editing">Continuer à modifier</string>
     <string name="loading">Chargement…</string>
     <string name="maybe_later">Peut-être plus tard</string>
     <string name="merge">Fusionner</string>
@@ -995,9 +993,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Sauvegarder</string>
     <string name="text_editor_file_too_large">Le fichier dépasse 1 Mo, l\'éditeur ne peut pas l\'ouvrir</string>
-    <string name="text_editor_reload_message">Êtes-vous sûr de vouloir recharger ? Les modifications non enregistrées apportées à ce document seront perdues.</string>
+    <string name="text_editor_edits_replaced_format">Fichier rechargé. Pour récupérer vos modifications, touchez ⋮ → “%1$s”</string>
+    <string name="text_editor_restore_edits">Récupérer les modifications</string>
     <string name="text_editor_encoding">Encodage</string>
-    <string name="text_editor_close_message">Êtes-vous sûr de vouloir rejeter les modifications non enregistrées apportées à ce document ?</string>
+    <string name="text_editor_save_changes_title">Enregistrer les modifications ?</string>
+    <string name="text_editor_dont_save">Ne pas enregistrer</string>
+    <string name="text_editor_file_maybe_broken_note">Le dernier enregistrement a été interrompu, le fichier est peut-être incomplet.</string>
 
     <string name="ftp_server_title">Serveur FTP</string>
     <string name="ftp_server_state_title">Status</string>

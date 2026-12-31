@@ -58,12 +58,10 @@
     <string name="copy">Kopyala</string>
     <string name="cut">Kes</string>
     <string name="delete">Sil</string>
-    <string name="discard">Geri al</string>
     <string name="edit">Düzenle</string>
     <string name="empty">Boş</string>
     <string name="empty_placeholder">(Boş)</string>
     <string name="install">Yükle</string>
-    <string name="keep_editing">Düzenlemeye devam et</string>
     <string name="loading">Yükleniyor…</string>
     <string name="maybe_later">Belki sonra</string>
     <string name="merge">Birleştir</string>
@@ -887,9 +885,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Kaydedildi</string>
     <string name="text_editor_file_too_large">Dosya 1 MB\'tan büyük, düzenleyici açamaz</string>
-    <string name="text_editor_reload_message">Yeniden yüklemek istediğinizden emin misiniz? Bu belgedeki kaydedilmemiş değişiklikler kaybedilecek.</string>
+    <string name="text_editor_edits_replaced_format">Dosya yeniden yüklendi. Değişikliklerinizi geri getirmek için ⋮ → “%1$s” öğesine dokunun</string>
+    <string name="text_editor_restore_edits">Değişiklikleri geri getir</string>
     <string name="text_editor_encoding">Kodlama</string>
-    <string name="text_editor_close_message">Bu belgedeki kaydedilmemiş değişiklikleri atmak istediğinizden emin misiniz?</string>
+    <string name="text_editor_save_changes_title">Değişiklikler kaydedilsin mi?</string>
+    <string name="text_editor_dont_save">Kaydetme</string>
+    <string name="text_editor_file_maybe_broken_note">Son kaydetme yarıda kesildi, dosya eksik olabilir.</string>
 
     <string name="ftp_server_title">FTP sunucusu</string>
     <string name="ftp_server_state_title">Durum</string>

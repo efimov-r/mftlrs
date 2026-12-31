@@ -61,12 +61,10 @@
     <string name="copy">Copy</string>
     <string name="cut">Cut</string>
     <string name="delete">Delete</string>
-    <string name="discard">Discard</string>
     <string name="edit">Edit</string>
     <string name="empty">Empty</string>
     <string name="empty_placeholder">(Empty)</string>
     <string name="install">Install</string>
-    <string name="keep_editing">Keep editing</string>
     <string name="loading">Loading…</string>
     <string name="maybe_later">Maybe later</string>
     <string name="merge">Merge</string>
@@ -1113,9 +1111,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Saved</string>
     <string name="text_editor_file_too_large">The file is larger than 1 MB, the editor can\'t open it</string>
-    <string name="text_editor_reload_message">Are you sure you want to reload? Unsaved changes to this document will be lost.</string>
+    <string name="text_editor_edits_replaced_format">File reloaded. To get your edits back, tap ⋮ → “%1$s”</string>
+    <string name="text_editor_restore_edits">Restore edits</string>
     <string name="text_editor_encoding">Encoding</string>
-    <string name="text_editor_close_message">Are you sure you want to discard unsaved changes to this document?</string>
+    <string name="text_editor_save_changes_title">Save changes?</string>
+    <string name="text_editor_dont_save">Don\'t save</string>
+    <string name="text_editor_file_maybe_broken_note">The last save was interrupted, so the file may be incomplete.</string>
 
     <string name="ftp_server_title">FTP server</string>
     <string name="ftp_server_state_title">Status</string>

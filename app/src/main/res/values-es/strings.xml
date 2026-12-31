@@ -58,12 +58,10 @@
     <string name="copy">Copiar</string>
     <string name="cut">Cortar</string>
     <string name="delete">Eliminar</string>
-    <string name="discard">Descartar</string>
     <string name="edit">Editar</string>
     <string name="empty">Vacío</string>
     <string name="empty_placeholder">(Vacío)</string>
     <string name="install">Instalar</string>
-    <string name="keep_editing">Continuar editando</string>
     <string name="loading">Cargando…</string>
     <string name="maybe_later">Quizás más tarde</string>
     <string name="merge">Combinar</string>
@@ -993,9 +991,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Guardado</string>
     <string name="text_editor_file_too_large">El archivo ocupa más de 1 MB, el editor no puede abrirlo</string>
-    <string name="text_editor_reload_message">¿Seguro que quieres recargar? Los cambios que no se hayan guardado en el documento se perderán.</string>
+    <string name="text_editor_edits_replaced_format">Archivo recargado. Para recuperar tus cambios, toca ⋮ → “%1$s”</string>
+    <string name="text_editor_restore_edits">Recuperar cambios</string>
     <string name="text_editor_encoding">Codificación</string>
-    <string name="text_editor_close_message">¿Seguro que quieres descartar los cambios sin guardar en el documento?</string>
+    <string name="text_editor_save_changes_title">¿Guardar los cambios?</string>
+    <string name="text_editor_dont_save">No guardar</string>
+    <string name="text_editor_file_maybe_broken_note">El último guardado se interrumpió, el archivo puede estar incompleto.</string>
 
     <string name="ftp_server_title">Servidor FTP</string>
     <string name="ftp_server_state_title">Estado</string>

@@ -58,12 +58,10 @@
     <string name="copy">Kopiuj</string>
     <string name="cut">Wytnij</string>
     <string name="delete">Usuń</string>
-    <string name="discard">Odrzuć</string>
     <string name="edit">Edytuj</string>
     <string name="empty">Pusto</string>
     <string name="empty_placeholder">(Pusto)</string>
     <string name="install">Zainstaluj</string>
-    <string name="keep_editing">Kontynuuj edycję</string>
     <string name="loading">Ładowanie…</string>
     <string name="maybe_later">Może później</string>
     <string name="merge">Scal</string>
@@ -1023,9 +1021,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Zapisano</string>
     <string name="text_editor_file_too_large">Plik jest większy niż 1 MB, edytor go nie otworzy</string>
-    <string name="text_editor_reload_message">Czy na pewno chcesz załadować ponownie? Niezapisane zmiany w tym dokumencie zostaną utracone.</string>
+    <string name="text_editor_edits_replaced_format">Plik wczytano ponownie. Aby przywrócić swoje zmiany, dotknij ⋮ → „%1$s”</string>
+    <string name="text_editor_restore_edits">Przywróć zmiany</string>
     <string name="text_editor_encoding">Kodowanie</string>
-    <string name="text_editor_close_message">Czy na pewno chcesz porzucić niezapisane zmiany w tym dokumencie?</string>
+    <string name="text_editor_save_changes_title">Zapisać zmiany?</string>
+    <string name="text_editor_dont_save">Nie zapisuj</string>
+    <string name="text_editor_file_maybe_broken_note">Ostatni zapis został przerwany, plik może być niekompletny.</string>
 
     <string name="ftp_server_title">Serwer FTP</string>
     <string name="ftp_server_state_title">Status</string>

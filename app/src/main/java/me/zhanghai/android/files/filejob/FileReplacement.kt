@@ -50,7 +50,23 @@ internal class FileReplacement<P>(private val operations: ReplacementOperations<
     @Throws(IOException::class)
     fun copy(source: P, target: P, temporary: P) {
         operations.copy(source, temporary)
+        replace(temporary, target)
+    }
 
+    // То же, но новый пишет writeTemporary, а недописанный удаляется здесь
+    @Throws(IOException::class)
+    fun write(target: P, temporary: P, writeTemporary: (temporary: P) -> Unit) {
+        var isWritten = false
+        try {
+            writeTemporary(temporary)
+            isWritten = true
+        } finally {
+            if (!isWritten) deleteAfterFailure(temporary)
+        }
+        replace(temporary, target)
+    }
+
+    private fun replace(temporary: P, target: P) {
         var isReplaced = false
         try {
             if (Thread.interrupted()) throw InterruptedIOException()
@@ -139,6 +155,12 @@ internal fun moveReplacing(source: Path, target: Path, options: Array<CopyOption
         }
     }
     replacement.moveByCopy(source, target, getTemporaryPath(target))
+}
+
+@Throws(IOException::class)
+internal fun writeReplacing(target: Path, writeTemporary: (temporary: Path) -> Unit) {
+    val replacement = FileReplacement(PathReplacementOperations(emptyArray()))
+    replacement.write(target, getTemporaryPath(target), writeTemporary)
 }
 
 private class PathReplacementOperations(private val options: Array<CopyOption>) : ReplacementOperations<Path> {

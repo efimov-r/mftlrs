@@ -58,12 +58,10 @@
     <string name="copy">Копиране</string>
     <string name="cut">Изрязване</string>
     <string name="delete">Изтриване</string>
-    <string name="discard">Отказ</string>
     <string name="edit">Редактиране</string>
     <string name="empty">Празно</string>
     <string name="empty_placeholder">(Празно)</string>
     <string name="install">Инсталиране</string>
-    <string name="keep_editing">Продължаване редактирането</string>
     <string name="loading">Зареждане…</string>
     <string name="maybe_later">По-късно</string>
     <string name="merge">Обединаване</string>
@@ -965,9 +963,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Запазен</string>
     <string name="text_editor_file_too_large">Файлът е по-голям от 1 МБ, редакторът не може да го отвори</string>
-    <string name="text_editor_reload_message">Сигурни ли сте, че желаете да презаредите? Незапазените промени в документа ще бъдат загубени.</string>
+    <string name="text_editor_edits_replaced_format">Файлът е презареден. За да върнете редакциите си, докоснете ⋮ → „%1$s“</string>
+    <string name="text_editor_restore_edits">Връщане на редакциите</string>
     <string name="text_editor_encoding">Кодиране на знаците</string>
-    <string name="text_editor_close_message">Сигурни ли сте, че желаете да отхвърлите незапазените промени в документа?</string>
+    <string name="text_editor_save_changes_title">Запазване на промените?</string>
+    <string name="text_editor_dont_save">Без запазване</string>
+    <string name="text_editor_file_maybe_broken_note">Последното запазване беше прекъснато, файлът може да е непълен.</string>
 
     <string name="ftp_server_title">Сървър за FTP</string>
     <string name="ftp_server_state_title">Състояние</string>

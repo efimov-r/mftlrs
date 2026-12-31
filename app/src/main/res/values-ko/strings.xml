@@ -58,12 +58,10 @@
     <string name="copy">복사</string>
     <string name="cut">잘라내기</string>
     <string name="delete">삭제</string>
-    <string name="discard">버리기</string>
     <string name="edit">편집</string>
     <string name="empty">빈 항목</string>
     <string name="empty_placeholder">(빈 항목)</string>
     <string name="install">설치</string>
-    <string name="keep_editing">편집 계속하기</string>
     <string name="loading">불러오는 중…</string>
     <string name="maybe_later">나중에</string>
     <string name="merge">합치기</string>
@@ -936,9 +934,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">저장됨</string>
     <string name="text_editor_file_too_large">파일이 1MB보다 커서 편집기에서 열 수 없습니다</string>
-    <string name="text_editor_reload_message">정말 다시 불러오시겠습니까? 이 문서의 저장하지 않은 내용은 사라집니다.</string>
+    <string name="text_editor_edits_replaced_format">파일을 다시 불러왔습니다. 편집한 내용을 되돌리려면 ⋮ → “%1$s”을(를) 누르세요</string>
+    <string name="text_editor_restore_edits">편집 내용 되돌리기</string>
     <string name="text_editor_encoding">인코딩</string>
-    <string name="text_editor_close_message">정말 이 문서의 저장하지 않은 내용을 버리시겠습니까?</string>
+    <string name="text_editor_save_changes_title">변경 내용을 저장할까요?</string>
+    <string name="text_editor_dont_save">저장 안 함</string>
+    <string name="text_editor_file_maybe_broken_note">마지막 저장이 중단되어 파일이 불완전할 수 있습니다.</string>
 
     <string name="ftp_server_title">FTP 서버</string>
     <string name="ftp_server_state_title">상태</string>

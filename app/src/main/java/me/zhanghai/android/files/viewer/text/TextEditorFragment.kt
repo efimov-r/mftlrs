@@ -14,23 +14,32 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.graphics.Insets
 import androidx.core.view.children
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import java8.nio.file.Path
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.file.errorText
-import me.zhanghai.android.files.log.Logger
-import me.zhanghai.android.files.log.toLogString
+import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.settings.Encodings
+import me.zhanghai.android.files.ui.page.MftlrsPageContainer
+import me.zhanghai.android.files.ui.theme.MftlrsTheme
 import me.zhanghai.android.files.ui.view.ThemedFastScroller
-import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.addOnBackPressedCallback
@@ -38,15 +47,13 @@ import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
-import me.zhanghai.android.files.util.isReady
+import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
+import me.zhanghai.android.files.util.finish
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
 import java.nio.charset.Charset
 
-private val log = Logger("TextEditor")
-
-class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
-    ConfirmCloseDialogFragment.Listener {
+class TextEditorFragment : Fragment() {
     private val args by args<Args>()
     private lateinit var argsFile: Path
 
@@ -56,7 +63,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private val viewModel by viewModels { { TextEditorViewModel(argsFile) } }
 
-    private lateinit var onBackPressedCallback: OnBackPressedCallback
+    private val onBackPressedCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            viewModel.onBack()
+        }
+    }
 
     private var isSettingText = false
 
@@ -65,25 +76,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         setHasOptionsMenu(true)
         lifecycleScope.launch { onEncodingsLoaded(Encodings.load()) }
-
-        lifecycleScope.launchWhenStarted {
-            onBackPressedCallback = object : OnBackPressedCallback(false) {
-                override fun handleOnBackPressed() {
-                    ConfirmCloseDialogFragment.show(this@TextEditorFragment)
-                }
-            }
-            launch {
-                viewModel.isTextChanged.collect {
-                    onBackPressedCallback.isEnabled = viewModel.isTextChanged.value
-                }
-            }
-            addOnBackPressedCallback(onBackPressedCallback)
-
-            launch { viewModel.encoding.collect { onEncodingChanged(it) } }
-            launch { viewModel.textState.collect { onTextStateChanged(it) } }
-            launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
-            launch { viewModel.writeFileState.collect { onWriteFileStateChanged(it) } }
-        }
     }
 
     override fun onCreateView(
@@ -112,8 +104,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         }
 
-        // TODO: Move reload-prevent here so that we can also handle save-as, etc. Or maybe just get
-        //  rid of the mPathLiveData in TextEditorViewModel.
+        // TODO: Move reload-prevent here so that we can also handle save-as, etc.
         ThemedFastScroller.create(binding.scrollView)
         // Manually save and restore state in view model to avoid TransactionTooLargeException.
         binding.textEdit.isSaveEnabled = false
@@ -129,7 +120,24 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             if (viewModel.textState.value !is DataState.Success) {
                 return@doAfterTextChanged
             }
-            viewModel.isTextChanged.value = true
+            viewModel.onEdited()
+        }
+
+        addOnBackPressedCallback(onBackPressedCallback)
+        setQuestionContent()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.uiState.collect { onUiStateChanged(it) } }
+                launch { viewModel.encoding.collect { updateEncodingMenuItems() } }
+                launch { viewModel.textState.collect { onTextStateChanged(it) } }
+                launch { viewModel.events.collect { onEvent(it) } }
+            }
+        }
+        // Also in background, or the editor would be there for a moment when the user returns.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.isDone.first { it }
+            finish()
         }
 
         // TODO: Request storage permission if not granted.
@@ -139,6 +147,26 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onSaveInstanceState(outState)
 
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
+    }
+
+    // The question is a dialog in a window of its own: the view takes no space here, and needs no insets.
+    private fun setQuestionContent() {
+        binding.questionView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        binding.questionView.setContent {
+            val uiState by viewModel.uiState.collectAsState()
+            val saveChanges = SaveChanges(
+                isFileMaybeBroken = uiState.isFileMaybeBroken,
+                onSave = { viewModel.saveAndClose(text, requireActivity().taskId) },
+                onDiscard = { finish() }
+            )
+            MftlrsTheme {
+                CompositionLocalProvider(LocalSaveChanges provides saveChanges) {
+                    MftlrsPageContainer(viewModel.questionStack, windowInsets = Insets.NONE, imeInset = 0)
+                }
+            }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -153,28 +181,31 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             return
         }
         menuBinding.setEncodings(encodings)
-        updateEncodingMenuItems()
+        updateMenuItems()
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
 
-        updateSaveMenuItem()
-        updateEncodingMenuItems()
+        updateMenuItems()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             R.id.action_save -> {
-                save()
+                viewModel.save(text, requireActivity().taskId)
                 true
             }
             R.id.action_reload -> {
-                onReload()
+                viewModel.reload(text)
+                true
+            }
+            R.id.action_restore_edits -> {
+                viewModel.restoreEdits(text)?.let { setText(it) }
                 true
             }
             Menu.FIRST -> {
-                viewModel.encoding.value = Charset.forName(item.titleCondensed!!.toString())
+                viewModel.setEncoding(Charset.forName(item.titleCondensed!!.toString()))
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -188,11 +219,30 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         return false
     }
 
-    override fun finish() {
-        requireActivity().finish()
+    private fun onUiStateChanged(uiState: TextEditorUiState) {
+        requireActivity().title = getString(
+            if (uiState.isTextChanged) {
+                R.string.text_editor_title_changed_format
+            } else {
+                R.string.text_editor_title_format
+            }, viewModel.file.name
+        )
+        onBackPressedCallback.isEnabled = uiState.isBackHandled
+        binding.textEdit.isEnabled = !uiState.isClosing
+        updateProgress()
+        updateMenuItems()
     }
 
-    private fun onEncodingChanged(encoding: Charset) {
+    private fun updateMenuItems() {
+        if (!this::menuBinding.isInitialized) {
+            return
+        }
+        val uiState = viewModel.uiState.value
+        menuBinding.saveItem.isEnabled = uiState.canSave
+        menuBinding.reloadItem.isEnabled = uiState.canReload
+        menuBinding.restoreEditsItem.isVisible = uiState.canRestoreEdits
+        menuBinding.encodingItem.isEnabled =
+            uiState.canChangeEncoding && menuBinding.encodingItem.subMenu!!.size() != 0
         updateEncodingMenuItems()
     }
 
@@ -208,99 +258,65 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun onTextStateChanged(state: DataState<String>) {
-        updateTitle()
+        updateProgress()
         when (state) {
             is DataState.Loading -> {
-                binding.progress.fadeInUnsafe()
                 binding.errorText.fadeOutUnsafe()
                 binding.textEdit.fadeOutUnsafe()
             }
             is DataState.Success -> {
-                binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeOutUnsafe()
                 binding.textEdit.fadeInUnsafe()
-                if (!viewModel.isTextChanged.value) {
+                if (!viewModel.isTextChanged) {
                     setText(state.data)
                 }
             }
             is DataState.Error -> {
-                log.w(state.throwable) { "Файл ${viewModel.file.value.toLogString()} не открыт" }
-                binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeInUnsafe()
-                binding.errorText.text = if (state.throwable is TextFileTooLargeException) {
-                    getString(R.string.text_editor_file_too_large)
-                } else {
-                    state.throwable.errorText(requireContext())
-                }
+                binding.errorText.text = getErrorText(state.throwable)
                 binding.textEdit.fadeOutUnsafe()
             }
         }
     }
 
-    private fun setText(text: String?) {
+    private fun updateProgress() {
+        val isLoading = viewModel.textState.value is DataState.Loading
+        binding.progress.fadeToVisibilityUnsafe(isLoading || viewModel.uiState.value.isClosing)
+    }
+
+    private fun getErrorText(throwable: Throwable): String =
+        if (throwable is TextFileTooLargeException) {
+            getString(R.string.text_editor_file_too_large)
+        } else {
+            throwable.errorText(requireContext())
+        }
+
+    private val text: String
+        get() = binding.textEdit.text.toString()
+
+    private fun setText(text: String) {
         // This is also called after saving because we'll be updating our state of the unchanged
         // text, but we don't want to call TextView.setText() again which resets things like cursor
         // position.
-        if (binding.textEdit.text.toString() != text) {
+        if (this.text != text) {
             isSettingText = true
             binding.textEdit.setText(text)
             isSettingText = false
         }
-        viewModel.isTextChanged.value = false
     }
 
-    private fun onIsTextChangedChanged(changed: Boolean) {
-        updateTitle()
-    }
-
-    private fun updateTitle() {
-        val fileName = viewModel.file.value.fileName.toString()
-        val changed = viewModel.isTextChanged.value
-        requireActivity().title = getString(
-            if (changed) {
-                R.string.text_editor_title_changed_format
-            } else {
-                R.string.text_editor_title_format
-            }, fileName
-        )
-    }
-
-    private fun onReload() {
-        if (viewModel.isTextChanged.value) {
-            ConfirmReloadDialogFragment.show(this)
-        } else {
-            reload()
-        }
-    }
-
-    override fun reload() {
-        viewModel.isTextChanged.value = false
-        viewModel.reload()
-    }
-
-    private fun save() {
-        val text = binding.textEdit.text.toString()
-        viewModel.writeFile(argsFile, text, requireContext(), requireActivity().taskId)
-    }
-
-    private fun onWriteFileStateChanged(state: ActionState<Pair<Path, String>, Unit>) {
-        when (state) {
-            is ActionState.Ready, is ActionState.Running -> updateSaveMenuItem()
-            is ActionState.Success -> {
-                showToast(R.string.text_editor_save_success)
-                viewModel.finishWritingFile()
-                viewModel.isTextChanged.value = false
+    private fun onEvent(event: TextEditorEvent) {
+        when (event) {
+            is TextEditorEvent.Saved -> showToast(R.string.text_editor_save_success)
+            is TextEditorEvent.EditsReplaced -> {
+                val restoreEdits = getString(R.string.text_editor_restore_edits)
+                requireContext().showToast(
+                    getString(R.string.text_editor_edits_replaced_format, restoreEdits), Toast.LENGTH_LONG
+                )
             }
-            // The error will be toasted by service so we should never show it in UI.
-            is ActionState.Error -> viewModel.finishWritingFile()
+            is TextEditorEvent.ReloadFailed ->
+                requireContext().showToast(getErrorText(event.exception), Toast.LENGTH_LONG)
         }
-    }
-
-    private fun updateSaveMenuItem() {
-        if (!this::menuBinding.isInitialized) {
-            return
-        }
-        menuBinding.saveItem.isEnabled = viewModel.writeFileState.value.isReady
     }
 
     @Parcelize
@@ -309,6 +325,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private class MenuBinding private constructor(
         val menu: Menu,
         val saveItem: MenuItem,
+        val reloadItem: MenuItem,
+        val restoreEditsItem: MenuItem,
         val encodingItem: MenuItem
     ) {
         fun setEncodings(encodings: List<Pair<String, String>>) {
@@ -322,15 +340,15 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                     .titleCondensed = charsetName
             }
             encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
-            encodingItem.isEnabled = true
         }
 
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
                 inflater.inflate(R.menu.text_editor, menu)
-                // Disabled until the encodings are loaded, see Encodings.
-                val encodingItem = menu.findItem(R.id.action_encoding).setEnabled(false)
-                return MenuBinding(menu, menu.findItem(R.id.action_save), encodingItem)
+                return MenuBinding(
+                    menu, menu.findItem(R.id.action_save), menu.findItem(R.id.action_reload),
+                    menu.findItem(R.id.action_restore_edits), menu.findItem(R.id.action_encoding)
+                )
             }
         }
     }

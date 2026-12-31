@@ -58,12 +58,10 @@
     <string name="copy">Kopírovat</string>
     <string name="cut">Vyjmout</string>
     <string name="delete">Smazat</string>
-    <string name="discard">Zrušit</string>
     <string name="edit">Upravit</string>
     <string name="empty">Prázdný</string>
     <string name="empty_placeholder">(Prázdný)</string>
     <string name="install">Nainstalovat</string>
-    <string name="keep_editing">Pokračovat v úpravách</string>
     <string name="loading">Načítání…</string>
     <string name="maybe_later">Možná později</string>
     <string name="merge">Sloučit</string>
@@ -1019,9 +1017,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Uloženo</string>
     <string name="text_editor_file_too_large">Soubor je větší než 1 MB, editor ho neotevře</string>
-    <string name="text_editor_reload_message">Jste si jisti, že chcete dokument znovu načíst? Neuložené změny budou ztraceny.</string>
+    <string name="text_editor_edits_replaced_format">Soubor byl znovu načten. Své úpravy vrátíte přes ⋮ → „%1$s“</string>
+    <string name="text_editor_restore_edits">Vrátit úpravy</string>
     <string name="text_editor_encoding">Kódování</string>
-    <string name="text_editor_close_message">Jste si jisti, že chcete zahodit neuložené změny v tomto dokumentu?</string>
+    <string name="text_editor_save_changes_title">Uložit změny?</string>
+    <string name="text_editor_dont_save">Neukládat</string>
+    <string name="text_editor_file_maybe_broken_note">Poslední ukládání bylo přerušeno, soubor může být neúplný.</string>
 
     <string name="ftp_server_title">Server FTP</string>
     <string name="ftp_server_state_title">Stav</string>

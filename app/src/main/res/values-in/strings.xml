@@ -58,12 +58,10 @@
     <string name="copy">Salin</string>
     <string name="cut">Potong</string>
     <string name="delete">Hapus</string>
-    <string name="discard">Batal</string>
     <string name="edit">Edit</string>
     <string name="empty">Kosong</string>
     <string name="empty_placeholder">(Kosong)</string>
     <string name="install">Pasang</string>
-    <string name="keep_editing">Tetap mengedit</string>
     <string name="loading">Memuat…</string>
     <string name="maybe_later">Mungkin nanti</string>
     <string name="merge">Gabung</string>
@@ -934,9 +932,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Disimpan</string>
     <string name="text_editor_file_too_large">Berkas lebih besar dari 1 MB, penyunting tidak dapat membukanya</string>
-    <string name="text_editor_reload_message">Apakah Anda yakin ingin memuat ulang? Perubahan yang belum disimpan pada dokumen ini akan hilang.</string>
+    <string name="text_editor_edits_replaced_format">Berkas dimuat ulang. Untuk mengembalikan perubahan Anda, ketuk ⋮ → “%1$s”</string>
+    <string name="text_editor_restore_edits">Kembalikan perubahan</string>
     <string name="text_editor_encoding">Enkode</string>
-    <string name="text_editor_close_message">Apakah Anda yakin ingin menghapus perubahan yang belum disimpan pada dokumen ini?</string>
+    <string name="text_editor_save_changes_title">Simpan perubahan?</string>
+    <string name="text_editor_dont_save">Jangan simpan</string>
+    <string name="text_editor_file_maybe_broken_note">Penyimpanan terakhir terputus, berkas mungkin tidak lengkap.</string>
 
     <string name="ftp_server_title">Server FTP</string>
     <string name="ftp_server_state_title">Status</string>

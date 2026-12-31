@@ -60,12 +60,10 @@
     <string name="copy">Копировать</string>
     <string name="cut">Вырезать</string>
     <string name="delete">Удалить</string>
-    <string name="discard">Отказаться</string>
     <string name="edit">Редактировать</string>
     <string name="empty">Пусто</string>
     <string name="empty_placeholder">(Пусто)</string>
     <string name="install">Установить</string>
-    <string name="keep_editing">Продолжить редактирование</string>
     <string name="loading">Загрузка…</string>
     <string name="maybe_later">Возможно позже</string>
     <string name="merge">Объединить</string>
@@ -1025,9 +1023,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Сохранено</string>
     <string name="text_editor_file_too_large">Файл больше 1 МБ, редактор такой не откроет</string>
-    <string name="text_editor_reload_message">Вы уверены что хотите перезагрузить? Несохраненные изменения в  документе будут потеряны.</string>
+    <string name="text_editor_edits_replaced_format">Файл перезагружен. Вернуть правки: ⋮ → «%1$s»</string>
+    <string name="text_editor_restore_edits">Вернуть правки</string>
     <string name="text_editor_encoding">Кодировка</string>
-    <string name="text_editor_close_message">Вы уверены что хотите отказаться от несохраненных изменений в документе?</string>
+    <string name="text_editor_save_changes_title">Сохранить изменения?</string>
+    <string name="text_editor_dont_save">Не сохранять</string>
+    <string name="text_editor_file_maybe_broken_note">Прошлая запись прервалась, файл мог сохраниться не целиком.</string>
 
     <string name="ftp_server_title">FTP сервер</string>
     <string name="ftp_server_state_title">Статус</string>

@@ -73,6 +73,38 @@ class FileReplacementTest {
     }
 
     @Test
+    fun write_replaces() {
+        replacement.write(TARGET, TEMPORARY) { storage.write(it, "written") }
+
+        storage.assertFiles(SOURCE to "new", TARGET to "written")
+    }
+
+    // Недописанный временный файл уже на диске
+    @Test
+    fun writeFails_oldStaysAndTemporaryDeleted() {
+        assertThrows(IOException::class.java) {
+            replacement.write(TARGET, TEMPORARY) {
+                storage.write(it, "wri")
+                throw IOException()
+            }
+        }
+
+        storage.assertUntouched()
+    }
+
+    @Test
+    fun writeCanceledBeforeReplacing_oldStays() {
+        assertThrows(InterruptedIOException::class.java) {
+            replacement.write(TARGET, TEMPORARY) {
+                storage.write(it, "written")
+                Thread.currentThread().interrupt()
+            }
+        }
+
+        storage.assertUntouched()
+    }
+
+    @Test
     fun move_replaces() {
         replacement.move(SOURCE, TARGET, TEMPORARY)
 
@@ -161,6 +193,10 @@ private class FakeStorage : ReplacementOperations<String> {
     fun assertUntouched() = assertFiles(SOURCE to "new", TARGET to "old")
 
     fun assertFiles(vararg expected: Pair<String, String>) = assertEquals(mapOf(*expected), files)
+
+    fun write(path: String, content: String) {
+        files[path] = content
+    }
 
     override fun copy(source: String, target: String) {
         step("copy")

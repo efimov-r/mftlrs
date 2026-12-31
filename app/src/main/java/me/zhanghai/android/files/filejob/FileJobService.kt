@@ -270,14 +270,15 @@ class FileJobService : Service() {
             startJob(SetFileSeLinuxContextJob(path, seLinuxContext, recursive), context, windowTaskId)
         }
 
+        // getContent — в потоке операции; listener — в главном потоке, чем бы запись ни кончилась
         fun write(
             file: Path,
-            content: ByteArray,
+            getContent: () -> ByteArray,
             context: Context,
             windowTaskId: Int?,
-            listener: ((Boolean) -> Unit)?
+            listener: ((WriteFileResult) -> Unit)?
         ) {
-            startJob(WriteFileJob(file, content, listener), context, windowTaskId)
+            startJob(WriteFileJob(file, getContent, listener), context, windowTaskId)
         }
 
         // «Отмена» и «Остановить» в уведомлении, ✕ на островке (после вопроса, StopJobPage, или сразу): идущую —

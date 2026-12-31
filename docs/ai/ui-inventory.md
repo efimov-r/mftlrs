@@ -9,7 +9,6 @@
 | Activity | 12 + база `AppActivity` |
 | Fragment полноэкранные | 5 |
 | PreferenceFragment | 2 + база |
-| DialogFragment | 2 |
 | Свои Preference | 8 |
 | Адаптеры | 2 + база в `ui/view/` |
 | Свои View и помощники в `ui/view/` | 8 файлов |
@@ -60,7 +59,7 @@
 
 | Fragment | Пакет | Layout | Примечание |
 |---|---|---|---|
-| `TextEditorFragment` | `viewer.text` | `text_editor_fragment` | |
+| `TextEditorFragment` | `viewer.text` | `text_editor_fragment` | вопрос при выходе с правками — `ComposeView` со страницей `SaveChangesPage` |
 | `ImageViewerFragment` | `viewer.image` | `image_viewer_fragment` | ViewPager2 + `ImageViewerAdapter`; вопрос об удалении — `ComposeView` со страницей `DeleteImagePage` |
 | `StandardDirectoryListFragment` | `settings` | `standard_directory_list_fragment` | обёртка над `StandardDirectoryListPreferenceFragment` |
 | `BookmarkDirectoryListFragment` | `settings` | `bookmark_directory_list_fragment` | перетаскивание (`advrecyclerview`) |
@@ -74,15 +73,6 @@
 |---|---|---|
 | `FtpServerPreferenceFragment` | `ftpserver` | `xml/ftp_server.xml` |
 | `StandardDirectoryListPreferenceFragment` | `settings` | строится в коде |
-
-## Диалоги — DialogFragment (2)
-
-Наследуют `AppCompatDialogFragment`, внутри — `MaterialAlertDialogBuilder`. Оба — в текстовом редакторе.
-
-| Диалог | Пакет | Вызывает |
-|---|---|---|
-| `ConfirmCloseDialogFragment` | `viewer.text` | `TextEditorFragment`: закрыть без сохранения |
-| `ConfirmReloadDialogFragment` | `viewer.text` | `TextEditorFragment`: перечитать с потерей правок |
 
 ## Свои Preference (8)
 

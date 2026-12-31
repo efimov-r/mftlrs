@@ -58,12 +58,10 @@
     <string name="copy">コピー</string>
     <string name="cut">切り取り</string>
     <string name="delete">削除</string>
-    <string name="discard">破棄</string>
     <string name="edit">編集</string>
     <string name="empty">空白</string>
     <string name="empty_placeholder">(空白)</string>
     <string name="install">インストール</string>
-    <string name="keep_editing">編集を続ける</string>
     <string name="loading">読み込み中…</string>
     <string name="maybe_later">あとで</string>
     <string name="merge">マージ</string>
@@ -936,9 +934,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">保存しました</string>
     <string name="text_editor_file_too_large">ファイルが 1 MB を超えているため、エディターで開けません</string>
-    <string name="text_editor_reload_message">本当に再読み込みしますか？ このドキュメントの保存していない変更は破棄されます。</string>
+    <string name="text_editor_edits_replaced_format">ファイルを再読み込みしました。編集内容を戻すには ⋮ →「%1$s」をタップしてください</string>
+    <string name="text_editor_restore_edits">編集内容を戻す</string>
     <string name="text_editor_encoding">エンコーディング</string>
-    <string name="text_editor_close_message">本当にこのドキュメントの保存していない変更は破棄しますか？</string>
+    <string name="text_editor_save_changes_title">変更を保存しますか？</string>
+    <string name="text_editor_dont_save">保存しない</string>
+    <string name="text_editor_file_maybe_broken_note">前回の保存が中断されたため、ファイルが不完全な可能性があります。</string>
 
     <string name="ftp_server_title">FTP サーバー</string>
     <string name="ftp_server_state_title">状態</string>

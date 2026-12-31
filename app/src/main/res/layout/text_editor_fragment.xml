@@ -75,4 +75,9 @@
             </me.zhanghai.android.files.ui.view.ScrollingChildEditText>
         </me.zhanghai.android.fastscroll.FastScrollNestedScrollView>
     </me.zhanghai.android.files.ui.view.CoordinatorScrollingFrameLayout>
+
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/questionView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

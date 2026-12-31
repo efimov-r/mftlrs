@@ -93,7 +93,7 @@ class FileJobRepeatTest {
     fun write_neverRepeat() {
         val content = byteArrayOf(1)
 
-        assertNoRepeat(WriteFileJob(a, content, null), WriteFileJob(a, content, null))
+        assertNoRepeat(WriteFileJob(a, { content }, null), WriteFileJob(a, { content }, null))
     }
 
     @Test

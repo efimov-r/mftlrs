@@ -58,12 +58,10 @@
     <string name="copy">Kopiëren</string>
     <string name="cut">Knippen</string>
     <string name="delete">Verwijderen</string>
-    <string name="discard">Verwerpen</string>
     <string name="edit">Bewerken</string>
     <string name="empty">Leeg</string>
     <string name="empty_placeholder">(leeg)</string>
     <string name="install">Installeren</string>
-    <string name="keep_editing">Doorgaan met bewerken</string>
     <string name="loading">Bezig met laden…</string>
     <string name="maybe_later">Misschien later</string>
     <string name="merge">Samenvoegen</string>
@@ -965,9 +963,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Opgeslagen</string>
     <string name="text_editor_file_too_large">Het bestand is groter dan 1 MB, de editor kan het niet openen</string>
-    <string name="text_editor_reload_message">Weet je zeker dat je wilt herladen? Niet-opgeslagen wijzigingen gaan verloren.</string>
+    <string name="text_editor_edits_replaced_format">Bestand herladen. Tik op ⋮ → ‘%1$s’ om je wijzigingen terug te halen</string>
+    <string name="text_editor_restore_edits">Wijzigingen terughalen</string>
     <string name="text_editor_encoding">Versleuteling</string>
-    <string name="text_editor_close_message">Weet je zeker dat je de niet-opgeslagen wijzigingen wilt verwerpen?</string>
+    <string name="text_editor_save_changes_title">Wijzigingen opslaan?</string>
+    <string name="text_editor_dont_save">Niet opslaan</string>
+    <string name="text_editor_file_maybe_broken_note">Het opslaan is de vorige keer onderbroken, het bestand is mogelijk onvolledig.</string>
 
     <string name="ftp_server_title">FTP-server</string>
     <string name="ftp_server_state_title">Status</string>

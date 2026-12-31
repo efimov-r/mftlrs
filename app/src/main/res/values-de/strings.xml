@@ -58,12 +58,10 @@
     <string name="copy">Kopieren</string>
     <string name="cut">Ausschneiden</string>
     <string name="delete">Löschen</string>
-    <string name="discard">Verwerfen</string>
     <string name="edit">Bearbeiten</string>
     <string name="empty">Leer</string>
     <string name="empty_placeholder">(Leer)</string>
     <string name="install">Installieren</string>
-    <string name="keep_editing">Weiter bearbeiten</string>
     <string name="loading">Laden…</string>
     <string name="maybe_later">Vielleicht später</string>
     <string name="merge">Zusammenführen</string>
@@ -965,9 +963,12 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Gespeichert</string>
     <string name="text_editor_file_too_large">Die Datei ist größer als 1 MB, der Editor kann sie nicht öffnen</string>
-    <string name="text_editor_reload_message">Soll wirklich neu geladen werden? Alle nicht gespeicherten Änderungen gehen verloren.</string>
+    <string name="text_editor_edits_replaced_format">Datei neu geladen. Zum Zurückholen der Änderungen auf ⋮ → „%1$s“ tippen</string>
+    <string name="text_editor_restore_edits">Änderungen zurückholen</string>
     <string name="text_editor_encoding">Kodierung</string>
-    <string name="text_editor_close_message">Sollen alle ungespeicherten Änderungen verworfen werden?</string>
+    <string name="text_editor_save_changes_title">Änderungen speichern?</string>
+    <string name="text_editor_dont_save">Nicht speichern</string>
+    <string name="text_editor_file_maybe_broken_note">Das letzte Speichern wurde unterbrochen, die Datei ist möglicherweise unvollständig.</string>
 
     <string name="ftp_server_title">FTP-Server</string>
     <string name="ftp_server_state_title">Status</string>

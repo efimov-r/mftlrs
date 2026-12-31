@@ -86,7 +86,9 @@ import me.zhanghai.android.files.provider.common.setOwner
 import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toModeString
+import me.zhanghai.android.files.provider.linux.isInStorageVolume
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.root.RootablePath
 import me.zhanghai.android.files.provider.sftp.isSftpPath
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
@@ -100,6 +102,7 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.io.OutputStream
 
 private val log = Logger("FileJob")
 
@@ -3044,23 +3047,40 @@ private fun FileJob.postSetSeLinuxContextNotification(
     )
 }
 
+/**
+ * [getContent] is called on the thread of the job. [listener] is called on the main thread however the job ends, also if
+ * it's canceled or fails: the editor is waiting for it.
+ */
 class WriteFileJob(
     private val file: Path,
-    private val content: ByteArray,
-    private val listener: ((Boolean) -> Unit)?
+    private val getContent: () -> ByteArray,
+    private val listener: ((WriteFileResult) -> Unit)?
 ) : FileJob() {
     override val failureTitle: String
         get() = getString(R.string.file_job_failed_save_format, getFileName(file))
 
     @Throws(IOException::class)
     override fun run() {
-        val successful = write(file, content)
-        listener?.let { mainExecutor.execute { it(successful) } }
+        var result = WriteFileResult.UNCHANGED
+        try {
+            if (write(file, getContent()) { result = WriteFileResult.MAYBE_BROKEN }) {
+                result = WriteFileResult.WRITTEN
+            }
+        } finally {
+            listener?.let { mainExecutor.execute { it(result) } }
+        }
     }
 }
 
+// Shared memory, SD cards and USB drives have no real owners or modes, and renaming over a file there is a single
+// action, so the old file stays until the new one is complete. Elsewhere a new file could get another owner or mode, or
+// the directory may not allow creating one, so the file is written over.
+private val Path.isReplacedWhenWritten: Boolean
+    get() = isInStorageVolume && !(this as RootablePath).isRootRequired(isAttributeAccess = false)
+
+/** [onOverwrite] is called when the old content is gone, but the new one isn't there yet. */
 @Throws(IOException::class)
-private fun FileJob.write(file: Path, content: ByteArray): Boolean {
+private fun FileJob.write(file: Path, content: ByteArray, onOverwrite: () -> Unit): Boolean {
     val scanInfo = ScanInfo().apply {
         incrementFileCount()
         addToSize(content.size.toLong())
@@ -3070,12 +3090,16 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
         retry = false
         val transferInfo = TransferInfo(this, scanInfo, file)
         try {
-            file.newOutputStream().use { outputStream ->
-                ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
-                    transferInfo.addToTransferredSize(it)
-                    postWriteNotification(transferInfo)
+            if (file.isReplacedWhenWritten) {
+                writeReplacing(file) { temporary ->
+                    temporary.newOutputStream(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+                        .use { writeContent(content, it, transferInfo) }
                 }
-                postWriteNotification(transferInfo)
+            } else {
+                file.newOutputStream().use {
+                    onOverwrite()
+                    writeContent(content, it, transferInfo)
+                }
             }
         } catch (e: InterruptedIOException) {
             throw e
@@ -3105,6 +3129,19 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
         }
     } while (retry)
     return true
+}
+
+@Throws(IOException::class)
+private fun FileJob.writeContent(
+    content: ByteArray,
+    outputStream: OutputStream,
+    transferInfo: TransferInfo
+) {
+    ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
+        transferInfo.addToTransferredSize(it)
+        postWriteNotification(transferInfo)
+    }
+    postWriteNotification(transferInfo)
 }
 
 private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
