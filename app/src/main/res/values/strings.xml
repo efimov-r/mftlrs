@@ -727,6 +727,10 @@
     <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
     <string name="file_properties_permission_set_owner_title">Change owner</string>
     <string name="file_properties_permission_set_group_title">Change group</string>
+    <!-- Owner and group of a file on a server are entered as numbers; the error is the allowed range -->
+    <string name="file_properties_permission_uid" translatable="false">UID</string>
+    <string name="file_properties_permission_gid" translatable="false">GID</string>
+    <string name="file_properties_permission_principal_id_error" translatable="false">0–2147483647</string>
     <string name="file_properties_permission_set_principal_filter_hint">Enter a name or ID</string>
     <string name="file_properties_permission_set_principal_system">System</string>
     <!-- Sections of the owner and group lists -->

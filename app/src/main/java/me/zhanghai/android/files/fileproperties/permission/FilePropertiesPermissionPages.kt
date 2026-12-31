@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties.permission
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
@@ -46,12 +47,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.imageLoader
+import java8.nio.file.Path
 import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -59,9 +63,11 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.ui.page.MftlrsChildPageContent
 import me.zhanghai.android.files.ui.page.mftlrsChildPageHeight
+import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
+import me.zhanghai.android.files.provider.common.PosixPrincipal
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.ui.compose.MftlrsBareTextField
@@ -89,11 +95,39 @@ import me.zhanghai.android.files.util.Success
 // SetModeDialogFragment, SetSeLinuxContextDialogFragment, потом диалоги). ОК запускает задачу FileJobService, если
 // что-то изменилось или отмечено «Рекурсивно», и возвращает к «Свойствам»; «Отмена» и «←» — назад без изменений
 
-internal enum class PrincipalType(@StringRes val titleRes: Int, @DrawableRes val iconRes: Int) {
-    OWNER(R.string.file_properties_permission_set_owner_title, R.drawable.person_icon_control_normal_24dp),
-    GROUP(R.string.file_properties_permission_set_group_title, R.drawable.people_icon_control_normal_24dp),
+internal enum class PrincipalType(
+    @StringRes val titleRes: Int,
+    @StringRes val idLabelRes: Int,
+    @DrawableRes val iconRes: Int,
+) {
+    OWNER(
+        R.string.file_properties_permission_set_owner_title,
+        R.string.file_properties_permission_uid,
+        R.drawable.person_icon_control_normal_24dp,
+    ),
+    GROUP(
+        R.string.file_properties_permission_set_group_title,
+        R.string.file_properties_permission_gid,
+        R.drawable.people_icon_control_normal_24dp,
+    );
+
+    fun of(file: FileItem): PosixPrincipal {
+        val attributes = file.attributes as PosixFileAttributes
+        return when (this) {
+            OWNER -> attributes.owner()!!
+            GROUP -> attributes.group()!!
+        }
+    }
+
+    fun startJob(path: Path, id: Int, name: ByteString?, isRecursive: Boolean, context: Context, taskId: Int?) {
+        when (this) {
+            OWNER -> FileJobService.setOwner(path, PosixUser(id, name), isRecursive, context, taskId)
+            GROUP -> FileJobService.setGroup(path, PosixGroup(id, name), isRecursive, context, taskId)
+        }
+    }
 }
 
+// Для файла на этом телефоне, только через root; на сервере — SetPrincipalIdPage.
 // Владелец или группа: выбор одного из пользователей (групп) и приложений. Список — три свёрнутых раздела (установленные
 // приложения, системные приложения, системные пользователи или группы); при первом показе раскрыт раздел с текущим и
 // список прокручен к нему. Текущего нет в списке (uid удалённого приложения) — строка с ним над разделами. С текстом в
@@ -113,11 +147,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
     @Composable
     override fun MftlrsPageScope.Content() {
         val viewModel = viewModel { SetPrincipalViewModel() }
-        val attributes = file.attributes as PosixFileAttributes
-        val filePrincipal = when (type) {
-            PrincipalType.OWNER -> attributes.owner()!!
-            PrincipalType.GROUP -> attributes.group()!!
-        }
+        val filePrincipal = type.of(file)
         val filePrincipalId = filePrincipal.id
         val isFirstShow = remember(viewModel) {
             val isFirst = viewModel.selectedId.value == null
@@ -169,12 +199,7 @@ internal data class SetPrincipalPage(val file: FileItem, val type: PrincipalType
                 val principals = (loaded as? Success)?.value ?: return@confirm
                 (principals.find { it.id == id } ?: return@confirm).name?.toByteString()
             }
-            when (type) {
-                PrincipalType.OWNER ->
-                    FileJobService.setOwner(file.path, PosixUser(id, name), isRecursive, context, taskId)
-                PrincipalType.GROUP ->
-                    FileJobService.setGroup(file.path, PosixGroup(id, name), isRecursive, context, taskId)
-            }
+            type.startJob(file.path, id, name, isRecursive, context, taskId)
         }
         MftlrsChildPageContent(isScrollable = false) {
             MftlrsChoice(
@@ -355,6 +380,51 @@ private fun PrincipalItemRow(
             )
         }
         RadioButton(selected = isSelected, onClick = null)
+    }
+}
+
+// Владелец или группа файла на сервере SFTP — номером: список пользователей сервер не отдаёт, а пользователи и
+// приложения телефона там ни при чём. Прежний номер выделен — новый пишется сразу поверх
+@Parcelize
+internal data class SetPrincipalIdPage(val file: FileItem, val type: PrincipalType) : MftlrsPage {
+    override fun height(isWide: Boolean): MftlrsPageHeight = mftlrsChildPageHeight(isWide)
+
+    override val hasCancel: Boolean
+        get() = true
+
+    @Composable
+    override fun title(): String = stringResource(type.titleRes)
+
+    @Composable
+    override fun MftlrsPageScope.Content() {
+        val fileId = type.of(file).id
+        val initialText = fileId.toString()
+        val state = rememberMftlrsPageTextFieldState("id", initialText, TextRange(0, initialText.length))
+        var isRecursive by rememberMftlrsPageState("isRecursive") { false }
+        val context = LocalContext.current
+        val taskId = LocalActivity.current?.taskId
+
+        MftlrsChildPageContent {
+            MftlrsPageInput(
+                state = state,
+                confirmText = stringResource(android.R.string.ok),
+                onConfirm = onConfirm@{
+                    val id = parsePrincipalId(state.text.toString())
+                        ?: return@onConfirm R.string.file_properties_permission_principal_id_error
+                    if (isRecursive || id != fileId) {
+                        type.startJob(file.path, id, null, isRecursive, context, taskId)
+                    }
+                    null
+                },
+                finish = { back() },
+                label = stringResource(type.idLabelRes),
+                keyboardType = KeyboardType.Number,
+            ) {
+                if (file.attributes.isDirectory) {
+                    RecursiveCheckbox(isRecursive) { isRecursive = it }
+                }
+            }
+        }
     }
 }
 

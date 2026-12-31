@@ -8,7 +8,9 @@ package me.zhanghai.android.files.fileproperties.permission
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -26,7 +28,9 @@ import me.zhanghai.android.files.provider.common.PosixPrincipal
 import me.zhanghai.android.files.provider.common.checkAccess
 import me.zhanghai.android.files.provider.common.toInt
 import me.zhanghai.android.files.provider.common.toModeString
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.page.MftlrsPage
+import me.zhanghai.android.files.util.valueCompat
 
 fun isPermissionSectionAvailable(file: FileItem): Boolean {
     val attributes = file.attributes
@@ -35,24 +39,31 @@ fun isPermissionSectionAvailable(file: FileItem): Boolean {
 }
 
 // Раздел «Права» (была вкладка, FilePropertiesPermissionTabFragment) — по файлу общих полей; нажатие на строку —
-// страница изменения сбоку (по файлу, который сейчас в «Свойствах»). Под режимом — он же словами; последней строкой —
-// что может с файлом сам mftlrs (проверка в фоне)
+// страница изменения сбоку (по файлу, который сейчас в «Свойствах»), только если изменить можно (permissionChanges);
+// контекста SELinux без root нет вовсе. Под режимом — он же словами; последней строкой — что может с файлом сам mftlrs
+// (проверка в фоне)
 @Composable
 internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPage) -> Unit) {
     val attributes = file.attributes as? PosixFileAttributes ?: return
+    val closedFolderAccess by Settings.CLOSED_FOLDER_ACCESS.observeAsState(Settings.CLOSED_FOLDER_ACCESS.valueCompat)
+    val place = remember(file.path) { file.path.permissionPlace }
+    // file.attributes у рабочей ссылки — атрибуты цели, по ним ссылку не узнать
+    val changes = permissionChanges(place, closedFolderAccess, file.attributesNoFollowLinks.isSymbolicLink)
 
     Column {
         val owner = attributes.owner()
         FilePropertyItem(
             stringResource(R.string.file_properties_permission_owner),
             principalText(owner),
-            onClick = owner?.let { { openPage(SetPrincipalPage(file, PrincipalType.OWNER)) } },
+            onClick = owner?.let { principalPage(file, PrincipalType.OWNER, changes.principal) }
+                ?.let { page -> { openPage(page) } },
         )
         val group = attributes.group()
         FilePropertyItem(
             stringResource(R.string.file_properties_permission_group),
             principalText(group),
-            onClick = group?.let { { openPage(SetPrincipalPage(file, PrincipalType.GROUP)) } },
+            onClick = group?.let { principalPage(file, PrincipalType.GROUP, changes.principal) }
+                ?.let { page -> { openPage(page) } },
         )
         val mode = attributes.mode()
         FilePropertyItem(
@@ -63,13 +74,13 @@ internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPa
                 stringResource(R.string.unknown)
             },
             supportingText = mode?.let { modeWordsText(it, attributes.isDirectory) },
-            onClick = if (mode != null && !attributes.isSymbolicLink) {
+            onClick = if (mode != null && changes.isModeChangeable) {
                 { openPage(SetModePage(file)) }
             } else {
                 null
             },
         )
-        attributes.seLinuxContext()?.let { context ->
+        attributes.seLinuxContext()?.takeIf { changes.isSeLinuxContextChangeable }?.let { context ->
             FilePropertyItem(
                 stringResource(R.string.file_properties_permission_selinux_context),
                 if (context.isNotEmpty()) context.toString() else stringResource(R.string.empty_placeholder),
@@ -78,6 +89,13 @@ internal fun FilePropertiesPermissionSection(file: FileItem, openPage: (MftlrsPa
         AccessItem(file.path)
     }
 }
+
+private fun principalPage(file: FileItem, type: PrincipalType, choice: PrincipalChoice): MftlrsPage? =
+    when (choice) {
+        PrincipalChoice.NONE -> null
+        PrincipalChoice.LIST -> SetPrincipalPage(file, type)
+        PrincipalChoice.NUMBER -> SetPrincipalIdPage(file, type)
+    }
 
 // «Доступ для mftlrs: чтение и запись» — как ответит система на попытку, с учётом root, если он включён. Строка — сразу,
 // пока идёт проверка (на сервере — секунды), на месте значения заготовка

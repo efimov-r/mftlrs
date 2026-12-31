@@ -16,6 +16,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.flow.drop
 import me.zhanghai.android.files.ui.compose.MftlrsButtonWork
 import me.zhanghai.android.files.ui.compose.MftlrsChoice
@@ -34,7 +35,7 @@ private const val INPUT_FOCUS_KEY = "MftlrsPageInput"
 // ошибки: по умолчанию закрыть окно; страница поверх другой («Свойства») — back(); действие асинхронное — {}, страница
 // уходит сама, когда оно закончится, а пока ждёт — work (главная кнопка с крутилкой, Enter не действует).
 // otherConfirmTexts — прочие тексты главной кнопки («Повторить»): размер — по самому большому. onCancel — «Отмена», по
-// умолчанию как finish
+// умолчанию как finish. label — подпись поля, keyboardType — клавиатура (число)
 @Composable
 fun MftlrsPageScope.MftlrsPageInput(
     state: TextFieldState,
@@ -45,6 +46,8 @@ fun MftlrsPageScope.MftlrsPageInput(
     onCancel: () -> Unit = finish,
     otherConfirmTexts: List<String> = emptyList(),
     work: MftlrsButtonWork? = null,
+    label: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Unspecified,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     var errorRes by rememberMftlrsPageState<Int?>("MftlrsPageInput.error") { null }
@@ -73,6 +76,8 @@ fun MftlrsPageScope.MftlrsPageInput(
         fieldModifier = Modifier.mftlrsPageFocus(focus, INPUT_FOCUS_KEY),
         otherConfirmTexts = otherConfirmTexts,
         work = work,
+        label = label,
+        keyboardType = keyboardType,
         content = content,
     )
 }
@@ -92,6 +97,8 @@ internal fun MftlrsPageInputContent(
     fieldModifier: Modifier = Modifier,
     otherConfirmTexts: List<String> = emptyList(),
     work: MftlrsButtonWork? = null,
+    label: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Unspecified,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     MftlrsChoice(
@@ -105,8 +112,10 @@ internal fun MftlrsPageInputContent(
         MftlrsTextField(
             state = state,
             modifier = fieldModifier,
+            label = label,
             supportingText = errorRes?.let { stringResource(it) }.orEmpty(), // пустая строка держит место
             isError = errorRes != null,
+            keyboardType = keyboardType,
             imeAction = ImeAction.Done,
             onImeAction = onConfirm,
         )

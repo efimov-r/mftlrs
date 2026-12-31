@@ -87,6 +87,7 @@ import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.sftp.isSftpPath
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createViewIntent
@@ -2547,6 +2548,10 @@ class SetFileGroupJob(
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                if (attributes.isSymbolicLink && file.isSftpPath) {
+                    transferInfo.excludeFile() // SFTP меняет только цель ссылки
+                    return FileVisitResult.CONTINUE
+                }
                 setGroup(file, group, !attributes.isSymbolicLink, transferInfo, actionAllInfo)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
@@ -2813,6 +2818,10 @@ class SetFileOwnerJob(
 
             @Throws(IOException::class)
             override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                if (attributes.isSymbolicLink && file.isSftpPath) {
+                    transferInfo.excludeFile() // SFTP меняет только цель ссылки
+                    return FileVisitResult.CONTINUE
+                }
                 setOwner(file, owner, !attributes.isSymbolicLink, transferInfo, actionAllInfo)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE

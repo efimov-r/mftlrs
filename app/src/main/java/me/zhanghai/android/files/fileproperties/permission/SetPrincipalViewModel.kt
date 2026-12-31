@@ -35,6 +35,6 @@ internal fun Stateful<List<PrincipalItem>>.filtered(filter: String): Stateful<Li
     if (this is Success && filter.isNotEmpty()) Success(value.filter { it.matches(filter) }) else this
 
 private fun PrincipalItem.matches(filter: String): Boolean =
-    (filter in id.toString() || (name != null && filter in name)
-        || applicationInfos.any { filter in it.packageName }
-        || applicationLabels.any { filter in it })
+    (filter in id.toString() || (name != null && name.contains(filter, ignoreCase = true))
+        || applicationInfos.any { it.packageName.contains(filter, ignoreCase = true) }
+        || applicationLabels.any { it.contains(filter, ignoreCase = true) })
