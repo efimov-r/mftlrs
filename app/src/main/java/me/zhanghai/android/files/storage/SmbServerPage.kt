@@ -31,13 +31,15 @@ import me.zhanghai.android.files.util.takeIfNotEmpty
 private const val KEY_DOMAIN = "domain"
 
 // SMB-сервер: добавление (storageId = null; со страницы поиска SMB — с найденным хостом и портом или вручную; по ссылке
-// из другого приложения — link) и параметры подключения (со страницы хранилища). Имя — только при добавлении
+// из другого приложения — link; удалённый, на который вела папка, — template, он же заполняет поля) и параметры
+// подключения (со страницы хранилища и с ошибки входа). Имя — только при добавлении
 @Parcelize
 internal data class SmbServerPage(
     private val storageId: Long? = null,
     private val host: String? = null,
     private val port: Int? = null, // null — порт по умолчанию
     private val link: String? = null,
+    private val template: SmbServer? = null,
 ) : MftlrsPage {
     @Composable
     override fun title(): String =
@@ -53,7 +55,7 @@ internal data class SmbServerPage(
     @Composable
     override fun MftlrsPageScope.Content() {
         val server = storageId?.let { observeServer<SmbServer>(it) ?: return }
-        val form = rememberSmbServerForm(server, host, port)
+        val form = rememberSmbServerForm(server ?: template, host, port)
         val errors = rememberServerFormErrors()
         val isAdding = server == null
 
@@ -63,7 +65,7 @@ internal data class SmbServerPage(
             isAdding = isAdding,
             errors = errors,
             build = { form.build(server, it) },
-            onSaved = serverLinkOnSaved(link),
+            onSaved = serverFormOnSaved(link, template),
         ) {
             SmbServerFields(form = form, errors = errors, isAdding = isAdding)
         }

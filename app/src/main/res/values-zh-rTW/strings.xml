@@ -246,6 +246,7 @@
     <string name="file_error_too_large">對此儲存空間來說過大</string>
     <string name="file_error_busy">正由其他應用程式使用</string>
     <string name="file_error_authentication">伺服器不接受登入</string>
+    <string name="file_error_server_removed">儲存空間清單中已沒有此伺服器</string>
     <string name="file_error_no_connection">無法連線到伺服器</string>
     <string name="file_error_no_response">伺服器沒有回應</string>
     <string name="file_error_connection_lost">與伺服器的連線已中斷</string>
@@ -452,6 +453,7 @@
     <string name="file_list_search_incomplete">搜尋結果不完整</string>
     <string name="file_list_directory_not_found">找不到資料夾</string>
     <string name="file_list_archive_not_found">找不到壓縮檔</string>
+    <string name="file_list_volume_not_found">記憶卡或隨身碟未連接</string>
     <string name="file_list_open_directory_format">開啟「%1$s」</string>
     <string name="file_list_action_create">新增</string>
     <string name="file_list_action_create_file">檔案</string>
@@ -767,6 +769,7 @@
     <string name="storage_show_in_places">在位置面板中顯示</string>
     <string name="storage_show_in_places_when_connected">連線時</string>
     <string name="storage_connection_settings">連線設定</string>
+    <string name="storage_add_server">新增伺服器</string>
     <string name="storage_remove_server_note">檔案本身不會被刪除。連線設定需要重新輸入。</string>
     <string name="storage_remove_title">移除儲存空間</string>
     <string name="storage_remove_note">檔案本身不會被刪除，只會從儲存空間清單中移除此項目。</string>

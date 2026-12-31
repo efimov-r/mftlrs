@@ -317,6 +317,7 @@ private fun FileListRootContent(
                                     breadcrumbData?.nameProducers?.getOrNull(index)?.invoke(context) ?: path.name
                                 },
                                 onOpenDirectory = navigateToCrumb,
+                                onOpenServerForm = { viewModel.openServerForm() },
                             )
                         }
                         // Прежний список держится, пока читается новая папка (переход без сдвига): касания не доходят

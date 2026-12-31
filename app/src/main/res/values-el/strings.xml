@@ -255,6 +255,7 @@
     <string name="file_error_too_large">Πολύ μεγάλο για αυτόν τον αποθηκευτικό χώρο</string>
     <string name="file_error_busy">Χρησιμοποιείται από άλλη εφαρμογή</string>
     <string name="file_error_authentication">Ο διακομιστής δεν δέχτηκε τη σύνδεση</string>
+    <string name="file_error_server_removed">Αυτός ο διακομιστής δεν υπάρχει πλέον στους χώρους αποθήκευσης</string>
     <string name="file_error_no_connection">Δεν ήταν δυνατή η σύνδεση με τον διακομιστή</string>
     <string name="file_error_no_response">Ο διακομιστής δεν αποκρίνεται</string>
     <string name="file_error_connection_lost">Η σύνδεση με τον διακομιστή διακόπηκε</string>
@@ -478,6 +479,7 @@
     <string name="file_list_search_incomplete">Δεν βρέθηκαν όλα</string>
     <string name="file_list_directory_not_found">Ο φάκελος δεν βρέθηκε</string>
     <string name="file_list_archive_not_found">Η αρχειοθήκη δεν βρέθηκε</string>
+    <string name="file_list_volume_not_found">Η κάρτα μνήμης ή η μονάδα USB δεν είναι συνδεδεμένη</string>
     <string name="file_list_open_directory_format">Άνοιγμα “%1$s”</string>
     <string name="file_list_action_create">Δημιουργία</string>
     <string name="file_list_action_create_file">Αρχείο</string>
@@ -795,6 +797,7 @@
     <string name="storage_show_in_places">Εμφάνιση στο πλαίσιο τοποθεσιών</string>
     <string name="storage_show_in_places_when_connected">Όταν είναι συνδεδεμένο</string>
     <string name="storage_connection_settings">Ρυθμίσεις σύνδεσης</string>
+    <string name="storage_add_server">Προσθήκη διακομιστή</string>
     <string name="storage_remove_server_note">Τα ίδια τα αρχεία δεν θα διαγραφούν. Οι ρυθμίσεις σύνδεσης θα πρέπει να εισαχθούν ξανά.</string>
     <string name="storage_remove_title">Αφαίρεση χώρου αποθήκευσης</string>
     <string name="storage_remove_note">Τα ίδια τα αρχεία δεν θα διαγραφούν — αφαιρείται μόνο η καταχώριση από τη λίστα χώρων αποθήκευσης.</string>

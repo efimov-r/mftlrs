@@ -32,6 +32,7 @@ import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
 import me.zhanghai.android.files.provider.common.ServerCheckResult
 import me.zhanghai.android.files.provider.common.ServerResponses
+import me.zhanghai.android.files.provider.common.UnknownServerException
 import me.zhanghai.android.files.provider.common.WriteTimeoutOutputStream
 import me.zhanghai.android.files.provider.common.noResponseError
 import org.apache.commons.net.ftp.FTPClient
@@ -147,7 +148,7 @@ object Client {
     private fun createClient(
         authority: Authority,
         password: String = authenticator.getPassword(authority)
-            ?: throw IOException("No password found for $authority"),
+            ?: throw UnknownServerException(authority),
     ): FTPClient {
         val client = authority.protocol.createClient()
         // FTPS: system trust and host name, or a certificate accepted by people (CertificateStore).

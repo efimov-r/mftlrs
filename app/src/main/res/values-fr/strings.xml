@@ -266,6 +266,7 @@
     <string name="file_error_too_large">Trop volumineux pour ce stockage</string>
     <string name="file_error_busy">Utilisé par une autre application</string>
     <string name="file_error_authentication">Le serveur n\'a pas accepté la connexion</string>
+    <string name="file_error_server_removed">Ce serveur ne figure plus dans les supports de stockage</string>
     <string name="file_error_no_connection">Impossible de se connecter au serveur</string>
     <string name="file_error_no_response">Le serveur ne répond pas</string>
     <string name="file_error_connection_lost">La connexion au serveur a été interrompue</string>
@@ -505,6 +506,7 @@
     <string name="file_list_search_incomplete">Résultats incomplets</string>
     <string name="file_list_directory_not_found">Dossier introuvable</string>
     <string name="file_list_archive_not_found">Archive introuvable</string>
+    <string name="file_list_volume_not_found">La carte mémoire ou la clé USB n\'est pas connectée</string>
     <string name="file_list_open_directory_format">Ouvrir “%1$s”</string>
     <string name="file_list_action_create">Créer</string>
     <string name="file_list_action_create_file">Fichier</string>
@@ -825,6 +827,7 @@
     <string name="storage_show_in_places">Afficher dans le panneau des emplacements</string>
     <string name="storage_show_in_places_when_connected">Lorsqu’il est connecté</string>
     <string name="storage_connection_settings">Paramètres de connexion</string>
+    <string name="storage_add_server">Ajouter un serveur</string>
     <string name="storage_remove_server_note">Les fichiers eux-mêmes ne seront pas supprimés. Les paramètres de connexion devront être saisis à nouveau.</string>
     <string name="storage_remove_title">Retirer le support de stockage</string>
     <string name="storage_remove_note">Les fichiers eux-mêmes ne seront pas supprimés : seule l’entrée de la liste est retirée.</string>

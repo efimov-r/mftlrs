@@ -255,6 +255,7 @@
     <string name="file_error_too_large">Zu groß für diesen Speicher</string>
     <string name="file_error_busy">Wird von einer anderen App verwendet</string>
     <string name="file_error_authentication">Der Server hat die Anmeldung nicht akzeptiert</string>
+    <string name="file_error_server_removed">Dieser Server ist nicht mehr in der Speicherliste</string>
     <string name="file_error_no_connection">Keine Verbindung zum Server möglich</string>
     <string name="file_error_no_response">Der Server antwortet nicht</string>
     <string name="file_error_connection_lost">Die Verbindung zum Server wurde unterbrochen</string>
@@ -478,6 +479,7 @@
     <string name="file_list_search_incomplete">Nicht alles gefunden</string>
     <string name="file_list_directory_not_found">Ordner nicht gefunden</string>
     <string name="file_list_archive_not_found">Archiv nicht gefunden</string>
+    <string name="file_list_volume_not_found">Speicherkarte oder USB-Stick nicht angeschlossen</string>
     <string name="file_list_open_directory_format">\"%1$s\" öffnen</string>
     <string name="file_list_action_create">Erstellen</string>
     <string name="file_list_action_create_file">Datei</string>
@@ -795,6 +797,7 @@
     <string name="storage_show_in_places">In der Ortsleiste anzeigen</string>
     <string name="storage_show_in_places_when_connected">Wenn verbunden</string>
     <string name="storage_connection_settings">Verbindungseinstellungen</string>
+    <string name="storage_add_server">Server hinzufügen</string>
     <string name="storage_remove_server_note">Die Dateien selbst werden nicht gelöscht. Die Verbindungseinstellungen müssen erneut eingegeben werden.</string>
     <string name="storage_remove_title">Speicher entfernen</string>
     <string name="storage_remove_note">Die Dateien selbst werden nicht gelöscht – nur der Eintrag in der Speicherliste wird entfernt.</string>

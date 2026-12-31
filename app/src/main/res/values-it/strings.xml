@@ -264,6 +264,7 @@
     <string name="file_error_too_large">Troppo grande per questa memoria</string>
     <string name="file_error_busy">In uso da un\'altra app</string>
     <string name="file_error_authentication">Il server non ha accettato l\'accesso</string>
+    <string name="file_error_server_removed">Questo server non è più nell\'elenco degli archivi</string>
     <string name="file_error_no_connection">Impossibile connettersi al server</string>
     <string name="file_error_no_response">Il server non risponde</string>
     <string name="file_error_connection_lost">La connessione al server si è interrotta</string>
@@ -503,6 +504,7 @@
     <string name="file_list_search_incomplete">Risultati incompleti</string>
     <string name="file_list_directory_not_found">Cartella non trovata</string>
     <string name="file_list_archive_not_found">Archivio non trovato</string>
+    <string name="file_list_volume_not_found">La scheda di memoria o l\'unità USB non è collegata</string>
     <string name="file_list_open_directory_format">Apri “%1$s”</string>
     <string name="file_list_action_create">Crea</string>
     <string name="file_list_action_create_file">File</string>
@@ -823,6 +825,7 @@
     <string name="storage_show_in_places">Mostra nel pannello dei luoghi</string>
     <string name="storage_show_in_places_when_connected">Quando connesso</string>
     <string name="storage_connection_settings">Impostazioni di connessione</string>
+    <string name="storage_add_server">Aggiungi server</string>
     <string name="storage_remove_server_note">I file non verranno eliminati. Le impostazioni di connessione andranno inserite di nuovo.</string>
     <string name="storage_remove_title">Rimuovi archiviazione</string>
     <string name="storage_remove_note">I file non verranno eliminati: viene rimossa solo la voce dall’elenco delle archiviazioni.</string>

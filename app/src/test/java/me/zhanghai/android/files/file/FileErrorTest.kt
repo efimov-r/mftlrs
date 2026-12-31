@@ -16,6 +16,7 @@ import java8.nio.file.FileSystemException
 import java8.nio.file.NoSuchFileException
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
+import me.zhanghai.android.files.provider.common.UnknownServerException
 import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
 import me.zhanghai.android.files.provider.root.ClosedFolderProblem
@@ -92,6 +93,15 @@ class FileErrorTest {
         assertEquals(FileErrorReason.AUTHENTICATION, reason(SmbClientException(smb(0xC000006DL)).toFileSystemException("/")))
         assertEquals(FileErrorReason.AUTHENTICATION, reason(wrapped("/", UserAuthException("Exhausted auth methods"))))
         assertEquals(FileErrorReason.AUTHENTICATION, reason(wrapped("/", UnauthorizedException("Unauthorized"))))
+    }
+
+    // Закладка на сервер, которого в хранилищах уже нет. FTP и WebDAV бросают её саму, SMB и SFTP — причиной своей
+    @Test
+    fun serverRemoved() {
+        val unknownServer = UnknownServerException("user@nas")
+        assertEquals(FileErrorReason.SERVER_REMOVED, reason(unknownServer))
+        assertEquals(FileErrorReason.SERVER_REMOVED, reason(SmbClientException(unknownServer).toFileSystemException("/")))
+        assertEquals(FileErrorReason.SERVER_REMOVED, reason(wrapped("/home", SftpClientException(unknownServer))))
     }
 
     @Test

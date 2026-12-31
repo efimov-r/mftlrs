@@ -246,6 +246,7 @@
     <string name="file_error_too_large">Terlalu besar untuk penyimpanan ini</string>
     <string name="file_error_busy">Sedang digunakan oleh aplikasi lain</string>
     <string name="file_error_authentication">Server tidak menerima proses masuk</string>
+    <string name="file_error_server_removed">Server ini tidak ada lagi di daftar penyimpanan</string>
     <string name="file_error_no_connection">Tidak dapat terhubung ke server</string>
     <string name="file_error_no_response">Server tidak merespons</string>
     <string name="file_error_connection_lost">Koneksi ke server terputus</string>
@@ -452,6 +453,7 @@
     <string name="file_list_search_incomplete">Hasil tidak lengkap</string>
     <string name="file_list_directory_not_found">Folder tidak ditemukan</string>
     <string name="file_list_archive_not_found">Arsip tidak ditemukan</string>
+    <string name="file_list_volume_not_found">Kartu memori atau drive USB tidak terhubung</string>
     <string name="file_list_open_directory_format">Buka “%1$s”</string>
     <string name="file_list_action_create">Buat</string>
     <string name="file_list_action_create_file">Berkas</string>
@@ -764,6 +766,7 @@
     <string name="storage_show_in_places">Tampilkan di panel tempat</string>
     <string name="storage_show_in_places_when_connected">Saat terhubung</string>
     <string name="storage_connection_settings">Pengaturan koneksi</string>
+    <string name="storage_add_server">Tambah server</string>
     <string name="storage_remove_server_note">File-nya sendiri tidak akan dihapus. Pengaturan koneksi harus dimasukkan lagi.</string>
     <string name="storage_remove_title">Hapus penyimpanan</string>
     <string name="storage_remove_note">File-nya sendiri tidak akan dihapus — hanya entri di daftar penyimpanan yang dihapus.</string>

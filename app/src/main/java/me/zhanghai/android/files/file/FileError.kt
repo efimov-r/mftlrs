@@ -21,6 +21,7 @@ import me.zhanghai.android.files.filejob.TEMPORARY_NAME_PREFIX
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.NetworkFailure
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
+import me.zhanghai.android.files.provider.common.UnknownServerException
 import me.zhanghai.android.files.provider.common.causeChain
 import me.zhanghai.android.files.provider.common.messageHas
 import me.zhanghai.android.files.provider.common.networkFailure
@@ -59,6 +60,7 @@ enum class FileErrorReason(@StringRes val textRes: Int, val hasFileName: Boolean
     READ_ONLY(R.string.file_error_read_only),
     TOO_LARGE(R.string.file_error_too_large, hasFileName = true),
     BUSY(R.string.file_error_busy, hasFileName = true),
+    SERVER_REMOVED(R.string.file_error_server_removed),
     AUTHENTICATION(R.string.file_error_authentication),
     NO_CONNECTION(R.string.file_error_no_connection),
     NO_RESPONSE(R.string.file_error_no_response),
@@ -205,6 +207,7 @@ internal fun List<Throwable>.fileErrorReason(): FileErrorReason {
             smbStatuses.any { it in SMB_BUSY } ||
             Response.StatusCode.LOCK_CONFLICT in sftpStatuses ||
             Response.StatusCode.BYTE_RANGE_LOCK_CONFLICT in sftpStatuses -> FileErrorReason.BUSY
+        has { it is UnknownServerException } -> FileErrorReason.SERVER_REMOVED
         has { it is UserAuthException || it is UnauthorizedException } ||
             smbStatuses.any { it in SMB_AUTHENTICATION } || FTPReply.NOT_LOGGED_IN in ftpReplies ||
             HttpURLConnection.HTTP_UNAUTHORIZED in httpCodes -> FileErrorReason.AUTHENTICATION

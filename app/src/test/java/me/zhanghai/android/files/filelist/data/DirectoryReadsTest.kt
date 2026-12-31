@@ -252,7 +252,8 @@ class DirectoryReadsTest {
 
     @Test
     fun missingDirectory_dropsPreviousFiles() {
-        val error = DirectoryNotFoundException(linuxPath("/a"), false, null, IOException("нет папки"))
+        val error =
+            DirectoryNotFoundException(linuxPath("/a"), MissingPlace.DIRECTORY, null, IOException("нет папки"))
         collect(listOf("c")) { answer(0, error) }
 
         val result = results.last()

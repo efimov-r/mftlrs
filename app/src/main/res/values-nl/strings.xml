@@ -255,6 +255,7 @@
     <string name="file_error_too_large">Te groot voor deze opslag</string>
     <string name="file_error_busy">In gebruik door een andere app</string>
     <string name="file_error_authentication">De server heeft de aanmelding niet geaccepteerd</string>
+    <string name="file_error_server_removed">Deze server staat niet meer in de opslaglijst</string>
     <string name="file_error_no_connection">Kan geen verbinding maken met de server</string>
     <string name="file_error_no_response">De server reageert niet</string>
     <string name="file_error_connection_lost">De verbinding met de server is verbroken</string>
@@ -478,6 +479,7 @@
     <string name="file_list_search_incomplete">Niet alles gevonden</string>
     <string name="file_list_directory_not_found">Map niet gevonden</string>
     <string name="file_list_archive_not_found">Archief niet gevonden</string>
+    <string name="file_list_volume_not_found">De geheugenkaart of USB-stick is niet aangesloten</string>
     <string name="file_list_open_directory_format">‘%1$s’ openen</string>
     <string name="file_list_action_create">Maken</string>
     <string name="file_list_action_create_file">Bestand</string>
@@ -795,6 +797,7 @@
     <string name="storage_show_in_places">Tonen in het plaatsenpaneel</string>
     <string name="storage_show_in_places_when_connected">Wanneer verbonden</string>
     <string name="storage_connection_settings">Verbindingsinstellingen</string>
+    <string name="storage_add_server">Server toevoegen</string>
     <string name="storage_remove_server_note">De bestanden zelf worden niet verwijderd. De verbindingsinstellingen moeten opnieuw worden ingevoerd.</string>
     <string name="storage_remove_title">Opslag verwijderen</string>
     <string name="storage_remove_note">De bestanden zelf worden niet verwijderd — alleen het item in de opslaglijst verdwijnt.</string>

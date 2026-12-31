@@ -44,6 +44,7 @@ import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByte
 import me.zhanghai.android.files.provider.common.ServerCheckResult
 import me.zhanghai.android.files.provider.common.ServerResponses
 import me.zhanghai.android.files.provider.common.StorageSpace
+import me.zhanghai.android.files.provider.common.UnknownServerException
 import okhttp3.ConnectionPool
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
@@ -361,7 +362,7 @@ object Client {
 
         private fun getAuthenticatorInterceptor(): AuthenticatorInterceptor {
             val authentication = authenticator.getAuthentication(authority)
-                ?: throw IOException("No authentication found for $authority")
+                ?: throw UnknownServerException(authority)
             authenticatorInterceptorCache?.let {
                 (cachedAuthentication, cachedAuthenticatorInterceptor) ->
                 if (cachedAuthentication == authentication) {

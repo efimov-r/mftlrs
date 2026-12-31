@@ -246,6 +246,7 @@
     <string name="file_error_too_large">이 저장소에 비해 너무 큽니다</string>
     <string name="file_error_busy">다른 앱에서 사용 중입니다</string>
     <string name="file_error_authentication">서버가 로그인을 받아들이지 않았습니다</string>
+    <string name="file_error_server_removed">이 서버는 더 이상 저장소 목록에 없습니다</string>
     <string name="file_error_no_connection">서버에 연결하지 못했습니다</string>
     <string name="file_error_no_response">서버가 응답하지 않습니다</string>
     <string name="file_error_connection_lost">서버와의 연결이 끊어졌습니다</string>
@@ -452,6 +453,7 @@
     <string name="file_list_search_incomplete">검색 결과가 완전하지 않음</string>
     <string name="file_list_directory_not_found">폴더를 찾을 수 없습니다</string>
     <string name="file_list_archive_not_found">압축 파일을 찾을 수 없습니다</string>
+    <string name="file_list_volume_not_found">메모리 카드 또는 USB 드라이브가 연결되어 있지 않습니다</string>
     <string name="file_list_open_directory_format">“%1$s” 열기</string>
     <string name="file_list_action_create">만들기</string>
     <string name="file_list_action_create_file">파일</string>
@@ -766,6 +768,7 @@
     <string name="storage_show_in_places">위치 패널에 표시</string>
     <string name="storage_show_in_places_when_connected">연결되었을 때</string>
     <string name="storage_connection_settings">연결 설정</string>
+    <string name="storage_add_server">서버 추가</string>
     <string name="storage_remove_server_note">파일 자체는 삭제되지 않습니다. 연결 설정은 다시 입력해야 합니다.</string>
     <string name="storage_remove_title">저장소 제거</string>
     <string name="storage_remove_note">파일 자체는 삭제되지 않으며 저장소 목록의 항목만 제거됩니다.</string>

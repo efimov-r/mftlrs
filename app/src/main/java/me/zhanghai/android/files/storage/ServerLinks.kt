@@ -110,23 +110,29 @@ internal fun splitSmbUsername(text: String): Pair<String?, String> {
 internal fun findServerLinkPath(link: ServerLink, storages: List<Storage>): Path? {
     val candidates = storages.mapNotNull { it.toServerLinkCandidate() }
     val candidate = findServerLinkCandidate(link, candidates) ?: return null
-    val rootPath = when (val server = storages.first { it.id == candidate.id }) {
-        is FtpServer -> server.authority.createFtpRootPath()
-        is SftpServer -> server.authority.createSftpRootPath()
-        is SmbServer -> server.authority.createSmbRootPath()
-        is WebDavServer -> server.authority.createWebDavRootPath()
-        else -> return null
-    }
-    return rootPath.resolve(link.relativePath)
+    return storages.first { it.id == candidate.id }.serverRootPath()?.resolve(link.relativePath)
 }
 
-// Форма по ссылке: добавленный сервер — открыть на главном экране (путь вёл на файл — его папку, файл подсвечен), а не
-// вернуться к местам. Не по ссылке — null, форма как обычно. Формы по ссылке — только в FileListRoot
+// Корень сервера, а не папка хранилища; не сервер — null
+internal fun Storage.serverRootPath(): Path? =
+    when (this) {
+        is FtpServer -> authority.createFtpRootPath()
+        is SftpServer -> authority.createSftpRootPath()
+        is SmbServer -> authority.createSmbRootPath()
+        is WebDavServer -> authority.createWebDavRootPath()
+        else -> null
+    }
+
+// Форма открыта не из хранилищ — добавленный сервер сразу на главном экране, а не возврат к местам. По ссылке (link) —
+// его папка (путь вёл на файл — папка файла, он подсвечен); с экрана ошибки (template) — та же папка, что на экране.
+// Иначе null, форма как обычно. Такие формы — только в FileListRoot
 @Composable
-internal fun serverLinkOnSaved(link: String?): ((Storage, String?) -> Unit)? {
-    if (link == null) return null
+internal fun serverFormOnSaved(link: String?, template: Storage?): ((Storage, String?) -> Unit)? {
+    if (link == null && template == null) return null
     val screen = LocalFileListViewModel.current
-    return { server, fileName -> screen.openAddedServer(server.path!!, fileName) }
+    return { server, fileName ->
+        if (template != null) screen.onRemovedServerAdded(server) else screen.openAddedServer(server.path!!, fileName)
+    }
 }
 
 // Форма добавления сервера с полями из ссылки

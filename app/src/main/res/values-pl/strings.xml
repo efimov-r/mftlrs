@@ -273,6 +273,7 @@
     <string name="file_error_too_large">Za duży dla tej pamięci</string>
     <string name="file_error_busy">Używany przez inną aplikację</string>
     <string name="file_error_authentication">Serwer nie przyjął logowania</string>
+    <string name="file_error_server_removed">Tego serwera nie ma już na liście nośników</string>
     <string name="file_error_no_connection">Nie udało się połączyć z serwerem</string>
     <string name="file_error_no_response">Serwer nie odpowiada</string>
     <string name="file_error_connection_lost">Połączenie z serwerem zostało przerwane</string>
@@ -530,6 +531,7 @@
     <string name="file_list_search_incomplete">Nie wszystko znaleziono</string>
     <string name="file_list_directory_not_found">Nie znaleziono folderu</string>
     <string name="file_list_archive_not_found">Nie znaleziono archiwum</string>
+    <string name="file_list_volume_not_found">Karta pamięci lub pendrive nie są podłączone</string>
     <string name="file_list_open_directory_format">Otwórz „%1$s”</string>
     <string name="file_list_action_create">Utwórz</string>
     <string name="file_list_action_create_file">Plik</string>
@@ -853,6 +855,7 @@
     <string name="storage_show_in_places">Pokazuj w panelu miejsc</string>
     <string name="storage_show_in_places_when_connected">Gdy podłączono</string>
     <string name="storage_connection_settings">Ustawienia połączenia</string>
+    <string name="storage_add_server">Dodaj serwer</string>
     <string name="storage_remove_server_note">Same pliki nie zostaną usunięte. Ustawienia połączenia trzeba będzie wprowadzić ponownie.</string>
     <string name="storage_remove_title">Usuń pamięć</string>
     <string name="storage_remove_note">Same pliki nie zostaną usunięte — zniknie tylko wpis na liście pamięci.</string>

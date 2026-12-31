@@ -273,6 +273,7 @@
     <string name="file_error_too_large">Příliš velký pro toto úložiště</string>
     <string name="file_error_busy">Používá jiná aplikace</string>
     <string name="file_error_authentication">Server nepřijal přihlášení</string>
+    <string name="file_error_server_removed">Tento server už není v seznamu úložišť</string>
     <string name="file_error_no_connection">Nelze se připojit k serveru</string>
     <string name="file_error_no_response">Server neodpovídá</string>
     <string name="file_error_connection_lost">Spojení se serverem bylo přerušeno</string>
@@ -530,6 +531,7 @@
     <string name="file_list_search_incomplete">Nenalezeno vše</string>
     <string name="file_list_directory_not_found">Složka nenalezena</string>
     <string name="file_list_archive_not_found">Archiv nenalezen</string>
+    <string name="file_list_volume_not_found">Paměťová karta nebo USB disk nejsou připojeny</string>
     <string name="file_list_open_directory_format">Otevřít \"%1$s\"</string>
     <string name="file_list_action_create">Vytvořit</string>
     <string name="file_list_action_create_file">Soubor</string>
@@ -849,6 +851,7 @@
     <string name="storage_show_in_places">Zobrazovat v panelu míst</string>
     <string name="storage_show_in_places_when_connected">Když je připojeno</string>
     <string name="storage_connection_settings">Nastavení připojení</string>
+    <string name="storage_add_server">Přidat server</string>
     <string name="storage_remove_server_note">Samotné soubory se nesmažou. Nastavení připojení bude nutné zadat znovu.</string>
     <string name="storage_remove_title">Odebrat úložiště</string>
     <string name="storage_remove_note">Samotné soubory se nesmažou — zmizí jen záznam v seznamu úložišť.</string>

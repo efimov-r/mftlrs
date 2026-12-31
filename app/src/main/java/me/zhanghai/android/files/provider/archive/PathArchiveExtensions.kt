@@ -34,6 +34,11 @@ val Path.archiveFile: Path
         return fileSystem.archiveFile
     }
 
+// The file outside of all archives that holds the path: an archive may be inside another one. The path itself if it
+// isn't in an archive.
+val Path.outermostFile: Path
+    get() = generateSequence(this) { path -> if (path.isArchivePath) path.archiveFile else null }.last()
+
 fun Path.archiveRefresh() {
     this as? ArchivePath ?: throw ProviderMismatchException(toString())
     fileSystem.refresh()

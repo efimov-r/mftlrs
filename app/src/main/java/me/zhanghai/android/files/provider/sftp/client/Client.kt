@@ -16,6 +16,7 @@ import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByte
 import me.zhanghai.android.files.provider.common.ServerCheckResult
 import me.zhanghai.android.files.provider.common.ServerResponses
 import me.zhanghai.android.files.provider.common.StorageSpace
+import me.zhanghai.android.files.provider.common.UnknownServerException
 import me.zhanghai.android.files.util.closeSafe
 import net.schmizz.keepalive.KeepAliveProvider
 import net.schmizz.keepalive.KeepAliveRunner
@@ -296,7 +297,7 @@ object Client {
                 }
             }
             val authentication = authenticator.getAuthentication(authority)
-                ?: throw ClientException("No authentication found for $authority")
+                ?: throw ClientException(UnknownServerException(authority))
             client = connect(authority, authentication).newSFTPClient()
             clients[authority] = client
             return client

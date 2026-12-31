@@ -255,6 +255,7 @@
     <string name="file_error_too_large">Твърде голям за това хранилище</string>
     <string name="file_error_busy">Използва се от друго приложение</string>
     <string name="file_error_authentication">Сървърът не прие входа</string>
+    <string name="file_error_server_removed">Този сървър вече не е в списъка с хранилища</string>
     <string name="file_error_no_connection">Не може да се свърже със сървъра</string>
     <string name="file_error_no_response">Сървърът не отговаря</string>
     <string name="file_error_connection_lost">Връзката със сървъра прекъсна</string>
@@ -478,6 +479,7 @@
     <string name="file_list_search_incomplete">Не всичко е намерено</string>
     <string name="file_list_directory_not_found">Папката не е намерена</string>
     <string name="file_list_archive_not_found">Архивът не е намерен</string>
+    <string name="file_list_volume_not_found">Картата с памет или USB устройството не е свързано</string>
     <string name="file_list_open_directory_format">Отваряне на „%1$s“</string>
     <string name="file_list_action_create">Създаване</string>
     <string name="file_list_action_create_file">Файл</string>
@@ -795,6 +797,7 @@
     <string name="storage_show_in_places">Показване в панела с места</string>
     <string name="storage_show_in_places_when_connected">Когато е свързано</string>
     <string name="storage_connection_settings">Настройки на връзката</string>
+    <string name="storage_add_server">Добавяне на сървър</string>
     <string name="storage_remove_server_note">Самите файлове няма да бъдат изтрити. Настройките на връзката ще трябва да се въведат отново.</string>
     <string name="storage_remove_title">Премахване на хранилище</string>
     <string name="storage_remove_note">Самите файлове няма да бъдат изтрити — ще изчезне само записът в списъка с хранилища.</string>

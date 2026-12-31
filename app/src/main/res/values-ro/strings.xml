@@ -264,6 +264,7 @@
     <string name="file_error_too_large">Prea mare pentru acest spațiu de stocare</string>
     <string name="file_error_busy">Folosit de altă aplicație</string>
     <string name="file_error_authentication">Serverul nu a acceptat autentificarea</string>
+    <string name="file_error_server_removed">Acest server nu mai este în lista de stocare</string>
     <string name="file_error_no_connection">Nu s-a putut conecta la server</string>
     <string name="file_error_no_response">Serverul nu răspunde</string>
     <string name="file_error_connection_lost">Conexiunea cu serverul s-a întrerupt</string>
@@ -490,6 +491,7 @@
     <string name="file_list_search_incomplete">Rezultate incomplete</string>
     <string name="file_list_directory_not_found">Dosarul nu a fost găsit</string>
     <string name="file_list_archive_not_found">Arhiva nu a fost găsită</string>
+    <string name="file_list_volume_not_found">Cardul de memorie sau unitatea USB nu este conectată</string>
     <string name="file_list_open_directory_format">Deschide \"%1$s\"</string>
     <string name="file_list_action_create">Creare</string>
     <string name="file_list_action_create_file">Fișier</string>
@@ -764,6 +766,7 @@
     <string name="storage_show_in_places">Afișează în panoul de locații</string>
     <string name="storage_show_in_places_when_connected">Când este conectat</string>
     <string name="storage_connection_settings">Setări de conexiune</string>
+    <string name="storage_add_server">Adaugă server</string>
     <string name="storage_remove_server_note">Fișierele în sine nu vor fi șterse. Setările de conexiune vor trebui introduse din nou.</string>
     <string name="storage_remove_title">Elimină stocarea</string>
     <string name="storage_remove_note">Fișierele în sine nu vor fi șterse — dispare doar intrarea din lista de stocare.</string>

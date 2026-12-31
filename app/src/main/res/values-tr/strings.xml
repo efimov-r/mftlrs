@@ -245,6 +245,7 @@
     <string name="file_error_too_large">Bu depolama için çok büyük</string>
     <string name="file_error_busy">Başka bir uygulama tarafından kullanılıyor</string>
     <string name="file_error_authentication">Sunucu oturum açmayı kabul etmedi</string>
+    <string name="file_error_server_removed">Bu sunucu artık depolama listesinde yok</string>
     <string name="file_error_no_connection">Sunucuya bağlanılamadı</string>
     <string name="file_error_no_response">Sunucu yanıt vermiyor</string>
     <string name="file_error_connection_lost">Sunucuyla bağlantı kesildi</string>
@@ -442,6 +443,7 @@
     <string name="file_list_search_incomplete">Sonuçlar eksik</string>
     <string name="file_list_directory_not_found">Klasör bulunamadı</string>
     <string name="file_list_archive_not_found">Arşiv bulunamadı</string>
+    <string name="file_list_volume_not_found">Hafıza kartı veya USB sürücü bağlı değil</string>
     <string name="file_list_open_directory_format">“%1$s” klasörünü aç</string>
     <string name="file_list_action_create">Oluştur</string>
     <string name="file_list_action_create_file">Dosya</string>
@@ -721,6 +723,7 @@
     </string-array>
     <string name="storage_show_in_places_when_connected">Bağlandığında</string>
     <string name="storage_connection_settings">Bağlantı ayarları</string>
+    <string name="storage_add_server">Sunucu ekle</string>
     <string name="storage_remove_server_note">Dosyaların kendisi silinmeyecek. Bağlantı ayarlarının yeniden girilmesi gerekecek.</string>
     <string name="storage_remove_title">Depolamayı kaldır</string>
     <string name="storage_remove_note">Dosyaların kendisi silinmeyecek — yalnızca depolama listesindeki kayıt kaldırılır.</string>

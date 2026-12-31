@@ -7,10 +7,13 @@ package me.zhanghai.android.files.provider.linux
 
 import android.system.OsConstants
 import java8.nio.file.Path
+import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storage.isOnMissingVolume
+import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.valueCompat
 
 // Ссылки локальной ФС для главного экрана: системные вызовы в своём процессе, без root-процесса — проверка не будит root
@@ -50,3 +53,10 @@ val Path.isInStorageVolume: Boolean
         val file = toFile()
         return StorageVolumeListLiveData.valueCompat.any { file.startsWith(it.pathFileCompat) }
     }
+
+// Путь на карте памяти или флешке, которая не подключена, — по строке пути и списку томов, без обращения к ФС
+val Path.isOnMissingVolume: Boolean
+    get() = this is LinuxPath && isOnMissingVolume(
+        path = toString(),
+        mountedVolumes = StorageVolumeListLiveData.valueCompat.filter { it.isMounted }.map { it.pathCompat },
+    )

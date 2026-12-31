@@ -87,6 +87,7 @@ import me.zhanghai.android.files.filelist.data.FolderCache
 import me.zhanghai.android.files.filelist.data.FolderSorter
 import me.zhanghai.android.files.filelist.data.JumpSearch
 import me.zhanghai.android.files.filelist.data.LastPickDirectories
+import me.zhanghai.android.files.filelist.data.MissingPlace
 import me.zhanghai.android.files.filelist.data.toPickStartOrNull
 import me.zhanghai.android.files.filelist.data.PasteMode
 import me.zhanghai.android.files.filelist.data.PasteState
@@ -132,10 +133,17 @@ import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.pathFileCompat
+import me.zhanghai.android.files.storage.ServerChange
+import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.storage.createFormPage
 import me.zhanghai.android.files.storage.findServerLinkPath
+import me.zhanghai.android.files.storage.onServer
 import me.zhanghai.android.files.storage.parseServerLink
+import me.zhanghai.android.files.storage.serverAuthority
+import me.zhanghai.android.files.storage.serverAuthorityOrNull
+import me.zhanghai.android.files.storage.serverChange
+import me.zhanghai.android.files.storage.serverFormPage
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.NavigationRoot
@@ -145,10 +153,12 @@ import me.zhanghai.android.files.provider.archive.archiveRefresh
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchiveNameEncodingUnknown
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.archive.outermostFile
 import me.zhanghai.android.files.provider.archive.toCurrentArchivePath
 import me.zhanghai.android.files.provider.linux.isInStorageVolume
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.linux.isLocalSymbolicLink
+import me.zhanghai.android.files.provider.linux.isOnMissingVolume
 import me.zhanghai.android.files.provider.linux.localRealPathOrNull
 import me.zhanghai.android.files.provider.linux.storageVolumeRealPathOrNull
 import me.zhanghai.android.files.provider.root.ClosedFolderAccess
@@ -735,6 +745,56 @@ class FileListViewModel : ViewModel(), FileItemListener {
         windowStack.reset(ClosedFolderPage)
     }
 
+    // Кнопка ошибки сервера вместо списка: его параметры подключения; среди хранилищ его нет — форма добавления
+    fun openServerForm() {
+        val page = currentPath.serverFormPage(storages)
+        if (page != null) windowStack.reset(page) else refresh()
+    }
+
+    // Сервер, которого не было в хранилищах, добавлен с экрана ошибки: с тем же адресом и логином папка перечитается сама
+    // (onStoragesChanged), с другими — та же папка на нём
+    internal fun onRemovedServerAdded(server: Storage) {
+        windowStack.close()
+        val authority = currentPath.serverAuthorityOrNull ?: return
+        if (authority != serverAuthority(server)) moveToServer(authority, server)
+    }
+
+    private var storages = Settings.STORAGES.valueCompat // прежние, до onStoragesChanged
+
+    // Серверу открытой папки сменили адрес или логин — та же папка на нём: на прежнем её уже не открыть. Сменили пароль,
+    // добавили снова или удалили, а на экране ошибка — прочитать заново. Имя и видимость — не повод: имя сохраняется на
+    // каждую букву, а лишние попытки входа сервер может наказать
+    private fun onStoragesChanged(storages: List<Storage>) {
+        val previous = this.storages
+        this.storages = storages
+        val authority = currentPath.serverAuthorityOrNull ?: return
+        when (val change = serverChange(authority, previous, storages)) {
+            ServerChange.None -> {}
+            ServerChange.Login -> if (_fileList.value.failure != null) {
+                log.d { "Вход на сервер сменился — папка с ошибкой читается заново" }
+                reload()
+            }
+            is ServerChange.Address -> moveToServer(authority, change.server)
+        }
+    }
+
+    private fun moveToServer(oldAuthority: Any, server: Storage) {
+        log.d { "Адрес или логин сервера сменился — та же папка на нём" }
+        endSelectionForNewList()
+        revealPath = null
+        changeListSource { trailLiveData.replacePaths(scrollPosition) { it.onServer(oldAuthority, server) } }
+    }
+
+    // Карту или флешку подключили, а на экране «не подключена», или вынули, а на экране список или другая ошибка: чтение
+    // могло кончиться раньше, чем Android сообщил о томе
+    private fun onStorageVolumesChanged() {
+        val isMissing = currentPath.outermostFile.isOnMissingVolume
+        val failure = _fileList.value.failure as? DirectoryNotFoundException
+        if (isMissing == (failure?.missingPlace == MissingPlace.VOLUME)) return
+        log.d { "Карта или флешка ${if (isMissing) "вынута" else "подключена"} — папка читается заново" }
+        reload()
+    }
+
     // «Обычный доступ» в окне метки. Закрытая папка так не откроется — окно уходит в папку по умолчанию, как при чистом
     // запуске; закрыта и она — в память телефона. Остальные окна остаются в своих папках (владелец, 2026-12-31)
     fun switchToOrdinaryAccess() {
@@ -1103,6 +1163,8 @@ class FileListViewModel : ViewModel(), FileItemListener {
             launch { Settings.FILE_NAME_ELLIPSIZE.asFlow().collect { onFileNameEllipsizeChanged(it) } }
             launch { _fileList.collect { onFileListChanged(it) } }
             launch { ClosedFolders.state.collect { onClosedFolderStateChanged(it) } }
+            launch { Settings.STORAGES.asFlow().collect { onStoragesChanged(it) } }
+            launch { StorageVolumeListLiveData.asFlow().collect { onStorageVolumesChanged() } }
             launch { FileJobService.jobFinishes.collect { readStorageSpace(force = true) } }
             launch {
                 Settings.FILE_LIST_SHOW_HIDDEN_FILES.asFlow().collect { onShowHiddenFilesChanged(it) }

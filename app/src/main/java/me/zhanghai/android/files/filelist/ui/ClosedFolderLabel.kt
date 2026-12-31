@@ -35,8 +35,7 @@ import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.ui.page.closedFolderTitle
-import me.zhanghai.android.files.provider.archive.archiveFile
-import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.archive.outermostFile
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.ClosedFolderAccess
 import me.zhanghai.android.files.provider.root.ClosedFolderProblem
@@ -111,7 +110,7 @@ private fun closedFolderAccessName(access: ClosedFolderAccess): String =
 
 // Папка в памяти телефона, на карте или флешке, в том числе внутри архива оттуда: на серверах метки нет
 internal val Path.isInLocalMemory: Boolean
-    get() = generateSequence(this) { path -> if (path.isArchivePath) path.archiveFile else null }.last().isLinuxPath
+    get() = outermostFile.isLinuxPath
 
 @PreviewLightDark
 @Composable

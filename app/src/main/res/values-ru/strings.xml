@@ -275,6 +275,7 @@
     <string name="file_error_too_large">Слишком большой для этого хранилища</string>
     <string name="file_error_busy">Занято другим приложением</string>
     <string name="file_error_authentication">Сервер не принял вход</string>
+    <string name="file_error_server_removed">Этого сервера больше нет в хранилищах</string>
     <string name="file_error_no_connection">Не удалось соединиться с сервером</string>
     <string name="file_error_no_response">Сервер не отвечает</string>
     <string name="file_error_connection_lost">Соединение с сервером прервалось</string>
@@ -532,6 +533,7 @@
     <string name="file_list_search_incomplete">Найдено не всё</string>
     <string name="file_list_directory_not_found">Папка не найдена</string>
     <string name="file_list_archive_not_found">Архив не найден</string>
+    <string name="file_list_volume_not_found">Карта памяти или флешка не подключена</string>
     <string name="file_list_open_directory_format">Открыть “%1$s”</string>
     <string name="file_list_action_create">Создать</string>
     <string name="file_list_action_create_file">Файл</string>
@@ -855,6 +857,7 @@
     <string name="storage_show_in_places">Показывать в панели мест</string>
     <string name="storage_show_in_places_when_connected">Когда подключено</string>
     <string name="storage_connection_settings">Параметры подключения</string>
+    <string name="storage_add_server">Добавить сервер</string>
     <string name="storage_remove_server_note">Сами файлы не удалятся. Параметры подключения придётся ввести заново.</string>
     <string name="storage_remove_title">Удалить хранилище</string>
     <string name="storage_remove_note">Сами файлы не удалятся — пропадёт только запись в списке хранилищ.</string>

@@ -57,13 +57,14 @@ private const val KEY_PRIVATE_KEY_PASSWORD = "privateKeyPassword"
 private const val PRIVATE_KEY_MIN_LINES = 3
 private const val PRIVATE_KEY_MAX_LINES = 6
 
-// SFTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link)
-// и параметры подключения (со страницы хранилища). Имя — только при добавлении. Закрытый ключ — вставить в поле или
-// прочитать из файла (значок у поля)
+// SFTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link;
+// удалённый, на который вела папка, — template, он же заполняет поля) и параметры подключения (со страницы хранилища и
+// с ошибки входа). Имя — только при добавлении. Закрытый ключ — вставить в поле или прочитать из файла (значок у поля)
 @Parcelize
 internal data class SftpServerPage(
     private val storageId: Long? = null,
     private val link: String? = null,
+    private val template: SftpServer? = null,
 ) : MftlrsPage {
     @Composable
     override fun title(): String =
@@ -79,7 +80,7 @@ internal data class SftpServerPage(
     @Composable
     override fun MftlrsPageScope.Content() {
         val server = storageId?.let { observeServer<SftpServer>(it) ?: return }
-        val form = rememberSftpServerForm(server)
+        val form = rememberSftpServerForm(server ?: template)
         val privateKey = viewModel { SftpPrivateKeyViewModel() }
         val privateKeyState by privateKey.state.collectAsState()
         val errors = rememberServerFormErrors()
@@ -105,7 +106,7 @@ internal data class SftpServerPage(
             isAdding = isAdding,
             errors = errors,
             build = { form.build(server, it) },
-            onSaved = serverLinkOnSaved(link),
+            onSaved = serverFormOnSaved(link, template),
         ) {
             SftpServerFields(
                 form = form,

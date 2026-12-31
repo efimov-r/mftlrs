@@ -36,13 +36,15 @@ import me.zhanghai.android.files.ui.page.rememberMftlrsPageState
 import me.zhanghai.android.files.ui.page.rememberMftlrsPageTextFieldState
 import me.zhanghai.android.files.ui.theme.MFTLRS_SIDE_PADDING
 
-// FTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link) и
-// параметры подключения (со страницы хранилища). Имя — только при добавлении, потом — на странице хранилища. Режим и
-// кодировка — в свёрнутом «Дополнительно»; кодировка — страница-список, выбор возвращается сюда
+// FTP-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link;
+// удалённый, на который вела папка, — template, он же заполняет поля) и параметры подключения (со страницы хранилища и
+// с ошибки входа). Имя — только при добавлении, потом — на странице хранилища. Режим и кодировка — в свёрнутом
+// «Дополнительно»; кодировка — страница-список, выбор возвращается сюда
 @Parcelize
 internal data class FtpServerPage(
     private val storageId: Long? = null,
     private val link: String? = null,
+    private val template: FtpServer? = null,
 ) : MftlrsPage {
     @Composable
     override fun title(): String =
@@ -58,7 +60,7 @@ internal data class FtpServerPage(
     @Composable
     override fun MftlrsPageScope.Content() {
         val server = storageId?.let { observeServer<FtpServer>(it) ?: return }
-        val form = rememberFtpServerForm(server)
+        val form = rememberFtpServerForm(server ?: template)
         val errors = rememberServerFormErrors()
         val isAdding = server == null
 
@@ -69,7 +71,7 @@ internal data class FtpServerPage(
             isAdding = isAdding,
             errors = errors,
             build = { form.build(server, it) },
-            onSaved = serverLinkOnSaved(link),
+            onSaved = serverFormOnSaved(link, template),
         ) {
             FtpServerFields(
                 form = form,

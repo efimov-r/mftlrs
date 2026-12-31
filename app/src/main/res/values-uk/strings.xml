@@ -275,6 +275,7 @@
     <string name="file_error_too_large">Завеликий для цього сховища</string>
     <string name="file_error_busy">Зайнято іншою програмою</string>
     <string name="file_error_authentication">Сервер не прийняв вхід</string>
+    <string name="file_error_server_removed">Цього сервера більше немає у сховищах</string>
     <string name="file_error_no_connection">Не вдалося з’єднатися із сервером</string>
     <string name="file_error_no_response">Сервер не відповідає</string>
     <string name="file_error_connection_lost">З’єднання із сервером перервалося</string>
@@ -532,6 +533,7 @@
     <string name="file_list_search_incomplete">Знайдено не все</string>
     <string name="file_list_directory_not_found">Папку не знайдено</string>
     <string name="file_list_archive_not_found">Архів не знайдено</string>
+    <string name="file_list_volume_not_found">Картку пам’яті або флешку не під’єднано</string>
     <string name="file_list_open_directory_format">Відкрити «%1$s»</string>
     <string name="file_list_action_create">Створити</string>
     <string name="file_list_action_create_file">Файл</string>
@@ -855,6 +857,7 @@
     <string name="storage_show_in_places">Показувати на панелі місць</string>
     <string name="storage_show_in_places_when_connected">Коли підключено</string>
     <string name="storage_connection_settings">Параметри підключення</string>
+    <string name="storage_add_server">Додати сервер</string>
     <string name="storage_remove_server_note">Самі файли не видаляться. Параметри підключення доведеться ввести знову.</string>
     <string name="storage_remove_title">Видалити сховище</string>
     <string name="storage_remove_note">Самі файли не видаляться — зникне лише запис у списку сховищ.</string>

@@ -349,7 +349,7 @@ private fun storagePageState(
 }
 
 // Форма параметров подключения сервера; не сервер — null
-private fun connectionSettingsPage(storage: Storage): MftlrsPage? =
+internal fun connectionSettingsPage(storage: Storage): MftlrsPage? =
     when (storage) {
         is FtpServer -> FtpServerPage(storage.id)
         is SftpServer -> SftpServerPage(storage.id)

@@ -266,6 +266,7 @@
     <string name="file_error_too_large">Grande demais para este armazenamento</string>
     <string name="file_error_busy">Em uso por outro app</string>
     <string name="file_error_authentication">O servidor não aceitou o login</string>
+    <string name="file_error_server_removed">Este servidor não está mais na lista de armazenamento</string>
     <string name="file_error_no_connection">Não foi possível conectar ao servidor</string>
     <string name="file_error_no_response">O servidor não está respondendo</string>
     <string name="file_error_connection_lost">A conexão com o servidor foi perdida</string>
@@ -505,6 +506,7 @@
     <string name="file_list_search_incomplete">Resultados incompletos</string>
     <string name="file_list_directory_not_found">Pasta não encontrada</string>
     <string name="file_list_archive_not_found">Arquivo compactado não encontrado</string>
+    <string name="file_list_volume_not_found">O cartão de memória ou pendrive não está conectado</string>
     <string name="file_list_open_directory_format">Abrir “%1$s”</string>
     <string name="file_list_action_create">Criar</string>
     <string name="file_list_action_create_file">Arquivo</string>
@@ -825,6 +827,7 @@
     <string name="storage_show_in_places">Mostrar no painel de locais</string>
     <string name="storage_show_in_places_when_connected">Quando conectado</string>
     <string name="storage_connection_settings">Configurações de conexão</string>
+    <string name="storage_add_server">Adicionar servidor</string>
     <string name="storage_remove_server_note">Os arquivos em si não serão excluídos. Será preciso inserir as configurações de conexão novamente.</string>
     <string name="storage_remove_title">Remover armazenamento</string>
     <string name="storage_remove_note">Os arquivos em si não serão excluídos — só a entrada na lista de armazenamento é removida.</string>

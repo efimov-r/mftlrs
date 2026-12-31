@@ -85,13 +85,13 @@ internal class LinuxPath : ByteStringListPath<LinuxPath>, RootablePath {
     override fun isRootRequired(isAttributeAccess: Boolean): Boolean {
         val file = toFile()
         if (appDirectories.any { file.startsWith(it) }) return false
-        return StorageVolumeListLiveData.valueCompat.none {
+        val isAccessible = StorageVolumeListLiveData.valueCompat.any {
             val storageVolumeDirectory = it.pathFileCompat
-            if (!file.startsWith(storageVolumeDirectory)) {
-                return@none false
-            }
-            return@none file.isAccessibleInStorageVolume(storageVolumeDirectory, isAttributeAccess)
+            file.startsWith(storageVolumeDirectory) &&
+                file.isAccessibleInStorageVolume(storageVolumeDirectory, isAttributeAccess)
         }
+        // Карта или флешка вынута: Shizuku и root её тоже не прочитают, а ответ «нет такой папки» без них — сразу
+        return !isAccessible && !isOnMissingVolume
     }
 
     private fun File.isAccessibleInStorageVolume(

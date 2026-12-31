@@ -6,6 +6,7 @@
 
 package me.zhanghai.android.files.filelist.data
 
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
@@ -34,12 +35,14 @@ import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.archive.ArchiveFileNotFoundException
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.archive.outermostFile
 import me.zhanghai.android.files.provider.common.causeChain
 import me.zhanghai.android.files.provider.common.isReadable
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.ftp.isFtpPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.linux.isOnMissingVolume
 import me.zhanghai.android.files.provider.sftp.isSftpPath
 import me.zhanghai.android.files.provider.webdav.isWebDavPath
 import me.zhanghai.android.files.storage.ServerConnectionProblem
@@ -210,11 +213,14 @@ internal fun <T> directoryReads(
  */
 class PathIsFileException(val path: Path, cause: Throwable) : IOException(path.toString(), cause)
 
-// Папки больше нет: удалили, переименовали, вынули карту — или нет архива, внутри которого она (isArchive).
-// existingDirectory — ближайшая папка выше, которая есть; null — идти некуда (нет и корня хранилища) или не узнать
+// Чего нет: самой папки (удалили, переименовали), архива, внутри которого она, или карты памяти либо флешки
+enum class MissingPlace { DIRECTORY, ARCHIVE, VOLUME }
+
+// Папки больше нет. existingDirectory — ближайшая папка выше, которая есть; null — идти некуда (нет и корня хранилища)
+// или не узнать
 class DirectoryNotFoundException(
     path: Path,
-    val isArchive: Boolean,
+    val missingPlace: MissingPlace,
     val existingDirectory: Path?,
     cause: Throwable,
 ) : IOException(path.toString(), cause)
@@ -226,6 +232,9 @@ internal suspend fun Path.directoryFailure(exception: Exception, upperDirectorie
     val reason = exception.toFileError().reason
     val isNotFound = reason == FileErrorReason.NOT_FOUND
     if (reason == FileErrorReason.CONNECTION_LOST) return exception // serverConnectionProblem отдаёт обрыв как OTHER
+    if (isNotFound && outermostFile.isOnMissingVolume) {
+        return DirectoryNotFoundException(this, MissingPlace.VOLUME, existingDirectory = null, exception)
+    }
     if (isArchivePath) {
         if (!isNotFound) return exception
     } else {
@@ -238,13 +247,17 @@ internal suspend fun Path.directoryFailure(exception: Exception, upperDirectorie
         if (!isArchivePath) {
             val attributes = readAttributesOrNull()
             if (attributes?.isRegularFile == true) return@runInterruptible PathIsFileException(this, exception)
-            // FTP отвечает «не найдено» и на папку без доступа: она есть — это не пропажа
+            // FTP отвечает «не найдено» и на папку без доступа (550 — на всё сразу): она есть — значит, нет доступа
+            if (isNotFound && isFtpPath && attributes?.isDirectory == true) {
+                return@runInterruptible AccessDeniedException(toString()).apply { initCause(exception) }
+            }
             if (!isNotFound || attributes != null) return@runInterruptible exception
         }
         val existingDirectory = nearestExistingDirectory(
             upperDirectories.filterNot { missingArchiveFile != null && it.isInsideArchive(missingArchiveFile) }
         ) { it.isExistingDirectory() }
-        DirectoryNotFoundException(this, missingArchiveFile != null, existingDirectory, exception)
+        val missingPlace = if (missingArchiveFile != null) MissingPlace.ARCHIVE else MissingPlace.DIRECTORY
+        DirectoryNotFoundException(this, missingPlace, existingDirectory, exception)
     }
 }
 

@@ -255,6 +255,7 @@
     <string name="file_error_too_large">Túl nagy ehhez a tárhelyhez</string>
     <string name="file_error_busy">Egy másik alkalmazás használja</string>
     <string name="file_error_authentication">A szerver nem fogadta el a bejelentkezést</string>
+    <string name="file_error_server_removed">Ez a szerver már nincs a tárolók között</string>
     <string name="file_error_no_connection">Nem sikerült csatlakozni a szerverhez</string>
     <string name="file_error_no_response">A szerver nem válaszol</string>
     <string name="file_error_connection_lost">Megszakadt a kapcsolat a szerverrel</string>
@@ -478,6 +479,7 @@
     <string name="file_list_search_incomplete">A találatok hiányosak</string>
     <string name="file_list_directory_not_found">A mappa nem található</string>
     <string name="file_list_archive_not_found">Az archívum nem található</string>
+    <string name="file_list_volume_not_found">A memóriakártya vagy az USB-meghajtó nincs csatlakoztatva</string>
     <string name="file_list_open_directory_format">„%1$s” megnyitása</string>
     <string name="file_list_action_create">Létrehozás</string>
     <string name="file_list_action_create_file">Fájl</string>
@@ -795,6 +797,7 @@
     <string name="storage_show_in_places">Megjelenítés a helyek panelen</string>
     <string name="storage_show_in_places_when_connected">Ha csatlakoztatva van</string>
     <string name="storage_connection_settings">Kapcsolat beállításai</string>
+    <string name="storage_add_server">Szerver hozzáadása</string>
     <string name="storage_remove_server_note">Maguk a fájlok nem törlődnek. A kapcsolat beállításait újra meg kell majd adni.</string>
     <string name="storage_remove_title">Tároló eltávolítása</string>
     <string name="storage_remove_note">Maguk a fájlok nem törlődnek – csak a bejegyzés tűnik el a tárolók listájából.</string>

@@ -36,12 +36,14 @@ private const val KEY_ACCESS_TOKEN = "accessToken"
 // Nextcloud: папка пользователя в WebDAV — /remote.php/dav/files/<имя>
 private val NEXTCLOUD_FILES_PATH = Regex("""remote\.php/dav/files/([^/]+)""")
 
-// WebDAV-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link)
-// и параметры подключения (со страницы хранилища). Имя — только при добавлении
+// WebDAV-сервер: добавление (storageId = null, со страницы «Добавить хранилище»; по ссылке из другого приложения — link;
+// удалённый, на который вела папка, — template, он же заполняет поля) и параметры подключения (со страницы хранилища и
+// с ошибки входа). Имя — только при добавлении
 @Parcelize
 internal data class WebDavServerPage(
     private val storageId: Long? = null,
     private val link: String? = null,
+    private val template: WebDavServer? = null,
 ) : MftlrsPage {
     @Composable
     override fun title(): String =
@@ -57,7 +59,7 @@ internal data class WebDavServerPage(
     @Composable
     override fun MftlrsPageScope.Content() {
         val server = storageId?.let { observeServer<WebDavServer>(it) ?: return }
-        val form = rememberWebDavServerForm(server)
+        val form = rememberWebDavServerForm(server ?: template)
         val errors = rememberServerFormErrors()
         val isAdding = server == null
 
@@ -67,7 +69,7 @@ internal data class WebDavServerPage(
             isAdding = isAdding,
             errors = errors,
             build = { form.build(server, it) },
-            onSaved = serverLinkOnSaved(link),
+            onSaved = serverFormOnSaved(link, template),
         ) {
             WebDavServerFields(form = form, errors = errors, isAdding = isAdding)
         }

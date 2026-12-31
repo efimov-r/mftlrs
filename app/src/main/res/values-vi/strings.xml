@@ -246,6 +246,7 @@
     <string name="file_error_too_large">Quá lớn đối với bộ nhớ này</string>
     <string name="file_error_busy">Đang được ứng dụng khác sử dụng</string>
     <string name="file_error_authentication">Máy chủ không chấp nhận đăng nhập</string>
+    <string name="file_error_server_removed">Máy chủ này không còn trong danh sách kho lưu trữ</string>
     <string name="file_error_no_connection">Không thể kết nối với máy chủ</string>
     <string name="file_error_no_response">Máy chủ không phản hồi</string>
     <string name="file_error_connection_lost">Mất kết nối với máy chủ</string>
@@ -432,6 +433,7 @@
     <string name="file_list_search_incomplete">Kết quả chưa đầy đủ</string>
     <string name="file_list_directory_not_found">Không tìm thấy thư mục</string>
     <string name="file_list_archive_not_found">Không tìm thấy tệp nén</string>
+    <string name="file_list_volume_not_found">Thẻ nhớ hoặc ổ USB chưa được kết nối</string>
     <string name="file_list_open_directory_format">Mở \"%1$s\"</string>
     <string name="file_list_action_create">Tạo</string>
     <string name="file_list_action_create_file">Tệp</string>
@@ -700,6 +702,7 @@
     <string name="storage_show_in_places">Hiện trong bảng vị trí</string>
     <string name="storage_show_in_places_when_connected">Khi được kết nối</string>
     <string name="storage_connection_settings">Cài đặt kết nối</string>
+    <string name="storage_add_server">Thêm máy chủ</string>
     <string name="storage_remove_server_note">Bản thân các tệp sẽ không bị xoá. Bạn sẽ phải nhập lại cài đặt kết nối.</string>
     <string name="storage_remove_title">Xoá kho lưu trữ</string>
     <string name="storage_remove_note">Bản thân các tệp sẽ không bị xoá — chỉ mục trong danh sách kho lưu trữ bị xoá.</string>

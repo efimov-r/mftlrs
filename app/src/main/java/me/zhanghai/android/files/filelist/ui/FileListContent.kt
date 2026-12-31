@@ -44,10 +44,13 @@ import androidx.compose.ui.unit.dp
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.file.FileErrorReason
 import me.zhanghai.android.files.file.closedFolderProblem
 import me.zhanghai.android.files.file.errorText
+import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.DirectoryNotFoundException
+import me.zhanghai.android.files.filelist.data.MissingPlace
 import me.zhanghai.android.files.filelist.selectionCounts
 import me.zhanghai.android.files.filelist.ui.page.fixClosedFolders
 import me.zhanghai.android.files.filelist.ui.page.fixTextRes
@@ -88,6 +91,7 @@ internal fun FileListContent(
     islandSpace: Dp = 0.dp, // высота островка на экране (FileListIsland), 0 — его нет
     directoryName: (Path) -> String, // как на крошках: корень хранилища — его имя
     onOpenDirectory: (Path) -> Unit, // папки больше нет — перейти в ту, что выше
+    onOpenServerForm: () -> Unit, // сервер не принял вход или удалён из хранилищ — его параметры или добавление
 ) {
     val edgeMargin = dimensionResource(R.dimen.screen_edge_margin)
     val statusPadding = PaddingValues(start = edgeMargin, top = 12.dp, end = edgeMargin, bottom = 32.dp + bottomInset)
@@ -163,7 +167,14 @@ internal fun FileListContent(
                 .padding(statusPadding)
             val error = state.error
             when {
-                error != null -> ErrorMessage(error, directoryName, onOpenDirectory, onRefresh, statusModifier)
+                error != null -> ErrorMessage(
+                    error = error,
+                    directoryName = directoryName,
+                    onOpenDirectory = onOpenDirectory,
+                    onOpenServerForm = onOpenServerForm,
+                    onRetry = onRefresh,
+                    modifier = statusModifier,
+                )
                 state.isEmpty -> MftlrsStatusMessage(
                     text = stringResource(R.string.file_list_empty),
                     modifier = statusModifier,
@@ -260,37 +271,47 @@ private fun FileGrid(
     }
 }
 
-// Показать нечего. Папки (или архива) больше нет — кнопка в ближайшую папку выше, которая есть; некуда (нет и корня
-// хранилища: вынули карту) или любая другая ошибка — «Повторить»; не работает доступ к закрытым папкам — то, что поможет
-// (fixClosedFolders), дальше папка перечитается сама
+// Показать нечего. Папки (или архива) больше нет — кнопка в ближайшую папку выше, которая есть. Повтор не поможет —
+// кнопка с тем, что поможет, дальше папка перечитается сама: не работает доступ к закрытым папкам (fixClosedFolders),
+// сервер не принял вход или его нет в хранилищах (onOpenServerForm). Остальное — «Повторить», и когда идти некуда: карта
+// памяти не подключена (подключат — папка прочитается и без кнопки)
 @Composable
 private fun ErrorMessage(
     error: Throwable,
     directoryName: (Path) -> String,
     onOpenDirectory: (Path) -> Unit,
+    onOpenServerForm: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
     val notFound = error as? DirectoryNotFoundException
     val directory = notFound?.existingDirectory
-    val text = when {
-        notFound == null -> error.errorText(context)
-        notFound.isArchive -> stringResource(R.string.file_list_archive_not_found)
-        else -> stringResource(R.string.file_list_directory_not_found)
+    val text = when (notFound?.missingPlace) {
+        null -> error.errorText(context)
+        MissingPlace.DIRECTORY -> stringResource(R.string.file_list_directory_not_found)
+        MissingPlace.ARCHIVE -> stringResource(R.string.file_list_archive_not_found)
+        MissingPlace.VOLUME -> stringResource(R.string.file_list_volume_not_found)
     }
     // Root и запуск процесса обновление пробует само
     val closedFolderProblem = error.closedFolderProblem()
         ?.takeUnless { it == ClosedFolderProblem.ROOT_DENIED || it == ClosedFolderProblem.LAUNCH_FAILED }
+    val serverFormTextRes = when (remember(error) { error.toFileError().reason }) {
+        FileErrorReason.SERVER_REMOVED -> R.string.storage_add_server
+        FileErrorReason.AUTHENTICATION -> R.string.storage_connection_settings
+        else -> null
+    }
     val buttonText = when {
         directory != null -> stringResource(R.string.file_list_open_directory_format, directoryName(directory))
         closedFolderProblem != null -> stringResource(closedFolderProblem.fixTextRes)
+        serverFormTextRes != null -> stringResource(serverFormTextRes)
         else -> stringResource(R.string.retry)
     }
     val onClick = {
         when {
             directory != null -> onOpenDirectory(directory)
             closedFolderProblem != null -> fixClosedFolders(closedFolderProblem, context)
+            serverFormTextRes != null -> onOpenServerForm()
             else -> onRetry()
         }
     }

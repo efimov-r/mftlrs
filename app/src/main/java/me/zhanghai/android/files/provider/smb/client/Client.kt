@@ -44,6 +44,7 @@ import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.ServerCheckResult
 import me.zhanghai.android.files.provider.common.ServerResponses
 import me.zhanghai.android.files.provider.common.StorageSpace
+import me.zhanghai.android.files.provider.common.UnknownServerException
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.enumSetOf
 import me.zhanghai.android.files.util.hasBits
@@ -668,7 +669,7 @@ object Client {
                 }
             }
             val password = authenticator.getPassword(authority)
-                ?: throw ClientException("No password found for $authority")
+                ?: throw ClientException(UnknownServerException(authority))
             val hostAddress = resolveHostName(authority.host)
             val connection = try {
                 client.connect(hostAddress, authority.port)
