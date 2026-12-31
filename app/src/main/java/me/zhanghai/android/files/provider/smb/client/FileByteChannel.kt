@@ -9,7 +9,9 @@ package me.zhanghai.android.files.provider.smb.client
 import com.hierynomus.mserref.NtStatus
 import com.hierynomus.msfscc.fileinformation.FileStandardInformation
 import com.hierynomus.mssmb2.SMBApiException
+import com.hierynomus.mssmb2.messages.SMB2WriteResponse
 import com.hierynomus.smbj.common.SMBRuntimeException
+import com.hierynomus.smbj.io.ArrayByteChunkProvider
 import com.hierynomus.smbj.io.ByteChunkProvider
 import com.hierynomus.smbj.share.File
 import com.hierynomus.smbj.share.FileAccessor
@@ -73,8 +75,8 @@ class FileByteChannel(
     override fun onWrite(position: Long, source: ByteBuffer) {
         var writePosition = position
         while (source.hasRemaining()) {
-            // Each request must finish within the write timeout (60 s by default), so keep requests small enough
-            // for slow links.
+            // The server must respond to something at least once in 60 s (SmbTransport), so keep requests small
+            // enough for slow links.
             val chunk = source.duplicate()
             chunk.limit(chunk.position() + chunk.remaining().coerceAtMost(MAX_WRITE_SIZE))
             val bytesWritten = try {
@@ -95,33 +97,59 @@ class FileByteChannel(
         // smbj may serialize the request after returning, so it must not see the caller's buffer.
         val data = ByteArray(source.remaining())
         source.get(data)
-        // Fails if the server wrote fewer bytes than sent.
-        val future = try {
-            file.writeAsync(data, position, 0, data.size)
+        val provider = ArrayByteChunkProvider(data, position)
+        val writes = mutableListOf<SentWrite>()
+        try {
+            // The server may take less than MAX_WRITE_SIZE per request.
+            while (provider.isAvailable) {
+                val dataOffset = (provider.offset - position).toInt()
+                val future = FileAccessor.writeAsync(file, provider)
+                writes += SentWrite(
+                    position + dataOffset, ByteBuffer.wrap(data, dataOffset, provider.lastWriteSize), future
+                )
+            }
         } catch (e: SMBRuntimeException) {
             throw e.toIOException()
         }
-        return WriteResponse {
-            try {
-                future.get(WRITE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                throw InterruptedIOException().apply { initCause(e) }
-            } catch (e: TimeoutException) {
-                throw IOException("Write timed out for $this", e)
-            } catch (e: ExecutionException) {
-                when (val cause = e.cause) {
-                    is SMBRuntimeException -> throw cause.toIOException()
-                    is IOException -> throw cause
-                    else -> throw IOException(cause ?: e)
-                }
+        return WriteResponse { writes.forEach { awaitWrite(it) } }
+    }
+
+    private class SentWrite(
+        val position: Long,
+        val data: ByteBuffer,
+        val future: Future<SMB2WriteResponse>
+    )
+
+    @Throws(IOException::class)
+    private fun awaitWrite(write: SentWrite) {
+        val response = try {
+            write.future.get(SMB_REQUEST_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw InterruptedIOException().apply { initCause(e) }
+        } catch (e: TimeoutException) {
+            throw IOException("Write timed out for $this", e)
+        } catch (e: ExecutionException) {
+            when (val cause = e.cause) {
+                is SMBRuntimeException -> throw cause.toIOException()
+                is IOException -> throw cause
+                else -> throw IOException(cause ?: e)
             }
+        }
+        if (response.header.statusCode != NtStatus.STATUS_SUCCESS.value) {
+            throw SMBApiException(response.header, "Write failed for $this").toIOException()
+        }
+        if (response.bytesWritten < write.data.remaining()) {
+            // Usually the last of the free space. Writing the rest gives the reason, or succeeds.
+            write.data.position(write.data.position() + response.bytesWritten)
+            onWrite(write.position + response.bytesWritten, write.data)
         }
     }
 
     @Throws(IOException::class)
     override fun onReadTimeout() {
-        // Force: closing sessions nicely would wait for the server too. A closed connection is dropped from the pool.
+        // Force: closing sessions nicely would wait for the server too. A closed connection is dropped from the pool,
+        // and other requests on it fail right away (SmbTransport).
         file.diskShare.treeConnect.session.connection.close(true)
     }
 
@@ -204,9 +232,6 @@ class FileByteChannel(
 
         // 16 credits in flight; smbj asks the server to keep 512 available.
         private const val MAX_PENDING_WRITE_BYTES = 4 * MAX_WRITE_SIZE
-
-        // Same as the default write timeout of smbj.
-        private const val WRITE_TIMEOUT_MILLIS = 60_000L
 
         // 256 KiB, like writes, so that a response fits in READ_TIMEOUT_MILLIS down to about 9 KB/s.
         private const val MAX_READ_SIZE = 256 * 1024

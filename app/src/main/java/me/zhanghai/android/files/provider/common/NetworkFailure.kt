@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import com.hierynomus.protocol.transport.TransportException as SmbTransportException
+import com.hierynomus.smbj.common.SMBRuntimeException
 import net.schmizz.sshj.connection.ConnectionException
 import net.schmizz.sshj.transport.TransportException as SshTransportException
 import org.apache.commons.net.ftp.FTPConnectionClosedException
@@ -38,6 +39,10 @@ fun Throwable.deepestMessage(): String? =
 internal fun List<Throwable>.messageHas(vararg parts: String): Boolean =
     any { e -> e.message?.let { message -> parts.any { it in message } } == true }
 
+// smbj: соединение оборвалось, и его общие папки закрылись раньше, чем операция отправила следующий запрос
+private val Throwable.isClosedSmbShare: Boolean
+    get() = this is SMBRuntimeException && message?.endsWith("Share has already been closed") == true
+
 fun List<Throwable>.networkFailure(): NetworkFailure? =
     when {
         any { it is UnknownHostException } -> NetworkFailure.HOST_NOT_FOUND
@@ -46,7 +51,7 @@ fun List<Throwable>.networkFailure(): NetworkFailure? =
             messageHas("ETIMEDOUT", "EHOSTUNREACH", "ENETUNREACH") -> NetworkFailure.NO_RESPONSE
         any { it is ConnectException } || messageHas("ECONNREFUSED") -> NetworkFailure.REFUSED
         any { it is SocketException || it is SshTransportException || it is ConnectionException ||
-            it is SmbTransportException || it is FTPConnectionClosedException } ||
+            it is SmbTransportException || it is FTPConnectionClosedException || it.isClosedSmbShare } ||
             // «unexpected end of stream» — OkHttp: сервер закрыл соединение посреди ответа (WebDAV после долгой паузы)
             messageHas("ECONNRESET", "EPIPE", "Connection reset", "Broken pipe", "unexpected end of stream") ->
             NetworkFailure.CONNECTION_LOST

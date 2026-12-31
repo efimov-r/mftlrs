@@ -9,6 +9,7 @@ import at.bitfire.dav4jvm.exception.HttpException
 import at.bitfire.dav4jvm.exception.UnauthorizedException
 import com.hierynomus.mssmb2.SMB2MessageCommandCode
 import com.hierynomus.mssmb2.SMBApiException
+import com.hierynomus.smbj.common.SMBRuntimeException
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
@@ -128,6 +129,11 @@ class FileErrorTest {
         assertEquals(
             FileErrorReason.CONNECTION_LOST,
             reason(FTPConnectionClosedException("Connection closed without indication.")),
+        )
+        // smbj: соединение оборвалось посреди операции, и общие папки уже закрыты
+        assertEquals(
+            FileErrorReason.CONNECTION_LOST,
+            reason(wrapped("/share/a.bin", SmbClientException(SMBRuntimeException("DiskShare has already been closed")))),
         )
     }
 

@@ -23,7 +23,6 @@ import com.hierynomus.mssmb2.SMBApiException
 import com.hierynomus.mssmb2.messages.SMB2ChangeNotifyResponse
 import com.hierynomus.protocol.commons.EnumWithValue
 import com.hierynomus.smbj.ProgressListener
-import com.hierynomus.smbj.SMBClient
 import com.hierynomus.smbj.auth.AuthenticationContext
 import com.hierynomus.smbj.common.SMBRuntimeException
 import com.hierynomus.smbj.session.Session
@@ -62,9 +61,12 @@ object Client {
     @Volatile
     lateinit var authenticator: Authenticator
 
-    private val client = SMBClient()
+    private val client = newSmbClient()
 
     private val sessions = mutableMapOf<Authority, Session>()
+
+    // Номера оборвавшихся сеансов — до следующего удачного входа
+    private val lostSessionIds = mutableMapOf<Authority, Long>()
 
     private val directoryFileInformationCache =
         Collections.synchronizedMap(WeakHashMap<Path, FileInformation>())
@@ -104,7 +106,7 @@ object Client {
     // response time.
     @Throws(ClientException::class)
     fun checkConnection(path: Path, password: String): ServerCheckResult {
-        SMBClient().use { smbClient ->
+        newSmbClient().use { smbClient ->
             val authority = path.authority
             val connection = try {
                 smbClient.connect(resolveHostName(authority.host), authority.port)
@@ -663,6 +665,7 @@ object Client {
                     return session
                 } else {
                     log.d { "SMB: соединение с ${authority.host}:${authority.port} оборвалось, открываем заново" }
+                    lostSessionIds[authority] = session.sessionId
                     session.closeSafe()
                     connection.closeSafe()
                     sessions -= authority
@@ -679,16 +682,14 @@ object Client {
             val authenticationContext =
                 AuthenticationContext(authority.username, password.toCharArray(), authority.domain)
             session = try {
-                connection.authenticate(authenticationContext)
+                connection.authenticate(authenticationContext, lostSessionIds[authority] ?: 0)
             } catch (e: SMBRuntimeException) {
                 // We need to close the connection here, otherwise future authentications reusing it
                 // will receive an exception about no available credits.
                 connection.closeSafe()
                 throw ClientException(e)
-            // TODO: kotlinc: Type mismatch: inferred type is Session? but TypeVariable(V) was
-            //  expected
-            //}
-            }!!
+            }
+            lostSessionIds -= authority
             log.d { "SMB: соединение с ${authority.host}:${authority.port} открыто" }
             sessions[authority] = session
             return session
