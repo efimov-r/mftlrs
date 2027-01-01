@@ -6,6 +6,7 @@
 
 package me.zhanghai.android.files.filelist.data
 
+import androidx.annotation.StringRes
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.NoSuchFileException
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileErrorReason
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
@@ -214,7 +216,11 @@ internal fun <T> directoryReads(
 class PathIsFileException(val path: Path, cause: Throwable) : IOException(path.toString(), cause)
 
 // Чего нет: самой папки (удалили, переименовали), архива, внутри которого она, или карты памяти либо флешки
-enum class MissingPlace { DIRECTORY, ARCHIVE, VOLUME }
+enum class MissingPlace(@StringRes val textRes: Int) {
+    DIRECTORY(R.string.file_list_directory_not_found),
+    ARCHIVE(R.string.file_list_archive_not_found),
+    VOLUME(R.string.file_list_volume_not_found),
+}
 
 // Папки больше нет. existingDirectory — ближайшая папка выше, которая есть; null — идти некуда (нет и корня хранилища)
 // или не узнать

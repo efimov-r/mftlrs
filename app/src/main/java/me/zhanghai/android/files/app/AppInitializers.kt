@@ -14,6 +14,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.coil.initializeCoil
+import me.zhanghai.android.files.documents.observeDocumentRoots
 import me.zhanghai.android.files.filejob.FileJobOpener
 import me.zhanghai.android.files.filejob.FileJobQuestionPresenter
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
@@ -50,7 +51,8 @@ val appInitializers = listOf(
     ::initializeClosedFolders,
     ::initializeNightMode,
     ::createNotificationChannels,
-    ::initializeFileJobs
+    ::initializeFileJobs,
+    ::observeDocumentRoots
 )
 
 private fun initializeJournal() {

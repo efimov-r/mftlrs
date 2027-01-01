@@ -162,7 +162,10 @@ private class SftpServerForm(
         } else {
             serverCustomName(name.text.toString(), serverDefaultName(host, relativePath))
         }
-        return SftpServer(server?.id, customName, authority, authentication, relativePath, server?.isVisible ?: true)
+        return SftpServer(
+            server?.id, customName, authority, authentication, relativePath, server?.isVisible ?: true,
+            server?.isInSystemPicker ?: true,
+        )
     }
 
     private fun publicKeyAuthentication(errors: MutableMap<String, Int>): PublicKeyAuthentication? {

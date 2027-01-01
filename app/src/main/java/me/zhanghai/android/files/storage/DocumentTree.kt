@@ -20,13 +20,15 @@ data class DocumentTree(
     override val id: Long,
     override val customName: String?,
     val uri: DocumentTreeUri,
-    override val isVisible: Boolean
+    override val isVisible: Boolean,
+    override val isInSystemPicker: Boolean
 ) : Storage() {
+    // Not in the system picker by default: the folder came from there.
     constructor(
         id: Long?,
         customName: String?,
         uri: DocumentTreeUri
-    ) : this(id ?: Random.nextLong(), customName, uri, true)
+    ) : this(id ?: Random.nextLong(), customName, uri, true, false)
 
     // The name comes from another app, in background: until it's known - the end of the address.
     override fun getDefaultName(context: Context): String =
@@ -42,8 +44,12 @@ data class DocumentTree(
     override val linuxPath: String?
         get() = uri.storageVolume?.pathCompat
 
-    override fun withSettings(customName: String?, isVisible: Boolean): DocumentTree =
-        copy(customName = customName, isVisible = isVisible)
+    override fun withSettings(
+        customName: String?,
+        isVisible: Boolean,
+        isInSystemPicker: Boolean
+    ): DocumentTree =
+        copy(customName = customName, isVisible = isVisible, isInSystemPicker = isInSystemPicker)
 }
 
 // "primary:DCIM/Camera" - "Camera": the same as the real name if the id is a path, as in the system

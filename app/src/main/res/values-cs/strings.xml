@@ -848,6 +848,9 @@
     <string name="storage_access_none">Vyžaduje Shizuku nebo root</string>
     <string name="storage_show_in_places">Zobrazovat v panelu míst</string>
     <string name="storage_show_in_places_when_connected">Když je připojeno</string>
+    <string name="storage_show_in_system_picker">Zobrazovat v systémovém výběru souborů</string>
+    <string name="storage_show_in_system_picker_when_visible">Jen když je zobrazeno v panelu míst</string>
+    <string name="documents_error_authentication">Server nepřijal přihlášení. Zkontrolujte nastavení připojení v mftlrs</string>
     <string name="storage_connection_settings">Nastavení připojení</string>
     <string name="storage_add_server">Přidat server</string>
     <string name="storage_remove_server_note">Samotné soubory se nesmažou. Nastavení připojení bude nutné zadat znovu.</string>

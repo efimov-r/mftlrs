@@ -35,6 +35,9 @@ abstract class Storage : Parcelable {
 
     abstract val isVisible: Boolean // показывать в панели мест
 
+    // Показывать в системном выборе файлов других приложений (documents/). У скрытого в панели мест — всегда false
+    abstract val isInSystemPicker: Boolean
+
     // Добавлено пользователем — можно удалить. Встроенные (Root, память, внешнее хранилище, Android/data и obb) — только
     // скрыть
     open val isRemovable: Boolean
@@ -43,5 +46,15 @@ abstract class Storage : Parcelable {
     open fun createIntent(): Intent? = null
 
     // Та же запись с другими именем и видимостью
-    abstract fun withSettings(customName: String?, isVisible: Boolean): Storage
+    protected abstract fun withSettings(customName: String?, isVisible: Boolean, isInSystemPicker: Boolean): Storage
+
+    fun withCustomName(customName: String?): Storage = withSettings(customName, isVisible, isInSystemPicker)
+
+    // Скрыли из панели мест — пропадает и из системного выбора; показали снова — там остаётся выключенным (владелец,
+    // 2027-01-02)
+    fun withVisible(isVisible: Boolean): Storage =
+        withSettings(customName, isVisible, isInSystemPicker = isInSystemPicker && isVisible)
+
+    fun withSystemPicker(isInSystemPicker: Boolean): Storage =
+        withSettings(customName, isVisible, isInSystemPicker = isInSystemPicker && isVisible)
 }

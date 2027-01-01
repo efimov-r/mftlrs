@@ -699,6 +699,9 @@
     <string name="storage_access_none">Cần Shizuku hoặc root</string>
     <string name="storage_show_in_places">Hiện trong bảng vị trí</string>
     <string name="storage_show_in_places_when_connected">Khi được kết nối</string>
+    <string name="storage_show_in_system_picker">Hiện trong trình chọn tệp của hệ thống</string>
+    <string name="storage_show_in_system_picker_when_visible">Chỉ khi được hiện trong bảng vị trí</string>
+    <string name="documents_error_authentication">Máy chủ không chấp nhận đăng nhập. Hãy kiểm tra cài đặt kết nối trong mftlrs</string>
     <string name="storage_connection_settings">Cài đặt kết nối</string>
     <string name="storage_add_server">Thêm máy chủ</string>
     <string name="storage_remove_server_note">Bản thân các tệp sẽ không bị xoá. Bạn sẽ phải nhập lại cài đặt kết nối.</string>

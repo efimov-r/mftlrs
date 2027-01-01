@@ -765,6 +765,9 @@
     <string name="storage_access_none">Shizuku 또는 root 필요</string>
     <string name="storage_show_in_places">위치 패널에 표시</string>
     <string name="storage_show_in_places_when_connected">연결되었을 때</string>
+    <string name="storage_show_in_system_picker">시스템 파일 선택기에 표시</string>
+    <string name="storage_show_in_system_picker_when_visible">위치 패널에 표시된 경우에만</string>
+    <string name="documents_error_authentication">서버가 로그인을 받아들이지 않았습니다. mftlrs에서 연결 설정을 확인하세요</string>
     <string name="storage_connection_settings">연결 설정</string>
     <string name="storage_add_server">서버 추가</string>
     <string name="storage_remove_server_note">파일 자체는 삭제되지 않습니다. 연결 설정은 다시 입력해야 합니다.</string>

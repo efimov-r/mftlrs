@@ -852,6 +852,9 @@
     <string name="storage_access_none">Wymaga Shizuku lub roota</string>
     <string name="storage_show_in_places">Pokazuj w panelu miejsc</string>
     <string name="storage_show_in_places_when_connected">Gdy podłączono</string>
+    <string name="storage_show_in_system_picker">Pokazuj w systemowym wyborze plików</string>
+    <string name="storage_show_in_system_picker_when_visible">Tylko jeśli pokazano w panelu miejsc</string>
+    <string name="documents_error_authentication">Serwer nie przyjął logowania. Sprawdź ustawienia połączenia w mftlrs</string>
     <string name="storage_connection_settings">Ustawienia połączenia</string>
     <string name="storage_add_server">Dodaj serwer</string>
     <string name="storage_remove_server_note">Same pliki nie zostaną usunięte. Ustawienia połączenia trzeba będzie wprowadzić ponownie.</string>

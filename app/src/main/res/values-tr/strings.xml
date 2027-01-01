@@ -720,6 +720,9 @@
         <item>Son açılan</item>
     </string-array>
     <string name="storage_show_in_places_when_connected">Bağlandığında</string>
+    <string name="storage_show_in_system_picker">Sistem dosya seçicisinde göster</string>
+    <string name="storage_show_in_system_picker_when_visible">Yalnızca Konumlar panelinde gösteriliyorsa</string>
+    <string name="documents_error_authentication">Sunucu oturum açmayı kabul etmedi. mftlrs içinde bağlantı ayarlarını kontrol edin</string>
     <string name="storage_connection_settings">Bağlantı ayarları</string>
     <string name="storage_add_server">Sunucu ekle</string>
     <string name="storage_remove_server_note">Dosyaların kendisi silinmeyecek. Bağlantı ayarlarının yeniden girilmesi gerekecek.</string>

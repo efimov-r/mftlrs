@@ -138,7 +138,10 @@ private class FtpServerForm(
         } else {
             serverCustomName(name.text.toString(), serverDefaultName(host, relativePath))
         }
-        return FtpServer(server?.id, customName, authority, password, relativePath, server?.isVisible ?: true)
+        return FtpServer(
+            server?.id, customName, authority, password, relativePath, server?.isVisible ?: true,
+            server?.isInSystemPicker ?: true,
+        )
     }
 }
 

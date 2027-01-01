@@ -44,6 +44,7 @@ app/src/main/
 │   ├── fileaction/      — действия с файлом вне главного экрана: открыть (ярлыки), пароль архива
 │   ├── storage/         — модели хранилищ (Storage), экраны добавления серверов, поиск SMB в локальной сети
 │   ├── provider/        — файловые системы NIO2: common, linux, root, remote, archive, document, content, ftp, sftp, smb, webdav
+│   ├── documents/       — DocumentsProvider: хранилища mftlrs в системном выборе файлов других приложений
 │   ├── filejob/         — фоновые операции в FileJobService: копирование, перенос, удаление, архивы, права
 │   ├── fileproperties/  — диалог свойств: вкладки basic, permission, checksum, image, audio, video, apk
 │   ├── viewer/          — просмотр картинок, текстовый редактор, «Сохранить как»

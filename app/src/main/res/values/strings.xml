@@ -912,6 +912,9 @@
     <string name="storage_access_none">Requires Shizuku or root</string>
     <string name="storage_show_in_places">Show in the places panel</string>
     <string name="storage_show_in_places_when_connected">When connected</string>
+    <string name="storage_show_in_system_picker">Show in the system file picker</string>
+    <string name="storage_show_in_system_picker_when_visible">Only if shown in the places panel</string>
+    <string name="documents_error_authentication">The server didn\'t accept the sign-in. Check the connection settings in mftlrs</string>
     <string name="storage_connection_settings">Connection settings</string>
     <string name="storage_add_server">Add server</string>
     <string name="storage_remove_server_note">The files themselves won’t be deleted. You’ll have to enter the connection settings again.</string>

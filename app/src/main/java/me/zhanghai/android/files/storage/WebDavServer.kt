@@ -23,7 +23,8 @@ class WebDavServer(
     val authority: Authority,
     val authentication: Authentication,
     val relativePath: String,
-    override val isVisible: Boolean
+    override val isVisible: Boolean,
+    override val isInSystemPicker: Boolean
 ) : Storage() {
     constructor(
         id: Long?,
@@ -31,8 +32,12 @@ class WebDavServer(
         authority: Authority,
         authentication: Authentication,
         relativePath: String,
-        isVisible: Boolean = true
-    ) : this(id ?: Random.nextLong(), customName, authority, authentication, relativePath, isVisible)
+        isVisible: Boolean = true,
+        isInSystemPicker: Boolean = true
+    ) : this(
+        id ?: Random.nextLong(), customName, authority, authentication, relativePath, isVisible,
+        isInSystemPicker
+    )
 
     override val iconRes: Int
         @DrawableRes
@@ -46,6 +51,12 @@ class WebDavServer(
     override val path: Path
         get() = authority.createWebDavRootPath().resolve(relativePath)
 
-    override fun withSettings(customName: String?, isVisible: Boolean): WebDavServer =
-        WebDavServer(id, customName, authority, authentication, relativePath, isVisible)
+    override fun withSettings(
+        customName: String?,
+        isVisible: Boolean,
+        isInSystemPicker: Boolean
+    ): WebDavServer =
+        WebDavServer(
+            id, customName, authority, authentication, relativePath, isVisible, isInSystemPicker
+        )
 }

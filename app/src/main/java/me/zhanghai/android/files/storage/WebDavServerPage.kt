@@ -148,7 +148,10 @@ private class WebDavServerForm(
         } else {
             serverCustomName(name.text.toString(), serverDefaultName(host, relativePath))
         }
-        return WebDavServer(server?.id, customName, authority, authentication, relativePath, server?.isVisible ?: true)
+        return WebDavServer(
+            server?.id, customName, authority, authentication, relativePath, server?.isVisible ?: true,
+            server?.isInSystemPicker ?: true,
+        )
     }
 }
 

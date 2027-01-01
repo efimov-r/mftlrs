@@ -854,6 +854,9 @@
     <string name="storage_access_none">Потрібен Shizuku або root</string>
     <string name="storage_show_in_places">Показувати на панелі місць</string>
     <string name="storage_show_in_places_when_connected">Коли підключено</string>
+    <string name="storage_show_in_system_picker">Показувати в системному виборі файлів</string>
+    <string name="storage_show_in_system_picker_when_visible">Лише якщо показано на панелі місць</string>
+    <string name="documents_error_authentication">Сервер не прийняв вхід. Перевірте параметри підключення в mftlrs</string>
     <string name="storage_connection_settings">Параметри підключення</string>
     <string name="storage_add_server">Додати сервер</string>
     <string name="storage_remove_server_note">Самі файли не видаляться. Параметри підключення доведеться ввести знову.</string>

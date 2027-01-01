@@ -26,16 +26,21 @@ import java.io.File
 
 object Settings {
     // Встроенные записи — всегда в списке (удалить нельзя), добавленные пользователем — после них. По умолчанию в панели
-    // мест — память и подключённые SD и USB (владелец, 2026-12-31): Root и Android/* без Shizuku или root не открыть
+    // мест — память и подключённые SD и USB (владелец, 2026-12-31): Root и Android/* без Shizuku или root не открыть. В
+    // системном выборе файлов — только память (владелец, 2027-01-02)
     val STORAGES: SettingLiveData<List<Storage>> =
         ParcelValueSettingLiveData(
             R.string.pref_key_storages,
             listOf(
-                FileSystemRoot(null, false),
-                PrimaryStorageVolume(null, true),
-                ExternalStorageVolumes(true),
-                AndroidAppDirectory(AndroidAppDirectory.Type.DATA, null, false),
-                AndroidAppDirectory(AndroidAppDirectory.Type.OBB, null, false),
+                FileSystemRoot(null, isVisible = false, isInSystemPicker = false),
+                PrimaryStorageVolume(null, isVisible = true, isInSystemPicker = true),
+                ExternalStorageVolumes(isVisible = true, isInSystemPicker = false),
+                AndroidAppDirectory(
+                    AndroidAppDirectory.Type.DATA, null, isVisible = false, isInSystemPicker = false
+                ),
+                AndroidAppDirectory(
+                    AndroidAppDirectory.Type.OBB, null, isVisible = false, isInSystemPicker = false
+                ),
             )
         )
 

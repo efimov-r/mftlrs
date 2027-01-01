@@ -794,6 +794,9 @@
     <string name="storage_access_none">Shizuku vagy root szükséges</string>
     <string name="storage_show_in_places">Megjelenítés a helyek panelen</string>
     <string name="storage_show_in_places_when_connected">Ha csatlakoztatva van</string>
+    <string name="storage_show_in_system_picker">Megjelenítés a rendszer fájlválasztójában</string>
+    <string name="storage_show_in_system_picker_when_visible">Csak ha megjelenik a helyek panelen</string>
+    <string name="documents_error_authentication">A szerver nem fogadta el a bejelentkezést. Ellenőrizze a kapcsolat beállításait az mftlrs alkalmazásban</string>
     <string name="storage_connection_settings">Kapcsolat beállításai</string>
     <string name="storage_add_server">Szerver hozzáadása</string>
     <string name="storage_remove_server_note">Maguk a fájlok nem törlődnek. A kapcsolat beállításait újra meg kell majd adni.</string>

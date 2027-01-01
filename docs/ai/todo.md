@@ -6,9 +6,9 @@
 
 ## Ближайший план
 
-Состав — владелец, 2026-12-31. Подробности — в разделах ниже.
+Состав — владелец, 2027-01-01. Подробности — в разделах ниже.
 
-1. `DocumentsProvider`.
+1. `DocumentsProvider`, этап 2 — запись. Этап 1 владелец посмотрел (2027-01-02); этап 2 — с обсуждения, код — по команде.
 
 ## Root
 
@@ -53,7 +53,11 @@
 
 ## Хранилища и серверы
 
-- **`DocumentsProvider`:** хранилища mftlrs — источниками в системном выборе файлов: «Прикрепить файл» в других приложениях открывает только его. После этого — выбор папки для других приложений: вернуть фильтр `OPEN_DOCUMENT_TREE` в манифесте; подсказку стартовой папки `PickStart.kt` уже понимает. Пример — форк VFiles ([upstream.md](upstream.md)).
+- **`DocumentsProvider`** — хранилища mftlrs в системном выборе файлов. План принят (владелец, 2027-01-02), после каждого этапа — остановка: владелец проверяет сам. Чтение сделано — [decisions.md](decisions.md), «Хранилища mftlrs в системном выборе файлов…». Дальше:
+  - **этап 2, запись:** баг «Другое приложение правит файл на сервере…» ([bugs.md](bugs.md)) → создать, изменить, переименовать, удалить → своё уведомление о сбое в конце записи: другому приложению его не передать. FTP и WebDAV — только файл целиком. В коде (`MftlrsDocumentsProvider`): `openDocument` пока пускает только режим чтения, `COLUMN_FLAGS` у документов — 0, у корней нет `FLAG_SUPPORTS_CREATE` — без него хранилищ нет в «Сохранить как» других приложений;
+  - **этап 3, выбор папки:** `FLAG_SUPPORTS_IS_CHILD`, `isChildDocument`, доступ после перезапуска телефона. Фильтр `OPEN_DOCUMENT_TREE` в манифесте не нужен: у системного выбора приоритет выше. Тогда же проверить `EXTRA_EXCLUDE_SELF` на деле: «Папка через системный выбор» в самом mftlrs не должна показывать свои хранилища;
+  - **проверять** — [testing.md](testing.md), «Хранилища в системном выборе файлов»: стенд разобран, серверы с телефона удалены, поднимать заново; тестовое приложение `picker-test/` на Infinix осталось, в нём есть и «Создать файл», и «Выбрать папку»;
+  - миниатюры, поиск и «Недавние» — не сейчас.
 
 ## Надёжность
 
@@ -109,7 +113,7 @@
 
 ## Убрать, когда не нужно
 
-- **Infinix:** `Download/mftlrs-errors`, `mftlrs-conflict`, `mftlrs-queue`, `mftlrs-variants`, `mftlrs-view`; в папке приложения — `files/test/step5a`, `files/test/links-copy`. `Download/mftlrs-deep` владелец просил оставить.
+- **Infinix:** `Download/mftlrs-errors`, `mftlrs-conflict`, `mftlrs-queue`, `mftlrs-variants`, `mftlrs-view`; в папке приложения — `files/test/step5a`, `files/test/links-copy`. `Download/mftlrs-deep` владелец просил оставить. Приложение «mftlrs picker test» — после этапа 3 `DocumentsProvider`.
 - **Samsung:** `Download/mftlrs-scroll-test`, `Download/mftlrs-view`.
 - **Второй телефон:** серверы стенда удалять только по слову владельца; `Download/mftlrs-bench`.
 - **Стенд скорости:** правило брандмауэра `mftlrs-bench` (`Remove-NetFirewallRule -DisplayName "mftlrs-bench"`, от администратора — владелец), пробросы NAT VirtualBox `lo14450`, `lo12201`, `lo15002`, `lo12124`, `lo18080`, `lo40300`–`lo40303` (на них же — стенд с ретранслятором, [testing.md](testing.md)), файлы в `/srv/mftlrs-test/bench` на VM, контейнер `mftlrs-bench-sftp` на VPS.

@@ -133,7 +133,10 @@ private class SmbServerForm(
         } else {
             serverCustomName(name.text.toString(), serverDefaultName(host, relativePath))
         }
-        return SmbServer(server?.id, customName, authority, password, relativePath, server?.isVisible ?: true)
+        return SmbServer(
+            server?.id, customName, authority, password, relativePath, server?.isVisible ?: true,
+            server?.isInSystemPicker ?: true,
+        )
     }
 }
 

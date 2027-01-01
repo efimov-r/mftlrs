@@ -59,6 +59,7 @@ import me.zhanghai.android.files.provider.common.ServerResponses
 import me.zhanghai.android.files.provider.ftp.client.CertificateRejection
 import me.zhanghai.android.files.provider.ftp.client.Protocol
 import me.zhanghai.android.files.provider.ftp.client.ServerCertificate
+import me.zhanghai.android.files.provider.root.ClosedFolderAccess
 import me.zhanghai.android.files.provider.sftp.client.HostKey
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.compose.MftlrsExpandableRow
@@ -100,7 +101,7 @@ private const val FINGERPRINT_LABEL = "SHA-256"
 
 // Хранилище — страница поверх списка «Хранилища» или панели мест (карандаш): имя, путь (у серверов вместо адреса —
 // «Параметры подключения» с адресом под ним, тап — страница формы), место и последний ответ с ↻, «Показывать в панели
-// мест», у добавленных — «Удалить» (вопрос — RemoveStoragePage). Всё применяется сразу, как в остальных настройках.
+// мест» и «Показывать в системном выборе файлов», у добавленных — «Удалить» (вопрос — RemoveStoragePage). Всё применяется сразу, как в остальных настройках.
 // Хранилища нет (удалено) — страница уходит сама: пока уходит — с ним, каким оно было, и касаний не принимает
 @Parcelize
 internal data class StoragePage(private val storageId: Long) : MftlrsPage {
@@ -172,7 +173,7 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
             snapshotFlow { nameField.text.toString() }.drop(1).collect { text ->
                 val current = Settings.STORAGES.valueCompat.find { it.id == storageId } ?: return@collect
                 val customName = text.takeIf { it.isNotEmpty() && it != current.getDefaultName(context) }
-                if (customName != current.customName) Storages.replace(current.withSettings(customName, current.isVisible))
+                if (customName != current.customName) Storages.replace(current.withCustomName(customName))
             }
         }
 
@@ -180,10 +181,12 @@ internal data class StoragePage(private val storageId: Long) : MftlrsPage {
         MftlrsChildPageContent(modifier = if (isRemoved) Modifier.consumeTouches() else Modifier) {
             StoragePageContent(
                 state = storagePageState(
-                    storage, volumes.filter { !it.isPrimary && it.isMounted }, access, hostKeys, certificates, context,
+                    storage, volumes.filter { !it.isPrimary && it.isMounted }, access, closedFolderAccess, hostKeys,
+                    certificates, context,
                 ),
                 nameField = nameField,
-                onVisibleChange = { Storages.replace(storage.withSettings(storage.customName, it)) },
+                onVisibleChange = { Storages.replace(storage.withVisible(it)) },
+                onSystemPickerChange = { Storages.replace(storage.withSystemPicker(it)) },
                 // Итог проверки — о прежних параметрах: уходя их править, сбросить
                 onConnectionSettings = {
                     connection.cancel()
@@ -221,6 +224,8 @@ private class StoragePageState(
     val accessText: String?, // Android/data и obb: каким путём откроется
     val isVisible: Boolean,
     val isVisibleWhenConnected: Boolean, // «Внешнее хранилище»: показывать — когда подключено
+    val isInSystemPicker: Boolean,
+    val isClosed: Boolean, // без Shizuku или root не открыть: в системном выборе его не будет
     val hasConnectionSettings: Boolean, // сервер: параметры подключения и проверка соединения
     val isRemovable: Boolean,
     val hostKeys: StorageHostKeys? = null, // ключ сервера SFTP; не SFTP — null
@@ -315,6 +320,7 @@ private fun storagePageState(
     storage: Storage,
     volumes: List<StorageVolume>,
     access: AndroidAppDirectoryAccess?,
+    closedFolderAccess: ClosedFolderAccess,
     hostKeys: StorageHostKeys?,
     certificates: StorageCertificates?,
     context: Context,
@@ -341,6 +347,12 @@ private fun storagePageState(
         accessText = access?.let { androidAppDirectoryAccessText(it) },
         isVisible = storage.isVisible,
         isVisibleWhenConnected = storage is ExternalStorageVolumes,
+        isInSystemPicker = storage.isInSystemPicker,
+        isClosed = when (storage) {
+            is FileSystemRoot -> closedFolderAccess == ClosedFolderAccess.ORDINARY
+            is AndroidAppDirectory -> access != null && !access.isInsideApp
+            else -> false
+        },
         hasConnectionSettings = connectionSettingsPage(storage) != null,
         isRemovable = storage.isRemovable,
         hostKeys = hostKeys,
@@ -407,6 +419,7 @@ private fun StoragePageContent(
     state: StoragePageState,
     nameField: TextFieldState,
     onVisibleChange: (Boolean) -> Unit,
+    onSystemPickerChange: (Boolean) -> Unit,
     onConnectionSettings: () -> Unit,
     onRemoveClick: () -> Unit,
     onTrustNewHostKey: () -> Unit = {},
@@ -443,6 +456,19 @@ private fun StoragePageContent(
         isChecked = state.isVisible,
         supportingText = if (state.isVisibleWhenConnected) stringResource(R.string.storage_show_in_places_when_connected) else null,
         onCheckedChange = onVisibleChange,
+    )
+    // Скрыто из панели мест — сброшен и неактивен (владелец, 2027-01-02, Storage.withVisible)
+    MftlrsSwitchRow(
+        text = stringResource(R.string.storage_show_in_system_picker),
+        isChecked = state.isInSystemPicker,
+        supportingText = when {
+            !state.isVisible -> stringResource(R.string.storage_show_in_system_picker_when_visible)
+            state.isClosed -> stringResource(R.string.storage_access_none)
+            state.isVisibleWhenConnected -> stringResource(R.string.storage_show_in_places_when_connected)
+            else -> null
+        },
+        isEnabled = state.isVisible,
+        onCheckedChange = onSystemPickerChange,
     )
     if (state.isRemovable) {
         val removeColor = MaterialTheme.colorScheme.error
@@ -628,6 +654,8 @@ private val PREVIEW_SERVER = StoragePageState(
     accessText = null,
     isVisible = true,
     isVisibleWhenConnected = false,
+    isInSystemPicker = true,
+    isClosed = false,
     hasConnectionSettings = true,
     isRemovable = true,
     hostKeys = StorageHostKeys(
@@ -643,6 +671,8 @@ private val PREVIEW_ANDROID_DATA = StoragePageState(
     accessText = "В системных «Файлах»",
     isVisible = false,
     isVisibleWhenConnected = false,
+    isInSystemPicker = false,
+    isClosed = true,
     hasConnectionSettings = false,
     isRemovable = false,
 )
@@ -653,7 +683,7 @@ private val PREVIEW_ANDROID_DATA = StoragePageState(
 private fun StoragePageSheetPreview() {
     PagePreview(title = "NAS", isDialog = false, hasBack = true) {
         Column(modifier = Modifier.height(PAGE_PREVIEW_FULL_HEIGHT)) {
-            StoragePageContent(PREVIEW_SERVER, rememberTextFieldState("NAS"), {}, {}, {})
+            StoragePageContent(PREVIEW_SERVER, rememberTextFieldState("NAS"), {}, {}, {}, {})
         }
     }
 }
@@ -664,7 +694,7 @@ private fun StoragePageSheetPreview() {
 private fun StoragePageDialogPreview() {
     PagePreview(title = "Android/data", isDialog = true, hasBack = true) {
         Column {
-            StoragePageContent(PREVIEW_ANDROID_DATA, rememberTextFieldState("Android/data"), {}, {}, {})
+            StoragePageContent(PREVIEW_ANDROID_DATA, rememberTextFieldState("Android/data"), {}, {}, {}, {})
         }
     }
 }

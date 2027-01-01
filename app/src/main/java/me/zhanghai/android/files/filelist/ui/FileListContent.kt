@@ -50,7 +50,6 @@ import me.zhanghai.android.files.file.errorText
 import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.filelist.FileListUiState
 import me.zhanghai.android.files.filelist.data.DirectoryNotFoundException
-import me.zhanghai.android.files.filelist.data.MissingPlace
 import me.zhanghai.android.files.filelist.selectionCounts
 import me.zhanghai.android.files.filelist.ui.page.fixClosedFolders
 import me.zhanghai.android.files.filelist.ui.page.fixTextRes
@@ -287,12 +286,7 @@ private fun ErrorMessage(
     val context = LocalContext.current
     val notFound = error as? DirectoryNotFoundException
     val directory = notFound?.existingDirectory
-    val text = when (notFound?.missingPlace) {
-        null -> error.errorText(context)
-        MissingPlace.DIRECTORY -> stringResource(R.string.file_list_directory_not_found)
-        MissingPlace.ARCHIVE -> stringResource(R.string.file_list_archive_not_found)
-        MissingPlace.VOLUME -> stringResource(R.string.file_list_volume_not_found)
-    }
+    val text = notFound?.let { stringResource(it.missingPlace.textRes) } ?: error.errorText(context)
     // Root и запуск процесса обновление пробует само
     val closedFolderProblem = error.closedFolderProblem()
         ?.takeUnless { it == ClosedFolderProblem.ROOT_DENIED || it == ClosedFolderProblem.LAUNCH_FAILED }

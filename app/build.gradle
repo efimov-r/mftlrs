@@ -42,7 +42,9 @@ android {
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         resValue 'string', 'app_git_commit', gitCommit
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
+        buildConfigField 'String', 'DOCUMENTS_PROVIDER_AUTHORITY', 'APPLICATION_ID + ".documents_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
+        resValue 'string', 'documents_provider_authority', applicationId + '.documents_provider'
         resValue 'string', 'file_provider_authority', applicationId + '.file_provider'
         externalNativeBuild {
             cmake {
@@ -97,6 +99,8 @@ android {
             matchingFallbacks = ['debug']
             resValue 'string', 'app_provider_authority',
                     defaultConfig.applicationId + '.uitest.app_provider'
+            resValue 'string', 'documents_provider_authority',
+                    defaultConfig.applicationId + '.uitest.documents_provider'
             resValue 'string', 'file_provider_authority',
                     defaultConfig.applicationId + '.uitest.file_provider'
         }

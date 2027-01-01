@@ -822,6 +822,9 @@
     <string name="storage_access_none">Richiede Shizuku o root</string>
     <string name="storage_show_in_places">Mostra nel pannello dei luoghi</string>
     <string name="storage_show_in_places_when_connected">Quando connesso</string>
+    <string name="storage_show_in_system_picker">Mostra nel selettore di file di sistema</string>
+    <string name="storage_show_in_system_picker_when_visible">Solo se mostrato nel pannello dei luoghi</string>
+    <string name="documents_error_authentication">Il server non ha accettato l’accesso. Controlla le impostazioni di connessione in mftlrs</string>
     <string name="storage_connection_settings">Impostazioni di connessione</string>
     <string name="storage_add_server">Aggiungi server</string>
     <string name="storage_remove_server_note">I file non verranno eliminati. Le impostazioni di connessione andranno inserite di nuovo.</string>

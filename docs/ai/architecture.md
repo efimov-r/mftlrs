@@ -43,6 +43,7 @@ FileJobService (копирование, удаление, архивы…) и Ft
 | `ftpserver.FtpServerService`, `FtpServerTileService` | FTP-сервер и плитка в шторке |
 | `app.AppProvider` | инициализация (см. выше) |
 | `file.FileProvider` | `content://` для отдачи файлов другим приложениям (`<applicationId>.file_provider`) |
+| `documents.MftlrsDocumentsProvider` | хранилища mftlrs в системном выборе файлов (`<applicationId>.documents_provider`, только для системы — `MANAGE_DOCUMENTS`); ниже, «Системный выбор файлов» |
 | `rikka.shizuku.ShizukuProvider` | связь с Shizuku |
 | receivers | `filejob.FileJobReceiver`, `ftpserver.FtpServerReceiver` (кнопки уведомлений), `terminal.Termux$ResultReceiver` (ответ Termux) |
 
@@ -86,7 +87,7 @@ FileJobService (копирование, удаление, архивы…) и Ft
 
 ## Хранилища — `storage/`
 
-- `Storage.kt` — абстрактный Parcelable: `id`, `customName`, `path`, `linuxPath`, `iconRes`, `isVisible` (показывать в панели мест), `isRemovable` (встроенные — только скрыть), `createIntent`, `withSettings(customName, isVisible)`. Наследники:
+- `Storage.kt` — абстрактный Parcelable: `id`, `customName`, `path`, `linuxPath`, `iconRes`, `isVisible` (показывать в панели мест), `isInSystemPicker` (показывать в системном выборе файлов; скрытое — никогда), `isRemovable` (встроенные — только скрыть), `createIntent`, копии с другими настройками — `withCustomName`, `withVisible` (скрыть — сбросить и `isInSystemPicker`), `withSystemPicker`. Наследники:
   - встроенные — `DeviceStorage.kt` (`FileSystemRoot` — `/`, по умолчанию скрыт; `PrimaryStorageVolume` — внутренняя память), `ExternalStorageVolumes` (SD и USB одной записью; подключённые тома — `mountedExternalStorageVolumes` по `StorageVolumeListLiveData`, в панели мест каждый отдельно; SD от USB публичным API не отличить), `AndroidAppDirectory` (Android/data и obb, по умолчанию скрыты; `getAccess()` — напрямую, через Shizuku или root по настройке `CLOSED_FOLDER_ACCESS`, даже если путь сейчас не работает; при обычном доступе — системные «Файлы» или никак);
   - добавленные — `DocumentTree` (SAF), `FtpServer`, `SftpServer`, `SmbServer`, `WebDavServer` — серверы вместе с паролями.
 - Имя папки SAF без своего имени знает только приложение-владелец: `DocumentTreeNames.get` сразу отдаёт последнее известное (нет — `getDefaultName` берёт конец адреса), свежее читает в фоне не чаще раза в минуту и не второй раз, пока нет ответа (`BackgroundNames`, тесты `BackgroundNamesTest`). Известные имена — в своём файле SharedPreferences, не в `Settings.STORAGES`: там Parcel. Имя сменилось — `DocumentTreeNames.changes`: `NavigationItemListLiveData` строит пункты заново (панель мест, крошки, заголовок, нижняя панель, настройки), `StorageListPage` и `StoragePage` подписаны сами. Старый экран на Views (`PathPreference`) берёт известное без подписки.
@@ -102,6 +103,17 @@ FileJobService (копирование, удаление, архивы…) и Ft
 - Поиск SMB в сети — `LanSmbServerSearch.search(addresses)` (Flow `LanSmbServerFinding`): служба Computer Browser и опрос NetBIOS по адресам (блокирующие вызовы jCIFS — на `Dispatchers.IO.limitedParallelism`); на Android 14+ рядом mDNS — `LanSmbMdnsSearch` (`_smb._tcp` через `NsdManager`, адреса — `registerServiceInfoCallback`). Находки сводит в строки `mergeLanSmbServers` (`LanSmbServers.kt`, тесты `LanSmbServersTest`): одна строка на адрес, имя и хост — от NetBIOS, иначе от mDNS. Держит поиск `LanSmbServerSearchViewModel` страницы (уходит страница — поиск отменяется): сначала сеть телефона, потом поиск по её подсети; `stop()` — тап по крутящемуся «Обновить»: строки в `state` уже со всеми находками и прошлыми серверами, `isStopped` — без «не найдены». Строка «Обновить» внизу (`RefreshRow` в `LanSmbServerListPage`) — одна и во время поиска, и после: `MftlrsRefreshWork`, подписи — через `otherSupportingTexts`. Решение — [decisions.md](decisions.md), «Поиск SMB: mDNS…»; вид — «Индикаторы загрузки…», пункт 3.
 - Сеть телефона — `PhoneNetwork.read()` (не в главном потоке, не бросает): сеть трафика mftlrs (`activeNetwork`, под VPN — Wi-Fi или кабель среди `allNetworks`), адрес и префикс — `LinkProperties`; забирает ли VPN локальные адреса — по маршруту UDP-сокета (`isRoutedThroughVpn`, то же для адреса сервера); частный DNS — `privateDnsServerName`; точка доступа на телефоне — по имени интерфейса, без гарантии; иначе — любой частный адрес (`getLocalAddress`). Подсеть и адреса поиска — `Ipv4Subnet` (тесты).
 - Тома системы (SD, USB) — `StorageVolumeListLiveData` по `StorageManager`: только тома, о которых сообщила система.
+
+## Системный выбор файлов — `documents/`
+
+`MftlrsDocumentsProvider` отдаёт хранилища с `isInSystemPicker` другим приложениям, пока только на чтение. Решение — [decisions.md](decisions.md), «Хранилища mftlrs в системном выборе файлов…».
+
+- `DocumentRoots.kt` — что показать (`documentRoots`): хранилища и подключённые тома, закрытые папки — только если их можно прочитать (`isInsideApp`); `findDocument(id)` — путь по id документа, `null` — хранилище выключено или удалено. `observeDocumentRoots` (последним в `appInitializers`) сообщает системному выбору, что набор сменился.
+- `DocumentId.kt` — id документа: `<id хранилища>:<путь>`, имя не в UTF-8 — `<id>#<байты в hex>`. Чужой путь, `.` и `..` не принимаются (unit-тест).
+- `DirectoryLists.kt` — списки папок (unit-тест): папка читается в фоне, ответ — сразу, как прочитана, или через 2 с (есть прежний список — через 0,5 с) то, что есть, с `reading`. Последние 8 папок в памяти, свежая — 3 с.
+- О прочитанной папке провайдер сообщает самим курсором (`DirectoryCursor.notifyRead`), а не `notifyChange` ([gotchas.md](gotchas.md), «`notifyChange` из фона опаздывает на 10 с»).
+- Сведения о файле и открытие — `answerInTime`, не дольше 15 с. Открытый файл — `Path.openFileDescriptor` (`file/PathFileDescriptor.kt`), общий с `FileProvider`: локальный — как есть, остальные — `ProxyFileDescriptor`, поток на каждый файл: замолчавший сервер не держит остальные.
+- «Добавить папку» в самом mftlrs просит системный выбор скрыть свои хранилища (`EXTRA_EXCLUDE_SELF`, `AddStoragePage`) и свой адрес не принимает.
 
 ## Главный экран — `filelist/`
 

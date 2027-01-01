@@ -25,7 +25,7 @@ private val log = Logger("Storage")
 
 // Имена папок через системный выбор (DocumentTree). Имя знает только приложение, которому папка принадлежит: его процесс
 // может запускаться долго или не ответить вовсе, поэтому в главном потоке его не ждём — BackgroundNames. Файл
-// SharedPreferences: адрес папки → имя; отдельно от Settings.STORAGES — там Parcel, новое поле сбросило бы хранилища
+// SharedPreferences: адрес папки → имя
 internal object DocumentTreeNames {
     private const val PREFERENCES_NAME = "document_tree_names"
 

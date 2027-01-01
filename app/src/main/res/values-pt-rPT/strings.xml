@@ -817,6 +817,9 @@
     <string name="storage_access_none">Requer Shizuku ou root</string>
     <string name="storage_show_in_places">Mostrar no painel de locais</string>
     <string name="storage_show_in_places_when_connected">Quando ligado</string>
+    <string name="storage_show_in_system_picker">Mostrar no seletor de ficheiros do sistema</string>
+    <string name="storage_show_in_system_picker_when_visible">Apenas se mostrado no painel de locais</string>
+    <string name="documents_error_authentication">O servidor não aceitou o início de sessão. Verifique as definições de ligação no mftlrs</string>
     <string name="storage_connection_settings">Definições de ligação</string>
     <string name="storage_add_server">Adicionar servidor</string>
     <string name="storage_remove_server_note">Os ficheiros em si não serão eliminados. Será necessário introduzir novamente as definições de ligação.</string>

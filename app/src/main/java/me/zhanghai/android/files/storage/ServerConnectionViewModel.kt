@@ -227,10 +227,12 @@ private fun Storage.serverRelativePath(): String =
 
 private fun Storage.withServerRelativePath(relativePath: String): Storage =
     when (this) {
-        is FtpServer -> FtpServer(id, customName, authority, password, relativePath, isVisible)
-        is SftpServer -> SftpServer(id, customName, authority, authentication, relativePath, isVisible)
-        is SmbServer -> SmbServer(id, customName, authority, password, relativePath, isVisible)
-        is WebDavServer -> WebDavServer(id, customName, authority, authentication, relativePath, isVisible)
+        is FtpServer -> FtpServer(id, customName, authority, password, relativePath, isVisible, isInSystemPicker)
+        is SftpServer ->
+            SftpServer(id, customName, authority, authentication, relativePath, isVisible, isInSystemPicker)
+        is SmbServer -> SmbServer(id, customName, authority, password, relativePath, isVisible, isInSystemPicker)
+        is WebDavServer ->
+            WebDavServer(id, customName, authority, authentication, relativePath, isVisible, isInSystemPicker)
         else -> error("Не сервер: $this")
     }
 

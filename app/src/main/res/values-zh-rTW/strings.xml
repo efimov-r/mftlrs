@@ -766,6 +766,9 @@
     <string name="storage_access_none">需要 Shizuku 或 root</string>
     <string name="storage_show_in_places">在位置面板中顯示</string>
     <string name="storage_show_in_places_when_connected">連線時</string>
+    <string name="storage_show_in_system_picker">在系統檔案選擇器中顯示</string>
+    <string name="storage_show_in_system_picker_when_visible">僅當在位置面板中顯示時</string>
+    <string name="documents_error_authentication">伺服器不接受登入。請在 mftlrs 中檢查連線設定</string>
     <string name="storage_connection_settings">連線設定</string>
     <string name="storage_add_server">新增伺服器</string>
     <string name="storage_remove_server_note">檔案本身不會被刪除。連線設定需要重新輸入。</string>

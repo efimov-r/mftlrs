@@ -18,7 +18,10 @@ import me.zhanghai.android.files.util.valueCompat
 // (StorageVolumeListLiveData), в панели мест — каждый отдельно, с системным названием. Своего имени нет, удалить нельзя —
 // только скрыть. Отличить SD от USB публичным API нельзя, а по отдельности их настраивать не нужно
 @Parcelize
-data class ExternalStorageVolumes(override val isVisible: Boolean) : Storage() {
+data class ExternalStorageVolumes(
+    override val isVisible: Boolean,
+    override val isInSystemPicker: Boolean,
+) : Storage() {
     override val id: Long
         get() = "ExternalStorageVolumes".hashCode().toLong()
 
@@ -41,8 +44,11 @@ data class ExternalStorageVolumes(override val isVisible: Boolean) : Storage() {
     override val isRemovable: Boolean
         get() = false
 
-    override fun withSettings(customName: String?, isVisible: Boolean): ExternalStorageVolumes =
-        copy(isVisible = isVisible)
+    override fun withSettings(
+        customName: String?,
+        isVisible: Boolean,
+        isInSystemPicker: Boolean,
+    ): ExternalStorageVolumes = copy(isVisible = isVisible, isInSystemPicker = isInSystemPicker)
 }
 
 // Подключённые сейчас тома, кроме внутренней памяти: с «Доступом ко всем файлам» — чтение и запись напрямую

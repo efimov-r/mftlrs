@@ -763,6 +763,9 @@
     <string name="storage_access_none">Necesită Shizuku sau root</string>
     <string name="storage_show_in_places">Afișează în panoul de locații</string>
     <string name="storage_show_in_places_when_connected">Când este conectat</string>
+    <string name="storage_show_in_system_picker">Afișează în selectorul de fișiere al sistemului</string>
+    <string name="storage_show_in_system_picker_when_visible">Doar dacă este afișat în panoul de locații</string>
+    <string name="documents_error_authentication">Serverul nu a acceptat autentificarea. Verificați setările de conexiune în mftlrs</string>
     <string name="storage_connection_settings">Setări de conexiune</string>
     <string name="storage_add_server">Adaugă server</string>
     <string name="storage_remove_server_note">Fișierele în sine nu vor fi șterse. Setările de conexiune vor trebui introduse din nou.</string>

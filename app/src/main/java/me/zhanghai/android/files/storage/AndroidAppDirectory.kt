@@ -29,7 +29,8 @@ import me.zhanghai.android.files.util.valueCompat
 data class AndroidAppDirectory(
     val type: Type,
     override val customName: String?,
-    override val isVisible: Boolean
+    override val isVisible: Boolean,
+    override val isInSystemPicker: Boolean,
 ) : Storage() {
     override val id: Long
         get() = "AndroidAppDirectory${type.name}".hashCode().toLong()
@@ -54,8 +55,12 @@ data class AndroidAppDirectory(
 
     override fun createIntent(): Intent = type.documentUri.createDocumentsUiViewDirectoryIntent()
 
-    override fun withSettings(customName: String?, isVisible: Boolean): AndroidAppDirectory =
-        copy(customName = customName, isVisible = isVisible)
+    override fun withSettings(
+        customName: String?,
+        isVisible: Boolean,
+        isInSystemPicker: Boolean,
+    ): AndroidAppDirectory =
+        copy(customName = customName, isVisible = isVisible, isInSystemPicker = isInSystemPicker)
 
     // Каким путём откроется — по настройке, даже если он сейчас не работает: тогда на экране папки ошибка с причиной.
     // Спрашивает систему — не в главном потоке
@@ -84,5 +89,9 @@ enum class AndroidAppDirectoryAccess {
     SHIZUKU,
     ROOT,
     DOCUMENTS_UI, // системные «Файлы»
-    NONE, // ни root, ни Shizuku, ни системных «Файлов»
+    NONE; // ни root, ни Shizuku, ни системных «Файлов»
+
+    // Папку читает сам mftlrs
+    val isInsideApp: Boolean
+        get() = this == DIRECT || this == SHIZUKU || this == ROOT
 }

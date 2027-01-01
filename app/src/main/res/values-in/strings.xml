@@ -763,6 +763,9 @@
     <string name="storage_access_none">Memerlukan Shizuku atau root</string>
     <string name="storage_show_in_places">Tampilkan di panel tempat</string>
     <string name="storage_show_in_places_when_connected">Saat terhubung</string>
+    <string name="storage_show_in_system_picker">Tampilkan di pemilih file sistem</string>
+    <string name="storage_show_in_system_picker_when_visible">Hanya jika ditampilkan di panel tempat</string>
+    <string name="documents_error_authentication">Server tidak menerima proses masuk. Periksa pengaturan koneksi di mftlrs</string>
     <string name="storage_connection_settings">Pengaturan koneksi</string>
     <string name="storage_add_server">Tambah server</string>
     <string name="storage_remove_server_note">File-nya sendiri tidak akan dihapus. Pengaturan koneksi harus dimasukkan lagi.</string>

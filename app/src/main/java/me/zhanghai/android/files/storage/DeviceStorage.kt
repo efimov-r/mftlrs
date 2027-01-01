@@ -28,17 +28,22 @@ sealed class DeviceStorage : Storage() {
     override val isRemovable: Boolean
         get() = false
 
-    override fun withSettings(customName: String?, isVisible: Boolean): DeviceStorage =
+    override fun withSettings(
+        customName: String?,
+        isVisible: Boolean,
+        isInSystemPicker: Boolean
+    ): DeviceStorage =
         when (this) {
-            is FileSystemRoot -> copy(customName, isVisible)
-            is PrimaryStorageVolume -> copy(customName, isVisible)
+            is FileSystemRoot -> copy(customName, isVisible, isInSystemPicker)
+            is PrimaryStorageVolume -> copy(customName, isVisible, isInSystemPicker)
         }
 }
 
 @Parcelize
 data class FileSystemRoot(
     override val customName: String?,
-    override val isVisible: Boolean
+    override val isVisible: Boolean,
+    override val isInSystemPicker: Boolean
 ) : DeviceStorage() {
     override val id: Long
         get() = "FileSystemRoot".hashCode().toLong()
@@ -61,7 +66,8 @@ data class FileSystemRoot(
 @Parcelize
 data class PrimaryStorageVolume(
     override val customName: String?,
-    override val isVisible: Boolean
+    override val isVisible: Boolean,
+    override val isInSystemPicker: Boolean
 ) : DeviceStorage() {
     override val id: Long
         get() = "PrimaryStorageVolume".hashCode().toLong()

@@ -22,7 +22,8 @@ class SmbServer(
     val authority: Authority,
     val password: String,
     val relativePath: String,
-    override val isVisible: Boolean
+    override val isVisible: Boolean,
+    override val isInSystemPicker: Boolean
 ) : Storage() {
     constructor(
         id: Long?,
@@ -30,8 +31,12 @@ class SmbServer(
         authority: Authority,
         password: String,
         relativePath: String,
-        isVisible: Boolean = true
-    ) : this(id ?: Random.nextLong(), customName, authority, password, relativePath, isVisible)
+        isVisible: Boolean = true,
+        isInSystemPicker: Boolean = true
+    ) : this(
+        id ?: Random.nextLong(), customName, authority, password, relativePath, isVisible,
+        isInSystemPicker
+    )
 
     override val iconRes: Int
         @DrawableRes
@@ -45,6 +50,12 @@ class SmbServer(
     override val path: Path
         get() = authority.createSmbRootPath().resolve(relativePath)
 
-    override fun withSettings(customName: String?, isVisible: Boolean): SmbServer =
-        SmbServer(id, customName, authority, password, relativePath, isVisible)
+    override fun withSettings(
+        customName: String?,
+        isVisible: Boolean,
+        isInSystemPicker: Boolean
+    ): SmbServer =
+        SmbServer(
+            id, customName, authority, password, relativePath, isVisible, isInSystemPicker
+        )
 }

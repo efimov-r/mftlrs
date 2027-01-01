@@ -794,6 +794,9 @@
     <string name="storage_access_none">Vereist Shizuku of root</string>
     <string name="storage_show_in_places">Tonen in het plaatsenpaneel</string>
     <string name="storage_show_in_places_when_connected">Wanneer verbonden</string>
+    <string name="storage_show_in_system_picker">Tonen in de bestandskiezer van het systeem</string>
+    <string name="storage_show_in_system_picker_when_visible">Alleen indien getoond in het plaatsenpaneel</string>
+    <string name="documents_error_authentication">De server heeft de aanmelding niet geaccepteerd. Controleer de verbindingsinstellingen in mftlrs</string>
     <string name="storage_connection_settings">Verbindingsinstellingen</string>
     <string name="storage_add_server">Server toevoegen</string>
     <string name="storage_remove_server_note">De bestanden zelf worden niet verwijderd. De verbindingsinstellingen moeten opnieuw worden ingevoerd.</string>

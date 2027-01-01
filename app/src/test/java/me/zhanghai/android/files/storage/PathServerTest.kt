@@ -33,6 +33,8 @@ class PathServerTest {
     fun nameAndVisibility_changeNothing() {
         assertEquals(ServerChange.None, serverChange(nas, listOf(server()), listOf(server(name = "NAS"))))
         assertEquals(ServerChange.None, serverChange(nas, listOf(server()), listOf(server(isVisible = false))))
+        val notInSystemPicker = server().withSystemPicker(false)
+        assertEquals(ServerChange.None, serverChange(nas, listOf(server()), listOf(notInSystemPicker)))
     }
 
     @Test

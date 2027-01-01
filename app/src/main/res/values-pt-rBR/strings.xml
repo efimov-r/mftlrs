@@ -824,6 +824,9 @@
     <string name="storage_access_none">Requer Shizuku ou root</string>
     <string name="storage_show_in_places">Mostrar no painel de locais</string>
     <string name="storage_show_in_places_when_connected">Quando conectado</string>
+    <string name="storage_show_in_system_picker">Mostrar no seletor de arquivos do sistema</string>
+    <string name="storage_show_in_system_picker_when_visible">Somente se mostrado no painel de locais</string>
+    <string name="documents_error_authentication">O servidor não aceitou o login. Verifique as configurações de conexão no mftlrs</string>
     <string name="storage_connection_settings">Configurações de conexão</string>
     <string name="storage_add_server">Adicionar servidor</string>
     <string name="storage_remove_server_note">Os arquivos em si não serão excluídos. Será preciso inserir as configurações de conexão novamente.</string>

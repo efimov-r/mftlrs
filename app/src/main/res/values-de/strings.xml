@@ -794,6 +794,9 @@
     <string name="storage_access_none">Erfordert Shizuku oder Root</string>
     <string name="storage_show_in_places">In der Ortsleiste anzeigen</string>
     <string name="storage_show_in_places_when_connected">Wenn verbunden</string>
+    <string name="storage_show_in_system_picker">In der Dateiauswahl des Systems anzeigen</string>
+    <string name="storage_show_in_system_picker_when_visible">Nur wenn in der Ortsleiste angezeigt</string>
+    <string name="documents_error_authentication">Der Server hat die Anmeldung nicht akzeptiert. Prüfen Sie die Verbindungseinstellungen in mftlrs</string>
     <string name="storage_connection_settings">Verbindungseinstellungen</string>
     <string name="storage_add_server">Server hinzufügen</string>
     <string name="storage_remove_server_note">Die Dateien selbst werden nicht gelöscht. Die Verbindungseinstellungen müssen erneut eingegeben werden.</string>

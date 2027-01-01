@@ -765,6 +765,9 @@
     <string name="storage_access_none">Shizuku または root が必要です</string>
     <string name="storage_show_in_places">場所パネルに表示</string>
     <string name="storage_show_in_places_when_connected">接続時</string>
+    <string name="storage_show_in_system_picker">システムのファイル選択に表示</string>
+    <string name="storage_show_in_system_picker_when_visible">場所パネルに表示している場合のみ</string>
+    <string name="documents_error_authentication">サーバーがログインを受け付けませんでした。mftlrs で接続設定を確認してください</string>
     <string name="storage_connection_settings">接続設定</string>
     <string name="storage_add_server">サーバーを追加</string>
     <string name="storage_remove_server_note">ファイル自体は削除されません。接続設定はもう一度入力する必要があります。</string>
