@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
- * Modified for mftlrs, 2026.
+ * Modified for mftlrs, 2027.
  */
 
 package me.zhanghai.android.files.file
@@ -23,6 +23,7 @@ import android.provider.OpenableColumns
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.filejob.UploadCopies
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
@@ -59,6 +60,7 @@ class FileProvider : ContentProvider() {
         // ContentProvider has already checked granted permissions
         val projectionColumns = projection ?: getDefaultProjection()
         val path = uri.fileProviderPath
+        val copyFile = UploadCopies.findFile(path) // written by another app, not on the server yet
         val columns = mutableListOf<String>()
         val values = mutableListOf<Any?>()
         loop@ for (column in projectionColumns) {
@@ -70,7 +72,7 @@ class FileProvider : ContentProvider() {
                 }
                 OpenableColumns.SIZE -> {
                     val size = try {
-                        path.size()
+                        copyFile?.length() ?: path.size()
                     } catch (e: IOException) {
                         log.d(e) { "Размер не получен: ${path.toLogString()}" }
                         null
@@ -94,7 +96,7 @@ class FileProvider : ContentProvider() {
                 }
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED -> {
                     val lastModified = try {
-                        path.getLastModifiedTime().toMillis()
+                        copyFile?.lastModified() ?: path.getLastModifiedTime().toMillis()
                     } catch (e: IOException) {
                         log.d(e) { "Время изменения не получено: ${path.toLogString()}" }
                         null

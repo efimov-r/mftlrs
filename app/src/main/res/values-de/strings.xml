@@ -325,6 +325,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Schreibe \"%1$s\"</string>
+    <string name="file_job_upload_title_format">\"%1$s\" wird hochgeladen</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">\"%1$s\" ist in einer anderen App geöffnet</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Der Zielordner ist innerhalb des Quellordners</string>
     <string name="file_job_cannot_copy_over_itself_title">Kopieren nicht möglich</string>
     <string name="file_job_cannot_extract_over_itself_title">Extrahieren nicht möglich</string>
@@ -377,6 +380,14 @@
     <string name="file_job_stop_archive_note">Das unfertige Archiv wird gelöscht.</string>
     <string name="file_job_stop_none_note">Noch sind keine Dateien fertig.</string>
     <string name="file_job_stop_continue">Fortsetzen</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">\"%1$s\" wurde nicht hochgeladen</string>
+    <string name="unsent_copy_kept">Die Kopie ist noch auf dem Telefon</string>
+    <string name="unsent_copy_text">Die Änderungen sind nur in der Kopie auf dem Telefon. Die Datei auf dem Server ist möglicherweise unvollständig.</string>
+    <string name="unsent_copy_no_space_text">Auf dem Telefon war kein Platz mehr, die Kopie selbst ist möglicherweise unvollständig. Die Datei auf dem Server ist unverändert.</string>
+    <string name="unsent_copy_send">Erneut hochladen</string>
+    <string name="unsent_copy_delete">Kopie löschen</string>
+    <string name="unsent_copy_delete_title">Kopie löschen?</string>
 
     <string name="file_open_apk_message">Diese Datei ist eine APK-Datei. Möchten Sie sie installieren oder ihren Inhalt ansehen?</string>
     <string name="file_open_as_action">Öffnen als…</string>

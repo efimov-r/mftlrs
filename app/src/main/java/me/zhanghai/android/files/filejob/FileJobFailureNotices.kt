@@ -77,22 +77,26 @@ internal class FileJobFailureNotices(
 @SuppressLint("MissingPermission")
 private fun notifyFailure(failure: FileJobFailure) {
     log.d { "Ошибка операции ${failure.id}: на островке не показана, уведомление" }
-    // Как тап по значку в лаунчере: главное окно — вперёд, каким было. Островок у всех окон общий, ошибка — в любом
-    val intent = Intent(Intent.ACTION_MAIN)
-        .addCategory(Intent.CATEGORY_LAUNCHER)
-        .setClass(application, FileListActivity::class.java)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-    val pendingIntent = PendingIntent.getActivity(
-        application, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
     val notification = backgroundActivityStartNotificationTemplate.createBuilder(application)
         .setContentTitle(failure.title)
         .setContentText(failure.text)
         .setStyle(NotificationCompat.BigTextStyle().bigText(failure.text))
-        .setContentIntent(pendingIntent)
+        .setContentIntent(createIslandPendingIntent())
         .setOngoing(false) // решать нечего — можно смахнуть
         .build()
     notificationManager.notify(NOTIFICATION_TAG, failure.id, notification)
+}
+
+// Показать островок. Как тап по значку в лаунчере: главное окно — вперёд, каким было. Островок у всех окон общий
+internal fun createIslandPendingIntent(): PendingIntent {
+    val intent = Intent(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        .setClass(application, FileListActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+
+    return PendingIntent.getActivity(
+        application, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 }
 
 private fun cancelFailureNotification(id: Int) {

@@ -80,6 +80,7 @@ internal fun FileListIsland(
     endPadding: Dp,
     onSelectionAction: (FileListSelectionAction) -> Unit,
     onJobClose: (Int) -> Unit, // ✕ строки операции
+    onCopySend: (Int) -> Unit, // «Отправить ещё раз» у неотправленной копии
     onRetryRefresh: () -> Unit, // ↻ на отметке
     onStopRefresh: () -> Unit, // он же, пока крутится
     onSpaceChange: (Dp) -> Unit, // высота плашки, пока она на экране, иначе 0: над ней FAB и конец списка
@@ -186,6 +187,7 @@ internal fun FileListIsland(
                                 maxRowsHeight = maxJobRowsHeight,
                                 onFailureShown = { fileJobFailureNotices.onShown(it) },
                                 onClose = onJobClose,
+                                onCopySend = onCopySend,
                             )
                         }
                         AnimatedVisibility(

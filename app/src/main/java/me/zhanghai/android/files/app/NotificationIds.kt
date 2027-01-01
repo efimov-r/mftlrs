@@ -9,4 +9,5 @@ package me.zhanghai.android.files.app
 object NotificationIds {
     const val FTP_SERVER = 1
     const val FILE_JOB_QUESTION = 2
+    const val FILE_JOB_HOLD = 1000 // и дальше: + id копии (UploadCopies)
 }

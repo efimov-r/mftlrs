@@ -304,6 +304,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">“%1$s” 쓰는 중</string>
+    <string name="file_job_upload_title_format">“%1$s” 업로드 중</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">“%1$s”이(가) 다른 앱에서 열려 있음</string>
     <string name="file_job_cannot_copy_move_into_itself_message">옮길 위치가 현 위치의 아래에 속해 있습니다.</string>
     <string name="file_job_cannot_copy_over_itself_title">같은 파일로 복사할 수 없습니다.</string>
     <string name="file_job_cannot_extract_over_itself_title">같은 파일로 압축 해제할 수 없습니다.</string>
@@ -356,6 +359,14 @@
     <string name="file_job_stop_archive_note">완성되지 않은 압축 파일은 삭제됩니다.</string>
     <string name="file_job_stop_none_note">아직 완료된 파일이 없습니다.</string>
     <string name="file_job_stop_continue">계속</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">“%1$s”이(가) 업로드되지 않음</string>
+    <string name="unsent_copy_kept">사본이 휴대전화에 남아 있습니다</string>
+    <string name="unsent_copy_text">변경 내용은 휴대전화의 사본에만 있습니다. 서버의 파일은 불완전할 수 있습니다.</string>
+    <string name="unsent_copy_no_space_text">휴대전화의 공간이 부족해 사본 자체가 불완전할 수 있습니다. 서버의 파일은 변경되지 않았습니다.</string>
+    <string name="unsent_copy_send">다시 업로드</string>
+    <string name="unsent_copy_delete">사본 삭제</string>
+    <string name="unsent_copy_delete_title">사본을 삭제할까요?</string>
 
     <string name="file_open_apk_message">이 파일은 Android 패키지 파일로, 파일 내부를 열어 보거나 기기에 설치할 수 있습니다.</string>
     <string name="file_open_as_action">다른 형식으로 열기…</string>

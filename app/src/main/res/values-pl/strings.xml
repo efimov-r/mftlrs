@@ -367,6 +367,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Zapisywanie „%1$s”</string>
+    <string name="file_job_upload_title_format">Wysyłanie „%1$s”</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">Plik „%1$s” jest otwarty w innej aplikacji</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Katalog docelowy znajduje się w katalogu źródłowym.</string>
     <string name="file_job_cannot_copy_over_itself_title">Nie można skopiować pliku do niego samego</string>
     <string name="file_job_cannot_extract_over_itself_title">Nie można rozpakować pliku do niego samego</string>
@@ -419,6 +422,14 @@
     <string name="file_job_stop_archive_note">Niedokończone archiwum zostanie usunięte.</string>
     <string name="file_job_stop_none_note">Nie ma jeszcze gotowych plików.</string>
     <string name="file_job_stop_continue">Kontynuuj</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">Nie wysłano „%1$s”</string>
+    <string name="unsent_copy_kept">Kopia została na telefonie</string>
+    <string name="unsent_copy_text">Zmiany są tylko w kopii na telefonie. Plik na serwerze może być niekompletny.</string>
+    <string name="unsent_copy_no_space_text">Na telefonie zabrakło miejsca, sama kopia może być niekompletna. Plik na serwerze się nie zmienił.</string>
+    <string name="unsent_copy_send">Wyślij ponownie</string>
+    <string name="unsent_copy_delete">Usuń kopię</string>
+    <string name="unsent_copy_delete_title">Usunąć kopię?</string>
 
     <string name="file_open_apk_message">Ten plik jest pakietem instalacyjnym dla systemu Android. Czy chcesz go zainstalować, czy wyświetlić jego zawartość?</string>
     <string name="file_open_as_action">Otwórz jako…</string>

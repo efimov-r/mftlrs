@@ -118,6 +118,7 @@ import me.zhanghai.android.files.filelist.ui.page.ArchiveNameEncodingPage
 import me.zhanghai.android.files.filelist.ui.page.ClosedFolderPage
 import me.zhanghai.android.files.filelist.ui.page.CreateArchivePage
 import me.zhanghai.android.files.filelist.ui.page.DeletePage
+import me.zhanghai.android.files.filelist.ui.page.DeleteUnsentCopyPage
 import me.zhanghai.android.files.filelist.ui.page.NavigateToPage
 import me.zhanghai.android.files.filelist.ui.page.CreateShortcutPage
 import me.zhanghai.android.files.filelist.ui.page.NavigationPage
@@ -2147,8 +2148,13 @@ class FileListViewModel : ViewModel(), FileItemListener {
     }
 
     // ✕ операции на островке: идущую — на паузу и спросить; кончившуюся убрать, без вопроса (удаление, открытие из
-    // архива) — остановить сразу
+    // архива) — остановить сразу. У неотправленной копии вместо ✕ — «Удалить копию»: спросить
     fun onJobClose(id: Int) {
+        val unsentCopy = FileJobProgresses.findUnsent(id)
+        if (unsentCopy != null) {
+            windowStack.reset(DeleteUnsentCopyPage(id, unsentCopy.fileName, unsentCopy.isIncomplete))
+            return
+        }
         val question = FileJobProgresses.findRunning(id)?.stopQuestion
         if (question != null) {
             FileJobService.pauseJob(id)

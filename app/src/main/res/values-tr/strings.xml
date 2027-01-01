@@ -315,6 +315,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">“%1$s” yazılıyor</string>
+    <string name="file_job_upload_title_format">“%1$s” yükleniyor</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">“%1$s” başka bir uygulamada açık</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Hedef klasör kaynak klasörün içinde.</string>
     <string name="file_job_cannot_copy_over_itself_title">Bir dosya kendi üzerine kopyalanamaz</string>
     <string name="file_job_cannot_extract_over_itself_title">Bir dosya kendi üzerine çıkartılamaz</string>
@@ -367,6 +370,14 @@
     <string name="file_job_stop_archive_note">Tamamlanmamış arşiv silinecek.</string>
     <string name="file_job_stop_none_note">Henüz tamamlanan dosya yok.</string>
     <string name="file_job_stop_continue">Devam</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">“%1$s” yüklenmedi</string>
+    <string name="unsent_copy_kept">Kopya hâlâ telefonda</string>
+    <string name="unsent_copy_text">Değişiklikler yalnızca telefondaki kopyada. Sunucudaki dosya eksik olabilir.</string>
+    <string name="unsent_copy_no_space_text">Telefonda yer kalmadı, kopyanın kendisi eksik olabilir. Sunucudaki dosya değişmedi.</string>
+    <string name="unsent_copy_send">Yeniden yükle</string>
+    <string name="unsent_copy_delete">Kopyayı sil</string>
+    <string name="unsent_copy_delete_title">Kopya silinsin mi?</string>
 
     <string name="file_open_apk_message">Bu dosya bir Android paketidir. Yüklemek mi yoksa içeriğini görmek mi istiyorsunuz?</string>
     <string name="file_open_as_action">Farklı aç…</string>

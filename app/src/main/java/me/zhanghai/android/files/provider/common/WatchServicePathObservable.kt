@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2027.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -9,12 +10,17 @@ import java8.nio.file.ClosedWatchServiceException
 import java8.nio.file.Path
 import java8.nio.file.StandardWatchEventKinds
 import java8.nio.file.WatchService
+import kotlinx.coroutines.Job
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 
 class WatchServicePathObservable(path: Path, intervalMillis: Long) : AbstractPathObservable(
     intervalMillis
-) {
+), ConnectionPathObservable {
+    private val _connectionLoss = Job()
+    override val connectionLoss: Job
+        get() = _connectionLoss
+
     private val watchService: WatchService
     private val poller: Poller
 
@@ -72,6 +78,7 @@ class WatchServicePathObservable(path: Path, intervalMillis: Long) : AbstractPat
                     notifyObservers()
                 }
                 if (!key.reset()) {
+                    if ((key as? AbstractWatchKey<*, *>)?.isConnectionLost == true) _connectionLoss.complete()
                     break
                 }
             }

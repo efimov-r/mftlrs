@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist.ui
 
 import android.os.SystemClock
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -120,6 +121,7 @@ internal fun FileListJobsPart(
     maxRowsHeight: Dp,
     onFailureShown: (Int) -> Unit, // строка ошибки нарисована; вызывается при отрисовке, повторно — тоже
     onClose: (Int) -> Unit,
+    onCopySend: (Int) -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val rows = remember { JobRows() }
@@ -205,7 +207,9 @@ internal fun FileListJobsPart(
                                     if (it.height > rowHeight.intValue) rowHeight.intValue = it.height
                                 },
                                 onFailureShown = { onFailureShown(entry.id) },
-                            ) { onClose(entry.id) }
+                                onClose = { onClose(entry.id) },
+                                onCopySend = { onCopySend(entry.id) },
+                            )
                         }
                     }
                 }
@@ -332,10 +336,12 @@ private fun JobRow(
     modifier: Modifier = Modifier,
     onFailureShown: () -> Unit,
     onClose: () -> Unit,
+    onCopySend: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val result = job.result
-    val isFailed = result is FileJobResult.Failed
+    val isUnsent = result is FileJobResult.Unsent
+    val isFailed = result is FileJobResult.Failed || isUnsent
     // Ту же операцию запустили снова: строка дважды вспыхивает, вместо цифр — «Уже идёт»
     val flash = remember { Animatable(0f) }
     var isRepeatTextShown by remember { mutableStateOf(false) }
@@ -374,7 +380,7 @@ private fun JobRow(
         modifier = modifier
             .fillMaxWidth()
             .drawBehind {
-                if (isFailed) onFailureShown()
+                if (result is FileJobResult.Failed) onFailureShown()
                 if (flash.value > 0f) drawRect(flashColor.copy(alpha = FLASH_ALPHA * flash.value))
             }
             .padding(start = ROW_START_PADDING, end = ROW_END_PADDING)
@@ -424,21 +430,37 @@ private fun JobRow(
             // операцию) или операция кончилась и «Отмена» стала «Закрыть» — ошибку убрали бы, не увидев
             key(result == null) {
                 val pressGuard = remember { MovedPressGuard() }
-                Box(modifier = Modifier.guardPressesAfterMove(pressGuard)) {
-                    MftlrsIconButton(
-                        onClick = onClose,
-                        label = stringResource(if (result == null) android.R.string.cancel else R.string.close),
-                        modifier = Modifier.size(TRAILING_SIZE),
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.onSurfaceVariant),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.close_icon_control_normal_24dp),
-                            contentDescription = null,
+                Row(modifier = Modifier.guardPressesAfterMove(pressGuard)) {
+                    if (isUnsent) {
+                        TrailingButton(
+                            R.drawable.refresh_icon_control_normal_24dp, stringResource(R.string.unsent_copy_send),
+                            onCopySend,
+                        )
+                        TrailingButton(
+                            R.drawable.delete_icon_control_normal_24dp, stringResource(R.string.unsent_copy_delete),
+                            onClose,
+                        )
+                    } else {
+                        TrailingButton(
+                            R.drawable.close_icon_control_normal_24dp,
+                            stringResource(if (result == null) android.R.string.cancel else R.string.close), onClose,
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TrailingButton(@DrawableRes iconRes: Int, label: String, onClick: () -> Unit) {
+    MftlrsIconButton(
+        onClick = onClick,
+        label = label,
+        modifier = Modifier.size(TRAILING_SIZE),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+    ) {
+        Icon(painter = painterResource(iconRes), contentDescription = null)
     }
 }
 

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
- * Modified for mftlrs, 2026.
+ * Modified for mftlrs, 2026, 2027.
  */
 
 package me.zhanghai.android.files.provider.smb
@@ -19,6 +19,8 @@ import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.FileSystemProviders
 import me.zhanghai.android.files.provider.common.AbstractWatchService
+import me.zhanghai.android.files.provider.common.causeChain
+import me.zhanghai.android.files.provider.common.networkFailure
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
 import me.zhanghai.android.files.util.closeSafe
@@ -156,7 +158,7 @@ internal class SmbWatchService : AbstractWatchService<SmbWatchKey>() {
                 }
             } catch (e: Exception) {
                 log.d(e) { "Слежение за ${key.watchable().toLogString()} остановлено" }
-                key.setInvalid()
+                key.setInvalid(isConnectionLost = e.causeChain().networkFailure() != null)
                 if (!(e is InterruptedException || e is InterruptedIOException)) {
                     key.signal()
                 }

@@ -346,6 +346,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Se scrie \"%1$s\"</string>
+    <string name="file_job_upload_title_format">Se încarcă \"%1$s\"</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">\"%1$s\" este deschis în altă aplicație</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Dosarul destinație este înăuntrul dosarului sursă.</string>
     <string name="file_job_cannot_copy_over_itself_title">Nu se poate copia un fișier peste sine</string>
     <string name="file_job_cannot_extract_over_itself_title">Nu se poat extrage un fișier peste același fișier</string>
@@ -398,6 +401,14 @@
     <string name="file_job_stop_archive_note">Arhiva neterminată va fi ștearsă.</string>
     <string name="file_job_stop_none_note">Încă nu există fișiere terminate.</string>
     <string name="file_job_stop_continue">Continuă</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">\"%1$s\" nu a fost încărcat</string>
+    <string name="unsent_copy_kept">Copia a rămas pe telefon</string>
+    <string name="unsent_copy_text">Modificările sunt doar în copia de pe telefon. Fișierul de pe server poate fi incomplet.</string>
+    <string name="unsent_copy_no_space_text">Telefonul a rămas fără spațiu, iar copia însăși poate fi incompletă. Fișierul de pe server nu s-a schimbat.</string>
+    <string name="unsent_copy_send">Încarcă din nou</string>
+    <string name="unsent_copy_delete">Șterge copia</string>
+    <string name="unsent_copy_delete_title">Ștergeți copia?</string>
 
     <string name="file_open_apk_message">Acest fișier este un pachet Android. Dorești să-l instalezi sau să vizualizezi conținutul?</string>
     <string name="file_open_as_action">Deschide ca…</string>

@@ -348,6 +348,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">A escrever “%1$s”</string>
+    <string name="file_job_upload_title_format">A enviar “%1$s”</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">“%1$s” está aberto noutra aplicação</string>
     <string name="file_job_cannot_copy_move_into_itself_message">A pasta de destino está dentro da pasta de origem.</string>
     <string name="file_job_cannot_copy_over_itself_title">Não é possível copiar um ficheiro para si mesmo</string>
     <string name="file_job_cannot_extract_over_itself_title">Não é possível extrair um ficheiro para si mesmo</string>
@@ -400,6 +403,14 @@
     <string name="file_job_stop_archive_note">O arquivo comprimido incompleto será eliminado.</string>
     <string name="file_job_stop_none_note">Ainda não há ficheiros concluídos.</string>
     <string name="file_job_stop_continue">Continuar</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">“%1$s” não foi enviado</string>
+    <string name="unsent_copy_kept">A cópia continua no telemóvel</string>
+    <string name="unsent_copy_text">As alterações estão apenas na cópia no telemóvel. O ficheiro no servidor pode estar incompleto.</string>
+    <string name="unsent_copy_no_space_text">O telemóvel ficou sem espaço e a própria cópia pode estar incompleta. O ficheiro no servidor não mudou.</string>
+    <string name="unsent_copy_send">Enviar novamente</string>
+    <string name="unsent_copy_delete">Eliminar cópia</string>
+    <string name="unsent_copy_delete_title">Eliminar a cópia?</string>
 
     <string name="file_open_apk_message">Este ficheiro é um pacote Android. Deseja instalar o pacote ou ver o seu conteúdo?</string>
     <string name="file_open_as_action">Abrir como…</string>

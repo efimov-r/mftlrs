@@ -325,6 +325,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">A(z) „%1$s” írása</string>
+    <string name="file_job_upload_title_format">A(z) „%1$s” feltöltése</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">A(z) „%1$s” meg van nyitva egy másik alkalmazásban</string>
     <string name="file_job_cannot_copy_move_into_itself_message">A célmappa a forrásmappán belül van.</string>
     <string name="file_job_cannot_copy_over_itself_title">A fájl nem másolható saját magára</string>
     <string name="file_job_cannot_extract_over_itself_title">A fájl nem bontható ki saját magára</string>
@@ -377,6 +380,14 @@
     <string name="file_job_stop_archive_note">A befejezetlen archívum törlődik.</string>
     <string name="file_job_stop_none_note">Még nincs kész fájl.</string>
     <string name="file_job_stop_continue">Folytatás</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">A(z) „%1$s” nem lett feltöltve</string>
+    <string name="unsent_copy_kept">A másolat a telefonon maradt</string>
+    <string name="unsent_copy_text">A módosítások csak a telefonon lévő másolatban vannak meg. A kiszolgálón lévő fájl hiányos lehet.</string>
+    <string name="unsent_copy_no_space_text">Elfogyott a hely a telefonon, maga a másolat is hiányos lehet. A kiszolgálón lévő fájl nem változott.</string>
+    <string name="unsent_copy_send">Feltöltés újra</string>
+    <string name="unsent_copy_delete">Másolat törlése</string>
+    <string name="unsent_copy_delete_title">Törli a másolatot?</string>
 
     <string name="file_open_apk_message">Ez a fájl egy androidos csomag. Telepíteni szeretné, vagy megtekinti a tartalmát?</string>
     <string name="file_open_as_action">Megnyitás másként…</string>

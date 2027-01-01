@@ -325,6 +325,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Bezig met wegschrijven van ‘%1$s’</string>
+    <string name="file_job_upload_title_format">‘%1$s’ uploaden</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">‘%1$s’ is geopend in een andere app</string>
     <string name="file_job_cannot_copy_move_into_itself_message">De bestemmingsmap is in de bronmap.</string>
     <string name="file_job_cannot_copy_over_itself_title">Een bestand kan niet naar zichzelf worden gekopieerd</string>
     <string name="file_job_cannot_extract_over_itself_title">Een bestand kan niet naar zichzelf worden uitgepakt</string>
@@ -377,6 +380,14 @@
     <string name="file_job_stop_archive_note">Het onvoltooide archief wordt verwijderd.</string>
     <string name="file_job_stop_none_note">Er zijn nog geen bestanden voltooid.</string>
     <string name="file_job_stop_continue">Doorgaan</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">‘%1$s’ is niet geüpload</string>
+    <string name="unsent_copy_kept">De kopie staat nog op de telefoon</string>
+    <string name="unsent_copy_text">De wijzigingen staan alleen in de kopie op de telefoon. Het bestand op de server is mogelijk onvolledig.</string>
+    <string name="unsent_copy_no_space_text">De telefoon had geen ruimte meer, de kopie zelf is mogelijk onvolledig. Het bestand op de server is niet gewijzigd.</string>
+    <string name="unsent_copy_send">Opnieuw uploaden</string>
+    <string name="unsent_copy_delete">Kopie verwijderen</string>
+    <string name="unsent_copy_delete_title">Kopie verwijderen?</string>
 
     <string name="file_open_apk_message">Dit bestand is een Android-pakket. Wil je het installeren of de inhoud ervan bekijken?</string>
     <string name="file_open_as_action">Openen als…</string>

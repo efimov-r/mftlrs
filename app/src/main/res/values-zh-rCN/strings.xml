@@ -304,6 +304,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">正在写入“%1$s”</string>
+    <string name="file_job_upload_title_format">正在上传“%1$s”</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">“%1$s”已在其他应用中打开</string>
     <string name="file_job_cannot_copy_move_into_itself_message">目标文件夹位于来源文件夹内。</string>
     <string name="file_job_cannot_copy_over_itself_title">无法将文件复制到自身</string>
     <string name="file_job_cannot_extract_over_itself_title">无法将文件提取到自身</string>
@@ -356,6 +359,14 @@
     <string name="file_job_stop_archive_note">未完成的压缩文件将被删除。</string>
     <string name="file_job_stop_none_note">还没有已完成的文件。</string>
     <string name="file_job_stop_continue">继续</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">“%1$s”未上传</string>
+    <string name="unsent_copy_kept">副本仍在手机上</string>
+    <string name="unsent_copy_text">更改仅保存在手机上的副本中。服务器上的文件可能不完整。</string>
+    <string name="unsent_copy_no_space_text">手机空间不足，副本本身可能不完整。服务器上的文件没有更改。</string>
+    <string name="unsent_copy_send">重新上传</string>
+    <string name="unsent_copy_delete">删除副本</string>
+    <string name="unsent_copy_delete_title">删除副本？</string>
 
     <string name="file_open_apk_message">这个文件是一个 Android 安装包。您想要安装它，还是查看它的内容？</string>
     <string name="file_open_as_action">打开为…</string>

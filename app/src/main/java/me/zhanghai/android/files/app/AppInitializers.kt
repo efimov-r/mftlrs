@@ -17,6 +17,7 @@ import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.documents.observeDocumentRoots
 import me.zhanghai.android.files.filejob.FileJobOpener
 import me.zhanghai.android.files.filejob.FileJobQuestionPresenter
+import me.zhanghai.android.files.filejob.UploadCopies
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
@@ -118,4 +119,5 @@ private fun createNotificationChannels() {
 private fun initializeFileJobs() {
     FileJobQuestionPresenter.initialize(application)
     FileJobOpener.initialize(application)
+    UploadCopies.initialize()
 }

@@ -304,6 +304,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Đang ghi \"%1$s\"</string>
+    <string name="file_job_upload_title_format">Đang tải lên \"%1$s\"</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">\"%1$s\" đang mở trong ứng dụng khác</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Thư mục đích ở trong thư mục nguồn.</string>
     <string name="file_job_cannot_copy_over_itself_title">Không thể sao chép một tệp lên chính nó</string>
     <string name="file_job_cannot_extract_over_itself_title">Không thể giải nén một tệp lên chính nó</string>
@@ -356,6 +359,14 @@
     <string name="file_job_stop_archive_note">Tệp nén chưa hoàn tất sẽ bị xoá.</string>
     <string name="file_job_stop_none_note">Chưa có tệp nào xong.</string>
     <string name="file_job_stop_continue">Tiếp tục</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">\"%1$s\" chưa được tải lên</string>
+    <string name="unsent_copy_kept">Bản sao vẫn còn trên điện thoại</string>
+    <string name="unsent_copy_text">Các thay đổi chỉ có trong bản sao trên điện thoại. Tệp trên máy chủ có thể không đầy đủ.</string>
+    <string name="unsent_copy_no_space_text">Điện thoại đã hết dung lượng, chính bản sao có thể không đầy đủ. Tệp trên máy chủ không thay đổi.</string>
+    <string name="unsent_copy_send">Tải lên lại</string>
+    <string name="unsent_copy_delete">Xoá bản sao</string>
+    <string name="unsent_copy_delete_title">Xoá bản sao?</string>
 
     <string name="file_open_apk_message">Tệp này là một gói cài đặt Android. Bạn muốn cài đặt hay xem nội dung của nó?</string>
     <string name="file_open_as_action">Mở dưới dạng…</string>

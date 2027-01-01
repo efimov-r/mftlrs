@@ -304,6 +304,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Menulis \"%1$s\"</string>
+    <string name="file_job_upload_title_format">Mengunggah \"%1$s\"</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">\"%1$s\" terbuka di aplikasi lain</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Folder tujuan berada di dalam folder sumber</string>
     <string name="file_job_cannot_copy_over_itself_title">Tidak bisa menyalin berkas ke dirinya sendiri</string>
     <string name="file_job_cannot_extract_over_itself_title">Tidak bisa mengekstrak berkas ke dirinya sendiri</string>
@@ -356,6 +359,14 @@
     <string name="file_job_stop_archive_note">Arsip yang belum selesai akan dihapus.</string>
     <string name="file_job_stop_none_note">Belum ada berkas yang selesai.</string>
     <string name="file_job_stop_continue">Lanjutkan</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">\"%1$s\" tidak terunggah</string>
+    <string name="unsent_copy_kept">Salinannya masih ada di ponsel</string>
+    <string name="unsent_copy_text">Perubahan hanya ada di salinan di ponsel. Berkas di server mungkin tidak lengkap.</string>
+    <string name="unsent_copy_no_space_text">Ruang di ponsel habis, salinannya sendiri mungkin tidak lengkap. Berkas di server tidak berubah.</string>
+    <string name="unsent_copy_send">Unggah lagi</string>
+    <string name="unsent_copy_delete">Hapus salinan</string>
+    <string name="unsent_copy_delete_title">Hapus salinan?</string>
 
     <string name="file_open_apk_message">Berkas ini adalah paket Android. Apakah Anda ingin memasangnya, atau melihat isinya?</string>
     <string name="file_open_as_action">Buka sebagai…</string>

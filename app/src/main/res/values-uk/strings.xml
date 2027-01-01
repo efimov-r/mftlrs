@@ -369,6 +369,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Записується «%1$s»</string>
+    <string name="file_job_upload_title_format">Надсилання «%1$s»</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">«%1$s» відкрито в іншому застосунку</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Цільова тека всередині вихідної теки.</string>
     <string name="file_job_cannot_copy_over_itself_title">Неможливо копіювати файл у себе</string>
     <string name="file_job_cannot_extract_over_itself_title">Неможливо видобути файл у себе</string>
@@ -421,6 +424,14 @@
     <string name="file_job_stop_archive_note">Недописаний архів буде видалено.</string>
     <string name="file_job_stop_none_note">Готових файлів поки немає.</string>
     <string name="file_job_stop_continue">Продовжити</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">«%1$s» не надіслано</string>
+    <string name="unsent_copy_kept">Копія залишилася на телефоні</string>
+    <string name="unsent_copy_text">Правки є лише в копії на телефоні. Файл на сервері міг записатися не повністю.</string>
+    <string name="unsent_copy_no_space_text">На телефоні закінчилося місце, копія могла записатися не повністю. Файл на сервері не змінився.</string>
+    <string name="unsent_copy_send">Надіслати ще раз</string>
+    <string name="unsent_copy_delete">Видалити копію</string>
+    <string name="unsent_copy_delete_title">Видалити копію?</string>
 
     <string name="file_open_apk_message">Цей файл є пакетом Android. Бажаєте встановити його чи переглянути його вміст?</string>
     <string name="file_open_as_action">Відкрити як…</string>

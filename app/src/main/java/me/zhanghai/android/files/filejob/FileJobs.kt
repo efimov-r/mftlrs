@@ -3047,6 +3047,90 @@ private fun FileJob.postSetSeLinuxContextNotification(
     )
 }
 
+// A copy of the file that another app has written, see UploadCopies. However the job ends, a copy that hasn't been sent
+// stays there.
+class UploadFileJob(private val file: Path, private val onShown: () -> Unit) : FileJob() {
+    override val failureTitle: String
+        get() = getString(R.string.file_job_failed_save_format, getFileName(file))
+
+    override val islandTitle: String
+        get() = getString(R.string.file_job_upload_title_format, getFileName(file))
+
+    @Throws(IOException::class)
+    override fun run() {
+        try {
+            upload(file, islandTitle, onShown)
+        } finally {
+            onShown()
+            UploadCopies.onSendingEnd(file)
+        }
+    }
+}
+
+// The app may have written the file again in the meantime, so the newest copy is taken each time, also for a retry.
+@Throws(IOException::class)
+private fun FileJob.upload(file: Path, title: String, onShown: () -> Unit) {
+    while (true) {
+        val copy = UploadCopies.nextToSend(file) ?: return
+        val scanInfo = ScanInfo().apply {
+            incrementFileCount()
+            addToSize(copy.file.length())
+        }
+        val transferInfo = TransferInfo(this, scanInfo, file)
+        try {
+            transferInfo.onTransferStart()
+            postUploadNotification(transferInfo, title)
+            onShown()
+            copy.file.inputStream().use { inputStream ->
+                file.newOutputStream().use { outputStream ->
+                    inputStream.copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
+                        transferInfo.addToTransferredSize(it)
+                        postUploadNotification(transferInfo, title)
+                    }
+                }
+            }
+            transferInfo.onTransferEnd()
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: IOException) {
+            transferInfo.onTransferEnd()
+            log.w(e) { "Отправка ${file.toLogString()}: ошибка" }
+            val result = transferInfo.awaitingAnswer({ postUploadNotification(transferInfo, title) }) {
+                showErrorDialog(
+                    FileJobErrorQuestion(
+                        title = getString(R.string.file_job_error_save),
+                        name = getFileName(file),
+                        mimeType = getErrorMimeType(file, false),
+                        detail = file.parent?.let {
+                            getString(R.string.file_job_error_target_format, it.toUserFriendlyString())
+                        },
+                        reason = getErrorReason(e, file),
+                        readOnlyFileStore = null,
+                        canSkip = false
+                    ), getString(R.string.file_job_failed_save_format, getFileName(file))
+                )
+            }
+            when (result.action) {
+                FileJobErrorAction.RETRY -> continue
+                FileJobErrorAction.STOP -> throw InterruptedIOException()
+                else -> throw AssertionError(result.action)
+            }
+        }
+        UploadCopies.onSent(copy)
+    }
+}
+
+private fun FileJob.postUploadNotification(transferInfo: TransferInfo, title: String) {
+    setProgressTick {
+        if (transferInfo.speed.isTransferring) {
+            postUploadNotification(transferInfo, title)
+        }
+    }
+    if (transferInfo.shouldPostNotification()) {
+        postTransferSizeNotification(transferInfo, title, null)
+    }
+}
+
 /**
  * [getContent] is called on the thread of the job. [listener] is called on the main thread however the job ends, also if
  * it's canceled or fails: the editor is waiting for it.

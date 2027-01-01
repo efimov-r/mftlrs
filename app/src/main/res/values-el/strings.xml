@@ -325,6 +325,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Εγγραφή “%1$s”</string>
+    <string name="file_job_upload_title_format">Μεταφόρτωση “%1$s”</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">Το “%1$s” είναι ανοιχτό σε άλλη εφαρμογή</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Ο φάκελος προορισμού βρίσκεται μέσα στο φάκελο προέλευσης.</string>
     <string name="file_job_cannot_copy_over_itself_title">Αδύνατη η αντιγραφή ενός αρχείου στον εαυτό του</string>
     <string name="file_job_cannot_extract_over_itself_title">Αδύνατη η εξαγωγή ενός αρχείου στον εαυτό του</string>
@@ -377,6 +380,14 @@
     <string name="file_job_stop_archive_note">Το ημιτελές αρχείο συμπίεσης θα διαγραφεί.</string>
     <string name="file_job_stop_none_note">Δεν υπάρχουν ακόμη έτοιμα αρχεία.</string>
     <string name="file_job_stop_continue">Συνέχεια</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">Το “%1$s” δεν μεταφορτώθηκε</string>
+    <string name="unsent_copy_kept">Το αντίγραφο έμεινε στο τηλέφωνο</string>
+    <string name="unsent_copy_text">Οι αλλαγές υπάρχουν μόνο στο αντίγραφο στο τηλέφωνο. Το αρχείο στον διακομιστή μπορεί να είναι ελλιπές.</string>
+    <string name="unsent_copy_no_space_text">Ο χώρος στο τηλέφωνο εξαντλήθηκε και το ίδιο το αντίγραφο μπορεί να είναι ελλιπές. Το αρχείο στον διακομιστή δεν άλλαξε.</string>
+    <string name="unsent_copy_send">Μεταφόρτωση ξανά</string>
+    <string name="unsent_copy_delete">Διαγραφή αντιγράφου</string>
+    <string name="unsent_copy_delete_title">Διαγραφή του αντιγράφου;</string>
 
     <string name="file_open_apk_message">Αυτό το αρχείο είναι ένα πακέτο Android. Θέλετε να το εγκαταστήσετε ή να προβάλετε τα περιεχόμενά του;</string>
     <string name="file_open_as_action">Άνοιγμα ως…</string>

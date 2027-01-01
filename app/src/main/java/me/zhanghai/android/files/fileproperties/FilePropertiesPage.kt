@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java8.nio.file.Path
@@ -32,12 +33,15 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.parcelize.Parcelize
@@ -145,7 +149,7 @@ private fun FilePropertiesContent(
     onNavigateToSymbolicLinkTarget: (FileItem) -> Unit,
 ) {
     val fileViewModel = viewModel { FilePropertiesFileViewModel(path, file, isFileFresh) }
-    val stateful by fileViewModel.state.collectAsState()
+    val stateful by fileViewModel.state.collectAsStateWithLifecycle() // только пока страница видна: см. isShown в ней
     val checksumViewModel = viewModel { FilePropertiesChecksumViewModel(path) }
     val scrollState = rememberMftlrsPageObject("scroll") { ScrollState(0) }
     var expandedSections by rememberMftlrsPageState("expandedSections") { emptySet<FilePropertiesSectionType>() }
@@ -252,12 +256,17 @@ private class FilePropertiesFileViewModel(path: Path, file: FileItem?, isFileFre
     private val _state = MutableStateFlow<Stateful<FileItem>>(if (file != null) Success(file) else Loading(null))
     val state: StateFlow<Stateful<FileItem>> = _state.asStateFlow()
 
+    // Приложение свернули или открыли страницу поверх — не показана: оборвавшуюся связь с сервером не восстанавливать
+    private val isShown = _state.subscriptionCount
+        .map { it > 0 }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     private val reloads = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private var isFileConfirmed = file != null && isFileFresh
 
     init {
         viewModelScope.launch {
-            merge(path.observeChanges().onEach { delay(CHANGE_READ_DELAY_MILLIS) }, reloads)
+            merge(path.observeChanges(isShown).onEach { delay(CHANGE_READ_DELAY_MILLIS) }, reloads)
                 .onStart { if (file == null || !isFileFresh) emit(Unit) }
                 .collectLatest {
                     val oldFile = _state.value.value

@@ -6,6 +6,7 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.app.Notification
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -49,6 +50,7 @@ class FileJobService : Service() {
         notificationManager = ForegroundNotificationManager(this)
         instance = this
 
+        holds.forEach { (id, notification) -> notificationManager.notify(id, notification) }
         while (pendingJobs.isNotEmpty()) {
             startJob(pendingJobs.removeFirstCompat())
         }
@@ -132,6 +134,8 @@ class FileJobService : Service() {
         private var instance: FileJobService? = null
 
         private val pendingJobs = mutableListOf<FileJob>()
+
+        private val holds = mutableMapOf<Int, Notification>() // hold
 
         // A job has finished (done, failed or canceled): the main screen reads the storage space
         // in its title again.
@@ -268,6 +272,32 @@ class FileJobService : Service() {
             windowTaskId: Int?
         ) {
             startJob(SetFileSeLinuxContextJob(path, seLinuxContext, recursive), context, windowTaskId)
+        }
+
+        // Копия файла, который записало другое приложение (UploadCopies). Android может не дать запустить сервис из
+        // фона — IllegalStateException. onShown — уведомление операции показано, или она кончилась
+        @MainThread
+        fun upload(file: Path, context: Context, onShown: () -> Unit) {
+            startJob(UploadFileJob(file, onShown), context, windowTaskId = null)
+        }
+
+        // Сервис нужен на переднем плане раньше операции: вывести его туда Android даёт, пока на экране приложение,
+        // которое открыло файл, а закрыть файл оно может уже из фона. Android может не дать — IllegalStateException
+        @MainThread
+        fun hold(id: Int, notification: Notification, context: Context) {
+            holds[id] = notification
+            val instance = instance
+            if (instance != null) {
+                instance.notificationManager.notify(id, notification)
+            } else {
+                context.startService(Intent(context, FileJobService::class.java))
+            }
+        }
+
+        // Только когда уведомление операции уже показано: с переднего плана сервис назад из фона не пустят
+        @MainThread
+        fun release(id: Int) {
+            if (holds.remove(id) != null) instance?.notificationManager?.cancel(id)
         }
 
         // getContent — в потоке операции; listener — в главном потоке, чем бы запись ни кончилась

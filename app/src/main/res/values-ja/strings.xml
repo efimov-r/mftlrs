@@ -304,6 +304,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">「%1$s」を書き込み中</string>
+    <string name="file_job_upload_title_format">「%1$s」をアップロード中</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">「%1$s」は別のアプリで開かれています</string>
     <string name="file_job_cannot_copy_move_into_itself_message">コピー先のフォルダがコピー元のフォルダ内にあります。</string>
     <string name="file_job_cannot_copy_over_itself_title">ファイルを同じ場所にはコピーできません</string>
     <string name="file_job_cannot_extract_over_itself_title">ファイルを同じ場所には展開できません</string>
@@ -356,6 +359,14 @@
     <string name="file_job_stop_archive_note">未完成のアーカイブは削除されます。</string>
     <string name="file_job_stop_none_note">完了したファイルはまだありません。</string>
     <string name="file_job_stop_continue">続行</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">「%1$s」はアップロードされていません</string>
+    <string name="unsent_copy_kept">コピーはスマートフォンに残っています</string>
+    <string name="unsent_copy_text">変更はスマートフォン上のコピーにのみあります。サーバー上のファイルは不完全な可能性があります。</string>
+    <string name="unsent_copy_no_space_text">スマートフォンの空き容量がなくなったため、コピー自体が不完全な可能性があります。サーバー上のファイルは変更されていません。</string>
+    <string name="unsent_copy_send">もう一度アップロード</string>
+    <string name="unsent_copy_delete">コピーを削除</string>
+    <string name="unsent_copy_delete_title">コピーを削除しますか？</string>
 
     <string name="file_open_apk_message">このファイルは Android パッケージです。インストールしますか？ それとも中身を表示しますか？</string>
     <string name="file_open_as_action">…として開く</string>

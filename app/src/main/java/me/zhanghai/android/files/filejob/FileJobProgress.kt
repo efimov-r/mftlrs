@@ -40,6 +40,9 @@ sealed interface FileJobResult {
 
     // Остановилась ошибкой: title — что не удалось, text — почему
     data object Failed : FileJobResult
+
+    // Не операция, а неотправленная копия файла (UnsentCopies): ждёт, отправить её ещё раз или удалить
+    data class Unsent(val fileName: String, val isIncomplete: Boolean) : FileJobResult
 }
 
 internal const val JOB_SHOW_DELAY_MILLIS = 500L // операция быстрее — строки нет вовсе
@@ -61,7 +64,7 @@ internal data class FileJobState(
     private val isKept: Boolean
         get() = when (val result = progress.result) {
             is FileJobResult.Done -> result.skippedCount > 0
-            FileJobResult.Failed -> true
+            FileJobResult.Failed, is FileJobResult.Unsent -> true
             null -> false
         }
 

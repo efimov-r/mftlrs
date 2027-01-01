@@ -367,6 +367,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Zapisování do \"%1$s\"</string>
+    <string name="file_job_upload_title_format">Nahrávání \"%1$s\"</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">Soubor \"%1$s\" je otevřený v jiné aplikaci</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Cílová složka se nachází uvnitř zdrojové složky.</string>
     <string name="file_job_cannot_copy_over_itself_title">Nelze zkopírovat soubor přes sebe</string>
     <string name="file_job_cannot_extract_over_itself_title">Nelze rozbalit soubor přes sebe</string>
@@ -419,6 +422,14 @@
     <string name="file_job_stop_archive_note">Nedokončený archiv bude smazán.</string>
     <string name="file_job_stop_none_note">Zatím nejsou hotové žádné soubory.</string>
     <string name="file_job_stop_continue">Pokračovat</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">Soubor \"%1$s\" nebyl nahrán</string>
+    <string name="unsent_copy_kept">Kopie zůstala v telefonu</string>
+    <string name="unsent_copy_text">Vaše změny jsou jen v kopii v telefonu. Soubor na serveru může být neúplný.</string>
+    <string name="unsent_copy_no_space_text">V telefonu došlo místo, takže sama kopie může být neúplná. Soubor na serveru se nezměnil.</string>
+    <string name="unsent_copy_send">Nahrát znovu</string>
+    <string name="unsent_copy_delete">Smazat kopii</string>
+    <string name="unsent_copy_delete_title">Smazat kopii?</string>
 
     <string name="file_open_apk_message">Tento soubor je balíčkem pro systém Android. Chcete jej nainstalovat nebo zobrazit jeho obsah?</string>
     <string name="file_open_as_action">Otevřít jako…</string>

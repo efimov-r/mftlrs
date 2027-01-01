@@ -44,6 +44,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.isListable
 import me.zhanghai.android.files.file.name
+import me.zhanghai.android.files.filejob.UploadCopies
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.navigation.NavigationItem
 import me.zhanghai.android.files.provider.root.ClosedFolderAccess
@@ -344,6 +345,7 @@ private fun FileListRootContent(
                         endPadding = endPadding,
                         onSelectionAction = { viewModel.onSelectionAction(it) },
                         onJobClose = { viewModel.onJobClose(it) },
+                        onCopySend = { UploadCopies.sendAgain(it) },
                         onRetryRefresh = { viewModel.refresh() },
                         onStopRefresh = { viewModel.stopRefresh() },
                         onSpaceChange = { islandSpace.value = it },

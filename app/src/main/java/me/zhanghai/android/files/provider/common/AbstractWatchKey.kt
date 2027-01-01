@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2027.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -26,8 +27,16 @@ abstract class AbstractWatchKey<K : AbstractWatchKey<K, P>, P : Path>(
         synchronized(lock) { return isValid }
     }
 
-    fun setInvalid() {
-        synchronized(lock) { isValid = false }
+    // Слежение кончилось вместе с соединением: его можно начать заново
+    @Volatile
+    var isConnectionLost = false
+        private set
+
+    fun setInvalid(isConnectionLost: Boolean = false) {
+        synchronized(lock) {
+            this.isConnectionLost = isConnectionLost
+            isValid = false
+        }
     }
 
     fun <T> addEvent(kind: WatchEvent.Kind<T>, context: T?) {

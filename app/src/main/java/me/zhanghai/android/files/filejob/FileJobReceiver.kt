@@ -13,10 +13,12 @@ import me.zhanghai.android.files.app.application
 
 class FileJobReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val jobId = intent.getIntExtra(EXTRA_JOB_ID, 0)
+        val id = intent.getIntExtra(EXTRA_JOB_ID, 0)
         when (val action = intent.action) {
-            ACTION_CANCEL -> FileJobService.cancelJob(jobId)
-            ACTION_RESUME -> FileJobService.resumeJob(jobId)
+            ACTION_CANCEL -> FileJobService.cancelJob(id)
+            ACTION_RESUME -> FileJobService.resumeJob(id)
+            ACTION_SEND_COPY -> UploadCopies.sendAgain(id)
+            ACTION_DELETE_COPY -> UploadCopies.delete(id)
             else -> throw IllegalArgumentException(action)
         }
     }
@@ -24,12 +26,18 @@ class FileJobReceiver : BroadcastReceiver() {
     companion object {
         private const val ACTION_CANCEL = "cancel"
         private const val ACTION_RESUME = "resume"
+        private const val ACTION_SEND_COPY = "sendCopy"
+        private const val ACTION_DELETE_COPY = "deleteCopy"
 
-        private const val EXTRA_JOB_ID = "jobId"
+        private const val EXTRA_JOB_ID = "jobId" // у SEND_COPY и DELETE_COPY — id копии
 
         fun createCancelIntent(jobId: Int): Intent = createIntent(ACTION_CANCEL, jobId)
 
         fun createResumeIntent(jobId: Int): Intent = createIntent(ACTION_RESUME, jobId)
+
+        fun createSendCopyIntent(copyId: Int): Intent = createIntent(ACTION_SEND_COPY, copyId)
+
+        fun createDeleteCopyIntent(copyId: Int): Intent = createIntent(ACTION_DELETE_COPY, copyId)
 
         private fun createIntent(action: String, jobId: Int): Intent =
             Intent(application, FileJobReceiver::class.java)

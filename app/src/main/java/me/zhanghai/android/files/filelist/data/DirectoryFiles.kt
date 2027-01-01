@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
- * Modified for mftlrs, 2026.
+ * Modified for mftlrs, 2026, 2027.
  */
 
 package me.zhanghai.android.files.filelist.data
@@ -94,7 +94,7 @@ internal fun Path.directoryFiles(
     upperDirectories: List<Path>,
 ): Flow<DirectoryRead<FileItem>> =
     directoryReads(
-        changes = observeChanges(),
+        changes = observeChanges(isShown),
         isShown = isShown,
         reloads = reloads,
         stops = stops,

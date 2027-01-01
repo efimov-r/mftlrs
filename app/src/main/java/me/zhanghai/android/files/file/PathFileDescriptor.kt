@@ -23,6 +23,7 @@ import java8.nio.file.StandardOpenOption
 import me.zhanghai.android.files.app.storageManager
 import me.zhanghai.android.files.compat.ProxyFileDescriptorCallbackCompat
 import me.zhanghai.android.files.compat.openProxyFileDescriptorCompat
+import me.zhanghai.android.files.filejob.UploadCopies
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.IsDirectoryException
@@ -42,13 +43,20 @@ private val log = Logger("Files")
 
 /**
  * Open the file for another app, [mode] is that of [ParcelFileDescriptor]. A local file is opened
- * directly; any other is read and written by us as the app asks for it, on its own thread: a server
- * that stopped responding shouldn't stop the other open files.
+ * directly; any other is read by us as the app asks for it, on its own thread: a server that stopped
+ * responding shouldn't stop the other open files. To write a file on a server, the app gets a copy,
+ * see [UploadCopies]; only a local file that needs root or Shizuku is written by us as well.
  */
 @Throws(IOException::class)
 internal fun Path.openFileDescriptor(mode: Int): ParcelFileDescriptor {
     if (canOpenDirectly(mode)) {
         return ParcelFileDescriptor.open(toFile(), mode)
+    }
+    if (isRemotePath && !fileSystem.isReadOnly) {
+        if (mode.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY)) {
+            return StrictMode::class.withoutPenaltyDeathOnNetwork { UploadCopies.openForWriting(this, mode) }
+        }
+        UploadCopies.openForReading(this)?.let { return it }
     }
     val options = mode.toOpenOptions()
     // Strict mode thread policy is passed through binder, but some apps (notably music players)

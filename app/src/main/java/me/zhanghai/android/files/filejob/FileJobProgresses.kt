@@ -68,6 +68,16 @@ internal object FileJobProgresses {
         updateRunning(id) { it.copy(progress = transform(it.progress), endMillis = nowMillis) }
     }
 
+    // Строка без операции, сразу с result: остаётся, пока не уберут
+    fun keep(progress: FileJobProgress) {
+        val nowMillis = SystemClock.uptimeMillis()
+        states.update { it + FileJobState(progress, startMillis = nowMillis, endMillis = nowMillis) }
+    }
+
+    fun findUnsent(id: Int): FileJobResult.Unsent? = states.value.findUnsent(id)
+
+    fun isUnsent(id: Int): Flow<Boolean> = states.map { it.findUnsent(id) != null }.distinctUntilChanged()
+
     // Такую же операцию запустили снова
     fun repeat(id: Int) {
         val nowMillis = SystemClock.uptimeMillis()
@@ -82,6 +92,9 @@ internal object FileJobProgresses {
 
     private fun List<FileJobState>.findRunning(id: Int): FileJobState? =
         find { it.progress.id == id && it.endMillis == null }
+
+    private fun List<FileJobState>.findUnsent(id: Int): FileJobResult.Unsent? =
+        find { it.progress.id == id }?.progress?.result as? FileJobResult.Unsent
 
     private fun updateRunning(id: Int, transform: (FileJobState) -> FileJobState) =
         states.update { states ->

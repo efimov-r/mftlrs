@@ -369,6 +369,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Запись “%1$s”</string>
+    <string name="file_job_upload_title_format">Отправка “%1$s”</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">“%1$s” открыт в другом приложении</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Папка назначения находится внутри исходной папки.</string>
     <string name="file_job_cannot_copy_over_itself_title">Невозможно скопировать файл поверх самого себя</string>
     <string name="file_job_cannot_extract_over_itself_title">Невозможно извлечь файл поверх самого себя</string>
@@ -421,6 +424,14 @@
     <string name="file_job_stop_archive_note">Недописанный архив будет удалён.</string>
     <string name="file_job_stop_none_note">Готовых файлов пока нет.</string>
     <string name="file_job_stop_continue">Продолжить</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">“%1$s” не отправлен</string>
+    <string name="unsent_copy_kept">Копия осталась на телефоне</string>
+    <string name="unsent_copy_text">Правки есть только в копии на телефоне. Файл на сервере мог записаться не целиком.</string>
+    <string name="unsent_copy_no_space_text">На телефоне кончилось место, копия могла записаться не целиком. Файл на сервере не изменился.</string>
+    <string name="unsent_copy_send">Отправить ещё раз</string>
+    <string name="unsent_copy_delete">Удалить копию</string>
+    <string name="unsent_copy_delete_title">Удалить копию?</string>
 
     <string name="file_open_apk_message">Этот файл представляет собой Android-пакет. Вы хотите установить его или посмотреть его содержимое?</string>
     <string name="file_open_as_action">Открыть как…</string>

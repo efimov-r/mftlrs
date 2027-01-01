@@ -346,6 +346,9 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Scrittura di “%1$s”</string>
+    <string name="file_job_upload_title_format">Caricamento di “%1$s”</string>
+    <!-- Notification: another app has the file of a server open, changes are uploaded after it closes the file -->
+    <string name="file_job_upload_open_title_format">“%1$s” è aperto in un\'altra app</string>
     <string name="file_job_cannot_copy_move_into_itself_message">La cartella di destinazione è dentro la cartella di origine.</string>
     <string name="file_job_cannot_copy_over_itself_title">Impossibile copiare un file su se stesso</string>
     <string name="file_job_cannot_extract_over_itself_title">Impossibile estrarre un file su se stesso</string>
@@ -398,6 +401,14 @@
     <string name="file_job_stop_archive_note">L\'archivio incompleto verrà eliminato.</string>
     <string name="file_job_stop_none_note">Nessun file è ancora completato.</string>
     <string name="file_job_stop_continue">Continua</string>
+    <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
+    <string name="unsent_copy_title_format">“%1$s” non è stato caricato</string>
+    <string name="unsent_copy_kept">La copia è ancora sul telefono</string>
+    <string name="unsent_copy_text">Le modifiche sono solo nella copia sul telefono. Il file sul server potrebbe essere incompleto.</string>
+    <string name="unsent_copy_no_space_text">Lo spazio sul telefono è finito e la copia stessa potrebbe essere incompleta. Il file sul server non è cambiato.</string>
+    <string name="unsent_copy_send">Carica di nuovo</string>
+    <string name="unsent_copy_delete">Elimina copia</string>
+    <string name="unsent_copy_delete_title">Eliminare la copia?</string>
 
     <string name="file_open_apk_message">Questo file è un pacchetto di Android. Vuoi installarlo o vederne i contenuti?</string>
     <string name="file_open_as_action">Apri come…</string>
