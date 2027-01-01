@@ -27,8 +27,8 @@ internal object Encodings {
     var fileNameList: List<Pair<String, String>>? = null
         private set
 
-    // Частые кодировки имён, с пояснением
-    val frequentFileNameEncodings: List<String>
+    // Частые кодировки, с пояснением
+    val frequentEncodings: List<String>
         get() = FREQUENT_ENCODINGS.map { it.name }
 
     suspend fun load(): List<Pair<String, String>> =

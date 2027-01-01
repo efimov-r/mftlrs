@@ -1026,6 +1026,17 @@
     <string name="text_editor_edits_replaced_format">Файл перезагружен. Вернуть правки: ⋮ → «%1$s»</string>
     <string name="text_editor_restore_edits">Вернуть правки</string>
     <string name="text_editor_encoding">Кодировка</string>
+    <string name="text_editor_encoding_action">Кодировка…</string>
+    <string name="text_editor_not_utf8">Файл не в UTF-8</string>
+    <string name="text_editor_choose_encoding">Выбрать кодировку</string>
+    <string name="text_editor_save_encoding_action">Сохранить в другой кодировке…</string>
+    <string name="text_editor_save_encoding_title">Сохранить в кодировке</string>
+    <string name="text_editor_save_in_utf8_title">Сохранить в UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Сохранить в UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">В кодировке «%1$s» нет знаков: %2$s. Вместо них записался бы «?», а в UTF-8 текст сохранится целиком.</string>
+    <string name="text_editor_bad_bytes_title">Сохранить с потерями?</string>
+    <string name="text_editor_bad_bytes_message_format">Часть файла не читается в кодировке «%1$s», в тексте вместо неё «�». Так и запишется: исходные данные в этих местах пропадут.</string>
+    <string name="text_editor_save_anyway">Всё равно сохранить</string>
     <string name="text_editor_save_changes_title">Сохранить изменения?</string>
     <string name="text_editor_dont_save">Не сохранять</string>
     <string name="text_editor_file_maybe_broken_note">Прошлая запись прервалась, файл мог сохраниться не целиком.</string>

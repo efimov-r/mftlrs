@@ -1026,6 +1026,17 @@
     <string name="text_editor_edits_replaced_format">Файл перезавантажено. Повернути правки: ⋮ → «%1$s»</string>
     <string name="text_editor_restore_edits">Повернути правки</string>
     <string name="text_editor_encoding">Кодування</string>
+    <string name="text_editor_encoding_action">Кодування…</string>
+    <string name="text_editor_not_utf8">Файл не в UTF-8</string>
+    <string name="text_editor_choose_encoding">Вибрати кодування</string>
+    <string name="text_editor_save_encoding_action">Зберегти в іншому кодуванні…</string>
+    <string name="text_editor_save_encoding_title">Зберегти в кодуванні</string>
+    <string name="text_editor_save_in_utf8_title">Зберегти в UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Зберегти в UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">У кодуванні «%1$s» немає знаків: %2$s. Замість них записався б «?», а в UTF-8 текст збережеться повністю.</string>
+    <string name="text_editor_bad_bytes_title">Зберегти з втратами?</string>
+    <string name="text_editor_bad_bytes_message_format">Частина файлу не читається в кодуванні «%1$s», у тексті замість неї «�». Так і запишеться: початкові дані в цих місцях пропадуть.</string>
+    <string name="text_editor_save_anyway">Усе одно зберегти</string>
     <string name="text_editor_save_changes_title">Зберегти зміни?</string>
     <string name="text_editor_dont_save">Не зберігати</string>
     <string name="text_editor_file_maybe_broken_note">Минулий запис перервався, файл міг зберегтися не повністю.</string>

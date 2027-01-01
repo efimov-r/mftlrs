@@ -966,6 +966,17 @@
     <string name="text_editor_edits_replaced_format">A fájl újratöltve. A módosítások visszahozása: ⋮ → „%1$s”</string>
     <string name="text_editor_restore_edits">Módosítások visszahozása</string>
     <string name="text_editor_encoding">Kódolás</string>
+    <string name="text_editor_encoding_action">Kódolás…</string>
+    <string name="text_editor_not_utf8">A fájl nem UTF-8 kódolású</string>
+    <string name="text_editor_choose_encoding">Kódolás kiválasztása</string>
+    <string name="text_editor_save_encoding_action">Mentés más kódolásban…</string>
+    <string name="text_editor_save_encoding_title">Mentés kódolásban</string>
+    <string name="text_editor_save_in_utf8_title">Menti UTF-8 kódolásban?</string>
+    <string name="text_editor_save_in_utf8">Mentés UTF-8 kódolásban</string>
+    <string name="text_editor_missing_characters_message_format">A(z) „%1$s” kódolásban nincsenek meg ezek a karakterek: %2$s. Helyettük „?” kerülne a fájlba, UTF-8 kódolásban a teljes szöveg megmarad.</string>
+    <string name="text_editor_bad_bytes_title">Menti adatvesztéssel?</string>
+    <string name="text_editor_bad_bytes_message_format">A fájl egy része nem olvasható a(z) „%1$s” kódolásban, a szövegben „�” áll a helyén. Így is lesz mentve: ezeken a helyeken az eredeti adatok elvesznek.</string>
+    <string name="text_editor_save_anyway">Mentés mindenképp</string>
     <string name="text_editor_save_changes_title">Menti a módosításokat?</string>
     <string name="text_editor_dont_save">Nincs mentés</string>
     <string name="text_editor_file_maybe_broken_note">A legutóbbi mentés megszakadt, a fájl hiányos lehet.</string>

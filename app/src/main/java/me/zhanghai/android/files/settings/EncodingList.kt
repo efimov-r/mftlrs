@@ -43,15 +43,16 @@ private const val ROWS_SEEN_AT_TOP = 6 // выбранную среди перв
 // Строка над кодировками: «Авто» в настройках, «По умолчанию» у архива. name — что выбирается вместо имени кодировки
 internal class EncodingOption(val name: String, val text: String, val supportingText: String)
 
-// Содержимое страницы выбора кодировки имён файлов (FULL): сверху option, «Частые» с пояснениями, ниже свёрнуты «Все
-// кодировки» Java по имени. Список открыт на выбранной; она не из частых — «Все» раскрыты сразу. Кодировка имён в архивах
-// (ArchiveEncodingPage), одного архива (ArchiveNameEncodingPage) и FTP-сервера (FtpEncodingPage). example — имена
-// файлов в этой кодировке, второй строкой. onSelect: true — выбрана, отметка сразу на нажатой: страница уходит назад
-// уже с ней
+// Содержимое страницы выбора кодировки (FULL): сверху option, «Частые» с пояснениями, ниже свёрнуты «Все кодировки»
+// Java по имени. Список открыт на выбранной; она не из частых — «Все» раскрыты сразу. Кодировка имён в архивах
+// (ArchiveEncodingPage), одного архива (ArchiveNameEncodingPage) и FTP-сервера (FtpEncodingPage); isForText — самого
+// текста (TextEncodingPage), с UTF-16 и UTF-32: имён файлов в них не бывает. example — что получится в этой кодировке,
+// второй строкой. onSelect: true — выбрана, отметка сразу на нажатой: страница уходит назад уже с ней
 @Composable
 internal fun MftlrsPageScope.EncodingList(
     selected: String,
     option: EncodingOption? = null,
+    isForText: Boolean = false,
     example: ((String) -> String)? = null,
     onSelect: (String) -> Boolean,
 ) {
@@ -59,11 +60,13 @@ internal fun MftlrsPageScope.EncodingList(
     // Список — после сдвига: ~16 строк в первом кадре давали рывок в начале анимации. Сами кодировки обычно уже
     // собраны: настройки начинают сборку при открытии
     val isListShown = rememberIsMftlrsPageTransitionFinished()
-    val charsets = produceState(Encodings.fileNameList) { value = Encodings.loadForFileNames() }.value
+    val charsets = produceState(if (isForText) Encodings.list else Encodings.fileNameList) {
+        value = if (isForText) Encodings.load() else Encodings.loadForFileNames()
+    }.value
     if (!isListShown || charsets == null) return
     val context = LocalContext.current
     val frequent = remember(charsets) {
-        Encodings.frequentFileNameEncodings
+        Encodings.frequentEncodings
             .filter { name -> charsets.any { it.first == name } }
             .map { it to Encodings.label(it, context) }
     }

@@ -31,13 +31,13 @@ import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.readAllBytes
 import me.zhanghai.android.files.provider.common.size
+import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
 import me.zhanghai.android.files.util.DataState
 import me.zhanghai.android.files.util.toError
 import me.zhanghai.android.files.util.toLoading
 import java.io.IOException
 import java.nio.charset.Charset
-import java.nio.charset.StandardCharsets
 
 private val log = Logger("TextEditor")
 
@@ -49,9 +49,6 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
     private val _textState = MutableStateFlow<DataState<String>>(DataState.Loading()) // текст файла, без правок
     val textState = _textState.asStateFlow()
 
-    private val _encoding = MutableStateFlow<Charset>(StandardCharsets.UTF_8)
-    val encoding = _encoding.asStateFlow()
-
     private val _uiState = MutableStateFlow(TextEditorUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -61,7 +58,7 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
     private val _events = Channel<TextEditorEvent>(Channel.UNLIMITED)
     val events: Flow<TextEditorEvent> = _events.receiveAsFlow()
 
-    val questionStack = MftlrsPageStack("textEditor") // SaveChangesPage; переживает поворот
+    val pageStack = MftlrsPageStack("textEditor") // вопросы и кодировки; переживает поворот
 
     private val versions = TextEditorVersions()
 
@@ -70,46 +67,68 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
         get() = versions.isChanged
 
     private var getFileContent: (() -> ByteArray)? = null // байты файла — для другой кодировки; null — не прочитан
+    private var chosenCharset: Charset? = null // в чём читать файл; null — по метке или UTF-8
     private var readJob: Job? = null
-    private var decodeJob: Job? = null
+
+    private var reading = TextReading() // как прочитан текст в поле: у возвращённых правок — не так, как файл
 
     private var queuedSave: TextEditorSave? = null // ждёт конца текущей записи
     private var isClosing = false // закрыть, когда запишется
-    private var replacedText: String? = null // правки, вместо которых в поле встал текст файла
+    private var replacedEdits: TextEditorEdits? = null // правки, вместо которых в поле встал текст файла
 
     private var editTextSavedState: Parcelable? = null
 
     init {
-        read(edits = null)
+        read(edits = null, charset = null) { readFile() }
     }
 
     // text — что в поле. Правки уходят, только когда файл прочитан: не прочитался — остаются на экране
     fun reload(text: String) {
         if (!_uiState.value.canReload) return
-        read(edits = text.takeIf { versions.isChanged })
+        read(editsOrNull(text), chosenCharset) { readFile() }
     }
 
-    private fun read(edits: String?) {
+    fun openEncodingPage(isForSaving: Boolean) {
+        val uiState = _uiState.value
+        val canOpen = if (isForSaving) uiState.canSaveInOtherEncoding else uiState.canChangeEncoding
+        if (canOpen) pageStack.reset(TextEncodingPage(isForSaving))
+    }
+
+    // Прочитать файл в этой кодировке. Правки уходят, как при перезагрузке: они сделаны на тексте в прежней
+    fun chooseEncoding(text: String, charset: Charset) {
+        pageStack.close()
+        val getFileContent = getFileContent
+        if (getFileContent == null || !_uiState.value.canChangeEncoding) return
+        if (!reading.needsEncoding && charset == reading.encoding.charset) return
+
+        read(editsOrNull(text), charset, getFileContent)
+    }
+
+    internal suspend fun readEncodingSample(): EncodingSample? {
+        val getFileContent = getFileContent ?: return null
+        return withContext(Dispatchers.Default) { EncodingSample(getFileContent()) }
+    }
+
+    private fun editsOrNull(text: String): TextEditorEdits? =
+        if (versions.isChanged) TextEditorEdits(text, reading) else null
+
+    private fun readFile(): ByteArray {
+        val size = file.size()
+        if (size > MAX_FILE_SIZE) throw TextFileTooLargeException(size)
+        return file.readAllBytes()
+    }
+
+    private fun read(edits: TextEditorEdits?, charset: Charset?, getBytes: () -> ByteArray) {
         readJob?.cancel()
-        decodeJob?.cancel()
         _textState.value = _textState.value.toLoading()
         updateUiState()
 
         readJob = viewModelScope.launch {
             try {
-                val bytes = runInterruptible(Dispatchers.IO) {
-                    val size = file.size()
-                    if (size > MAX_FILE_SIZE) throw TextFileTooLargeException(size)
-                    file.readAllBytes()
-                }
-                var encoding: Charset
-                var text: String
-                do {
-                    encoding = _encoding.value
-                    text = decode(bytes, encoding)
-                } while (encoding != _encoding.value) // сменили, пока раскодировалось
-
-                onRead(bytes, text, edits)
+                val bytes = runInterruptible(Dispatchers.IO) { getBytes() }
+                val decoded = withContext(Dispatchers.Default) { decodeText(bytes, charset) }
+                chosenCharset = charset
+                onRead(bytes, decoded, edits)
             } catch (e: CancellationException) {
                 log.d(e) { "Чтение ${file.toLogString()} отменено" }
                 throw e
@@ -120,27 +139,27 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
         }
     }
 
-    private suspend fun decode(bytes: ByteArray, encoding: Charset): String =
-        withContext(Dispatchers.Default) { String(bytes, encoding) }
-
-    private fun onRead(bytes: ByteArray, text: String, edits: String?) {
-        log.d { "Прочитано ${bytes.size} Б, правки ${if (edits != null) "отложены" else "не было"}" }
+    private fun onRead(bytes: ByteArray, decoded: DecodedText, edits: TextEditorEdits?) {
+        log.d {
+            "Прочитано ${bytes.size} Б, ${decoded.reading}, правки ${if (edits != null) "отложены" else "не было"}"
+        }
         getFileContent = { bytes }
+        reading = decoded.reading
         versions.onLoaded()
         if (edits != null) {
-            replacedText = edits
+            replacedEdits = edits
             _events.trySend(TextEditorEvent.EditsReplaced)
         }
         readJob = null
-        showText(text)
+        showText(decoded.text)
     }
 
-    private fun onReadFailed(exception: Exception, edits: String?) {
+    private fun onReadFailed(exception: Exception, edits: TextEditorEdits?) {
         log.w(exception) { "Файл ${file.toLogString()} не прочитан" }
         readJob = null
         if (edits != null) {
             _events.trySend(TextEditorEvent.ReloadFailed(exception))
-            showText(edits)
+            showText(edits.text)
         } else {
             _textState.value = _textState.value.toError(exception)
             updateUiState()
@@ -153,38 +172,37 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
         updateUiState()
     }
 
-    // Есть правки — кодировка только для записи: текст в поле уже не из файла
-    fun setEncoding(encoding: Charset) {
-        if (versions.isWriting || encoding == _encoding.value) return
-        _encoding.value = encoding
-        val getFileContent = getFileContent
-        if (getFileContent == null || readJob != null || versions.isChanged) return
-
-        decodeJob?.cancel()
-        decodeJob = viewModelScope.launch {
-            val text = decode(withContext(Dispatchers.Default) { getFileContent() }, encoding)
-            if (versions.isChanged || versions.isWriting) return@launch // начали править, пока раскодировалось
-            showText(text)
-        }
-    }
-
     fun onEdited() {
         versions.onEdited()
         updateUiState()
     }
 
-    // Что вернуть в поле; то, что в нём сейчас (text), если это тоже правки, можно будет вернуть так же
+    // Что вернуть в поле — вместе с кодировкой, в которой их правили; то, что в нём сейчас (text), если это тоже правки,
+    // можно будет вернуть так же
     fun restoreEdits(text: String): String? {
-        val edits = replacedText ?: return null
-        replacedText = text.takeIf { versions.isChanged }
+        val edits = replacedEdits ?: return null
+        replacedEdits = editsOrNull(text)
         cancelReading()
         versions.onEdited()
-        showText(edits)
-        return edits
+        reading = edits.reading
+        showText(edits.text)
+        return edits.text
     }
 
-    fun save(text: String, windowTaskId: Int) {
-        val save = TextEditorSave(text, _encoding.value, windowTaskId)
+    // false — не всё запишется как есть, сначала вопрос. request.isClosing — закрыть, когда запишется; не записалось —
+    // остаться с правками. Другая кодировка — сразу и у текста: не записалось — следующее «Сохранить» тоже в ней
+    internal fun save(text: String, windowTaskId: Int, request: SaveRequest = SaveRequest()): Boolean {
+        val encoding = request.encodingName?.let { reading.encoding.changedTo(Charset.forName(it)) } ?: reading.encoding
+        val question = getLossQuestion(text, encoding, request)
+        if (question != null) {
+            if (pageStack.top?.page != question) pageStack.open(question) // «Сохранить» нажали дважды подряд
+            return false
+        }
+        pageStack.close()
+        reading = TextReading(encoding, isChosen = !encoding.isDetected)
+        if (request.isClosing) isClosing = true
+
+        val save = TextEditorSave(text, encoding, windowTaskId)
         cancelReading()
         if (versions.onSave()) {
             write(save)
@@ -192,20 +210,23 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
             log.d { "Запись ещё идёт, следующая — после неё" }
             queuedSave = save
         }
+        if (isClosing) showText(text) // правки, нажавшие «Сохранить» во время перезагрузки, снова на экране
         updateUiState()
+        return true
     }
 
-    // Ответ «Сохранить» при выходе: закрыть, когда запишется. Не записалось — остаться с правками
-    fun saveAndClose(text: String, windowTaskId: Int) {
-        questionStack.close()
-        isClosing = true
-        save(text, windowTaskId)
-        showText(text) // правки, нажавшие «Сохранить» во время перезагрузки, снова на экране
+    private fun getLossQuestion(text: String, encoding: TextFileEncoding, request: SaveRequest): MftlrsPage? {
+        if (reading.hasBadBytes && !request.areBadBytesAccepted) {
+            return BadBytesPage(request, reading.encoding.charset.name())
+        }
+        val missing = missingCharacters(text, encoding.charset).ifEmpty { return null }
+        return MissingCharactersPage(request, encoding.charset.name(), missingCharactersText(missing))
     }
 
     // Начинается сразу, в обход viewModelScope: редактор закроют — запись не пропадёт. Кодирует сама операция
     private fun write(save: TextEditorSave) {
-        val getContent = { save.text.toByteArray(save.encoding) }
+        log.d { "Запись в ${save.encoding}" }
+        val getContent = { encodeText(save.text, save.encoding) }
         FileJobService.write(file, getContent, application, save.windowTaskId) { onWritten(save, getContent, it) }
     }
 
@@ -217,6 +238,7 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
 
         if (result == WriteFileResult.WRITTEN) {
             getFileContent = getContent
+            chosenCharset = save.encoding.charset.takeIf { !save.encoding.isDetected }
             _textState.value = DataState.Success(save.text)
         }
         if (isNextWritten && queuedSave != null) {
@@ -235,7 +257,7 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
     fun onBack() {
         when {
             isClosing -> isClosing = false // передумали; запись идёт дальше
-            versions.hasUnsaved -> questionStack.reset(SaveChangesPage(file.name))
+            versions.hasUnsaved -> pageStack.reset(SaveChangesPage(file.name))
             versions.isWriting -> isClosing = true
         }
         updateUiState()
@@ -248,17 +270,20 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
 
     private fun updateUiState() {
         val isIdle = !isClosing && !versions.isWriting
+        // Текста нет (файл не прочитан или ещё читается) — в поле пусто, и запись стёрла бы файл
+        val hasText = _textState.value is DataState.Success
         _uiState.value = TextEditorUiState(
+            encodingName = reading.encoding.charset.name(),
+            needsEncoding = reading.needsEncoding,
             isTextChanged = versions.isChanged,
             isClosing = isClosing,
             isBackHandled = versions.isChanged || versions.isWriting || isClosing,
             isFileMaybeBroken = versions.isFileMaybeBroken,
-            // Текста нет (файл не прочитан или ещё читается) — в поле пусто, и запись стёрла бы файл
-            canSave = _textState.value is DataState.Success && !isClosing &&
-                (!versions.isWriting || versions.hasUnsaved),
+            canSave = hasText && !reading.needsEncoding && !isClosing && (!versions.isWriting || versions.hasUnsaved),
             canReload = isIdle,
-            canChangeEncoding = isIdle,
-            canRestoreEdits = replacedText != null && !isClosing,
+            canChangeEncoding = hasText && isIdle,
+            canSaveInOtherEncoding = hasText && !reading.needsEncoding && isIdle,
+            canRestoreEdits = replacedEdits != null && !isClosing,
         )
     }
 
@@ -274,6 +299,8 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
 }
 
 data class TextEditorUiState(
+    val encodingName: String = Charsets.UTF_8.name(),
+    val needsEncoding: Boolean = false, // полоска «Файл не в UTF-8», править нельзя
     val isTextChanged: Boolean = false, // «*» в заголовке
     val isClosing: Boolean = false, // ждёт записи и закроется: текст заблокирован, крутилка
     val isBackHandled: Boolean = false, // «Назад» — TextEditorViewModel.onBack
@@ -281,17 +308,20 @@ data class TextEditorUiState(
     val canSave: Boolean = false,
     val canReload: Boolean = false,
     val canChangeEncoding: Boolean = false,
+    val canSaveInOtherEncoding: Boolean = false,
     val canRestoreEdits: Boolean = false,
 )
 
 sealed interface TextEditorEvent {
     data object Saved : TextEditorEvent
 
-    data object EditsReplaced : TextEditorEvent // перезагрузили, правки — в «Вернуть правки»
+    data object EditsReplaced : TextEditorEvent // перезагрузили или сменили кодировку, правки — в «Вернуть правки»
 
     class ReloadFailed(val exception: Exception) : TextEditorEvent
 }
 
-private class TextEditorSave(val text: String, val encoding: Charset, val windowTaskId: Int)
+private class TextEditorSave(val text: String, val encoding: TextFileEncoding, val windowTaskId: Int)
+
+private class TextEditorEdits(val text: String, val reading: TextReading)
 
 class TextFileTooLargeException(size: Long) : IOException("File size $size is too large")

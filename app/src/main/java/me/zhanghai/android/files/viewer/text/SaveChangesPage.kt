@@ -8,8 +8,6 @@ package me.zhanghai.android.files.viewer.text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.parcelize.Parcelize
@@ -21,18 +19,6 @@ import me.zhanghai.android.files.ui.page.MFTLRS_QUESTION_DIALOG_WIDTH
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
-
-// Ответы вопроса — даёт TextEditorFragment: текст — в его поле. isFileMaybeBroken — прошлая запись оборвалась
-@Immutable
-internal data class SaveChanges(
-    val isFileMaybeBroken: Boolean,
-    val onSave: () -> Unit,
-    val onDiscard: () -> Unit,
-)
-
-internal val LocalSaveChanges = staticCompositionLocalOf<SaveChanges> {
-    error("LocalSaveChanges не задан: страница вне редактора")
-}
 
 // Выход из редактора с несохранёнными правками — вопрос по центру в любом окне. «Назад» и тап мимо — остаться. Ширина
 // в широком окне — обычная, не MFTLRS_QUESTION_DIALOG_WIDTH: три кнопки в ряд там не влезают
@@ -49,14 +35,14 @@ internal data class SaveChangesPage(private val fileName: String) : MftlrsPage {
 
     @Composable
     override fun MftlrsPageScope.Content() {
-        val saveChanges = LocalSaveChanges.current
+        val editorActions = LocalTextEditorActions.current
 
         SaveChangesPageContent(
             fileName = fileName,
-            isFileMaybeBroken = saveChanges.isFileMaybeBroken,
+            isFileMaybeBroken = editorActions.isFileMaybeBroken,
             buttonsInRow = isWide,
-            onSave = saveChanges.onSave,
-            onDiscard = saveChanges.onDiscard,
+            onSave = { editorActions.onSave(SaveRequest(isClosing = true)) },
+            onDiscard = editorActions.onDiscard,
             onCancel = { close() },
         )
     }

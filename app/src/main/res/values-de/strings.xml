@@ -966,6 +966,17 @@
     <string name="text_editor_edits_replaced_format">Datei neu geladen. Zum Zurückholen der Änderungen auf ⋮ → „%1$s“ tippen</string>
     <string name="text_editor_restore_edits">Änderungen zurückholen</string>
     <string name="text_editor_encoding">Kodierung</string>
+    <string name="text_editor_encoding_action">Kodierung…</string>
+    <string name="text_editor_not_utf8">Die Datei ist nicht in UTF-8</string>
+    <string name="text_editor_choose_encoding">Kodierung wählen</string>
+    <string name="text_editor_save_encoding_action">In anderer Kodierung speichern…</string>
+    <string name="text_editor_save_encoding_title">In Kodierung speichern</string>
+    <string name="text_editor_save_in_utf8_title">In UTF-8 speichern?</string>
+    <string name="text_editor_save_in_utf8">In UTF-8 speichern</string>
+    <string name="text_editor_missing_characters_message_format">In der Kodierung „%1$s“ fehlen diese Zeichen: %2$s. Statt ihrer würde „?“ gespeichert, in UTF-8 bleibt der ganze Text erhalten.</string>
+    <string name="text_editor_bad_bytes_title">Mit Datenverlust speichern?</string>
+    <string name="text_editor_bad_bytes_message_format">Ein Teil der Datei ist in der Kodierung „%1$s“ nicht lesbar, im Text steht dort „�“. So wird er auch gespeichert: Die ursprünglichen Daten an diesen Stellen gehen verloren.</string>
+    <string name="text_editor_save_anyway">Trotzdem speichern</string>
     <string name="text_editor_save_changes_title">Änderungen speichern?</string>
     <string name="text_editor_dont_save">Nicht speichern</string>
     <string name="text_editor_file_maybe_broken_note">Das letzte Speichern wurde unterbrochen, die Datei ist möglicherweise unvollständig.</string>

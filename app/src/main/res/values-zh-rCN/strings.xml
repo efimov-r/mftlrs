@@ -939,6 +939,17 @@
     <string name="text_editor_edits_replaced_format">文件已重新加载。要恢复您的编辑，请点按 ⋮ →“%1$s”</string>
     <string name="text_editor_restore_edits">恢复编辑内容</string>
     <string name="text_editor_encoding">编码</string>
+    <string name="text_editor_encoding_action">编码…</string>
+    <string name="text_editor_not_utf8">文件不是 UTF-8 编码</string>
+    <string name="text_editor_choose_encoding">选择编码</string>
+    <string name="text_editor_save_encoding_action">以其他编码保存…</string>
+    <string name="text_editor_save_encoding_title">保存时使用的编码</string>
+    <string name="text_editor_save_in_utf8_title">以 UTF-8 保存？</string>
+    <string name="text_editor_save_in_utf8">以 UTF-8 保存</string>
+    <string name="text_editor_missing_characters_message_format">编码“%1$s”中没有这些字符：%2$s。它们会被保存为“?”，而 UTF-8 可以保留全部文本。</string>
+    <string name="text_editor_bad_bytes_title">保存会丢失数据，是否继续？</string>
+    <string name="text_editor_bad_bytes_message_format">文件的一部分无法以编码“%1$s”读取，文本中显示为“�”。将按此保存：这些位置的原始数据会丢失。</string>
+    <string name="text_editor_save_anyway">仍然保存</string>
     <string name="text_editor_save_changes_title">保存更改？</string>
     <string name="text_editor_dont_save">不保存</string>
     <string name="text_editor_file_maybe_broken_note">上次保存被中断，文件可能不完整。</string>

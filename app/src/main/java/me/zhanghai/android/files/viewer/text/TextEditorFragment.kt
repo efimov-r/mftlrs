@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.text
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.method.KeyListener
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -20,9 +21,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.graphics.Insets
-import androidx.core.view.children
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -71,11 +76,12 @@ class TextEditorFragment : Fragment() {
 
     private var isSettingText = false
 
+    private var textKeyListener: KeyListener? = null // of the text that can be edited
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setHasOptionsMenu(true)
-        lifecycleScope.launch { onEncodingsLoaded(Encodings.load()) }
     }
 
     override fun onCreateView(
@@ -106,6 +112,7 @@ class TextEditorFragment : Fragment() {
 
         // TODO: Move reload-prevent here so that we can also handle save-as, etc.
         ThemedFastScroller.create(binding.scrollView)
+        textKeyListener = binding.textEdit.keyListener
         // Manually save and restore state in view model to avoid TransactionTooLargeException.
         binding.textEdit.isSaveEnabled = false
         val textEditSavedState = viewModel.removeEditTextSavedState()
@@ -124,12 +131,12 @@ class TextEditorFragment : Fragment() {
         }
 
         addOnBackPressedCallback(onBackPressedCallback)
-        setQuestionContent()
+        setPageContent()
+        setEncodingBarContent()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.uiState.collect { onUiStateChanged(it) } }
-                launch { viewModel.encoding.collect { updateEncodingMenuItems() } }
                 launch { viewModel.textState.collect { onTextStateChanged(it) } }
                 launch { viewModel.events.collect { onEvent(it) } }
             }
@@ -149,39 +156,59 @@ class TextEditorFragment : Fragment() {
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
     }
 
-    // The question is a dialog in a window of its own: the view takes no space here, and needs no insets.
-    private fun setQuestionContent() {
-        binding.questionView.setViewCompositionStrategy(
+    // The view is over the whole window: the list of encodings is a sheet at its bottom. No page has a text field, and
+    // the keyboard is hidden when a page opens, so its height isn't needed.
+    private fun setPageContent() {
+        var windowInsets by mutableStateOf(Insets.NONE)
+        binding.root.setOnApplyWindowInsetsListener { view, insets ->
+            windowInsets = WindowInsetsCompat.toWindowInsetsCompat(insets, view).getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            insets
+        }
+        binding.pageView.setViewCompositionStrategy(
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
-        binding.questionView.setContent {
+        binding.pageView.setContent {
             val uiState by viewModel.uiState.collectAsState()
-            val saveChanges = SaveChanges(
+            val editorActions = TextEditorActions(
                 isFileMaybeBroken = uiState.isFileMaybeBroken,
-                onSave = { viewModel.saveAndClose(text, requireActivity().taskId) },
+                encodingName = uiState.encodingName.takeIf { !uiState.needsEncoding },
+                readSample = { viewModel.readEncodingSample() },
+                onEncodingChoose = { viewModel.chooseEncoding(text, Charset.forName(it)) },
+                onSave = { viewModel.save(text, requireActivity().taskId, it) },
                 onDiscard = { finish() }
             )
             MftlrsTheme {
-                CompositionLocalProvider(LocalSaveChanges provides saveChanges) {
-                    MftlrsPageContainer(viewModel.questionStack, windowInsets = Insets.NONE, imeInset = 0)
+                CompositionLocalProvider(LocalTextEditorActions provides editorActions) {
+                    MftlrsPageContainer(viewModel.pageStack, windowInsets, imeInset = 0)
                 }
             }
         }
+    }
+
+    private fun setEncodingBarContent() {
+        binding.encodingBarView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        binding.encodingBarView.setContent {
+            MftlrsTheme {
+                TextEncodingBar(onChooseClick = { openEncodingPage(isForSaving = false) })
+            }
+        }
+    }
+
+    private fun openEncodingPage(isForSaving: Boolean) {
+        // The page can't do it: Compose ignores hide() while a text field that isn't its own has the focus.
+        WindowCompat.getInsetsController(requireActivity().window, binding.textEdit)
+            .hide(WindowInsetsCompat.Type.ime())
+        viewModel.openEncodingPage(isForSaving)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
-        Encodings.list?.let { menuBinding.setEncodings(it) }
-    }
-
-    private fun onEncodingsLoaded(encodings: List<Pair<String, String>>) {
-        if (!this::menuBinding.isInitialized) {
-            return
-        }
-        menuBinding.setEncodings(encodings)
-        updateMenuItems()
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
@@ -204,8 +231,12 @@ class TextEditorFragment : Fragment() {
                 viewModel.restoreEdits(text)?.let { setText(it) }
                 true
             }
-            Menu.FIRST -> {
-                viewModel.setEncoding(Charset.forName(item.titleCondensed!!.toString()))
+            R.id.action_encoding -> {
+                openEncodingPage(isForSaving = false)
+                true
+            }
+            R.id.action_save_in_other_encoding -> {
+                openEncodingPage(isForSaving = true)
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -227,10 +258,22 @@ class TextEditorFragment : Fragment() {
                 R.string.text_editor_title_format
             }, viewModel.file.name
         )
+        binding.toolbar.subtitle = uiState.encodingName.takeIf { it != Charsets.UTF_8.name() }
+            ?.let { Encodings.label(it, requireContext()) }
         onBackPressedCallback.isEnabled = uiState.isBackHandled
+        binding.encodingBarView.isVisible = uiState.needsEncoding
         binding.textEdit.isEnabled = !uiState.isClosing
+        setTextEditable(!uiState.needsEncoding)
         updateProgress()
         updateMenuItems()
+    }
+
+    // The text that can't be edited can still be scrolled, selected and copied.
+    private fun setTextEditable(isEditable: Boolean) {
+        val keyListener = if (isEditable) textKeyListener else null
+        if (binding.textEdit.keyListener !== keyListener) {
+            binding.textEdit.keyListener = keyListener
+        }
     }
 
     private fun updateMenuItems() {
@@ -241,20 +284,8 @@ class TextEditorFragment : Fragment() {
         menuBinding.saveItem.isEnabled = uiState.canSave
         menuBinding.reloadItem.isEnabled = uiState.canReload
         menuBinding.restoreEditsItem.isVisible = uiState.canRestoreEdits
-        menuBinding.encodingItem.isEnabled =
-            uiState.canChangeEncoding && menuBinding.encodingItem.subMenu!!.size() != 0
-        updateEncodingMenuItems()
-    }
-
-    private fun updateEncodingMenuItems() {
-        if (!this::menuBinding.isInitialized) {
-            return
-        }
-        val charsetName = viewModel.encoding.value.name()
-        // No item yet if the encodings are still being loaded.
-        val charsetItem = menuBinding.encodingItem.subMenu!!.children
-            .find { it.titleCondensed == charsetName }
-        charsetItem?.isChecked = true
+        menuBinding.encodingItem.isEnabled = uiState.canChangeEncoding
+        menuBinding.saveInOtherEncodingItem.isEnabled = uiState.canSaveInOtherEncoding
     }
 
     private fun onTextStateChanged(state: DataState<String>) {
@@ -327,27 +358,16 @@ class TextEditorFragment : Fragment() {
         val saveItem: MenuItem,
         val reloadItem: MenuItem,
         val restoreEditsItem: MenuItem,
-        val encodingItem: MenuItem
+        val encodingItem: MenuItem,
+        val saveInOtherEncodingItem: MenuItem
     ) {
-        fun setEncodings(encodings: List<Pair<String, String>>) {
-            val encodingSubMenu = encodingItem.subMenu!!
-            if (encodingSubMenu.size() != 0) {
-                return
-            }
-            for ((charsetName, displayName) in encodings) {
-                // HACK: Use titleCondensed to store charset name.
-                encodingSubMenu.add(Menu.NONE, Menu.FIRST, Menu.NONE, displayName)
-                    .titleCondensed = charsetName
-            }
-            encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
-        }
-
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
                 inflater.inflate(R.menu.text_editor, menu)
                 return MenuBinding(
                     menu, menu.findItem(R.id.action_save), menu.findItem(R.id.action_reload),
-                    menu.findItem(R.id.action_restore_edits), menu.findItem(R.id.action_encoding)
+                    menu.findItem(R.id.action_restore_edits), menu.findItem(R.id.action_encoding),
+                    menu.findItem(R.id.action_save_in_other_encoding)
                 )
             }
         }

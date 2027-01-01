@@ -996,6 +996,17 @@
     <string name="text_editor_edits_replaced_format">Fichier rechargé. Pour récupérer vos modifications, touchez ⋮ → “%1$s”</string>
     <string name="text_editor_restore_edits">Récupérer les modifications</string>
     <string name="text_editor_encoding">Encodage</string>
+    <string name="text_editor_encoding_action">Encodage…</string>
+    <string name="text_editor_not_utf8">Le fichier n\'est pas en UTF-8</string>
+    <string name="text_editor_choose_encoding">Choisir l\'encodage</string>
+    <string name="text_editor_save_encoding_action">Enregistrer dans un autre encodage…</string>
+    <string name="text_editor_save_encoding_title">Enregistrer dans l\'encodage</string>
+    <string name="text_editor_save_in_utf8_title">Enregistrer en UTF-8 ?</string>
+    <string name="text_editor_save_in_utf8">Enregistrer en UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">L\'encodage “%1$s” n\'a pas ces caractères : %2$s. Ils seraient remplacés par “?”, alors qu\'en UTF-8 tout le texte est conservé.</string>
+    <string name="text_editor_bad_bytes_title">Enregistrer avec des pertes ?</string>
+    <string name="text_editor_bad_bytes_message_format">Une partie du fichier est illisible dans l\'encodage “%1$s”, le texte contient “�” à sa place. C\'est ce qui sera enregistré : les données d\'origine à ces endroits seront perdues.</string>
+    <string name="text_editor_save_anyway">Enregistrer quand même</string>
     <string name="text_editor_save_changes_title">Enregistrer les modifications ?</string>
     <string name="text_editor_dont_save">Ne pas enregistrer</string>
     <string name="text_editor_file_maybe_broken_note">Le dernier enregistrement a été interrompu, le fichier est peut-être incomplet.</string>

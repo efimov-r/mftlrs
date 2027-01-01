@@ -939,6 +939,17 @@
     <string name="text_editor_edits_replaced_format">檔案已重新載入。要恢復您的編輯，請輕觸 ⋮ →「%1$s」</string>
     <string name="text_editor_restore_edits">恢復編輯內容</string>
     <string name="text_editor_encoding">編碼</string>
+    <string name="text_editor_encoding_action">編碼…</string>
+    <string name="text_editor_not_utf8">檔案不是 UTF-8 編碼</string>
+    <string name="text_editor_choose_encoding">選擇編碼</string>
+    <string name="text_editor_save_encoding_action">以其他編碼儲存…</string>
+    <string name="text_editor_save_encoding_title">儲存時使用的編碼</string>
+    <string name="text_editor_save_in_utf8_title">以 UTF-8 儲存？</string>
+    <string name="text_editor_save_in_utf8">以 UTF-8 儲存</string>
+    <string name="text_editor_missing_characters_message_format">編碼「%1$s」中沒有這些字元：%2$s。它們會被儲存為「?」，而 UTF-8 可以保留全部文字。</string>
+    <string name="text_editor_bad_bytes_title">儲存會遺失資料，是否繼續？</string>
+    <string name="text_editor_bad_bytes_message_format">檔案的一部分無法以編碼「%1$s」讀取，文字中顯示為「�」。將按此儲存：這些位置的原始資料會遺失。</string>
+    <string name="text_editor_save_anyway">仍然儲存</string>
     <string name="text_editor_save_changes_title">儲存變更？</string>
     <string name="text_editor_dont_save">不儲存</string>
     <string name="text_editor_file_maybe_broken_note">上次儲存中斷，檔案可能不完整。</string>

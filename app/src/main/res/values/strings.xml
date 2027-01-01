@@ -1114,6 +1114,19 @@
     <string name="text_editor_edits_replaced_format">File reloaded. To get your edits back, tap ⋮ → “%1$s”</string>
     <string name="text_editor_restore_edits">Restore edits</string>
     <string name="text_editor_encoding">Encoding</string>
+    <string name="text_editor_encoding_action">Encoding…</string>
+    <string name="text_editor_not_utf8">The file isn\'t in UTF-8</string>
+    <string name="text_editor_choose_encoding">Choose encoding</string>
+    <string name="text_editor_save_encoding_action">Save in another encoding…</string>
+    <string name="text_editor_save_encoding_title">Save in encoding</string>
+    <string name="text_editor_save_in_utf8_title">Save in UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Save in UTF-8</string>
+    <!-- %1$s is the name of an encoding, %2$s is a list of characters -->
+    <string name="text_editor_missing_characters_message_format">The encoding “%1$s” doesn\'t have these characters: %2$s. They would be saved as “?”, while UTF-8 keeps all of the text.</string>
+    <string name="text_editor_bad_bytes_title">Save with data loss?</string>
+    <!-- %1$s is the name of an encoding -->
+    <string name="text_editor_bad_bytes_message_format">Part of the file can\'t be read in the encoding “%1$s”, the text has “�” there instead. That is what will be saved: the original data in those places will be lost.</string>
+    <string name="text_editor_save_anyway">Save anyway</string>
     <string name="text_editor_save_changes_title">Save changes?</string>
     <string name="text_editor_dont_save">Don\'t save</string>
     <string name="text_editor_file_maybe_broken_note">The last save was interrupted, so the file may be incomplete.</string>

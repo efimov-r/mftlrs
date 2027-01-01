@@ -966,6 +966,17 @@
     <string name="text_editor_edits_replaced_format">Το αρχείο φορτώθηκε ξανά. Για να επαναφέρετε τις αλλαγές σας, πατήστε ⋮ → “%1$s”</string>
     <string name="text_editor_restore_edits">Επαναφορά αλλαγών</string>
     <string name="text_editor_encoding">Κωδικοποίηση</string>
+    <string name="text_editor_encoding_action">Κωδικοποίηση…</string>
+    <string name="text_editor_not_utf8">Το αρχείο δεν είναι σε UTF-8</string>
+    <string name="text_editor_choose_encoding">Επιλογή κωδικοποίησης</string>
+    <string name="text_editor_save_encoding_action">Αποθήκευση σε άλλη κωδικοποίηση…</string>
+    <string name="text_editor_save_encoding_title">Αποθήκευση σε κωδικοποίηση</string>
+    <string name="text_editor_save_in_utf8_title">Αποθήκευση σε UTF-8;</string>
+    <string name="text_editor_save_in_utf8">Αποθήκευση σε UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">Η κωδικοποίηση “%1$s” δεν έχει τους χαρακτήρες: %2$s. Στη θέση τους θα αποθηκευόταν “?”, ενώ σε UTF-8 το κείμενο αποθηκεύεται ολόκληρο.</string>
+    <string name="text_editor_bad_bytes_title">Αποθήκευση με απώλειες;</string>
+    <string name="text_editor_bad_bytes_message_format">Μέρος του αρχείου δεν διαβάζεται στην κωδικοποίηση “%1$s”, στο κείμενο υπάρχει “�” στη θέση του. Έτσι θα αποθηκευτεί: τα αρχικά δεδομένα σε αυτά τα σημεία θα χαθούν.</string>
+    <string name="text_editor_save_anyway">Αποθήκευση ούτως ή άλλως</string>
     <string name="text_editor_save_changes_title">Αποθήκευση αλλαγών;</string>
     <string name="text_editor_dont_save">Χωρίς αποθήκευση</string>
     <string name="text_editor_file_maybe_broken_note">Η τελευταία αποθήκευση διακόπηκε, το αρχείο μπορεί να είναι ελλιπές.</string>

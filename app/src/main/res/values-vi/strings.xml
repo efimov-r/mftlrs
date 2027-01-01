@@ -867,6 +867,17 @@
     <string name="text_editor_edits_replaced_format">Đã tải lại tệp. Để lấy lại các chỉnh sửa, hãy nhấn ⋮ → “%1$s”</string>
     <string name="text_editor_restore_edits">Lấy lại chỉnh sửa</string>
     <string name="text_editor_encoding">Bảng mã kí tự</string>
+    <string name="text_editor_encoding_action">Bảng mã kí tự…</string>
+    <string name="text_editor_not_utf8">Tệp không phải UTF-8</string>
+    <string name="text_editor_choose_encoding">Chọn bảng mã</string>
+    <string name="text_editor_save_encoding_action">Lưu bằng bảng mã khác…</string>
+    <string name="text_editor_save_encoding_title">Lưu bằng bảng mã</string>
+    <string name="text_editor_save_in_utf8_title">Lưu bằng UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Lưu bằng UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">Bảng mã “%1$s” không có các kí tự: %2$s. Chúng sẽ bị lưu thành “?”, còn UTF-8 giữ nguyên toàn bộ văn bản.</string>
+    <string name="text_editor_bad_bytes_title">Lưu và mất một phần dữ liệu?</string>
+    <string name="text_editor_bad_bytes_message_format">Không đọc được một phần của tệp bằng bảng mã “%1$s”, trong văn bản phần đó là “�”. Tệp sẽ được lưu như vậy: dữ liệu gốc ở những chỗ đó sẽ mất.</string>
+    <string name="text_editor_save_anyway">Vẫn lưu</string>
     <string name="text_editor_save_changes_title">Lưu thay đổi?</string>
     <string name="text_editor_dont_save">Không lưu</string>
     <string name="text_editor_file_maybe_broken_note">Lần lưu trước bị gián đoạn, tệp có thể không đầy đủ.</string>

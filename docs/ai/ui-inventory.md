@@ -59,7 +59,7 @@
 
 | Fragment | Пакет | Layout | Примечание |
 |---|---|---|---|
-| `TextEditorFragment` | `viewer.text` | `text_editor_fragment` | вопрос при выходе с правками — `ComposeView` со страницей `SaveChangesPage` |
+| `TextEditorFragment` | `viewer.text` | `text_editor_fragment` | окна — `ComposeView` поверх экрана: `SaveChangesPage`, `TextEncodingPage`, `BadBytesPage`, `MissingCharactersPage`; полоска «Файл не в UTF-8» — `TextEncodingBar` в своём `ComposeView` |
 | `ImageViewerFragment` | `viewer.image` | `image_viewer_fragment` | ViewPager2 + `ImageViewerAdapter`; вопрос об удалении — `ComposeView` со страницей `DeleteImagePage` |
 | `StandardDirectoryListFragment` | `settings` | `standard_directory_list_fragment` | обёртка над `StandardDirectoryListPreferenceFragment` |
 | `BookmarkDirectoryListFragment` | `settings` | `bookmark_directory_list_fragment` | перетаскивание (`advrecyclerview`) |

@@ -888,6 +888,17 @@
     <string name="text_editor_edits_replaced_format">Dosya yeniden yüklendi. Değişikliklerinizi geri getirmek için ⋮ → “%1$s” öğesine dokunun</string>
     <string name="text_editor_restore_edits">Değişiklikleri geri getir</string>
     <string name="text_editor_encoding">Kodlama</string>
+    <string name="text_editor_encoding_action">Kodlama…</string>
+    <string name="text_editor_not_utf8">Dosya UTF-8 değil</string>
+    <string name="text_editor_choose_encoding">Kodlama seç</string>
+    <string name="text_editor_save_encoding_action">Başka kodlamada kaydet…</string>
+    <string name="text_editor_save_encoding_title">Kaydedilecek kodlama</string>
+    <string name="text_editor_save_in_utf8_title">UTF-8 olarak kaydedilsin mi?</string>
+    <string name="text_editor_save_in_utf8">UTF-8 olarak kaydet</string>
+    <string name="text_editor_missing_characters_message_format">“%1$s” kodlamasında şu karakterler yok: %2$s. Yerlerine “?” kaydedilirdi; UTF-8 metnin tamamını korur.</string>
+    <string name="text_editor_bad_bytes_title">Veri kaybıyla kaydedilsin mi?</string>
+    <string name="text_editor_bad_bytes_message_format">Dosyanın bir bölümü “%1$s” kodlamasında okunamıyor, metinde yerinde “�” var. Bu şekilde kaydedilecek: bu yerlerdeki özgün veriler kaybolacak.</string>
+    <string name="text_editor_save_anyway">Yine de kaydet</string>
     <string name="text_editor_save_changes_title">Değişiklikler kaydedilsin mi?</string>
     <string name="text_editor_dont_save">Kaydetme</string>
     <string name="text_editor_file_maybe_broken_note">Son kaydetme yarıda kesildi, dosya eksik olabilir.</string>

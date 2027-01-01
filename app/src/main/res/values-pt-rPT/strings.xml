@@ -989,6 +989,17 @@
     <string name="text_editor_edits_replaced_format">Ficheiro recarregado. Para recuperar as suas alterações, toque em ⋮ → “%1$s”</string>
     <string name="text_editor_restore_edits">Recuperar alterações</string>
     <string name="text_editor_encoding">Codificação</string>
+    <string name="text_editor_encoding_action">Codificação…</string>
+    <string name="text_editor_not_utf8">O ficheiro não está em UTF-8</string>
+    <string name="text_editor_choose_encoding">Escolher codificação</string>
+    <string name="text_editor_save_encoding_action">Guardar noutra codificação…</string>
+    <string name="text_editor_save_encoding_title">Guardar na codificação</string>
+    <string name="text_editor_save_in_utf8_title">Guardar em UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Guardar em UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">A codificação “%1$s” não tem estes caracteres: %2$s. Em vez deles seria guardado “?”; em UTF-8 todo o texto é mantido.</string>
+    <string name="text_editor_bad_bytes_title">Guardar com perda de dados?</string>
+    <string name="text_editor_bad_bytes_message_format">Parte do ficheiro não pode ser lida na codificação “%1$s”; no texto há “�” em vez dela. É assim que será guardado: os dados originais nesses pontos perdem-se.</string>
+    <string name="text_editor_save_anyway">Guardar mesmo assim</string>
     <string name="text_editor_save_changes_title">Guardar as alterações?</string>
     <string name="text_editor_dont_save">Não guardar</string>
     <string name="text_editor_file_maybe_broken_note">A última gravação foi interrompida, o ficheiro pode estar incompleto.</string>

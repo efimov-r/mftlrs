@@ -937,6 +937,17 @@
     <string name="text_editor_edits_replaced_format">ファイルを再読み込みしました。編集内容を戻すには ⋮ →「%1$s」をタップしてください</string>
     <string name="text_editor_restore_edits">編集内容を戻す</string>
     <string name="text_editor_encoding">エンコーディング</string>
+    <string name="text_editor_encoding_action">エンコーディング…</string>
+    <string name="text_editor_not_utf8">ファイルは UTF-8 ではありません</string>
+    <string name="text_editor_choose_encoding">エンコーディングを選択</string>
+    <string name="text_editor_save_encoding_action">別のエンコーディングで保存…</string>
+    <string name="text_editor_save_encoding_title">保存するエンコーディング</string>
+    <string name="text_editor_save_in_utf8_title">UTF-8 で保存しますか？</string>
+    <string name="text_editor_save_in_utf8">UTF-8 で保存</string>
+    <string name="text_editor_missing_characters_message_format">エンコーディング「%1$s」には次の文字がありません: %2$s。「?」として保存されてしまいます。UTF-8 ならテキスト全体を保存できます。</string>
+    <string name="text_editor_bad_bytes_title">データが失われますが保存しますか？</string>
+    <string name="text_editor_bad_bytes_message_format">ファイルの一部をエンコーディング「%1$s」で読み取れず、テキストでは「�」になっています。このまま保存すると、その部分の元のデータは失われます。</string>
+    <string name="text_editor_save_anyway">このまま保存</string>
     <string name="text_editor_save_changes_title">変更を保存しますか？</string>
     <string name="text_editor_dont_save">保存しない</string>
     <string name="text_editor_file_maybe_broken_note">前回の保存が中断されたため、ファイルが不完全な可能性があります。</string>

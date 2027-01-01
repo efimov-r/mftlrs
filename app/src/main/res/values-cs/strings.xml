@@ -1020,6 +1020,17 @@
     <string name="text_editor_edits_replaced_format">Soubor byl znovu načten. Své úpravy vrátíte přes ⋮ → „%1$s“</string>
     <string name="text_editor_restore_edits">Vrátit úpravy</string>
     <string name="text_editor_encoding">Kódování</string>
+    <string name="text_editor_encoding_action">Kódování…</string>
+    <string name="text_editor_not_utf8">Soubor není v UTF-8</string>
+    <string name="text_editor_choose_encoding">Vybrat kódování</string>
+    <string name="text_editor_save_encoding_action">Uložit v jiném kódování…</string>
+    <string name="text_editor_save_encoding_title">Uložit v kódování</string>
+    <string name="text_editor_save_in_utf8_title">Uložit v UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Uložit v UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">V kódování „%1$s“ nejsou znaky: %2$s. Místo nich by se uložil „?“, v UTF-8 se text uloží celý.</string>
+    <string name="text_editor_bad_bytes_title">Uložit se ztrátou dat?</string>
+    <string name="text_editor_bad_bytes_message_format">Část souboru nelze v kódování „%1$s“ přečíst, v textu je místo ní „�“. Tak se to i uloží: původní data na těchto místech budou ztracena.</string>
+    <string name="text_editor_save_anyway">Přesto uložit</string>
     <string name="text_editor_save_changes_title">Uložit změny?</string>
     <string name="text_editor_dont_save">Neukládat</string>
     <string name="text_editor_file_maybe_broken_note">Poslední ukládání bylo přerušeno, soubor může být neúplný.</string>

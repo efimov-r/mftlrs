@@ -935,6 +935,17 @@
     <string name="text_editor_edits_replaced_format">Berkas dimuat ulang. Untuk mengembalikan perubahan Anda, ketuk ⋮ → “%1$s”</string>
     <string name="text_editor_restore_edits">Kembalikan perubahan</string>
     <string name="text_editor_encoding">Enkode</string>
+    <string name="text_editor_encoding_action">Enkode…</string>
+    <string name="text_editor_not_utf8">Berkas bukan UTF-8</string>
+    <string name="text_editor_choose_encoding">Pilih enkode</string>
+    <string name="text_editor_save_encoding_action">Simpan dalam enkode lain…</string>
+    <string name="text_editor_save_encoding_title">Simpan dalam enkode</string>
+    <string name="text_editor_save_in_utf8_title">Simpan dalam UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Simpan dalam UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">Enkode “%1$s” tidak memiliki karakter: %2$s. Karakter itu akan disimpan sebagai “?”, sedangkan dalam UTF-8 seluruh teks tersimpan.</string>
+    <string name="text_editor_bad_bytes_title">Simpan dengan kehilangan data?</string>
+    <string name="text_editor_bad_bytes_message_format">Sebagian berkas tidak dapat dibaca dalam enkode “%1$s”, di teks tertulis “�” sebagai gantinya. Itulah yang akan disimpan: data asli di tempat-tempat itu akan hilang.</string>
+    <string name="text_editor_save_anyway">Tetap simpan</string>
     <string name="text_editor_save_changes_title">Simpan perubahan?</string>
     <string name="text_editor_dont_save">Jangan simpan</string>
     <string name="text_editor_file_maybe_broken_note">Penyimpanan terakhir terputus, berkas mungkin tidak lengkap.</string>

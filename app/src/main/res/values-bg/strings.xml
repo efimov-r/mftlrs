@@ -966,6 +966,17 @@
     <string name="text_editor_edits_replaced_format">Файлът е презареден. За да върнете редакциите си, докоснете ⋮ → „%1$s“</string>
     <string name="text_editor_restore_edits">Връщане на редакциите</string>
     <string name="text_editor_encoding">Кодиране на знаците</string>
+    <string name="text_editor_encoding_action">Кодиране на знаците…</string>
+    <string name="text_editor_not_utf8">Файлът не е в UTF-8</string>
+    <string name="text_editor_choose_encoding">Избор на кодиране</string>
+    <string name="text_editor_save_encoding_action">Запазване в друго кодиране…</string>
+    <string name="text_editor_save_encoding_title">Запазване в кодиране</string>
+    <string name="text_editor_save_in_utf8_title">Запазване в UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Запазване в UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">В кодирането „%1$s“ няма знаци: %2$s. Вместо тях би се записал „?“, а в UTF-8 текстът се запазва изцяло.</string>
+    <string name="text_editor_bad_bytes_title">Запазване със загуби?</string>
+    <string name="text_editor_bad_bytes_message_format">Част от файла не може да се прочете в кодирането „%1$s“, в текста на нейно място е „�“. Така и ще се запази: първоначалните данни на тези места ще се загубят.</string>
+    <string name="text_editor_save_anyway">Запазване въпреки това</string>
     <string name="text_editor_save_changes_title">Запазване на промените?</string>
     <string name="text_editor_dont_save">Без запазване</string>
     <string name="text_editor_file_maybe_broken_note">Последното запазване беше прекъснато, файлът може да е непълен.</string>

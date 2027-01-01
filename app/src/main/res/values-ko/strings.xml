@@ -937,6 +937,17 @@
     <string name="text_editor_edits_replaced_format">파일을 다시 불러왔습니다. 편집한 내용을 되돌리려면 ⋮ → “%1$s”을(를) 누르세요</string>
     <string name="text_editor_restore_edits">편집 내용 되돌리기</string>
     <string name="text_editor_encoding">인코딩</string>
+    <string name="text_editor_encoding_action">인코딩…</string>
+    <string name="text_editor_not_utf8">UTF-8 파일이 아닙니다</string>
+    <string name="text_editor_choose_encoding">인코딩 선택</string>
+    <string name="text_editor_save_encoding_action">다른 인코딩으로 저장…</string>
+    <string name="text_editor_save_encoding_title">저장할 인코딩</string>
+    <string name="text_editor_save_in_utf8_title">UTF-8로 저장할까요?</string>
+    <string name="text_editor_save_in_utf8">UTF-8로 저장</string>
+    <string name="text_editor_missing_characters_message_format">“%1$s” 인코딩에 없는 문자: %2$s. 이 문자들은 “?”로 저장됩니다. UTF-8로 저장하면 텍스트가 모두 유지됩니다.</string>
+    <string name="text_editor_bad_bytes_title">데이터가 손실되어도 저장할까요?</string>
+    <string name="text_editor_bad_bytes_message_format">파일의 일부를 “%1$s” 인코딩으로 읽을 수 없어 텍스트에 “�”로 표시됩니다. 그대로 저장되며, 그 부분의 원래 데이터는 사라집니다.</string>
+    <string name="text_editor_save_anyway">그래도 저장</string>
     <string name="text_editor_save_changes_title">변경 내용을 저장할까요?</string>
     <string name="text_editor_dont_save">저장 안 함</string>
     <string name="text_editor_file_maybe_broken_note">마지막 저장이 중단되어 파일이 불완전할 수 있습니다.</string>

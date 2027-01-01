@@ -931,6 +931,17 @@
     <string name="text_editor_edits_replaced_format">Fișier reîncărcat. Pentru a recupera modificările, atinge ⋮ → „%1$s”</string>
     <string name="text_editor_restore_edits">Recuperează modificările</string>
     <string name="text_editor_encoding">Codificare</string>
+    <string name="text_editor_encoding_action">Codificare…</string>
+    <string name="text_editor_not_utf8">Fișierul nu este în UTF-8</string>
+    <string name="text_editor_choose_encoding">Alege codificarea</string>
+    <string name="text_editor_save_encoding_action">Salvează în altă codificare…</string>
+    <string name="text_editor_save_encoding_title">Salvează în codificarea</string>
+    <string name="text_editor_save_in_utf8_title">Salvezi în UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Salvează în UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">Codificarea „%1$s” nu are caracterele: %2$s. În locul lor s-ar salva „?”, iar în UTF-8 textul se păstrează în întregime.</string>
+    <string name="text_editor_bad_bytes_title">Salvezi cu pierderi de date?</string>
+    <string name="text_editor_bad_bytes_message_format">O parte din fișier nu poate fi citită în codificarea „%1$s”, în text apare „�” în locul ei. Așa va fi și salvată: datele originale din acele locuri se vor pierde.</string>
+    <string name="text_editor_save_anyway">Salvează oricum</string>
     <string name="text_editor_save_changes_title">Salvezi modificările?</string>
     <string name="text_editor_dont_save">Nu salva</string>
     <string name="text_editor_file_maybe_broken_note">Ultima salvare a fost întreruptă, fișierul poate fi incomplet.</string>

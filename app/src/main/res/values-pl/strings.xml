@@ -1024,6 +1024,17 @@
     <string name="text_editor_edits_replaced_format">Plik wczytano ponownie. Aby przywrócić swoje zmiany, dotknij ⋮ → „%1$s”</string>
     <string name="text_editor_restore_edits">Przywróć zmiany</string>
     <string name="text_editor_encoding">Kodowanie</string>
+    <string name="text_editor_encoding_action">Kodowanie…</string>
+    <string name="text_editor_not_utf8">Plik nie jest w UTF-8</string>
+    <string name="text_editor_choose_encoding">Wybierz kodowanie</string>
+    <string name="text_editor_save_encoding_action">Zapisz w innym kodowaniu…</string>
+    <string name="text_editor_save_encoding_title">Zapisz w kodowaniu</string>
+    <string name="text_editor_save_in_utf8_title">Zapisać w UTF-8?</string>
+    <string name="text_editor_save_in_utf8">Zapisz w UTF-8</string>
+    <string name="text_editor_missing_characters_message_format">W kodowaniu „%1$s” nie ma znaków: %2$s. Zamiast nich zapisałby się „?”, a w UTF-8 zachowa się cały tekst.</string>
+    <string name="text_editor_bad_bytes_title">Zapisać z utratą danych?</string>
+    <string name="text_editor_bad_bytes_message_format">Części pliku nie można odczytać w kodowaniu „%1$s”, w tekście w jej miejscu jest „�”. Tak też zostanie zapisana: pierwotne dane w tych miejscach przepadną.</string>
+    <string name="text_editor_save_anyway">Zapisz mimo to</string>
     <string name="text_editor_save_changes_title">Zapisać zmiany?</string>
     <string name="text_editor_dont_save">Nie zapisuj</string>
     <string name="text_editor_file_maybe_broken_note">Ostatni zapis został przerwany, plik może być niekompletny.</string>
