@@ -31,6 +31,7 @@ import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
 import me.zhanghai.android.files.provider.common.readAllBytes
 import me.zhanghai.android.files.provider.common.size
+import me.zhanghai.android.files.provider.ftp.checkFtpReadSize
 import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageStack
 import me.zhanghai.android.files.util.DataState
@@ -115,7 +116,9 @@ class TextEditorViewModel(val file: Path) : ViewModel() {
     private fun readFile(): ByteArray {
         val size = file.size()
         if (size > MAX_FILE_SIZE) throw TextFileTooLargeException(size)
-        return file.readAllBytes()
+        val bytes = file.readAllBytes()
+        file.checkFtpReadSize(bytes.size.toLong(), size) // иначе «Сохранить» записала бы начало файла вместо целого
+        return bytes
     }
 
     private fun read(edits: TextEditorEdits?, charset: Charset?, getBytes: () -> ByteArray) {

@@ -19,6 +19,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
+import me.zhanghai.android.files.provider.ftp.checkFtpReadSize
 import java.io.IOException
 
 private val log = Logger("Provider")
@@ -59,10 +60,11 @@ internal object ForeignCopyMove {
                     )
                     var successful = false
                     try {
-                        inputStream.copyTo(
+                        val copiedSize = inputStream.copyTo(
                             outputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
+                        source.checkFtpReadSize(copiedSize, sourceAttributes.size())
                         // Writes may only fail on close, which must also delete the incomplete target.
                         outputStream.close()
                         successful = true

@@ -25,7 +25,6 @@ import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.log.Logger
-import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
@@ -335,7 +334,7 @@ object Client {
             releaseClient(authority, client)
             throw t
         }
-        return CompletePendingCommandInputStream(inputStream, authority, client)
+        return RetrievedFileInputStream(inputStream, client) { releaseClient(authority, client) }
     }
 
     // The final reply is checked as in checkConnection(): FTPClient returns an empty array when the
@@ -442,60 +441,13 @@ object Client {
         fun resolve(other: String): Path
     }
 
-    private class CompletePendingCommandInputStream(
-        inputStream: InputStream,
-        private val authority: Authority,
-        private val client: FTPClient
-    ) : DelegateInputStream(inputStream) {
-        // Closing again would wait for a reply that never comes and put the client into the pool twice.
-        private var isClosed = false
-
-        @Throws(IOException::class)
-        override fun read(): Int = client.cutOffOnTimeout { super.read() }
-
-        @Throws(IOException::class)
-        override fun read(b: ByteArray): Int = client.cutOffOnTimeout { super.read(b) }
-
-        @Throws(IOException::class)
-        override fun read(b: ByteArray, off: Int, len: Int): Int =
-            client.cutOffOnTimeout { super.read(b, off, len) }
-
-        @Throws(IOException::class)
-        override fun skip(n: Long): Long = client.cutOffOnTimeout { super.skip(n) }
-
-        @Throws(IOException::class)
-        override fun close() {
-            if (isClosed) {
-                return
-            }
-            isClosed = true
-            try {
-                super.close()
-                // A cut-off client has no control connection to read the reply from.
-                if (client.isCutOff) {
-                    return
-                }
-                if (!client.cutOffOnTimeout { client.completePendingCommand() }) {
-                    // We may close the input stream before the file is fully read (may happen when
-                    // decoding images) and it will result in an error reported here, but that's
-                    // totally fine.
-                    log.d {
-                        "Чтение файла с FTP-сервера завершилось ошибкой (поток мог быть закрыт раньше конца): " +
-                            "${client.replyCode} ${client.replyString?.trim()}"
-                    }
-                }
-            } finally {
-                releaseClient(authority, client)
-            }
-        }
-    }
-
     private class CompletePendingCommandOutputStream(
         outputStream: OutputStream,
         private val authority: Authority,
         private val client: FTPClient
     ) : DelegateOutputStream(outputStream) {
-        // As above. A copy that failed on close does close the stream again.
+        // Closing again would wait for a reply that never comes and put the client into the pool twice. A copy that
+        // failed on close does close the stream again.
         private var isClosed = false
 
         @Throws(IOException::class)

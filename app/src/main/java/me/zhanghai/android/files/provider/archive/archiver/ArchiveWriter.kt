@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2027.
  */
 
 package me.zhanghai.android.files.provider.archive.archiver
@@ -18,6 +19,7 @@ import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
 import me.zhanghai.android.files.provider.common.size
+import me.zhanghai.android.files.provider.ftp.checkFtpReadSize
 import java.io.Closeable
 import java.io.IOException
 
@@ -64,7 +66,8 @@ class ArchiveWriter @Throws(IOException::class) constructor(
         ).use { archive.writeEntry(it) }
         if (type == PosixFileType.REGULAR_FILE) {
             file.newInputStream(LinkOption.NOFOLLOW_LINKS).use { inputStream ->
-                inputStream.copyTo(archive.newDataOutputStream(), intervalMillis, listener)
+                val copiedSize = inputStream.copyTo(archive.newDataOutputStream(), intervalMillis, listener)
+                file.checkFtpReadSize(copiedSize, size)
             }
         } else {
             listener?.invoke(attributes.size())

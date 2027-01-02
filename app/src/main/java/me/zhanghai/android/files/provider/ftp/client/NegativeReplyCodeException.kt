@@ -10,6 +10,7 @@ import java8.nio.file.NoSuchFileException
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPReply
 import java.io.IOException
+import java.net.SocketException
 
 class NegativeReplyCodeException(
     val replyCode: Int,
@@ -30,4 +31,15 @@ internal fun FTPClient.createNegativeReplyCodeException() =
 
 internal fun FTPClient.throwNegativeReplyCodeException(): Nothing {
     throw createNegativeReplyCodeException()
+}
+
+// The server failed to send the whole file. 426 is a lost data connection, and people should see it as such. Not for
+// uploads: pyftpdlib also replies 426 with the reason of a failed write, which would be hidden then.
+internal fun FTPClient.createReadException(): IOException {
+    val exception = createNegativeReplyCodeException()
+    return if (replyCode == FTPReply.TRANSFER_ABORTED) {
+        SocketException(exception.message).apply { initCause(exception) }
+    } else {
+        exception
+    }
 }

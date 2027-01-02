@@ -75,10 +75,11 @@ internal object FtpCopyMove {
                     }
                     var successful = false
                     try {
-                        sourceInputStream.copyTo(
+                        val copiedSize = sourceInputStream.copyTo(
                             targetOutputStream, copyOptions.progressIntervalMillis,
                             copyOptions.progressListener
                         )
+                        source.checkFtpReadSize(copiedSize, sourceSize)
                         // The server may only refuse on close, which must also delete the incomplete target.
                         try {
                             targetOutputStream.close()

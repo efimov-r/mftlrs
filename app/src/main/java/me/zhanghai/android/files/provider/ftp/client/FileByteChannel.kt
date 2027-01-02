@@ -32,6 +32,7 @@ class FileByteChannel(
                 client.restartOffset = position
                 val inputStream = client.retrieveFileStream(path)
                     ?: client.throwNegativeReplyCodeException()
+                var isCompleted = false
                 try {
                     val limit = inputStream.use {
                         it.readFully(destination.array(), destination.arrayOffset(), size)
@@ -42,7 +43,15 @@ class FileByteChannel(
                     // read and it will result in a false return value here, but that's
                     // totally fine. A cut-off client has no control connection left.
                     if (!client.isCutOff) {
-                        client.completePendingCommand()
+                        isCompleted = client.completePendingCommand()
+                    }
+                }
+                // Nothing at all is the end of the file for the reader, but a lost data connection looks the same. If
+                // it is lost later, the next request goes on from there.
+                if (!destination.hasRemaining() && !isCompleted) {
+                    val exception = client.createReadException()
+                    if (position < onSize()) {
+                        throw exception
                     }
                 }
             }

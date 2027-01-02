@@ -11,16 +11,17 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.OutputStream
 
-// Can handle ProgressCopyOption.
+// Can handle ProgressCopyOption. Returns the size of everything copied.
 @Throws(IOException::class)
 fun InputStream.copyTo(
     outputStream: OutputStream,
     intervalMillis: Long,
     listener: ((Long) -> Unit)?
-) {
+): Long {
     val buffer = ByteArray(COPY_BUFFER_SIZE)
     var lastProgressMillis = System.currentTimeMillis()
     var copiedSize = 0L
+    var totalSize = 0L
     while (true) {
         val readSize = read(buffer)
         if (readSize == -1) {
@@ -28,6 +29,7 @@ fun InputStream.copyTo(
         }
         outputStream.write(buffer, 0, readSize)
         copiedSize += readSize.toLong()
+        totalSize += readSize.toLong()
         throwIfInterrupted()
         val currentTimeMillis = System.currentTimeMillis()
         if (listener != null && currentTimeMillis >= lastProgressMillis + intervalMillis) {
@@ -37,6 +39,7 @@ fun InputStream.copyTo(
         }
     }
     listener?.invoke(copiedSize)
+    return totalSize
 }
 
 @Throws(IOException::class)
