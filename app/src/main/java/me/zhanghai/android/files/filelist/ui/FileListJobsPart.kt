@@ -340,8 +340,7 @@ private fun JobRow(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val result = job.result
-    val isUnsent = result is FileJobResult.Unsent
-    val isFailed = result is FileJobResult.Failed || isUnsent
+    val isFailed = result is FileJobResult.Failed || result is FileJobResult.Unsent
     // Ту же операцию запустили снова: строка дважды вспыхивает, вместо цифр — «Уже идёт»
     val flash = remember { Animatable(0f) }
     var isRepeatTextShown by remember { mutableStateOf(false) }
@@ -431,9 +430,10 @@ private fun JobRow(
             key(result == null) {
                 val pressGuard = remember { MovedPressGuard() }
                 Row(modifier = Modifier.guardPressesAfterMove(pressGuard)) {
-                    if (isUnsent) {
+                    if (result is FileJobResult.Unsent) {
                         TrailingButton(
-                            R.drawable.refresh_icon_control_normal_24dp, stringResource(R.string.unsent_copy_send),
+                            R.drawable.refresh_icon_control_normal_24dp,
+                            stringResource(if (result.isOnServer) R.string.unsent_copy_send else R.string.retry),
                             onCopySend,
                         )
                         TrailingButton(

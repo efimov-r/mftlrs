@@ -383,8 +383,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">\"%1$s\" wurde nicht hochgeladen</string>
     <string name="unsent_copy_kept">Die Kopie ist noch auf dem Telefon</string>
-    <string name="unsent_copy_text">Die Änderungen sind nur in der Kopie auf dem Telefon. Die Datei auf dem Server ist möglicherweise unvollständig.</string>
-    <string name="unsent_copy_no_space_text">Auf dem Telefon war kein Platz mehr, die Kopie selbst ist möglicherweise unvollständig. Die Datei auf dem Server ist unverändert.</string>
+    <string name="unsent_copy_text">Die Änderungen sind nur in der Kopie auf dem Telefon. Die Originaldatei ist möglicherweise unvollständig.</string>
+    <string name="unsent_copy_no_space_text">Auf dem Telefon war kein Platz mehr, die Kopie selbst ist möglicherweise unvollständig. Die Originaldatei ist unverändert.</string>
     <string name="unsent_copy_send">Erneut hochladen</string>
     <string name="unsent_copy_delete">Kopie löschen</string>
     <string name="unsent_copy_delete_title">Kopie löschen?</string>

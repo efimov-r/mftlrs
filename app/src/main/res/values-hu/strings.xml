@@ -383,8 +383,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">A(z) „%1$s” nem lett feltöltve</string>
     <string name="unsent_copy_kept">A másolat a telefonon maradt</string>
-    <string name="unsent_copy_text">A módosítások csak a telefonon lévő másolatban vannak meg. A kiszolgálón lévő fájl hiányos lehet.</string>
-    <string name="unsent_copy_no_space_text">Elfogyott a hely a telefonon, maga a másolat is hiányos lehet. A kiszolgálón lévő fájl nem változott.</string>
+    <string name="unsent_copy_text">A módosítások csak a telefonon lévő másolatban vannak meg. Az eredeti fájl hiányos lehet.</string>
+    <string name="unsent_copy_no_space_text">Elfogyott a hely a telefonon, maga a másolat is hiányos lehet. Az eredeti fájl nem változott.</string>
     <string name="unsent_copy_send">Feltöltés újra</string>
     <string name="unsent_copy_delete">Másolat törlése</string>
     <string name="unsent_copy_delete_title">Törli a másolatot?</string>

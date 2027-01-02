@@ -27,8 +27,8 @@ import me.zhanghai.android.files.ui.page.MftlrsPage
 import me.zhanghai.android.files.ui.page.MftlrsPageScope
 import me.zhanghai.android.files.ui.page.PagePreview
 
-// «Удалить копию» на островке: правки другого приложения, которые не попали на сервер, больше нигде не лежат. Отправили
-// или удалили в другом месте (уведомление, другое окно) — окно закрывается само
+// «Удалить копию» на островке: правки другого приложения, которые не попали в сам файл (на сервер, в закрытую папку),
+// больше нигде не лежат. Отправили или удалили в другом месте (уведомление, другое окно) — окно закрывается само
 @Parcelize
 internal data class DeleteUnsentCopyPage(
     val copyId: Int,

@@ -362,8 +362,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">“%1$s”이(가) 업로드되지 않음</string>
     <string name="unsent_copy_kept">사본이 휴대전화에 남아 있습니다</string>
-    <string name="unsent_copy_text">변경 내용은 휴대전화의 사본에만 있습니다. 서버의 파일은 불완전할 수 있습니다.</string>
-    <string name="unsent_copy_no_space_text">휴대전화의 공간이 부족해 사본 자체가 불완전할 수 있습니다. 서버의 파일은 변경되지 않았습니다.</string>
+    <string name="unsent_copy_text">변경 내용은 휴대전화의 사본에만 있습니다. 원본 파일은 불완전할 수 있습니다.</string>
+    <string name="unsent_copy_no_space_text">휴대전화의 공간이 부족해 사본 자체가 불완전할 수 있습니다. 원본 파일은 변경되지 않았습니다.</string>
     <string name="unsent_copy_send">다시 업로드</string>
     <string name="unsent_copy_delete">사본 삭제</string>
     <string name="unsent_copy_delete_title">사본을 삭제할까요?</string>

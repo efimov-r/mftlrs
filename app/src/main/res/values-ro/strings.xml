@@ -404,8 +404,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">\"%1$s\" nu a fost încărcat</string>
     <string name="unsent_copy_kept">Copia a rămas pe telefon</string>
-    <string name="unsent_copy_text">Modificările sunt doar în copia de pe telefon. Fișierul de pe server poate fi incomplet.</string>
-    <string name="unsent_copy_no_space_text">Telefonul a rămas fără spațiu, iar copia însăși poate fi incompletă. Fișierul de pe server nu s-a schimbat.</string>
+    <string name="unsent_copy_text">Modificările sunt doar în copia de pe telefon. Fișierul original poate fi incomplet.</string>
+    <string name="unsent_copy_no_space_text">Telefonul a rămas fără spațiu, iar copia însăși poate fi incompletă. Fișierul original nu s-a schimbat.</string>
     <string name="unsent_copy_send">Încarcă din nou</string>
     <string name="unsent_copy_delete">Șterge copia</string>
     <string name="unsent_copy_delete_title">Ștergeți copia?</string>

@@ -6,8 +6,10 @@
 
 package me.zhanghai.android.files.file
 
+import android.os.CancellationSignal
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.StrictMode
 import android.system.ErrnoException
@@ -17,7 +19,6 @@ import java8.nio.file.AccessDeniedException
 import java8.nio.file.FileSystemException
 import java8.nio.file.FileSystemLoopException
 import java8.nio.file.NoSuchFileException
-import java8.nio.file.OpenOption
 import java8.nio.file.Path
 import java8.nio.file.StandardOpenOption
 import me.zhanghai.android.files.app.storageManager
@@ -27,10 +28,9 @@ import me.zhanghai.android.files.filejob.UploadCopies
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.IsDirectoryException
-import me.zhanghai.android.files.provider.common.force
-import me.zhanghai.android.files.provider.common.isForceable
 import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.util.hasBits
 import me.zhanghai.android.files.util.withoutPenaltyDeathOnNetwork
@@ -44,28 +44,47 @@ private val log = Logger("Files")
 /**
  * Open the file for another app, [mode] is that of [ParcelFileDescriptor]. A local file is opened
  * directly; any other is read by us as the app asks for it, on its own thread: a server that stopped
- * responding shouldn't stop the other open files. To write a file on a server, the app gets a copy,
- * see [UploadCopies]; only a local file that needs root or Shizuku is written by us as well.
+ * responding shouldn't stop the other open files. To write such a file (on a server, in a folder that
+ * needs root or Shizuku), the app gets a copy, see [UploadCopies]. Opening for writing may download the
+ * file first, [signal] stops that with an [android.os.OperationCanceledException].
  */
 @Throws(IOException::class)
-internal fun Path.openFileDescriptor(mode: Int): ParcelFileDescriptor {
-    if (canOpenDirectly(mode)) {
-        return ParcelFileDescriptor.open(toFile(), mode)
-    }
-    if (isRemotePath && !fileSystem.isReadOnly) {
-        if (mode.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY)) {
-            return StrictMode::class.withoutPenaltyDeathOnNetwork { UploadCopies.openForWriting(this, mode) }
-        }
+internal fun Path.openFileDescriptor(mode: Int, signal: CancellationSignal? = null): ParcelFileDescriptor {
+    if (!mode.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY)) {
         UploadCopies.openForReading(this)?.let { return it }
+        return if (canOpenDirectly(mode)) ParcelFileDescriptor.open(toFile(), mode) else openProxyForReading()
     }
-    val options = mode.toOpenOptions()
+    val writeMode = mode.withTruncation()
+    if (canOpenDirectly(writeMode)) {
+        val file = toFile()
+        // Otherwise the gallery may keep the old thumbnail and size, as the system provider does it too.
+        return ParcelFileDescriptor.open(file, writeMode, Handler(Looper.getMainLooper())) { MediaScanner.scan(file) }
+    }
+    if (fileSystem.isReadOnly) {
+        throw AccessDeniedException(toString())
+    }
+    return StrictMode::class.withoutPenaltyDeathOnNetwork { UploadCopies.openForWriting(this, writeMode, signal) }
+}
+
+/**
+ * "w" without "t" replaces the file as well, like in FileProvider of AndroidX: otherwise the end of a longer
+ * old file would stay after the new content.
+ */
+internal fun Int.withTruncation(): Int {
+    val isOnlyOverwriting = this and ParcelFileDescriptor.MODE_READ_WRITE == ParcelFileDescriptor.MODE_WRITE_ONLY
+        && !hasBits(ParcelFileDescriptor.MODE_APPEND)
+    return if (isOnlyOverwriting) this or ParcelFileDescriptor.MODE_TRUNCATE else this
+}
+
+@Throws(IOException::class)
+private fun Path.openProxyForReading(): ParcelFileDescriptor {
     // Strict mode thread policy is passed through binder, but some apps (notably music players)
     // like to open file on their main thread.
-    val channel = StrictMode::class.withoutPenaltyDeathOnNetwork { newByteChannel(options) }
+    val channel = StrictMode::class.withoutPenaltyDeathOnNetwork { newByteChannel(StandardOpenOption.READ) }
     val thread = HandlerThread("mftlrs-file").apply { start() }
     return try {
         storageManager.openProxyFileDescriptorCompat(
-            mode, ChannelCallback(channel, thread), Handler(thread.looper)
+            ParcelFileDescriptor.MODE_READ_ONLY, ChannelCallback(channel, thread), Handler(thread.looper)
         )
     } catch (e: IOException) {
         thread.quitSafely()
@@ -86,34 +105,15 @@ private fun Path.canOpenDirectly(mode: Int): Boolean {
     if (file.isDirectory) {
         return false
     }
-    val readOnly = mode.hasBits(ParcelFileDescriptor.MODE_READ_ONLY)
-    val writeOnly = mode.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY)
-    val readWrite = mode.hasBits(ParcelFileDescriptor.MODE_READ_WRITE)
-    val needRead = readOnly || readWrite
-    val needWrite = writeOnly || readWrite
+    if (!file.exists()) {
+        // Deleted while the app had it open: saving creates it again.
+        return mode.hasBits(ParcelFileDescriptor.MODE_CREATE) && file.parentFile?.canWrite() == true
+    }
+    // MODE_READ_WRITE has both bits.
+    val needRead = mode.hasBits(ParcelFileDescriptor.MODE_READ_ONLY)
+    val needWrite = mode.hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY)
     return !((needRead && !file.canRead()) || (needWrite && !file.canWrite()))
 }
-
-private fun Int.toOpenOptions(): Set<OpenOption> =
-    mutableSetOf<OpenOption>().apply {
-        // May be "r" for read-only access, "rw" for read and write access, or "rwt" for read and
-        // write access that truncates any existing file.
-        require(!hasBits(ParcelFileDescriptor.MODE_APPEND)) { "mode ${this@toOpenOptions}" }
-        if (hasBits(ParcelFileDescriptor.MODE_READ_ONLY)
-            || hasBits(ParcelFileDescriptor.MODE_READ_WRITE)) {
-            this += StandardOpenOption.READ
-        }
-        if (hasBits(ParcelFileDescriptor.MODE_WRITE_ONLY)
-            || hasBits(ParcelFileDescriptor.MODE_READ_WRITE)) {
-            this += StandardOpenOption.WRITE
-        }
-        if (hasBits(ParcelFileDescriptor.MODE_CREATE)) {
-            this += StandardOpenOption.CREATE
-        }
-        if (hasBits(ParcelFileDescriptor.MODE_TRUNCATE)) {
-            this += StandardOpenOption.TRUNCATE_EXISTING
-        }
-    }
 
 private class ChannelCallback(
     private val channel: SeekableByteChannel,
@@ -162,34 +162,8 @@ private class ChannelCallback(
     }
 
     @Throws(ErrnoException::class)
-    override fun onWrite(offset: Long, size: Int, data: ByteArray): Int {
-        ensureNotReleased()
-        if (this.offset != offset) {
-            try {
-                channel.position(offset)
-            } catch (e: IOException) {
-                throw e.toErrnoException()
-            }
-            this.offset = offset
-        }
-        val buffer = ByteBuffer.wrap(data, 0, size)
-        return try {
-            channel.write(buffer)
-        } catch (e: IOException) {
-            throw e.toErrnoException()
-        }.also { this.offset += it.toLong() }
-    }
-
-    @Throws(ErrnoException::class)
     override fun onFsync() {
         ensureNotReleased()
-        if (channel.isForceable) {
-            try {
-                channel.force(true)
-            } catch (e: IOException) {
-                throw e.toErrnoException()
-            }
-        }
     }
 
     @Throws(ErrnoException::class)

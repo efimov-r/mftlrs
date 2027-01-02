@@ -5,12 +5,14 @@
 
 package me.zhanghai.android.files.filejob
 
+import android.os.CancellationSignal
 import android.os.FileObserver
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
 import android.os.ParcelFileDescriptor.FileDescriptorDetachedException
 import androidx.core.app.NotificationCompat
+import java8.nio.file.AccessMode
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -21,23 +23,32 @@ import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.log.Logger
 import me.zhanghai.android.files.log.toLogString
+import me.zhanghai.android.files.provider.common.checkAccess
+import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.provider.common.size
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.hasBits
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.net.SocketException
 import java.net.URI
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 
 private val log = Logger("Upload")
 
 private const val UNCHANGED_MILLIS = 1_000_000_000L // время скачанной копии: другое — приложение в неё писало
 private const val MIN_FREE_SPACE = 1L shl 20 // меньше — приложению могло не хватить места
+private const val CANCEL_CHECK_MILLIS = 200L // как часто при скачивании смотреть, ждёт ли ещё приложение
 private const val LEAKED_MESSAGE = "Remote side was leaked" // ParcelFileDescriptor.Status: своего класса у ошибки нет
 
-// Файл на сервере открыло на запись другое приложение (FileProvider): оно пишет в копию на телефоне — обычный файл,
-// mftlrs в записи не участвует, — а закрыло — UploadFileJob отправляет её на сервер. Сразу на сервер нельзя: файл не
-// обрезать, обрыв его испортил бы, а повторить было бы нечем (decisions.md). Пока копия не отправлена, читать файл — из
-// неё. Операция кончилась, а копия осталась — UnsentCopies
+// Другое приложение открыло на запись файл, который напрямую ему не отдать: он на сервере, в закрытой папке (Shizuku,
+// root) или в папке SAF. Оно пишет в копию на телефоне — обычный файл, mftlrs в записи не участвует, — а закрыло —
+// UploadFileJob записывает её на место файла. Сразу в файл нельзя: его не обрезать, обрыв его испортил бы, а повторить
+// было бы нечем (decisions.md). Пока копия не отправлена, читать файл — из неё. Операция кончилась, а копия осталась —
+// UnsentCopies
 internal object UploadCopies {
     private val store by lazy { UploadCopyStore(File(application.noBackupFilesDir, "uploads")) }
 
@@ -50,14 +61,18 @@ internal object UploadCopies {
         handler.post { UnsentCopies.update(store.getWaiting(), isSilent = false) }
     }
 
-    // mode — как у ParcelFileDescriptor, на запись. Скачивает файл, если приложение его не заменяет целиком
+    // mode — как у ParcelFileDescriptor, на запись. Скачивает файл, если приложение его не заменяет целиком; signal —
+    // приложение передумало ждать: OperationCanceledException
     @Throws(IOException::class)
-    fun openForWriting(path: Path, mode: Int): ParcelFileDescriptor {
+    fun openForWriting(path: Path, mode: Int, signal: CancellationSignal?): ParcelFileDescriptor {
+        val isCreated = mode.hasBits(ParcelFileDescriptor.MODE_CREATE)
+        if (path.isLinuxPath) checkWritable(path, isCreated)
+
         val copy = store.create(path.uriString)
         hold(copy, path)
         try {
-            val isReplaced = mode.hasBits(ParcelFileDescriptor.MODE_TRUNCATE) || mode.isOnlyOverwriting
-            val isDownloaded = !isReplaced && download(path, copy, isCreated = mode.hasBits(ParcelFileDescriptor.MODE_CREATE))
+            val isReplaced = mode.hasBits(ParcelFileDescriptor.MODE_TRUNCATE)
+            val isDownloaded = !isReplaced && download(path, copy, isCreated, signal)
             log.d { "Копия ${copy.id} для ${path.toLogString()}: режим ${mode.toString(16)}, скачана — $isDownloaded" }
             val writing = Writing(copy, isDownloaded)
             return writing.open(mode)
@@ -65,6 +80,17 @@ internal object UploadCopies {
             release(copy.id)
             store.remove(copy)
             throw e
+        }
+    }
+
+    // Закрытая папка: прав нет — приложение узнаёт сразу. Сервер не спрашиваем: без связи он не ответил бы, и сохранить
+    // было бы некуда
+    @Throws(IOException::class)
+    private fun checkWritable(path: Path, isCreated: Boolean) {
+        try {
+            path.checkAccess(AccessMode.WRITE)
+        } catch (e: NoSuchFileException) {
+            if (!isCreated) throw e
         }
     }
 
@@ -88,7 +114,7 @@ internal object UploadCopies {
     private fun release(copyId: Int) =
         mainExecutor.execute { FileJobService.release(NotificationIds.FILE_JOB_HOLD + copyId) }
 
-    // null — неотправленной копии нет, читать с сервера
+    // null — неотправленной копии нет, читать сам файл
     fun openForReading(path: Path): ParcelFileDescriptor? =
         try {
             findFile(path)?.let { ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY) }
@@ -97,7 +123,16 @@ internal object UploadCopies {
             null
         }
 
-    fun findFile(path: Path): File? = store.find(path.uriString)?.file
+    private fun findFile(path: Path): File? = if (store.isEmpty) null else store.find(path.uriString)?.file
+
+    // Размер и дата файла, пока копия не отправлена; null — копии нет
+    fun findAttributes(path: Path): BasicFileAttributes? =
+        try {
+            findFile(path)?.let { Files.readAttributes(it.toPath(), BasicFileAttributes::class.java) }
+        } catch (e: IOException) {
+            log.d(e) { "Копию отправили раньше, чем спросили о ней: ${path.toLogString()}" }
+            null
+        }
 
     fun sendAgain(id: Int) {
         handler.post { store.find(id)?.let { send(it) } }
@@ -146,14 +181,24 @@ internal object UploadCopies {
 
     // false — файла ещё нет
     @Throws(IOException::class)
-    private fun download(path: Path, copy: UploadCopy, isCreated: Boolean): Boolean {
+    private fun download(path: Path, copy: UploadCopy, isCreated: Boolean, signal: CancellationSignal?): Boolean {
+        val size: Long
         val input = try {
-            findFile(path)?.takeIf { it.exists() }?.inputStream() ?: path.newInputStream()
+            val unsent = findFile(path)?.takeIf { it.exists() }
+            size = unsent?.length() ?: path.size()
+            unsent?.inputStream() ?: path.newInputStream()
         } catch (e: NoSuchFileException) {
             if (isCreated) return false
             throw e
         }
-        input.use { copy.file.outputStream().use { output -> it.copyTo(output) } }
+        input.use {
+            copy.file.outputStream().use { output ->
+                it.copyTo(output, CANCEL_CHECK_MILLIS) { signal?.throwIfCanceled() }
+            }
+        }
+        // FTP не отличает обрыв от конца файла: недокачанная копия заменила бы собой целый файл
+        val copiedSize = copy.file.length()
+        if (copiedSize < size) throw SocketException("Downloaded $copiedSize of $size bytes")
         copy.file.setLastModified(UNCHANGED_MILLIS)
         return true
     }
@@ -246,8 +291,3 @@ internal object UploadCopies {
 
 private val Path.uriString: String
     get() = toUri().toString()
-
-// «w» без «t» — тоже заменить целиком, как FileProvider из AndroidX: иначе от длинного файла остался бы хвост
-private val Int.isOnlyOverwriting: Boolean
-    get() = this and ParcelFileDescriptor.MODE_READ_WRITE == ParcelFileDescriptor.MODE_WRITE_ONLY &&
-        !hasBits(ParcelFileDescriptor.MODE_APPEND)

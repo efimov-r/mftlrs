@@ -362,8 +362,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">「%1$s」未上傳</string>
     <string name="unsent_copy_kept">副本仍在手機上</string>
-    <string name="unsent_copy_text">變更僅保存在手機上的副本中。伺服器上的檔案可能不完整。</string>
-    <string name="unsent_copy_no_space_text">手機空間不足，副本本身可能不完整。伺服器上的檔案沒有變更。</string>
+    <string name="unsent_copy_text">變更僅保存在手機上的副本中。原始檔案可能不完整。</string>
+    <string name="unsent_copy_no_space_text">手機空間不足，副本本身可能不完整。原始檔案沒有變更。</string>
     <string name="unsent_copy_send">重新上傳</string>
     <string name="unsent_copy_delete">刪除副本</string>
     <string name="unsent_copy_delete_title">刪除副本？</string>

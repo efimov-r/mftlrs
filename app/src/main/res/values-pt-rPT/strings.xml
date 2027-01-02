@@ -406,8 +406,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">“%1$s” não foi enviado</string>
     <string name="unsent_copy_kept">A cópia continua no telemóvel</string>
-    <string name="unsent_copy_text">As alterações estão apenas na cópia no telemóvel. O ficheiro no servidor pode estar incompleto.</string>
-    <string name="unsent_copy_no_space_text">O telemóvel ficou sem espaço e a própria cópia pode estar incompleta. O ficheiro no servidor não mudou.</string>
+    <string name="unsent_copy_text">As alterações estão apenas na cópia no telemóvel. O ficheiro original pode estar incompleto.</string>
+    <string name="unsent_copy_no_space_text">O telemóvel ficou sem espaço e a própria cópia pode estar incompleta. O ficheiro original não mudou.</string>
     <string name="unsent_copy_send">Enviar novamente</string>
     <string name="unsent_copy_delete">Eliminar cópia</string>
     <string name="unsent_copy_delete_title">Eliminar a cópia?</string>

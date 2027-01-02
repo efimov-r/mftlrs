@@ -362,8 +362,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">\"%1$s\" chưa được tải lên</string>
     <string name="unsent_copy_kept">Bản sao vẫn còn trên điện thoại</string>
-    <string name="unsent_copy_text">Các thay đổi chỉ có trong bản sao trên điện thoại. Tệp trên máy chủ có thể không đầy đủ.</string>
-    <string name="unsent_copy_no_space_text">Điện thoại đã hết dung lượng, chính bản sao có thể không đầy đủ. Tệp trên máy chủ không thay đổi.</string>
+    <string name="unsent_copy_text">Các thay đổi chỉ có trong bản sao trên điện thoại. Tệp gốc có thể không đầy đủ.</string>
+    <string name="unsent_copy_no_space_text">Điện thoại đã hết dung lượng, chính bản sao có thể không đầy đủ. Tệp gốc không thay đổi.</string>
     <string name="unsent_copy_send">Tải lên lại</string>
     <string name="unsent_copy_delete">Xoá bản sao</string>
     <string name="unsent_copy_delete_title">Xoá bản sao?</string>

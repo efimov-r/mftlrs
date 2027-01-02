@@ -45,11 +45,14 @@ class UploadCopyStoreTest {
 
     @Test
     fun sentCopy_isRemoved() {
+        assertTrue(store.isEmpty)
         val copy = store.write("text")
+        assertFalse(store.isEmpty)
 
         assertTrue(store.startSending(TARGET))
         assertEquals(copy.id, store.nextToSend(TARGET)?.id)
         store.remove(copy)
+        assertTrue(store.isEmpty)
 
         assertNull(store.nextToSend(TARGET))
         assertNull(store.find(TARGET))

@@ -362,8 +362,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">「%1$s」はアップロードされていません</string>
     <string name="unsent_copy_kept">コピーはスマートフォンに残っています</string>
-    <string name="unsent_copy_text">変更はスマートフォン上のコピーにのみあります。サーバー上のファイルは不完全な可能性があります。</string>
-    <string name="unsent_copy_no_space_text">スマートフォンの空き容量がなくなったため、コピー自体が不完全な可能性があります。サーバー上のファイルは変更されていません。</string>
+    <string name="unsent_copy_text">変更はスマートフォン上のコピーにのみあります。元のファイルは不完全な可能性があります。</string>
+    <string name="unsent_copy_no_space_text">スマートフォンの空き容量がなくなったため、コピー自体が不完全な可能性があります。元のファイルは変更されていません。</string>
     <string name="unsent_copy_send">もう一度アップロード</string>
     <string name="unsent_copy_delete">コピーを削除</string>
     <string name="unsent_copy_delete_title">コピーを削除しますか？</string>

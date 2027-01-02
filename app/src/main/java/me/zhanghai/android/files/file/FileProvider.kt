@@ -60,7 +60,7 @@ class FileProvider : ContentProvider() {
         // ContentProvider has already checked granted permissions
         val projectionColumns = projection ?: getDefaultProjection()
         val path = uri.fileProviderPath
-        val copyFile = UploadCopies.findFile(path) // written by another app, not on the server yet
+        val copyAttributes = UploadCopies.findAttributes(path) // written by another app, not in the file itself yet
         val columns = mutableListOf<String>()
         val values = mutableListOf<Any?>()
         loop@ for (column in projectionColumns) {
@@ -72,7 +72,7 @@ class FileProvider : ContentProvider() {
                 }
                 OpenableColumns.SIZE -> {
                     val size = try {
-                        copyFile?.length() ?: path.size()
+                        copyAttributes?.size() ?: path.size()
                     } catch (e: IOException) {
                         log.d(e) { "Размер не получен: ${path.toLogString()}" }
                         null
@@ -96,7 +96,7 @@ class FileProvider : ContentProvider() {
                 }
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED -> {
                     val lastModified = try {
-                        copyFile?.lastModified() ?: path.getLastModifiedTime().toMillis()
+                        copyAttributes?.lastModifiedTime()?.toMillis() ?: path.getLastModifiedTime().toMillis()
                     } catch (e: IOException) {
                         log.d(e) { "Время изменения не получено: ${path.toLogString()}" }
                         null

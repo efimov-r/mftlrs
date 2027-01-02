@@ -41,6 +41,7 @@ import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.getText
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.isRemotePath
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.toFileError
 import me.zhanghai.android.files.file.toUserFriendlyString
@@ -3054,7 +3055,13 @@ class UploadFileJob(private val file: Path, private val onShown: () -> Unit) : F
         get() = getString(R.string.file_job_failed_save_format, getFileName(file))
 
     override val islandTitle: String
-        get() = getString(R.string.file_job_upload_title_format, getFileName(file))
+        get() = getString(
+            if (file.isRemotePath) {
+                R.string.file_job_upload_title_format
+            } else {
+                R.string.file_job_write_notification_title_format // on this phone, but only Shizuku or root can write it
+            }, getFileName(file)
+        )
 
     @Throws(IOException::class)
     override fun run() {

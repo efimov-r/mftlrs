@@ -362,8 +362,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">\"%1$s\" tidak terunggah</string>
     <string name="unsent_copy_kept">Salinannya masih ada di ponsel</string>
-    <string name="unsent_copy_text">Perubahan hanya ada di salinan di ponsel. Berkas di server mungkin tidak lengkap.</string>
-    <string name="unsent_copy_no_space_text">Ruang di ponsel habis, salinannya sendiri mungkin tidak lengkap. Berkas di server tidak berubah.</string>
+    <string name="unsent_copy_text">Perubahan hanya ada di salinan di ponsel. Berkas asli mungkin tidak lengkap.</string>
+    <string name="unsent_copy_no_space_text">Ruang di ponsel habis, salinannya sendiri mungkin tidak lengkap. Berkas asli tidak berubah.</string>
     <string name="unsent_copy_send">Unggah lagi</string>
     <string name="unsent_copy_delete">Hapus salinan</string>
     <string name="unsent_copy_delete_title">Hapus salinan?</string>

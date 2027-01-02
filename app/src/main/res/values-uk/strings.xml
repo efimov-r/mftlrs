@@ -427,8 +427,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">«%1$s» не надіслано</string>
     <string name="unsent_copy_kept">Копія залишилася на телефоні</string>
-    <string name="unsent_copy_text">Правки є лише в копії на телефоні. Файл на сервері міг записатися не повністю.</string>
-    <string name="unsent_copy_no_space_text">На телефоні закінчилося місце, копія могла записатися не повністю. Файл на сервері не змінився.</string>
+    <string name="unsent_copy_text">Правки є лише в копії на телефоні. Оригінальний файл міг записатися не повністю.</string>
+    <string name="unsent_copy_no_space_text">На телефоні закінчилося місце, копія могла записатися не повністю. Оригінальний файл не змінився.</string>
     <string name="unsent_copy_send">Надіслати ще раз</string>
     <string name="unsent_copy_delete">Видалити копію</string>
     <string name="unsent_copy_delete_title">Видалити копію?</string>

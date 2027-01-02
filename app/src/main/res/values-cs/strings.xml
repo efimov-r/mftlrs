@@ -425,8 +425,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">Soubor \"%1$s\" nebyl nahrán</string>
     <string name="unsent_copy_kept">Kopie zůstala v telefonu</string>
-    <string name="unsent_copy_text">Vaše změny jsou jen v kopii v telefonu. Soubor na serveru může být neúplný.</string>
-    <string name="unsent_copy_no_space_text">V telefonu došlo místo, takže sama kopie může být neúplná. Soubor na serveru se nezměnil.</string>
+    <string name="unsent_copy_text">Vaše změny jsou jen v kopii v telefonu. Původní soubor může být neúplný.</string>
+    <string name="unsent_copy_no_space_text">V telefonu došlo místo, takže sama kopie může být neúplná. Původní soubor se nezměnil.</string>
     <string name="unsent_copy_send">Nahrát znovu</string>
     <string name="unsent_copy_delete">Smazat kopii</string>
     <string name="unsent_copy_delete_title">Smazat kopii?</string>

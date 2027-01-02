@@ -13,10 +13,10 @@ private const val TARGET_NAME = "target" // есть — копия дописа
 private const val NEW_TARGET_NAME = "target.new"
 private const val INCOMPLETE_MARK = "incomplete"
 
-// Копия файла на сервере, в которую пишет другое приложение. id — ещё и имя её папки и номер уведомления
+// Копия файла, в которую пишет другое приложение. id — ещё и имя её папки и номер уведомления
 internal class UploadCopy(
     val id: Int,
-    val target: String, // адрес файла на сервере (URI)
+    val target: String, // адрес самого файла (URI)
     val directory: File,
     val isIncomplete: Boolean = false, // на телефоне кончилось место: могла записаться не целиком
 ) {
@@ -63,6 +63,10 @@ internal class UploadCopyStore(private val directory: File) {
         if (copy.target !in sendingTargets) removeOlderThan(writtenCopy)
         return writtenCopy
     }
+
+    // Дописанных копий нет ни у одного файла: искать нечего, адрес файла можно не считать
+    val isEmpty: Boolean
+        @Synchronized get() = written.isEmpty()
 
     // Самая свежая дописанная копия файла: пока она не отправлена, файл — это она
     @Synchronized

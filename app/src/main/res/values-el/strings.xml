@@ -383,8 +383,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">Το “%1$s” δεν μεταφορτώθηκε</string>
     <string name="unsent_copy_kept">Το αντίγραφο έμεινε στο τηλέφωνο</string>
-    <string name="unsent_copy_text">Οι αλλαγές υπάρχουν μόνο στο αντίγραφο στο τηλέφωνο. Το αρχείο στον διακομιστή μπορεί να είναι ελλιπές.</string>
-    <string name="unsent_copy_no_space_text">Ο χώρος στο τηλέφωνο εξαντλήθηκε και το ίδιο το αντίγραφο μπορεί να είναι ελλιπές. Το αρχείο στον διακομιστή δεν άλλαξε.</string>
+    <string name="unsent_copy_text">Οι αλλαγές υπάρχουν μόνο στο αντίγραφο στο τηλέφωνο. Το αρχικό αρχείο μπορεί να είναι ελλιπές.</string>
+    <string name="unsent_copy_no_space_text">Ο χώρος στο τηλέφωνο εξαντλήθηκε και το ίδιο το αντίγραφο μπορεί να είναι ελλιπές. Το αρχικό αρχείο δεν άλλαξε.</string>
     <string name="unsent_copy_send">Μεταφόρτωση ξανά</string>
     <string name="unsent_copy_delete">Διαγραφή αντιγράφου</string>
     <string name="unsent_copy_delete_title">Διαγραφή του αντιγράφου;</string>

@@ -9,11 +9,13 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.os.OperationCanceledException
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import android.provider.DocumentsProvider
+import java8.nio.file.Path
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,11 +28,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileErrorReason
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.errorText
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.file.name
 import me.zhanghai.android.files.file.openFileDescriptor
 import me.zhanghai.android.files.file.toFileError
+import me.zhanghai.android.files.filejob.UploadCopies
 import me.zhanghai.android.files.filelist.data.DirectoryNotFoundException
 import me.zhanghai.android.files.filelist.data.directoryFailure
 import me.zhanghai.android.files.filelist.data.readDirectoryFiles
@@ -53,8 +58,9 @@ private const val ANSWER_MILLIS = 15_000L // системный выбор жд�
 private const val SUBSCRIBE_MILLIS = 300L // системный выбор успевает подписаться на курсор, который получил
 
 // Хранилища mftlrs в системном выборе файлов (DocumentsUI): его открывают другие приложения — «прикрепить», «открыть».
-// Что показывать — переключатель на странице хранилища (Storage.isInSystemPicker). Пока только чтение: запись и выбор
-// папки — docs/ai/todo.md. Войти на сервер отсюда нельзя, пароль и ключи — на странице сервера
+// Что показывать — переключатель на странице хранилища (Storage.isInSystemPicker). Выбранный файл можно читать и править;
+// создать, удалить, переименовать и выбрать папку пока нельзя — docs/ai/todo.md. Войти на сервер отсюда нельзя, пароль и
+// ключи — на странице сервера
 class MftlrsDocumentsProvider : DocumentsProvider() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -88,6 +94,16 @@ class MftlrsDocumentsProvider : DocumentsProvider() {
                 .add(Document.COLUMN_DISPLAY_NAME, document.root.getName(context!!))
                 .add(Document.COLUMN_MIME_TYPE, Document.MIME_TYPE_DIR)
                 .add(Document.COLUMN_FLAGS, 0)
+            return cursor
+        }
+
+        val copy = UploadCopies.findAttributes(document.path)
+        if (copy != null) { // тоже без сети: файл — это копия, её и читают
+            val mimeType = MimeType.guessFromPath(document.path.toString())
+            cursor.addDocument(
+                document.root, document.path, mimeType.value, copy.size(), copy.lastModifiedTime().toMillis(),
+                Document.FLAG_SUPPORTS_WRITE,
+            )
         } else {
             cursor.addFile(document.root, answerInTime(document) { document.path.loadFileItem() })
         }
@@ -141,24 +157,60 @@ class MftlrsDocumentsProvider : DocumentsProvider() {
     ): ParcelFileDescriptor {
         val document = requireDocument(documentId)
         val modeBits = ParcelFileDescriptor.parseMode(mode)
-        if (modeBits != ParcelFileDescriptor.MODE_READ_ONLY) throw FileNotFoundException("Read-only: $mode")
-        log.d { "Файл ${document.path.toLogString()}: открывает $callingPackage" }
-        return answerInTime(document, onLate = { it.close() }) { document.path.openFileDescriptor(modeBits) }
+        log.d { "Файл ${document.path.toLogString()}: открывает $callingPackage, режим $mode" }
+        return if (modeBits == ParcelFileDescriptor.MODE_READ_ONLY) {
+            answerInTime(document, onLate = { it.close() }) { document.path.openFileDescriptor(modeBits) }
+        } else {
+            openForWriting(document, modeBits, signal)
+        }
     }
 
-    // У ссылки — то, на что она ведёт; нечитаемая цель — сама ссылка
+    // Без срока: «rw» сначала скачивает файл целиком, а 20 с ждёт только сам системный выбор — он файл заменяет, это
+    // сразу. Опоздавший ответ пришлось бы закрыть самим: пустая копия ушла бы на место файла
+    private fun openForWriting(document: RootedDocument, mode: Int, signal: CancellationSignal?): ParcelFileDescriptor =
+        try {
+            document.path.openFileDescriptor(mode, signal)
+        } catch (e: OperationCanceledException) {
+            log.d { "Файл ${document.path.toLogString()}: приложение передумало" }
+            throw e
+        } catch (e: Exception) {
+            throw e.toFileNotFoundException(document)
+        }
+
+    // У ссылки — то, на что она ведёт; нечитаемая цель — сама ссылка. Есть ли на файл права, не узнаём: это запрос на
+    // каждый файл
     private fun MatrixCursor.addFile(root: DocumentRoot, file: FileItem) {
         val attributes = file.attributes
+        val modifiedMillis = attributes.lastModifiedTime().toMillis()
+        if (attributes.isDirectory) {
+            addDocument(root, file.path, Document.MIME_TYPE_DIR, size = null, modifiedMillis, flags = 0)
+            return
+        }
+
+        val copy = UploadCopies.findAttributes(file.path)
+        addDocument(
+            root, file.path, file.mimeType.value,
+            copy?.size() ?: attributes.size(),
+            copy?.lastModifiedTime()?.toMillis() ?: modifiedMillis,
+            if (attributes.isRegularFile) Document.FLAG_SUPPORTS_WRITE else 0,
+        )
+    }
+
+    private fun MatrixCursor.addDocument(
+        root: DocumentRoot,
+        path: Path,
+        mimeType: String,
+        size: Long?,
+        modifiedMillis: Long,
+        flags: Int,
+    ) {
         newRow()
-            .add(Document.COLUMN_DOCUMENT_ID, DocumentId.of(root.storageId, file.path).toString())
-            .add(Document.COLUMN_DISPLAY_NAME, file.path.name)
-            .add(
-                Document.COLUMN_MIME_TYPE,
-                if (attributes.isDirectory) Document.MIME_TYPE_DIR else file.mimeType.value,
-            )
-            .add(Document.COLUMN_SIZE, if (attributes.isDirectory) null else attributes.size())
-            .add(Document.COLUMN_LAST_MODIFIED, attributes.lastModifiedTime().toMillis())
-            .add(Document.COLUMN_FLAGS, 0)
+            .add(Document.COLUMN_DOCUMENT_ID, DocumentId.of(root.storageId, path).toString())
+            .add(Document.COLUMN_DISPLAY_NAME, path.name)
+            .add(Document.COLUMN_MIME_TYPE, mimeType)
+            .add(Document.COLUMN_SIZE, size)
+            .add(Document.COLUMN_LAST_MODIFIED, modifiedMillis)
+            .add(Document.COLUMN_FLAGS, flags)
     }
 
     private fun requireDocument(documentId: String): RootedDocument =
@@ -176,10 +228,12 @@ class MftlrsDocumentsProvider : DocumentsProvider() {
             answer.invokeOnCompletion { e -> if (e == null) answer.getCompleted().onSuccess(onLate) }
             throw FileNotFoundException(context!!.getString(FileErrorReason.NO_RESPONSE.textRes))
         }
-        return result.getOrElse { e ->
-            log.w(e) { "Файл не прочитан: ${document.path.toLogString()}" }
-            throw FileNotFoundException(e.documentErrorText()).apply { initCause(e) }
-        }
+        return result.getOrElse { throw it.toFileNotFoundException(document) }
+    }
+
+    private fun Throwable.toFileNotFoundException(document: RootedDocument): FileNotFoundException {
+        log.w(this) { "Файл не открыт: ${document.path.toLogString()}" }
+        return FileNotFoundException(documentErrorText()).apply { initCause(this@toFileNotFoundException) }
     }
 
     private fun Throwable.documentErrorText(): String {

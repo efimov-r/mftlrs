@@ -42,7 +42,11 @@ sealed interface FileJobResult {
     data object Failed : FileJobResult
 
     // Не операция, а неотправленная копия файла (UnsentCopies): ждёт, отправить её ещё раз или удалить
-    data class Unsent(val fileName: String, val isIncomplete: Boolean) : FileJobResult
+    data class Unsent(
+        val fileName: String,
+        val isIncomplete: Boolean,
+        val isOnServer: Boolean, // нет — в закрытой папке на этом же телефоне: «не отправлен» о нём не скажешь
+    ) : FileJobResult
 }
 
 internal const val JOB_SHOW_DELAY_MILLIS = 500L // операция быстрее — строки нет вовсе

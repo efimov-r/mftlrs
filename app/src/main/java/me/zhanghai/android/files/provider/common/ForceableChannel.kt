@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
  * All Rights Reserved.
+ * Modified for mftlrs, 2027.
  */
 
 package me.zhanghai.android.files.provider.common
@@ -13,9 +14,6 @@ interface ForceableChannel {
     @Throws(IOException::class)
     fun force(metaData: Boolean)
 }
-
-val Channel.isForceable: Boolean
-    get() = this is FileChannel || this is ForceableChannel
 
 @Throws(IOException::class)
 fun Channel.force(metaData: Boolean) {

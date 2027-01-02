@@ -373,8 +373,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">“%1$s” yüklenmedi</string>
     <string name="unsent_copy_kept">Kopya hâlâ telefonda</string>
-    <string name="unsent_copy_text">Değişiklikler yalnızca telefondaki kopyada. Sunucudaki dosya eksik olabilir.</string>
-    <string name="unsent_copy_no_space_text">Telefonda yer kalmadı, kopyanın kendisi eksik olabilir. Sunucudaki dosya değişmedi.</string>
+    <string name="unsent_copy_text">Değişiklikler yalnızca telefondaki kopyada. Özgün dosya eksik olabilir.</string>
+    <string name="unsent_copy_no_space_text">Telefonda yer kalmadı, kopyanın kendisi eksik olabilir. Özgün dosya değişmedi.</string>
     <string name="unsent_copy_send">Yeniden yükle</string>
     <string name="unsent_copy_delete">Kopyayı sil</string>
     <string name="unsent_copy_delete_title">Kopya silinsin mi?</string>

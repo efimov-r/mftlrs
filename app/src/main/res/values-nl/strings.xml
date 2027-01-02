@@ -383,8 +383,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">‘%1$s’ is niet geüpload</string>
     <string name="unsent_copy_kept">De kopie staat nog op de telefoon</string>
-    <string name="unsent_copy_text">De wijzigingen staan alleen in de kopie op de telefoon. Het bestand op de server is mogelijk onvolledig.</string>
-    <string name="unsent_copy_no_space_text">De telefoon had geen ruimte meer, de kopie zelf is mogelijk onvolledig. Het bestand op de server is niet gewijzigd.</string>
+    <string name="unsent_copy_text">De wijzigingen staan alleen in de kopie op de telefoon. Het oorspronkelijke bestand is mogelijk onvolledig.</string>
+    <string name="unsent_copy_no_space_text">De telefoon had geen ruimte meer, de kopie zelf is mogelijk onvolledig. Het oorspronkelijke bestand is niet gewijzigd.</string>
     <string name="unsent_copy_send">Opnieuw uploaden</string>
     <string name="unsent_copy_delete">Kopie verwijderen</string>
     <string name="unsent_copy_delete_title">Kopie verwijderen?</string>

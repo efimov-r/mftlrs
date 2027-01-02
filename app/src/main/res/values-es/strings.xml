@@ -404,8 +404,8 @@
     <!-- A copy of a file on a server that another app has written, but it wasn't uploaded -->
     <string name="unsent_copy_title_format">No se subió “%1$s”</string>
     <string name="unsent_copy_kept">La copia sigue en el teléfono</string>
-    <string name="unsent_copy_text">Los cambios están solo en la copia del teléfono. El archivo del servidor puede estar incompleto.</string>
-    <string name="unsent_copy_no_space_text">El teléfono se quedó sin espacio y la propia copia puede estar incompleta. El archivo del servidor no ha cambiado.</string>
+    <string name="unsent_copy_text">Los cambios están solo en la copia del teléfono. El archivo original puede estar incompleto.</string>
+    <string name="unsent_copy_no_space_text">El teléfono se quedó sin espacio y la propia copia puede estar incompleta. El archivo original no ha cambiado.</string>
     <string name="unsent_copy_send">Subir de nuevo</string>
     <string name="unsent_copy_delete">Eliminar copia</string>
     <string name="unsent_copy_delete_title">¿Eliminar la copia?</string>
